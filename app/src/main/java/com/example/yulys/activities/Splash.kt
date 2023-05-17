@@ -1,0 +1,40 @@
+package com.example.yulys.activities
+
+import android.content.Intent
+import android.os.Bundle
+import android.os.Handler
+import androidx.appcompat.app.AppCompatActivity
+import com.example.yulys.databinding.ActivitySplashBinding
+import com.example.yulys.utils.SessionManager
+
+class Splash : AppCompatActivity() {
+    private lateinit var binding: ActivitySplashBinding
+    private val sessionManager by lazy { SessionManager(this) }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivitySplashBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        init()
+    }
+
+    private fun init(){
+        val userId = sessionManager.pref?.getInt(SessionManager.userIdKey, 0)
+        val email = sessionManager.pref?.getString(SessionManager.emailKey, null)
+        val role = sessionManager.pref?.getString(SessionManager.roleKey, null)
+
+        if (userId != 0 && email != null){ // user is logged in
+                Handler().postDelayed({
+                    val intent = Intent(this, JobSeekerMain::class.java)
+                    startActivity(intent)
+                    finish()
+                }, 2000)
+        }else { // user not logged in
+            Handler().postDelayed({
+                val intent = Intent(this, Intro::class.java)
+                startActivity(intent)
+                finish()
+            }, 2000)
+        }
+    }
+}

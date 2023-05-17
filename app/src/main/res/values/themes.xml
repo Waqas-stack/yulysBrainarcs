@@ -1,0 +1,66 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Theme.Yulys" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- Primary brand color. -->
+        <item name="colorPrimary">@color/blue_btn</item>
+        <item name="colorPrimaryVariant">@color/blue_btn</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <!-- Secondary brand color. -->
+        <item name="colorSecondary">@color/blue_btn</item>
+        <item name="colorSecondaryVariant">@color/blue_btn</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <!-- Status bar color. -->
+        <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
+        <!-- Customize your theme here. -->
+
+    </style>
+
+    <style name="rootLayoutBg">
+        <item name="android:background">@color/white</item>
+    </style>
+
+    <style name="introTabBg">
+        <item name="android:background">@color/white</item>
+        <item name="tabBackground">@drawable/tab_selector</item>
+        <item name="tabIndicatorHeight">0dp</item>
+        <item name="tabIndicatorFullWidth">false</item>
+    </style>
+
+    <style name="titleText">
+        <item name="android:textSize">@dimen/_25sdp</item>
+        <item name="android:textColor">@color/titleColor</item>
+        <item name="android:fontFamily">@font/roboto_bold</item>
+    </style>
+
+    <style name="homeTitleText">
+        <item name="android:textSize">@dimen/_18sdp</item>
+        <item name="android:textColor">@color/titleColor</item>
+        <item name="android:fontFamily">@font/roboto_bold</item>
+    </style>
+
+    <style name="value">
+        <item name="android:textSize">@dimen/_12sdp</item>
+        <item name="android:textColor">@color/grey</item>
+    </style>
+
+    <style name="jobTypeTextStyle">
+        <item name="android:textSize">@dimen/_12sdp</item>
+        <item name="android:textColor">@color/blue_btn</item>
+    </style>
+
+    <style name="BtnText">
+        <item name="android:textSize">@dimen/_14sdp</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="JobListItemCity">
+        <item name="android:textSize">@dimen/_14sdp</item>
+        <item name="android:textColor">@color/lightGrey2</item>
+    </style>
+
+    <style name="Otp">
+        <item name="android:textSize">@dimen/_16sdp</item>
+        <item name="android:textColor">@color/black</item>
+        <item name="android:fontFamily">@font/roboto_bold</item>
+    </style>
+</resources>

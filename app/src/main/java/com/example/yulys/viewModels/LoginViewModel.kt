@@ -1,0 +1,58 @@
+package com.example.yulys.viewModels
+
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.yulys.model.apiResponse.LoginResponse
+import com.example.yulys.repositories.LoginRepository
+import com.google.gson.Gson
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.*
+import okhttp3.RequestBody
+import javax.inject.Inject
+
+@HiltViewModel
+class LoginViewModel @Inject constructor(private val loginRepository: LoginRepository) : ViewModel() {
+
+    val errorMessage = MutableLiveData<String>()
+    val loginResponse = MutableLiveData<LoginResponse>()
+    var job: Job? = null
+    val loading = MutableLiveData<Boolean>()
+
+    private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        onError("Exception handled: ${throwable.localizedMessage}")
+    }
+
+    fun loginUser(loginParam: RequestBody) {
+        loading.value = true
+        job = viewModelScope.launch {
+            try {
+                val response = loginRepository.loginUser(loginParam)
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful) {
+                        loginResponse.postValue(response.body())
+                        loading.value = false
+                    } else {
+                        val gson = Gson()
+                        val message = gson.fromJson(response.errorBody()!!.charStream(), LoginResponse::class.java)
+                        onError(message.error.toString())
+                    }
+                }
+            }catch (e: Exception){
+                onError("Exception handled: ${e.message}")
+            }
+        }
+
+    }
+
+    private fun onError(message: String) {
+        errorMessage.value = message
+        loading.value = false
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        job?.cancel()
+    }
+
+}

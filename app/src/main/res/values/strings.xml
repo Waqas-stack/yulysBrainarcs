@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">Yulys</string>
+    <string name="login">Login</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="orContinueWith">or continue with</string>
+    <string name="doNotHaveAccount">Don\'t have an account? <font color='blue'>Sign up</font></string>
+    <string name="haveAccount">Have an account? <font color='blue'>Login</font></string>
+    <string name="letsYouIn">Let\'s you in</string>
+    <string name="or">or</string>
+    <string name="Continue">Continue</string>
+    <string name="continueWithFB">Continue with Facebook</string>
+    <string name="continueWithGoogle">Continue with Google</string>
+    <string name="signUpAs">Signup As</string>
+    <string name="signUp">Sign Up</string>
+    <string name="signup">Signup</string>
+    <string name="firstname">First Name</string>
+    <string name="lastName">Last Name</string>
+    <string name="passwordConfirmation">Password Confirmation</string>
+    <string name="otpCodeVerification">OTP Code Verification</string>
+    <string name="verify">Verify</string>
+    <string name="next">Next</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="search">Search</string>
+    <string name="filter">Filter</string>
+    <string name="recommendation">Recommendation</string>
+    <string name="seeAll">See All</string>
+    <string name="recentJobs">Recent Jobs</string>
+</resources>

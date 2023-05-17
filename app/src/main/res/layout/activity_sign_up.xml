@@ -1,0 +1,346 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    style="@style/rootLayoutBg"
+    tools:context=".activities.SignUp">
+
+    <ImageView
+        android:id="@+id/logo"
+        android:layout_width="@dimen/_120sdp"
+        android:layout_height="@dimen/_120sdp"
+        android:src="@drawable/yulys_icon"
+        android:layout_marginTop="@dimen/_30sdp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"/>
+
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/signUp"
+        android:layout_marginTop="@dimen/_10sdp"
+        android:textAppearance="@style/titleText"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/logo" />
+
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:elevation="5dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"/>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toBottomOf="@id/title"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+
+            <TextView
+                android:id="@+id/firstNameTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/firstname"
+                android:layout_marginTop="@dimen/_15sdp"
+                style="@style/value"
+                android:alpha="0.7"
+                android:fontFamily="@font/roboto_medium"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintStart_toStartOf="@id/editFirstName" />
+
+            <EditText
+                android:id="@+id/editFirstName"
+                android:layout_width="@dimen/_260sdp"
+                android:layout_height="@dimen/_40sdp"
+                android:layout_gravity="center"
+                android:background="@drawable/edit_text_shadow"
+                android:imeOptions="actionNext"
+                style="@style/value"
+                android:fontFamily="@font/roboto_regular"
+                android:inputType="textPersonName"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:paddingStart="@dimen/_10sdp"
+                android:paddingEnd="@dimen/_10sdp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/firstNameTitle" />
+
+            <TextView
+                android:id="@+id/lastNameTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/lastName"
+                android:layout_marginTop="@dimen/_15sdp"
+                android:fontFamily="@font/roboto_medium"
+                style="@style/value"
+                android:alpha="0.7"
+                app:layout_constraintTop_toBottomOf="@id/editFirstName"
+                app:layout_constraintStart_toStartOf="@id/editLastName" />
+
+            <EditText
+                android:id="@+id/editLastName"
+                android:layout_width="@dimen/_260sdp"
+                android:layout_height="@dimen/_40sdp"
+                android:layout_gravity="center"
+                android:background="@drawable/edit_text_shadow"
+                android:imeOptions="actionDone"
+                style="@style/value"
+                android:fontFamily="@font/roboto_regular"
+                android:inputType="textPersonName"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:paddingStart="@dimen/_10sdp"
+                android:paddingEnd="@dimen/_10sdp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/lastNameTitle" />
+
+            <TextView
+                android:id="@+id/emailTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/email"
+                android:layout_marginTop="@dimen/_15sdp"
+                android:fontFamily="@font/roboto_medium"
+                style="@style/value"
+                android:alpha="0.7"
+                app:layout_constraintTop_toBottomOf="@id/editLastName"
+                app:layout_constraintStart_toStartOf="@id/editEmail" />
+
+            <EditText
+                android:id="@+id/editEmail"
+                android:layout_width="@dimen/_260sdp"
+                android:layout_height="@dimen/_40sdp"
+                android:layout_gravity="center"
+                android:background="@drawable/edit_text_shadow"
+                android:imeOptions="actionNext"
+                style="@style/value"
+                android:fontFamily="@font/roboto_regular"
+                android:inputType="textEmailAddress"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:paddingStart="@dimen/_10sdp"
+                android:paddingEnd="@dimen/_10sdp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/emailTitle" />
+
+            <TextView
+                android:id="@+id/signUpAsTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/signUpAs"
+                android:layout_marginTop="@dimen/_15sdp"
+                android:fontFamily="@font/roboto_medium"
+                style="@style/value"
+                android:alpha="0.7"
+                app:layout_constraintTop_toBottomOf="@id/editEmail"
+                app:layout_constraintStart_toStartOf="@id/spinnerSignUpAs" />
+
+            <com.example.yulys.utils.MySpinner
+                android:id="@+id/spinnerSignUpAs"
+                android:layout_width="@dimen/_260sdp"
+                android:layout_height="@dimen/_40sdp"
+                android:layout_gravity="center"
+                android:background="@drawable/edit_text_shadow"
+                style="@style/value"
+                android:fontFamily="@font/roboto_regular"
+                android:inputType="text"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:paddingStart="@dimen/_10sdp"
+                android:paddingEnd="@dimen/_10sdp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/signUpAsTitle" />
+
+            <ImageView
+                android:layout_width="@dimen/_12sdp"
+                android:layout_height="@dimen/_7sdp"
+                android:layout_marginEnd="@dimen/_14sdp"
+                android:src="@drawable/drop_down_icon_blue"
+                app:layout_constraintEnd_toEndOf="@id/spinnerSignUpAs"
+                app:layout_constraintBottom_toBottomOf="@id/spinnerSignUpAs"
+                app:layout_constraintTop_toTopOf="@id/spinnerSignUpAs"/>
+
+            <TextView
+                android:id="@+id/passwordTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/password"
+                android:layout_marginTop="@dimen/_15sdp"
+                android:fontFamily="@font/roboto_medium"
+                style="@style/value"
+                android:alpha="0.7"
+                app:layout_constraintTop_toBottomOf="@id/spinnerSignUpAs"
+                app:layout_constraintStart_toStartOf="@id/editPassword" />
+
+            <EditText
+                android:id="@+id/editPassword"
+                android:layout_width="@dimen/_260sdp"
+                android:layout_height="@dimen/_40sdp"
+                android:layout_gravity="center"
+                android:background="@drawable/edit_text_shadow"
+                android:imeOptions="actionNext"
+                style="@style/value"
+                android:fontFamily="@font/roboto_regular"
+                android:inputType="textPassword"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:paddingStart="@dimen/_10sdp"
+                android:paddingEnd="@dimen/_10sdp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/passwordTitle" />
+
+            <TextView
+                android:id="@+id/passwordConfTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/passwordConfirmation"
+                android:layout_marginTop="@dimen/_15sdp"
+                android:fontFamily="@font/roboto_medium"
+                style="@style/value"
+                android:alpha="0.7"
+                app:layout_constraintTop_toBottomOf="@id/editPassword"
+                app:layout_constraintStart_toStartOf="@id/editPasswordConf" />
+
+            <EditText
+                android:id="@+id/editPasswordConf"
+                android:layout_width="@dimen/_260sdp"
+                android:layout_height="@dimen/_40sdp"
+                android:layout_gravity="center"
+                android:background="@drawable/edit_text_shadow"
+                android:imeOptions="actionNext"
+                style="@style/value"
+                android:fontFamily="@font/roboto_regular"
+                android:inputType="textPassword"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:paddingStart="@dimen/_10sdp"
+                android:paddingEnd="@dimen/_10sdp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/passwordConfTitle" />
+
+
+
+            <TextView
+                android:id="@+id/btnSignUp"
+                android:layout_width="@dimen/_260sdp"
+                android:layout_height="@dimen/_45sdp"
+                android:gravity="center"
+                android:layout_marginStart="@dimen/_8sdp"
+                android:layout_marginTop="@dimen/_25sdp"
+                android:layout_marginEnd="@dimen/_8sdp"
+                android:background="@drawable/button_shadow"
+                android:text="@string/signup"
+                android:fontFamily="@font/roboto_bold"
+                style="@style/BtnText"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/editPasswordConf" />
+
+            <TextView
+                android:id="@+id/orText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/orContinueWith"
+                style="@style/value"
+                android:fontFamily="@font/roboto_medium"
+                android:layout_marginTop="@dimen/_25sdp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/btnSignUp"
+                app:layout_constraintEnd_toEndOf="parent"/>
+
+            <View
+                android:id="@+id/view1"
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:background="@color/lightGrey"
+                android:alpha="0.7"
+                android:layout_marginEnd="@dimen/_5sdp"
+                app:layout_constraintStart_toStartOf="@id/btnSignUp"
+                app:layout_constraintTop_toTopOf="@id/orText"
+                app:layout_constraintBottom_toBottomOf="@id/orText"
+                app:layout_constraintEnd_toStartOf="@id/orText"/>
+
+            <View
+                android:id="@+id/view2"
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:background="@color/lightGrey"
+                android:alpha="0.7"
+                android:layout_marginStart="@dimen/_5sdp"
+                app:layout_constraintStart_toEndOf="@id/orText"
+                app:layout_constraintTop_toTopOf="@id/orText"
+                app:layout_constraintBottom_toBottomOf="@id/orText"
+                app:layout_constraintEnd_toEndOf="@id/btnSignUp"/>
+
+            <ImageView
+                android:id="@+id/fbLoginBtn"
+                android:layout_width="@dimen/_55sdp"
+                android:layout_height="@dimen/_55sdp"
+                android:layout_gravity="center"
+                android:layout_marginTop="@dimen/_20sdp"
+                android:background="@drawable/border_button"
+                android:gravity="center"
+                android:padding="@dimen/_13sdp"
+                android:src="@drawable/fb_icon"
+                app:layout_constraintBottom_toTopOf="@id/haveAccountBtn"
+                app:layout_constraintEnd_toStartOf="@id/googleLoginBtn"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/orText"
+                app:layout_constraintVertical_bias="0.0" />
+
+
+            <ImageView
+                android:id="@+id/googleLoginBtn"
+                android:layout_width="@dimen/_55sdp"
+                android:layout_height="@dimen/_55sdp"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:src="@drawable/google_icon"
+                android:padding="@dimen/_13sdp"
+                android:background="@drawable/border_button"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@id/fbLoginBtn"
+                app:layout_constraintTop_toTopOf="@+id/fbLoginBtn" />
+
+
+            <TextView
+                android:id="@+id/haveAccountBtn"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_20sdp"
+                android:fontFamily="@font/roboto_regular"
+                android:text="@string/haveAccount"
+                style="@style/value"
+                android:layout_marginBottom="@dimen/_10sdp"
+                app:layout_constraintTop_toBottomOf="@id/fbLoginBtn"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent" />
+
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </ScrollView>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
