@@ -1,5 +1,6 @@
 package com.example.yulys.activities
 
+import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.view.View
@@ -12,12 +13,24 @@ import com.example.yulys.utils.Constants
 class SignUpAs : AppCompatActivity() {
     private lateinit var binding: ActivitySignUpAsBinding
     private lateinit var selectedRole: String
+    private lateinit var email: String
+    private lateinit var name: String
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySignUpAsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        intent.extras?.let {
+            email = it.getString("email", "")
+            name = it.getString("name", "")
+        }
         init()
+        binding.btnSignUp.setOnClickListener {
+            val intent = Intent(this, JobSeekerMain::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            startActivity(intent)
+        }
     }
 
     private fun init(){

@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "882839010725",
+    "project_id": "yulys-e51bd",
+    "storage_bucket": "yulys-e51bd.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:882839010725:android:de0584b051033a48667c4c",
+        "android_client_info": {
+          "package_name": "com.example.yulys"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "882839010725-khu4gelmgomou44u1ivdripvk25l78hd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.yulys",
+            "certificate_hash": "e1bface603a129bf796bb97bf62d328096f9be06"
+          }
+        },
+        {
+          "client_id": "882839010725-p7ivkbd4v5ei1oc9oac0j03cfap2l861.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAyC8BDv_3Ly6WTxoVHIKHcANvmeiU27no"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "882839010725-8rmist510b75alpqec9smf58s554ogq5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

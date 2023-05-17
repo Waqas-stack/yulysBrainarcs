@@ -12,24 +12,36 @@ import com.example.yulys.R
 import com.example.yulys.databinding.ActivityLoginBinding
 import com.example.yulys.utils.SessionManager
 import com.example.yulys.viewModels.LoginViewModel
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount
+import com.google.android.gms.auth.api.signin.GoogleSignInClient
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.common.SignInButton
+import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.tasks.Task
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
 import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
-import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
 
 
 @AndroidEntryPoint
 class Login : AppCompatActivity(), OnClickListener {
+    private val TAG = "Login"
     private lateinit var binding: ActivityLoginBinding
     private val viewModel: LoginViewModel by viewModels()
     private val sessionManager by lazy { SessionManager(this) }
+    var googleSignInClient: GoogleSignInClient? = null
+    var firebaseAuth: FirebaseAuth? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         init()
+        initViewModel()
         setOnClick()
     }
 
@@ -37,6 +49,33 @@ class Login : AppCompatActivity(), OnClickListener {
      * function to initialize values and view model listeners
      * */
     private fun init(){
+        firebaseAuth = FirebaseAuth.getInstance();
+        // Initialize sign in options the client-id is copied form google-services.json file
+        val googleSignInOptions = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestIdToken(resources.getString(R.string.google_web_client_id))
+            .requestEmail()
+            .requestProfile()
+            .build()
+
+        // Initialize sign in client
+        googleSignInClient = GoogleSignIn.getClient(this@Login, googleSignInOptions)
+
+//        firebaseAuth = FirebaseAuth.getInstance()
+//        val firebaseUser = firebaseAuth!!.currentUser
+//        if (firebaseUser != null) {
+//            // When user already sign in redirect to profile activity
+//            startActivity(
+//                Intent(this@MainActivity, SignUpAs::class.java)
+//                    .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+//            )
+//        }
+
+    }
+
+    /**
+     * function to initialize values and view model listeners
+     * */
+    private fun initViewModel(){
         viewModel.loginResponse.observe(this) {
             if (it.status == 200){
                 Toast.makeText(this@Login, it.message, Toast.LENGTH_SHORT).show()
@@ -71,6 +110,11 @@ class Login : AppCompatActivity(), OnClickListener {
     private fun setOnClick(){
         binding.donthaveAccountBtn.setOnClickListener(this)
         binding.btnLogin.setOnClickListener(this)
+
+        binding.googleLoginBtn.setOnClickListener {
+            val intent = googleSignInClient!!.signInIntent
+            startActivityForResult(intent, 100)
+        }
     }
 
     /**
@@ -128,9 +172,7 @@ class Login : AppCompatActivity(), OnClickListener {
                 finish()
             }
             R.id.googleLoginBtn -> {
-                val intent = Intent(this, SignUpAs::class.java)
-                startActivity(intent)
-                finish()
+                binding.googleLoginBtn.performClick()
             }
             R.id.donthaveAccountBtn -> {
                 val intent = Intent(this, SignUp::class.java)
@@ -139,6 +181,42 @@ class Login : AppCompatActivity(), OnClickListener {
             }
             R.id.btnLogin -> {
                 loginFunction()
+            }
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 100) {
+            // When request code is equal to 100 initialize task
+            val signInAccountTask: Task<GoogleSignInAccount> = GoogleSignIn.getSignedInAccountFromIntent(data)
+            // check condition
+            if (signInAccountTask.isSuccessful) {
+                // When google sign in successful initialize string
+                Toast.makeText(this, "Google sign in successful", Toast.LENGTH_SHORT).show()
+                // Initialize sign in account
+                try {
+                    // Initialize sign in account
+                    val googleSignInAccount: GoogleSignInAccount = signInAccountTask.getResult(ApiException::class.java)
+                    val authCredential = GoogleAuthProvider.getCredential(googleSignInAccount.idToken, null)
+                    // Check credential
+                    firebaseAuth!!.signInWithCredential(authCredential)
+                        .addOnCompleteListener(this) { task ->
+                        // Check condition
+                        if (task.isSuccessful) {
+                            // When task is successful redirect to profile activity display Toast
+                            val intent = Intent(this@Login, SignUpAs::class.java)
+                            intent.putExtra("email", googleSignInAccount.email)
+                            intent.putExtra("name", googleSignInAccount.displayName)
+                            startActivity(intent)
+                            Toast.makeText(this, "Firebase authentication successful  ${googleSignInAccount.email}  ${googleSignInAccount.displayName}", Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(this, "Authentication Failed :${task.exception?.message}", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                } catch (e: ApiException) {
+                    e.printStackTrace()
+                }
             }
         }
     }

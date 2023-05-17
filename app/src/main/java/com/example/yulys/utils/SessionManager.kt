@@ -3,7 +3,15 @@ package com.example.yulys.utils
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.widget.Toast
+import androidx.annotation.NonNull
 import com.example.yulys.activities.LoginOption
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.tasks.OnCompleteListener
+import com.google.android.gms.tasks.Task
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
 
 class SessionManager(context: Context) {
 
@@ -59,5 +67,24 @@ class SessionManager(context: Context) {
         // Add new Flag to start new Activity
         i.flags = Intent.FLAG_ACTIVITY_NEW_TASK
         context!!.startActivity(i)
+    }
+
+    fun logoutGoogle(){
+        val firebaseAuth = FirebaseAuth.getInstance()
+        val firebaseUser: FirebaseUser? = firebaseAuth.currentUser
+        if (firebaseUser != null) {
+            val googleSignInClient = GoogleSignIn.getClient(context!!, GoogleSignInOptions.DEFAULT_SIGN_IN)
+            // Sign out from google
+            googleSignInClient.signOut().addOnCompleteListener { task -> // Check condition
+                if (task.isSuccessful) {
+                    firebaseAuth.signOut()
+                    Toast.makeText(context, "Logout successful", Toast.LENGTH_SHORT).show()
+                    val i = Intent(context, LoginOption::class.java)
+                    i.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    i.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                    context!!.startActivity(i)
+                }
+            }
+        }
     }
 }

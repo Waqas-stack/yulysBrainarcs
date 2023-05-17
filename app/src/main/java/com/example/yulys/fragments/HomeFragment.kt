@@ -206,6 +206,7 @@ class HomeFragment : Fragment() {
     private fun setOnCLick(){
         binding.toolbar.burgerMenuBtn.setOnClickListener {
             sessionManager.logoutUser()
+            sessionManager.logoutGoogle()
         }
 
         binding.toolbar.bellBtn.setOnClickListener {
