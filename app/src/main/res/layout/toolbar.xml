@@ -34,6 +34,7 @@
         android:layout_width="@dimen/_24sdp"
         android:src="@drawable/search_icon"
         app:tint="@color/lightGrey2"
+        android:visibility="gone"
         android:layout_gravity="center"
         android:layout_marginEnd="@dimen/_20sdp"
         app:layout_constraintTop_toTopOf="@id/backBtn"

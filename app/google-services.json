@@ -1,41 +1,41 @@
 {
   "project_info": {
-    "project_number": "882839010725",
-    "project_id": "yulys-e51bd",
-    "storage_bucket": "yulys-e51bd.appspot.com"
+    "project_number": "566938763355",
+    "project_id": "yulys-230fc",
+    "storage_bucket": "yulys-230fc.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:882839010725:android:de0584b051033a48667c4c",
+        "mobilesdk_app_id": "1:566938763355:android:632655ff4392fbbc87bf7e",
         "android_client_info": {
-          "package_name": "com.example.yulys"
+          "package_name": "com.yulys.jobsearch"
         }
       },
       "oauth_client": [
         {
-          "client_id": "882839010725-khu4gelmgomou44u1ivdripvk25l78hd.apps.googleusercontent.com",
+          "client_id": "566938763355-sh8c16s7rmsm9l0ubaqosv6gqudsc0qh.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.example.yulys",
+            "package_name": "com.yulys.jobsearch",
             "certificate_hash": "e1bface603a129bf796bb97bf62d328096f9be06"
           }
         },
         {
-          "client_id": "882839010725-p7ivkbd4v5ei1oc9oac0j03cfap2l861.apps.googleusercontent.com",
+          "client_id": "566938763355-jjvlnv9ejrcrs987n6es30so18s6ceh6.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyAyC8BDv_3Ly6WTxoVHIKHcANvmeiU27no"
+          "current_key": "AIzaSyDJF9ddc5neNaWTg9yvvJOrA-NpSfXGvrk"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "882839010725-8rmist510b75alpqec9smf58s554ogq5.apps.googleusercontent.com",
+              "client_id": "566938763355-ga0rf1vo63k8n2h9dl9sq3beajras4bm.apps.googleusercontent.com",
               "client_type": 3
             }
           ]

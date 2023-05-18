@@ -15,6 +15,9 @@
         android:theme="@style/Theme.Yulys"
         tools:targetApi="31">
         <activity
+            android:name=".activities.NotificationScreen"
+            android:exported="false" />
+        <activity
             android:name=".activities.RecentJobs"
             android:exported="false" />
         <activity

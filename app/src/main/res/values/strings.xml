@@ -1,6 +1,10 @@
 <resources>
     <string name="app_name">Yulys</string>
-    <string name="google_web_client_id">882839010725-p7ivkbd4v5ei1oc9oac0j03cfap2l861.apps.googleusercontent.com</string>
+    <string name="google_web_client_id">566938763355-jjvlnv9ejrcrs987n6es30so18s6ceh6.apps.googleusercontent.com</string>
+    <!--    <string name="facebook_app_id">172222795500939</string>-->
+    <!--    <string name="facebook_client_token">be635206fcc35a39b9d0b5294fa3ef5b</string>-->
+
+
     <string name="login">Login</string>
     <string name="email">Email</string>
     <string name="password">Password</string>
@@ -28,4 +32,7 @@
     <string name="recommendation">Recommendation</string>
     <string name="seeAll">See All</string>
     <string name="recentJobs">Recent Jobs</string>
+    <string name="notification">Notifications</string>
+    <string name="general">General</string>
+    <string name="application">Application</string>
 </resources>

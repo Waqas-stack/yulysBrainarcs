@@ -1,0 +1,21 @@
+package com.yulys.jobsearch.interfaces
+
+import com.yulys.jobsearch.model.apiParams.SignUpParams
+import com.yulys.jobsearch.model.apiResponse.LoginResponse
+import com.yulys.jobsearch.model.apiResponse.SignUpResponse
+import okhttp3.RequestBody
+import retrofit2.Response
+import retrofit2.http.Body
+import retrofit2.http.Headers
+import retrofit2.http.POST
+
+interface ApiInterface {
+
+    @Headers("Accept: application/json")
+    @POST("users")
+    suspend fun signUp(@Body signUpParams: SignUpParams): Response<SignUpResponse>
+
+    @Headers("Accept: application/json")
+    @POST("users/sign_in")
+    suspend fun login(@Body loginParams: RequestBody): Response<LoginResponse>
+}
