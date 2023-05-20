@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.widget.Toast
+import com.facebook.login.LoginManager
 import com.yulys.jobsearch.activities.LoginOption
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
@@ -84,4 +85,5 @@ class SessionManager(context: Context) {
             }
         }
     }
+
 }

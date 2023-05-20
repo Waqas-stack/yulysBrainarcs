@@ -5,9 +5,14 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.adapters.ApplicationNotiAdapter
+import com.yulys.jobsearch.adapters.GeneralNotiAdapter
 import com.yulys.jobsearch.databinding.FragmentApplicationNotificationBinding
 import com.yulys.jobsearch.databinding.FragmentGeneralNotificaitonBinding
+import com.yulys.jobsearch.model.ApplicationNotificationModel
+import com.yulys.jobsearch.model.GeneralNotificationModel
 
 private const val ARG_PARAM1 = "param1"
 private const val ARG_PARAM2 = "param2"
@@ -16,6 +21,8 @@ class ApplicationNotificationFragment : Fragment() {
     private lateinit var binding: FragmentApplicationNotificationBinding
     private var param1: String? = null
     private var param2: String? = null
+    private lateinit var applicationNotiList: ArrayList<ApplicationNotificationModel>
+    private val applicationNotiAdapter by lazy { ApplicationNotiAdapter() }
 
     companion object {
         /**
@@ -52,7 +59,53 @@ class ApplicationNotificationFragment : Fragment() {
         binding = FragmentApplicationNotificationBinding.inflate(inflater, container, false)
         val view = binding.root
 
+        init()
         return view
+    }
+
+    private fun init(){
+        binding.applicationNotiRecycler.layoutManager = LinearLayoutManager(context)
+        applicationNotiList = getDumyList()
+        binding.applicationNotiRecycler.adapter = applicationNotiAdapter
+        applicationNotiAdapter.submitList(applicationNotiList)
+    }
+
+    private fun getDumyList(): ArrayList<ApplicationNotificationModel>{
+        val list = ArrayList<ApplicationNotificationModel>()
+        for (u in 1 until 5){
+            when(u){
+                1 -> {
+                    val model = ApplicationNotificationModel(id = u,
+                        name = "Project Manager",
+                        companyName = "Dribble Inc",
+                        status = "Application Sent")
+                    list.add(model)
+                }
+                2 -> {
+                    val model = ApplicationNotificationModel(id = u,
+                        name = "UI/UX Designer",
+                        companyName = "Dribble Inc",
+                        status = "Application Accepted")
+                    list.add(model)
+                }
+                3 -> {
+                    val model = ApplicationNotificationModel(id = u,
+                        name = "Quality Assurance",
+                        companyName = "Dribble Inc",
+                        status = "Application Rejected")
+                    list.add(model)
+                }
+                4 -> {
+                    val model = ApplicationNotificationModel(id = u,
+                        name = "Software Engineer",
+                        companyName = "Dribble Inc",
+                        status = "Application Pending")
+                    list.add(model)
+                }
+            }
+        }
+
+        return list
     }
 
 }

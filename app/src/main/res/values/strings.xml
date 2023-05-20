@@ -1,8 +1,9 @@
 <resources>
     <string name="app_name">Yulys</string>
     <string name="google_web_client_id">566938763355-jjvlnv9ejrcrs987n6es30so18s6ceh6.apps.googleusercontent.com</string>
-    <!--    <string name="facebook_app_id">172222795500939</string>-->
-    <!--    <string name="facebook_client_token">be635206fcc35a39b9d0b5294fa3ef5b</string>-->
+        <string name="facebook_app_id">804875617303067</string>
+    <string name="fb_login_protocol_scheme">fb804875617303067</string>
+        <string name="facebook_client_token">f15391c7d563f78ebc5123f6c4b2677c</string>
 
 
     <string name="login">Login</string>

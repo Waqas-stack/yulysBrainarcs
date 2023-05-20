@@ -1,13 +1,20 @@
 package com.yulys.jobsearch.activities
 
 import android.content.Intent
-import androidx.appcompat.app.AppCompatActivity
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.view.View.OnClickListener
 import android.widget.Toast
-import com.yulys.jobsearch.R
-import com.yulys.jobsearch.databinding.ActivityLoginOptionBinding
+import androidx.appcompat.app.AppCompatActivity
+import com.facebook.AccessToken
+import com.facebook.CallbackManager
+import com.facebook.FacebookCallback
+import com.facebook.FacebookException
+import com.facebook.login.LoginManager
+import com.facebook.login.LoginResult
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
@@ -16,9 +23,16 @@ import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.tasks.Task
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
+import com.yulys.jobsearch.R
+import com.yulys.jobsearch.databinding.ActivityLoginOptionBinding
+import java.security.MessageDigest
+import java.security.NoSuchAlgorithmException
+import java.util.*
+
 
 class LoginOption : AppCompatActivity(), OnClickListener {
     private lateinit var binding: ActivityLoginOptionBinding
+    lateinit var callBackManager: CallbackManager
     var googleSignInClient: GoogleSignInClient? = null
     var firebaseAuth: FirebaseAuth? = null
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,10 +42,50 @@ class LoginOption : AppCompatActivity(), OnClickListener {
 
         init()
         setOnClick()
+//        printHashKey()
     }
 
+    fun printHashKey() {
+        try {
+            val info: PackageInfo = packageManager.getPackageInfo(packageName, PackageManager.GET_SIGNATURES)
+            for (signature in info.signatures) {
+                val md: MessageDigest = MessageDigest.getInstance("SHA")
+                md.update(signature.toByteArray())
+                val hashKey: String = String(android.util.Base64.encode(md.digest(), 0))
+                Log.i("KeyHash", "printHashKey() Hash Key: $hashKey")
+            }
+        } catch (e: NoSuchAlgorithmException) {
+            Log.e("KeyHash", "printHashKey()", e)
+        } catch (e: Exception) {
+            Log.e("KeyHash", "printHashKey()", e)
+        }
+    }
 
     private fun init(){
+        callBackManager = CallbackManager.Factory.create()
+//        var accessToken = AccessToken.getCurrentAccessToken()
+//        var isLoggedIn = accessToken != null && !accessToken.isExpired
+//        if (isLoggedIn){ // facebook already logged In
+//            val intent = Intent(this@LoginOption, SignUpAs::class.java)
+//            intent.putExtra("type", "facebook")
+//            startActivity(intent)
+//        }
+        LoginManager.getInstance().registerCallback(callBackManager,
+            object : FacebookCallback<LoginResult> {
+                override fun onSuccess(loginResult: LoginResult) {
+                    val intent = Intent(this@LoginOption, SignUpAs::class.java)
+                    intent.putExtra("type", "facebook")
+                    startActivity(intent)
+                }
+
+                override fun onCancel() {
+                    Toast.makeText(this@LoginOption, "facebook request cancel", Toast.LENGTH_SHORT).show()
+                }
+
+                override fun onError(exception: FacebookException) {
+                    Toast.makeText(this@LoginOption, "facebook login Exception: ${exception.message}", Toast.LENGTH_SHORT).show()
+                }
+            })
         firebaseAuth = FirebaseAuth.getInstance()
         // Initialize sign in options the client-id is copied form google-services.json file
         val googleSignInOptions = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
@@ -65,8 +119,9 @@ class LoginOption : AppCompatActivity(), OnClickListener {
     override fun onClick(p0: View?) {
         when(p0?.id){
             R.id.fbLoginBtn -> {
-                val intent = Intent(this, SignUpAs::class.java)
-                startActivity(intent)
+//                LoginManager.getInstance().logInWithReadPermissions(this, listOf("public_profile"))
+//                val intent = Intent(this, SignUpAs::class.java)
+//                startActivity(intent)
             }
             R.id.googleLoginBtn -> {
                 binding.googleLoginBtn.performClick()
@@ -83,6 +138,7 @@ class LoginOption : AppCompatActivity(), OnClickListener {
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        callBackManager.onActivityResult(requestCode, resultCode, data);
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == 100) {
             // When request code is equal to 100 initialize task

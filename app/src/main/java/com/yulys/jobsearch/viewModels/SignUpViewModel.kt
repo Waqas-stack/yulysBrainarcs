@@ -32,7 +32,10 @@ class SignUpViewModel @Inject constructor(private val mainRepository: SignUpRepo
                         val gson = Gson()
                         val message = gson.fromJson(response.errorBody()!!.charStream(),
                             SignUpResponse::class.java)
-                        onError(message.message.toString())
+                        when(message.status){
+                            500 -> onError(message.error.toString())
+                            else -> onError(message.message.toString())
+                        }
                     }
                 }
             }catch (e:Exception){
