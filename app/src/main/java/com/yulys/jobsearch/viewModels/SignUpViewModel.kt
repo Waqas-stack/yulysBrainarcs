@@ -16,6 +16,7 @@ class SignUpViewModel @Inject constructor(private val mainRepository: SignUpRepo
 
     val errorMessage = MutableLiveData<String>()
     val signUpResponse = MutableLiveData<SignUpResponse>()
+    val token = MutableLiveData<String>()
     var job: Job? = null
     val loading = MutableLiveData<Boolean>()
 
@@ -26,6 +27,11 @@ class SignUpViewModel @Inject constructor(private val mainRepository: SignUpRepo
                 val response = mainRepository.signUpUser(signUpParams)
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {
+                        val list = response.headers()
+                        if (list.size > 0){ // getting token
+                            val bToken = list["Authorization"].toString()
+                            token.value = bToken
+                        }
                         signUpResponse.postValue(response.body())
                         loading.value = false
                     } else {

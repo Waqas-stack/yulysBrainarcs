@@ -29,6 +29,7 @@ class SignUpAs : AppCompatActivity() {
         setContentView(binding.root)
 
         intent.extras?.let {
+            id = it.getString("id", "")
             email = it.getString("email", "")
             name = it.getString("name", "")
             type = it.getString("type", "")

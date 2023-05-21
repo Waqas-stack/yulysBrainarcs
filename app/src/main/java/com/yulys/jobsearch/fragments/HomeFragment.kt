@@ -9,19 +9,23 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.yulys.jobsearch.activities.NotificationScreen
 import com.yulys.jobsearch.activities.RecentJobs
-import com.yulys.jobsearch.activities.VerificationCode
 import com.yulys.jobsearch.adapters.HomeRecommendationAdapter
 import com.yulys.jobsearch.adapters.JobTypeAdapter
 import com.yulys.jobsearch.adapters.RecentJobAdapter
 import com.yulys.jobsearch.databinding.FragmentHomeBinding
+import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.interfaces.JobItemListener
+import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.JobTypeModel
 import com.yulys.jobsearch.model.RecommendedJobModel
+import com.yulys.jobsearch.utils.LogoutClass
 import com.yulys.jobsearch.utils.SessionManager
+import dagger.hilt.android.AndroidEntryPoint
 
 private const val ARG_PARAM1 = "param1"
 private const val ARG_PARAM2 = "param2"
 
+@AndroidEntryPoint
 class HomeFragment : Fragment() {
     private lateinit var binding: FragmentHomeBinding
     private var param1: String? = null
@@ -205,8 +209,15 @@ class HomeFragment : Fragment() {
 
     private fun setOnCLick(){
         binding.toolbar.burgerMenuBtn.setOnClickListener {
-            sessionManager.logoutUser()
-            sessionManager.logoutGoogle()
+            val frags = LogoutClass(sessionManager.getValue(SessionManager.tokenKey), object : StatusListener{
+                override fun onStatus(status: String) {
+                    if (status == "You are logged out."){
+                        sessionManager.logoutUser()
+                        sessionManager.logoutGoogle()
+                    }
+                }
+            })
+            frags.show(childFragmentManager, "LogoutDialog")
         }
 
         binding.toolbar.bellBtn.setOnClickListener {

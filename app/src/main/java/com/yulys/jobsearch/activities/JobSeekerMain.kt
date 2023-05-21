@@ -8,7 +8,9 @@ import androidx.navigation.ui.NavigationUI.setupWithNavController
 import androidx.navigation.ui.setupWithNavController
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.databinding.ActivityJobSeekerMainBinding
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class JobSeekerMain : AppCompatActivity() {
     private lateinit var binding: ActivityJobSeekerMainBinding
     private lateinit var navController: NavController

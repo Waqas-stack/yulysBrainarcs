@@ -5,9 +5,7 @@ import com.yulys.jobsearch.model.apiResponse.LoginResponse
 import com.yulys.jobsearch.model.apiResponse.SignUpResponse
 import okhttp3.RequestBody
 import retrofit2.Response
-import retrofit2.http.Body
-import retrofit2.http.Headers
-import retrofit2.http.POST
+import retrofit2.http.*
 
 interface ApiInterface {
 
@@ -18,4 +16,8 @@ interface ApiInterface {
     @Headers("Accept: application/json")
     @POST("users/sign_in")
     suspend fun login(@Body loginParams: RequestBody): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @DELETE("users/sign_out")
+    suspend fun logout(@Header("Authorization") auth: String): Response<LoginResponse>
 }

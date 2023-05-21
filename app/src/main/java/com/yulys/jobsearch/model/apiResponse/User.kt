@@ -95,4 +95,7 @@ class User{
 
     @SerializedName("zipcode")
     var zipcode: Any? = null
+
+    @SerializedName("is_verified")
+    var is_verified: Boolean? = false
 }

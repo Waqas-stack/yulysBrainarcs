@@ -25,13 +25,14 @@ class SignUp : AppCompatActivity(), OnClickListener {
     private lateinit var selectedRole: String
     private val viewModel: SignUpViewModel by viewModels()
     private val sessionManager by lazy { SessionManager(this) }
-
+    var token = ""
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySignUpBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         init()
+        initViewModel()
         setOnClick()
     }
 
@@ -51,18 +52,39 @@ class SignUp : AppCompatActivity(), OnClickListener {
             override fun onNothingSelected(p0: AdapterView<*>?) {}
         }
 
+    }
+
+    /**
+     * function to initialize view model listeners
+     * */
+    private fun initViewModel() {
         viewModel.signUpResponse.observe(this) {
-                if (it.status == 200){
-                    Toast.makeText(this@SignUp, it.message, Toast.LENGTH_SHORT).show()
-                    it.data!![0].let { user ->
-                        sessionManager.createUserSession(user.id, user.first_name, user.last_name, user.email, user.role)
+            if (it.status == 200){
+                Toast.makeText(this@SignUp, it.message, Toast.LENGTH_SHORT).show()
+                it.data!![0].let { user ->
+                    if (token.isNotEmpty()) {
+                        sessionManager.createUserSession(
+                            user.id,
+                            user.first_name,
+                            user.last_name,
+                            user.email,
+                            user.role,
+                            token
+                        )
                         val intent = Intent(this, JobSeekerMain::class.java)
                         startActivity(intent)
+                    }else {
+                        Toast.makeText(this@SignUp, "success with empty token", Toast.LENGTH_SHORT).show()
                     }
-                }else {
-                    Toast.makeText(this@SignUp, it.message, Toast.LENGTH_SHORT).show()
                 }
+            }else {
+                Toast.makeText(this@SignUp, it.message, Toast.LENGTH_SHORT).show()
+            }
 
+        }
+
+        viewModel.token.observe(this){
+            token = it
         }
 
         viewModel.errorMessage.observe(this) {

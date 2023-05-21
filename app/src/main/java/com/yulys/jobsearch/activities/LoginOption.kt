@@ -160,8 +160,10 @@ class LoginOption : AppCompatActivity(), OnClickListener {
                             if (task.isSuccessful) {
                                 // When task is successful redirect to profile activity display Toast
                                 val intent = Intent(this@LoginOption, SignUpAs::class.java)
+                                intent.putExtra("id", googleSignInAccount.id)
                                 intent.putExtra("email", googleSignInAccount.email)
                                 intent.putExtra("name", googleSignInAccount.displayName)
+                                intent.putExtra("type", "google")
                                 startActivity(intent)
                                 Toast.makeText(this, "Firebase authentication successful  ${googleSignInAccount.email}  ${googleSignInAccount.displayName}", Toast.LENGTH_SHORT).show()
                             } else {

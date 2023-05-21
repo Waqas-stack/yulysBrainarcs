@@ -33,6 +33,7 @@ class SessionManager(context: Context) {
         const val lastNameKey = "lastName"
         const val emailKey = "email"
         const val roleKey = "roleKey"
+        const val tokenKey = "tokenKey"
     }
 
 
@@ -43,12 +44,14 @@ class SessionManager(context: Context) {
      * @param lastName person last name from login/signup api
      * @param email person email from login/signup api
      * */
-    fun createUserSession(userID: Int, firstName: String?, lastName: String?, email: String?, role: String?) {
+    fun createUserSession(userID: Int, firstName: String?, lastName: String?, email: String?,
+                          role: String?, token: String) {
         editor!!.putInt(userIdKey, userID)
         editor!!.putString(firstNameKey, firstName)
         editor!!.putString(lastNameKey, lastName)
         editor!!.putString(emailKey, email)
         editor!!.putString(roleKey, role)
+        editor!!.putString(tokenKey, token)
         editor!!.commit()
     }
 
@@ -65,6 +68,10 @@ class SessionManager(context: Context) {
         // Add new Flag to start new Activity
         i.flags = Intent.FLAG_ACTIVITY_NEW_TASK
         context!!.startActivity(i)
+    }
+
+    fun getValue(key: String): String{
+        return pref?.getString(key, "").toString()
     }
 
     fun logoutGoogle(){

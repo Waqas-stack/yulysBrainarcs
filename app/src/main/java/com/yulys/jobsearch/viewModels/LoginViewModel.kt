@@ -16,6 +16,7 @@ class LoginViewModel @Inject constructor(private val loginRepository: LoginRepos
 
     val errorMessage = MutableLiveData<String>()
     val loginResponse = MutableLiveData<LoginResponse>()
+    val token = MutableLiveData<String>()
     var job: Job? = null
     val loading = MutableLiveData<Boolean>()
 
@@ -30,6 +31,11 @@ class LoginViewModel @Inject constructor(private val loginRepository: LoginRepos
                 val response = loginRepository.loginUser(loginParam)
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {
+                        val list = response.headers()
+                        if (list.size > 0){ // getting token
+                            val bToken = list["Authorization"].toString()
+                            token.value = bToken
+                        }
                         loginResponse.postValue(response.body())
                         loading.value = false
                     } else {

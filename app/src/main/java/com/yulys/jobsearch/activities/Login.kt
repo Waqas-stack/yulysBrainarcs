@@ -34,6 +34,7 @@ class Login : AppCompatActivity(), OnClickListener {
     private val sessionManager by lazy { SessionManager(this) }
     var googleSignInClient: GoogleSignInClient? = null
     var firebaseAuth: FirebaseAuth? = null
+    var token = ""
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityLoginBinding.inflate(layoutInflater)
@@ -72,20 +73,34 @@ class Login : AppCompatActivity(), OnClickListener {
     }
 
     /**
-     * function to initialize values and view model listeners
+     * function to initialize view model listeners
      * */
     private fun initViewModel(){
         viewModel.loginResponse.observe(this) {
             if (it.status == 200){
                 Toast.makeText(this@Login, it.message, Toast.LENGTH_SHORT).show()
                 it.data!![0].let { user ->
-                    sessionManager.createUserSession(user.id, user.first_name, user.last_name, user.email, user.role)
-                    val intent = Intent(this, JobSeekerMain::class.java)
-                    startActivity(intent)
+                    if (token.isNotEmpty()) {
+                        sessionManager.createUserSession(
+                            user.id,
+                            user.first_name,
+                            user.last_name,
+                            user.email,
+                            user.role,
+                            token
+                        )
+                        val intent = Intent(this, JobSeekerMain::class.java)
+                        startActivity(intent)
+                    }else {
+                        Toast.makeText(this@Login, "success with empty token", Toast.LENGTH_SHORT).show()
+                    }
                 }
             }else {
                 Toast.makeText(this@Login, it.message, Toast.LENGTH_SHORT).show()
             }
+        }
+        viewModel.token.observe(this){
+            token = it
         }
 
         viewModel.errorMessage.observe(this) {
@@ -211,8 +226,10 @@ class Login : AppCompatActivity(), OnClickListener {
                         if (task.isSuccessful) {
                             // When task is successful redirect to profile activity display Toast
                             val intent = Intent(this@Login, SignUpAs::class.java)
+                            intent.putExtra("id", googleSignInAccount.id)
                             intent.putExtra("email", googleSignInAccount.email)
                             intent.putExtra("name", googleSignInAccount.displayName)
+                            intent.putExtra("type", "google")
                             startActivity(intent)
                             Toast.makeText(this, "Firebase authentication successful  ${googleSignInAccount.email}  ${googleSignInAccount.displayName}", Toast.LENGTH_SHORT).show()
                         } else {
