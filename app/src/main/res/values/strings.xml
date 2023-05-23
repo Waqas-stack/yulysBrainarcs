@@ -36,4 +36,7 @@
     <string name="notification">Notifications</string>
     <string name="general">General</string>
     <string name="application">Application</string>
+    <string name="resend">Resend</string>
+    <string name="empty">Empty</string>
+    <string name="dontHaveNotification">You don\'t have a notification at this time</string>
 </resources>

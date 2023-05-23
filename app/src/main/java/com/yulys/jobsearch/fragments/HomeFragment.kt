@@ -82,7 +82,7 @@ class HomeFragment : Fragment() {
 
     private fun init(){
         binding.toolbar.homeTitle.text = sessionManager.pref?.let {
-            it.getString(SessionManager.firstNameKey, "") + it.getString(SessionManager.lastNameKey, "")
+            it.getString(SessionManager.firstNameKey, "") + " "+ it.getString(SessionManager.lastNameKey, "")
         }
 
         binding.recommendationRecycler.layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)

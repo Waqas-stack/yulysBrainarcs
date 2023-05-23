@@ -5,7 +5,12 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.yulys.jobsearch.R
+import com.yulys.jobsearch.adapters.RecentJobAdapter
 import com.yulys.jobsearch.databinding.FragmentSavedJobBinding
+import com.yulys.jobsearch.interfaces.JobItemListener
+import com.yulys.jobsearch.model.RecommendedJobModel
 
 // TODO: Rename parameter arguments, choose names that match
 // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -21,7 +26,8 @@ class SavedJobFragment : Fragment() {
     private lateinit var binding: FragmentSavedJobBinding
     private var param1: String? = null
     private var param2: String? = null
-
+    private lateinit var recentJobList: ArrayList<RecommendedJobModel>
+    private val recentJobAdapter by lazy { RecentJobAdapter() }
     companion object {
         /**
          * Use this factory method to create a new instance of
@@ -59,6 +65,74 @@ class SavedJobFragment : Fragment() {
         binding = FragmentSavedJobBinding.inflate(inflater, container, false)
         val view = binding.root
 
+        init()
         return view
+    }
+
+    private fun init(){
+        binding.toolbar.backBtn.setImageResource(R.drawable.yulys_icon)
+        binding.toolbar.title.text = "Saved Jobs"
+
+        binding.savedJobRecycler.layoutManager = LinearLayoutManager(context)
+        recentJobList = getDumyList()
+        binding.savedJobRecycler.adapter = recentJobAdapter
+        recentJobAdapter.submitList(recentJobList)
+        recentJobAdapter.jobItemListener = object : JobItemListener {
+            override fun onUpdate(position: Int, model: RecommendedJobModel) {
+                recentJobList[position].apply {
+                    this.bookMark = !model.bookMark!!
+                }
+                mapRecentListAndSubmit()
+            }
+        }
+    }
+
+    fun mapRecentListAndSubmit(){
+        val list3 = recentJobList.map {
+            RecommendedJobModel().apply {
+                this.jobId = it.jobId
+                this.positionTitle = it.positionTitle
+                this.companyName = it.companyName
+                this.city = it.city
+                this.salary = it.salary
+                this.bookMark = it.bookMark
+            }
+        }
+        recentJobAdapter.submitList(list3)
+    }
+
+    private fun getDumyList(): ArrayList<RecommendedJobModel>{
+        val list = ArrayList<RecommendedJobModel>()
+        val model = RecommendedJobModel().apply {
+            this.jobId = 1
+            this.positionTitle = "Android Developer"
+            this.companyName = "Google LLC"
+            this.city = "California, United States"
+            this.salary = "$10,000 - $15000 / month"
+            this.bookMark = true
+        }
+        list.add(model)
+
+        val model2 = RecommendedJobModel().apply {
+            this.jobId = 2
+            this.positionTitle = "Dot Net Developer"
+            this.companyName = "Google LLC"
+            this.city = "California, United States"
+            this.salary = "$10,000 - $15000 / month"
+            this.bookMark = true
+        }
+        list.add(model2)
+
+        val model3 = RecommendedJobModel().apply {
+            this.jobId = 3
+            this.positionTitle = "Python Developer"
+            this.companyName = "Google LLC"
+            this.city = "California, United States"
+            this.salary = "$10,000 - $15000 / month"
+            this.bookMark = true
+        }
+        list.add(model3)
+
+        return list
     }
 }

@@ -20,4 +20,9 @@ interface ApiInterface {
     @Headers("Accept: application/json")
     @DELETE("users/sign_out")
     suspend fun logout(@Header("Authorization") auth: String): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @POST("api/v1/user/verify_otp")
+    suspend fun verifyOtp(@Header("Authorization") auth: String,
+                          @Body otpParam: RequestBody): Response<LoginResponse>
 }

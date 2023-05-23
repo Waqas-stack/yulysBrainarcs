@@ -60,19 +60,25 @@ class SignUp : AppCompatActivity(), OnClickListener {
     private fun initViewModel() {
         viewModel.signUpResponse.observe(this) {
             if (it.status == 200){
-                Toast.makeText(this@SignUp, it.message, Toast.LENGTH_SHORT).show()
                 it.data!![0].let { user ->
                     if (token.isNotEmpty()) {
-                        sessionManager.createUserSession(
-                            user.id,
-                            user.first_name,
-                            user.last_name,
-                            user.email,
-                            user.role,
-                            token
-                        )
-                        val intent = Intent(this, JobSeekerMain::class.java)
-                        startActivity(intent)
+                        if (user.is_verified!!){
+                            Toast.makeText(this@SignUp, it.message, Toast.LENGTH_SHORT).show()
+                            sessionManager.createUserSession(
+                                user.id,
+                                user.first_name,
+                                user.last_name,
+                                user.email,
+                                user.role,
+                                token
+                            )
+                            val intent = Intent(this, JobSeekerMain::class.java)
+                            startActivity(intent)
+                        }else {
+                            val intent = Intent(this, VerificationCode::class.java)
+                            intent.putExtra("token", token)
+                            startActivity(intent)
+                        }
                     }else {
                         Toast.makeText(this@SignUp, "success with empty token", Toast.LENGTH_SHORT).show()
                     }
