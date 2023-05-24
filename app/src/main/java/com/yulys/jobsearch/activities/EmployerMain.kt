@@ -1,0 +1,30 @@
+package com.yulys.jobsearch.activities
+
+import androidx.appcompat.app.AppCompatActivity
+import android.os.Bundle
+import androidx.navigation.NavController
+import androidx.navigation.Navigation
+import androidx.navigation.ui.setupWithNavController
+import com.yulys.jobsearch.R
+import com.yulys.jobsearch.databinding.ActivityEmployerMainBinding
+import com.yulys.jobsearch.databinding.ActivityJobSeekerMainBinding
+import dagger.hilt.android.AndroidEntryPoint
+
+@AndroidEntryPoint
+class EmployerMain : AppCompatActivity() {
+    private lateinit var binding: ActivityEmployerMainBinding
+    private lateinit var navController: NavController
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityEmployerMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        init()
+    }
+
+    private fun init(){
+        navController = Navigation.findNavController(this, R.id.employer_main_nav_host_fragment)
+        binding.bottomNavigationView.setupWithNavController(navController)
+
+    }
+}

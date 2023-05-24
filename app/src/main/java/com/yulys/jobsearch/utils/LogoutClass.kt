@@ -38,6 +38,11 @@ class LogoutClass(private val token: String, private val myStatusListener: Statu
         viewModel.logoutUser(token)
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        removeViewModelListener()
+    }
+
     /**
      * function to initialize view model listeners
      * */
@@ -61,6 +66,15 @@ class LogoutClass(private val token: String, private val myStatusListener: Statu
                 dismiss()
             }
         }
+    }
+
+    /**
+     * function to remove view model listeners
+     * */
+    fun removeViewModelListener(){
+        viewModel.logoutResponse.removeObservers(viewLifecycleOwner)
+        viewModel.errorMessage.removeObservers(viewLifecycleOwner)
+        viewModel.loading.removeObservers(viewLifecycleOwner)
     }
 
 }

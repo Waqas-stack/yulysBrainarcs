@@ -41,8 +41,17 @@ class Login : AppCompatActivity(), OnClickListener {
         setContentView(binding.root)
 
         init()
-        initViewModel()
         setOnClick()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        initViewModel()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        removeViewModelListeners()
     }
 
     /**
@@ -90,8 +99,15 @@ class Login : AppCompatActivity(), OnClickListener {
                                 user.role,
                                 token
                             )
-                            val intent = Intent(this, JobSeekerMain::class.java)
-                            startActivity(intent)
+                            if (user.role == "user"){
+                                val intent = Intent(this, JobSeekerMain::class.java)
+                                startActivity(intent)
+                                finish()
+                            }else {
+                                val intent = Intent(this, EmployerMain::class.java)
+                                startActivity(intent)
+                                finish()
+                            }
                         }else {
                             val intent = Intent(this, VerificationCode::class.java)
                             intent.putExtra("token", token)
@@ -122,6 +138,16 @@ class Login : AppCompatActivity(), OnClickListener {
                 binding.progressBar.visibility = View.GONE
             }
         }
+    }
+
+    /**
+     * function to remove view model callback listeners
+     * */
+    private fun removeViewModelListeners(){
+        viewModel.loginResponse.removeObservers(this)
+        viewModel.token.removeObservers(this)
+        viewModel.errorMessage.removeObservers(this)
+        viewModel.loading.removeObservers(this)
     }
 
     /**

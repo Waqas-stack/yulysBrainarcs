@@ -37,10 +37,17 @@ class SignUpAs : AppCompatActivity() {
         init()
         binding.btnSignUp.setOnClickListener {
             LoginManager.getInstance().logOut() // logout from facebook
-            val intent = Intent(this, JobSeekerMain::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            startActivity(intent)
+            if (selectedRole == "user"){
+                val intent = Intent(this, JobSeekerMain::class.java)
+                intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                startActivity(intent)
+            }else {
+                val intent = Intent(this, EmployerMain::class.java)
+                intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                startActivity(intent)
+            }
         }
     }
 
@@ -58,7 +65,11 @@ class SignUpAs : AppCompatActivity() {
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
 
                 if(binding.spinnerSignUpAs.selectedItemPosition >= 0){
-                    selectedRole = Constants.roleList[p2]
+                    if (Constants.roleList[p2] == "job seeker") { // as per requirement we have to show user job Seeker text but send user in api
+                        selectedRole = "user"
+                    }else {
+                        selectedRole = Constants.roleList[p2]
+                    }
                 }
 
             }

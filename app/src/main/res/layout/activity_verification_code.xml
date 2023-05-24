@@ -59,6 +59,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/resend"
+        android:padding="@dimen/_10sdp"
         style="@style/value"
         android:fontFamily="@font/roboto_medium"
         android:layout_marginTop="@dimen/_25sdp"

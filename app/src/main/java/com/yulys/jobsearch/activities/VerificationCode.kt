@@ -5,21 +5,25 @@ import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.view.View.OnClickListener
 import android.widget.Toast
 import androidx.activity.viewModels
 import com.google.gson.Gson
+import com.yulys.jobsearch.R
 import com.yulys.jobsearch.databinding.ActivityVerificationCodeBinding
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.OtpViewModel
+import com.yulys.jobsearch.viewModels.ResendOtpViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
 
 @AndroidEntryPoint
-class VerificationCode : AppCompatActivity() {
+class VerificationCode : AppCompatActivity(), OnClickListener {
     private lateinit var binding: ActivityVerificationCodeBinding
     private val sessionManager by lazy { SessionManager(this) }
     private val viewModel: OtpViewModel by viewModels()
+    private val resendOtpViewModel: ResendOtpViewModel by viewModels()
     private var token = ""
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,7 +34,17 @@ class VerificationCode : AppCompatActivity() {
             token = it.getString("token", "")
         }
         init()
+    }
+
+    override fun onStart() {
+        super.onStart()
         initViewModel()
+        initResendOtpViewModel()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        removeViewModelListeners()
     }
 
     private fun init(){
@@ -46,17 +60,8 @@ class VerificationCode : AppCompatActivity() {
 //            }
 //        }
 
-        binding.btnVerify.setOnClickListener {
-            val code = binding.otpView.otp.toString()
-            val map: HashMap<String, Any> = HashMap()
-            map["otp_code"] = code
-
-            val json = Gson().toJson(map)
-            val requestBody: RequestBody = RequestBody.create("application/json".toMediaTypeOrNull(), json)
-
-            Log.d("adsvadva", json.toString())
-            viewModel.verifyOtp(token, requestBody)
-        }
+        binding.btnVerify.setOnClickListener(this)
+        binding.resendBtn.setOnClickListener(this)
     }
 
     /**
@@ -75,8 +80,15 @@ class VerificationCode : AppCompatActivity() {
                         user.role,
                         token
                     )
-                    val intent = Intent(this, JobSeekerMain::class.java)
-                    startActivity(intent)
+                    if (user.role == "user"){
+                        val intent = Intent(this, JobSeekerMain::class.java)
+                        startActivity(intent)
+                        finish()
+                    }else {
+                        val intent = Intent(this, EmployerMain::class.java)
+                        startActivity(intent)
+                        finish()
+                    }
                 }
             }else {
                 Toast.makeText(this@VerificationCode, it.message, Toast.LENGTH_SHORT).show()
@@ -94,6 +106,62 @@ class VerificationCode : AppCompatActivity() {
             } else {
                 binding.btnVerify.isEnabled = true
                 binding.progressBar.visibility = View.GONE
+            }
+        }
+    }
+
+    /**
+     * function to initialize resend Otp view model listeners
+     * */
+    private fun initResendOtpViewModel(){
+        resendOtpViewModel.resendOtpResponse.observe(this) {
+            if (it.status == 200){
+                Toast.makeText(this@VerificationCode, it.message, Toast.LENGTH_SHORT).show()
+            }else {
+                Toast.makeText(this@VerificationCode, it.message, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        resendOtpViewModel.errorMessage.observe(this) {
+            Toast.makeText(this, "$it", Toast.LENGTH_SHORT).show()
+        }
+
+        resendOtpViewModel.loading.observe(this) {
+            if (it) {
+                binding.resendBtn.isEnabled = false
+                binding.progressBar.visibility = View.VISIBLE
+            } else {
+                binding.resendBtn.isEnabled = true
+                binding.progressBar.visibility = View.GONE
+            }
+        }
+    }
+
+    /**
+     * function to remove view model callback listeners
+     * */
+    private fun removeViewModelListeners(){
+        viewModel.otpResponse.removeObservers(this)
+        viewModel.errorMessage.removeObservers(this)
+        viewModel.loading.removeObservers(this)
+        resendOtpViewModel.resendOtpResponse.removeObservers(this)
+        resendOtpViewModel.errorMessage.removeObservers(this)
+        resendOtpViewModel.loading.removeObservers(this)
+    }
+
+    override fun onClick(p0: View?) {
+        when(p0?.id){
+            R.id.btnVerify -> {
+                val code = binding.otpView.otp.toString()
+                val map: HashMap<String, Any> = HashMap()
+                map["otp_code"] = code
+
+                val json = Gson().toJson(map)
+                val requestBody: RequestBody = RequestBody.create("application/json".toMediaTypeOrNull(), json)
+                viewModel.verifyOtp(token, requestBody)
+            }
+            R.id.resendBtn -> {
+                resendOtpViewModel.resendOtp(token)
             }
         }
     }

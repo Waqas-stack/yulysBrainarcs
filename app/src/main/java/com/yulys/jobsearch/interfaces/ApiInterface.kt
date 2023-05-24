@@ -25,4 +25,8 @@ interface ApiInterface {
     @POST("api/v1/user/verify_otp")
     suspend fun verifyOtp(@Header("Authorization") auth: String,
                           @Body otpParam: RequestBody): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @GET("api/v1/user/resend_otp")
+    suspend fun resendOtp(@Header("Authorization") auth: String): Response<LoginResponse>
 }
