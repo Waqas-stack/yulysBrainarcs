@@ -81,15 +81,17 @@ class SignUpAs : AppCompatActivity() {
     private fun graphRequest(){
         var accessToken = AccessToken.getCurrentAccessToken()
 //    var isLoggedIn = accessToken != null && !accessToken!!.isExpired
+        Log.d("profileData", "accessToken: ${accessToken?.token}")
         var request = GraphRequest.newMeRequest(accessToken) { obj, response ->
             obj?.let {
                 try {
-                    name = it.getString("name").toString()
+                    val firstName = it.getString("first_name").toString()
+                    val lastName = it.getString("last_name").toString()
                     id = it.getString("id").toString()
                     if (it.has("email")) {
                         email = it.getString("email").toString()
                     }
-                    Log.d("profileData", "id:$id \nname:$name \nemail:$email")
+                    Log.d("profileData", "id:$id \nname:$firstName $lastName \nemail:$email")
                 }catch (e: JSONException){
                     Toast.makeText(this, "error in json data from facebook", Toast.LENGTH_SHORT).show()
                 }
@@ -99,7 +101,8 @@ class SignUpAs : AppCompatActivity() {
 
         }
         val parameters = Bundle().apply {
-            this.putString("fields", "id,name,email")
+//            this.putString("fields", "id,name,email")
+            this.putString("fields", "last_name,first_name,email")
         }
         request.parameters = parameters
         request.executeAsync()

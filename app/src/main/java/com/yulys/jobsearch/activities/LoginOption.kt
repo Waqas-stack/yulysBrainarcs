@@ -119,7 +119,7 @@ class LoginOption : AppCompatActivity(), OnClickListener {
     override fun onClick(p0: View?) {
         when(p0?.id){
             R.id.fbLoginBtn -> {
-                LoginManager.getInstance().logInWithReadPermissions(this, listOf("public_profile"))
+                LoginManager.getInstance().logInWithReadPermissions(this, listOf("public_profile", "email"))
 //                val intent = Intent(this, SignUpAs::class.java)
 //                startActivity(intent)
             }
