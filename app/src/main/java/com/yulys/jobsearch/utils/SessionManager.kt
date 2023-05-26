@@ -34,6 +34,7 @@ class SessionManager(context: Context) {
         const val emailKey = "email"
         const val roleKey = "roleKey"
         const val tokenKey = "tokenKey"
+        const val isSocialKey = "isSocialKey"
     }
 
 
@@ -45,13 +46,14 @@ class SessionManager(context: Context) {
      * @param email person email from login/signup api
      * */
     fun createUserSession(userID: Int, firstName: String?, lastName: String?, email: String?,
-                          role: String?, token: String) {
+                          role: String?, token: String, isSocialLogin: Boolean) {
         editor!!.putInt(userIdKey, userID)
         editor!!.putString(firstNameKey, firstName)
         editor!!.putString(lastNameKey, lastName)
         editor!!.putString(emailKey, email)
         editor!!.putString(roleKey, role)
         editor!!.putString(tokenKey, token)
+        editor!!.putBoolean(isSocialKey, isSocialLogin)
         editor!!.commit()
     }
 
@@ -83,11 +85,10 @@ class SessionManager(context: Context) {
             googleSignInClient.signOut().addOnCompleteListener { task -> // Check condition
                 if (task.isSuccessful) {
                     firebaseAuth.signOut()
-                    Toast.makeText(context, "Logout successful", Toast.LENGTH_SHORT).show()
-                    val i = Intent(context, LoginOption::class.java)
-                    i.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-                    i.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                    context!!.startActivity(i)
+//                    val i = Intent(context, LoginOption::class.java)
+//                    i.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+//                    i.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+//                    context!!.startActivity(i)
                 }
             }
         }

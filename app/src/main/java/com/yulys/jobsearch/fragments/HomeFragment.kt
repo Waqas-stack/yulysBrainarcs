@@ -7,18 +7,18 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.yulys.jobsearch.activities.LoginOption
 import com.yulys.jobsearch.activities.NotificationScreen
 import com.yulys.jobsearch.activities.RecentJobs
 import com.yulys.jobsearch.adapters.HomeRecommendationAdapter
 import com.yulys.jobsearch.adapters.JobTypeAdapter
 import com.yulys.jobsearch.adapters.RecentJobAdapter
 import com.yulys.jobsearch.databinding.FragmentHomeBinding
-import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.interfaces.JobItemListener
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.JobTypeModel
 import com.yulys.jobsearch.model.RecommendedJobModel
-import com.yulys.jobsearch.utils.LogoutClass
+import com.yulys.jobsearch.importantFunctions.LogoutClass
 import com.yulys.jobsearch.utils.SessionManager
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -214,6 +214,10 @@ class HomeFragment : Fragment() {
                     if (status == "You are logged out."){
                         sessionManager.logoutUser()
                         sessionManager.logoutGoogle()
+                        val i = Intent(context, LoginOption::class.java)
+                        i.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        i.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                        context!!.startActivity(i)
                     }
                 }
             })

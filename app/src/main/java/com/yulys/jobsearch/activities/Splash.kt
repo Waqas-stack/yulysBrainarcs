@@ -22,17 +22,24 @@ class Splash : AppCompatActivity() {
         val userId = sessionManager.pref?.getInt(SessionManager.userIdKey, 0)
         val email = sessionManager.pref?.getString(SessionManager.emailKey, null)
         val role = sessionManager.pref?.getString(SessionManager.roleKey, null)
+        val isSocialLogin = sessionManager.pref?.getBoolean(SessionManager.isSocialKey, false)
 
         Handler().postDelayed({
             if (userId != 0 && email != null){ // user is logged in
-                if (role == "user"){
-                    val intent = Intent(this, JobSeekerMain::class.java)
+                if (isSocialLogin!! && (role == "" || role == null)){
+                    val intent = Intent(this, SignUpAs::class.java)
                     startActivity(intent)
                     finish()
                 }else {
-                    val intent = Intent(this, EmployerMain::class.java)
-                    startActivity(intent)
-                    finish()
+                    if (role == "user") {
+                        val intent = Intent(this, JobSeekerMain::class.java)
+                        startActivity(intent)
+                        finish()
+                    } else {
+                        val intent = Intent(this, EmployerMain::class.java)
+                        startActivity(intent)
+                        finish()
+                    }
                 }
             } else { // user not logged in
                 val intent = Intent(this, Intro::class.java)

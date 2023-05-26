@@ -36,7 +36,6 @@ class SignUpAs : AppCompatActivity() {
         }
         init()
         binding.btnSignUp.setOnClickListener {
-            LoginManager.getInstance().logOut() // logout from facebook
             if (selectedRole == "user"){
                 val intent = Intent(this, JobSeekerMain::class.java)
                 intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -53,10 +52,6 @@ class SignUpAs : AppCompatActivity() {
 
     private fun init(){
         binding.signupTitle.text = "Signup As*"
-
-        if (type == "facebook"){
-            graphRequest()
-        }
 
         val customAdapter = MySpinnerAdapter(this, Constants.roleList)
         binding.spinnerSignUpAs.adapter = customAdapter
@@ -76,35 +71,5 @@ class SignUpAs : AppCompatActivity() {
 
             override fun onNothingSelected(p0: AdapterView<*>?) {}
         }
-    }
-
-    private fun graphRequest(){
-        var accessToken = AccessToken.getCurrentAccessToken()
-//    var isLoggedIn = accessToken != null && !accessToken!!.isExpired
-        Log.d("profileData", "accessToken: ${accessToken?.token}")
-        var request = GraphRequest.newMeRequest(accessToken) { obj, response ->
-            obj?.let {
-                try {
-                    val firstName = it.getString("first_name").toString()
-                    val lastName = it.getString("last_name").toString()
-                    id = it.getString("id").toString()
-                    if (it.has("email")) {
-                        email = it.getString("email").toString()
-                    }
-                    Log.d("profileData", "id:$id \nname:$firstName $lastName \nemail:$email")
-                }catch (e: JSONException){
-                    Toast.makeText(this, "error in json data from facebook", Toast.LENGTH_SHORT).show()
-                }
-            }?: run {
-                Toast.makeText(this@SignUpAs, "json data is null from facebook", Toast.LENGTH_SHORT).show()
-            }
-
-        }
-        val parameters = Bundle().apply {
-//            this.putString("fields", "id,name,email")
-            this.putString("fields", "last_name,first_name,email")
-        }
-        request.parameters = parameters
-        request.executeAsync()
     }
 }

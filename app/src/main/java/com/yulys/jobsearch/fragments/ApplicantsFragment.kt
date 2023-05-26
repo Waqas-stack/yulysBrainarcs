@@ -7,16 +7,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.yulys.jobsearch.R
 import com.yulys.jobsearch.activities.NotificationScreen
-import com.yulys.jobsearch.activities.RecentJobs
 import com.yulys.jobsearch.adapters.RecentJobAdapter
 import com.yulys.jobsearch.databinding.FragmentApplicantsBinding
-import com.yulys.jobsearch.databinding.FragmentApplicationBinding
 import com.yulys.jobsearch.interfaces.JobItemListener
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.RecommendedJobModel
-import com.yulys.jobsearch.utils.LogoutClass
+import com.yulys.jobsearch.importantFunctions.LogoutClass
 import com.yulys.jobsearch.utils.SessionManager
 
 // TODO: Rename parameter arguments, choose names that match

@@ -29,4 +29,8 @@ interface ApiInterface {
     @Headers("Accept: application/json")
     @GET("api/v1/user/resend_otp")
     suspend fun resendOtp(@Header("Authorization") auth: String): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @POST("social")
+    suspend fun socialLogin(@Body socialParam: RequestBody): Response<LoginResponse>
 }

@@ -78,7 +78,8 @@ class VerificationCode : AppCompatActivity(), OnClickListener {
                         user.last_name,
                         user.email,
                         user.role,
-                        token
+                        token,
+                        false
                     )
                     if (user.role == "user"){
                         val intent = Intent(this, JobSeekerMain::class.java)
