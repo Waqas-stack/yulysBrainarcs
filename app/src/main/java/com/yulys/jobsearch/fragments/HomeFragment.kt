@@ -5,8 +5,10 @@ import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
+import android.view.View.OnClickListener
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.yulys.jobsearch.R
 import com.yulys.jobsearch.activities.LoginOption
 import com.yulys.jobsearch.activities.NotificationScreen
 import com.yulys.jobsearch.activities.RecentJobs
@@ -26,7 +28,7 @@ private const val ARG_PARAM1 = "param1"
 private const val ARG_PARAM2 = "param2"
 
 @AndroidEntryPoint
-class HomeFragment : Fragment() {
+class HomeFragment : Fragment(), OnClickListener {
     private lateinit var binding: FragmentHomeBinding
     private var param1: String? = null
     private var param2: String? = null
@@ -208,30 +210,38 @@ class HomeFragment : Fragment() {
     }
 
     private fun setOnCLick(){
-        binding.toolbar.burgerMenuBtn.setOnClickListener {
-            val frags = LogoutClass(sessionManager.getValue(SessionManager.tokenKey), object : StatusListener{
-                override fun onStatus(status: String) {
-                    if (status == "You are logged out."){
-                        sessionManager.logoutUser()
-                        sessionManager.logoutGoogle()
-                        val i = Intent(context, LoginOption::class.java)
-                        i.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-                        i.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                        context!!.startActivity(i)
+        binding.toolbar.burgerMenuBtn.setOnClickListener(this)
+        binding.toolbar.bellBtn.setOnClickListener(this)
+        binding.searchLay.setOnClickListener(this)
+        binding.recentJobsSeeAll.setOnClickListener(this)
+    }
+
+    override fun onClick(p0: View?) {
+        when(p0?.id){
+            R.id.burgerMenuBtn -> {
+                val frags = LogoutClass(sessionManager.getValue(SessionManager.tokenKey), object : StatusListener{
+                    override fun onStatus(status: String) {
+                        if (status == "You are logged out."){
+                            sessionManager.logoutUser()
+                            sessionManager.logoutGoogle()
+                            val i = Intent(context, LoginOption::class.java)
+                            i.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+                            i.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                            context!!.startActivity(i)
+                        }
                     }
-                }
-            })
-            frags.show(childFragmentManager, "LogoutDialog")
-        }
-
-        binding.toolbar.bellBtn.setOnClickListener {
-            val intent = Intent(requireContext(), NotificationScreen::class.java)
-            startActivity(intent)
-        }
-
-        binding.recentJobsSeeAll.setOnClickListener {
-            val intent = Intent(requireContext(), RecentJobs::class.java)
-            startActivity(intent)
+                })
+                frags.show(childFragmentManager, "LogoutDialog")
+            }
+            R.id.bellBtn -> {
+                val intent = Intent(requireContext(), NotificationScreen::class.java)
+                startActivity(intent)
+            }
+            R.id.recentJobsSeeAll -> {
+                val intent = Intent(requireContext(), RecentJobs::class.java)
+                startActivity(intent)
+            }
+            R.id.searchLay -> {}
         }
     }
 }
