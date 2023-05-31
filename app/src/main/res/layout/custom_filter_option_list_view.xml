@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+xmlns:app="http://schemas.android.com/apk/res-auto"
+android:layout_height="wrap_content"
+android:layout_width="match_parent"
+xmlns:android="http://schemas.android.com/apk/res/android">
+
+<CheckBox
+    android:id="@+id/checkbox"
+    android:layout_height="@dimen/_30sdp"
+    android:layout_width="@dimen/_30sdp"
+    android:clickable="false"
+    app:layout_constraintBottom_toBottomOf="@id/name"
+    app:layout_constraintTop_toTopOf="@id/name"
+    app:layout_constraintStart_toStartOf="parent"/>
+
+<TextView
+    android:id="@+id/name"
+    android:layout_height="wrap_content"
+    android:layout_width="0dp"
+    style="@style/homeTitleText"
+    android:textSize="@dimen/_16sdp"
+    android:fontFamily="@font/roboto_medium"
+    android:layout_marginStart="@dimen/_5sdp"
+    android:text="amenities"
+    app:layout_constraintBottom_toBottomOf="parent"
+    app:layout_constraintTop_toTopOf="parent"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toEndOf="@id/checkbox"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

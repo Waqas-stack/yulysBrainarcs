@@ -1,0 +1,26 @@
+package com.yulys.jobsearch.model.apiResponse
+
+import com.google.gson.annotations.SerializedName
+
+data class JobData (
+
+    @SerializedName("id") var id: Int? = null,
+    @SerializedName("job_title") var jobTitle: String? = null,
+    @SerializedName("min_salary") var minSalary: Int? = null,
+    @SerializedName("max_salary") var maxSalary: Int? = null,
+    @SerializedName("job_description") var jobDescription: String? = null,
+    @SerializedName("job_company") var jobCompany: String? = null,
+    @SerializedName("country") var country: String? = null,
+    @SerializedName("state") var state: String? = null,
+    @SerializedName("city") var city: String? = null,
+    @SerializedName("job_location") var jobLocation: String? = null,
+    @SerializedName("company_email") var companyEmail: String? = null,
+    @SerializedName("industry_id") var industryId: Int? = null,
+    @SerializedName("employment_type") var employmentType: String? = null,
+    @SerializedName("workplace_type") var workplaceType: String? = null,
+    @SerializedName("created_at") var createdAt: String? = null,
+    @SerializedName("industries") var industries: String? = null,
+    @SerializedName("skills") var skills: ArrayList<Skills> = arrayListOf(),
+    @SerializedName("questions") var questions: ArrayList<Questions> = arrayListOf()
+
+)

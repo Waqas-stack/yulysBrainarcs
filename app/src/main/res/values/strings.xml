@@ -40,4 +40,8 @@
     <string name="empty">Empty</string>
     <string name="dontHaveNotification">You don\'t have a notification at this time</string>
     <string name="recentJobsApplicants">Recent Jobs Applicants</string>
+    <string name="searchJobs">Search Jobs</string>
+    <string name="sorrySearchNotFound">Sorry, the keyword you entered cannot be\nfound, please check again or search with\nanother keyword.</string>
+    <string name="notFound">Not Found</string>
+    <string name="filterOptions">Filter Options</string>
 </resources>

@@ -15,6 +15,12 @@
         android:theme="@style/Theme.Yulys"
         tools:targetApi="31">
         <activity
+            android:name=".activities.FilterOptions"
+            android:exported="false" />
+        <activity
+            android:name=".activities.SearchJob"
+            android:exported="false" />
+        <activity
             android:name=".activities.EmployerMain"
             android:exported="false" />
         <activity

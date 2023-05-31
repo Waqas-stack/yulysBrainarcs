@@ -1,0 +1,221 @@
+package com.yulys.jobsearch.activities
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import android.view.View.OnClickListener
+import android.view.inputmethod.EditorInfo
+import android.widget.AbsListView
+import android.widget.Toast
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.yulys.jobsearch.R
+import com.yulys.jobsearch.adapters.SearchJobAdapter
+import com.yulys.jobsearch.databinding.ActivitySearchJobBinding
+import com.yulys.jobsearch.model.apiResponse.JobData
+import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.viewModels.SearchViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+
+@AndroidEntryPoint
+class SearchJob : AppCompatActivity(), OnClickListener {
+    private lateinit var binding: ActivitySearchJobBinding
+    private val viewModel: SearchViewModel by viewModels()
+    private lateinit var searchJobList: MutableList<JobData>
+    private val searchJobAdapter by lazy { SearchJobAdapter() }
+    private val sessionManager by lazy { SessionManager(this) }
+    private val layoutManager by lazy { LinearLayoutManager(this) }
+    private var isScrolling = false
+    var currentPage = 1
+    var lastPage = 0
+    var paramsMap: MutableMap<String, String> = HashMap()
+    var searchName = ""
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivitySearchJobBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        init()
+        initViewModel()
+        setOnClick()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        removeViewModelListeners()
+    }
+
+    private fun init(){
+        binding.toolbar.title.text = resources.getText(R.string.searchJobs)
+
+        searchJobList = mutableListOf()
+        binding.searchJobsRecycler.layoutManager = layoutManager
+        binding.searchJobsRecycler.adapter = searchJobAdapter
+
+
+        binding.searchJobsRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                super.onScrollStateChanged(recyclerView, newState)
+                if (newState == AbsListView.OnScrollListener.SCROLL_STATE_TOUCH_SCROLL) {
+                    isScrolling = true
+                }
+            }
+
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                super.onScrolled(recyclerView, dx, dy)
+                val currentItems: Int = layoutManager.childCount
+                val totalItems: Int = layoutManager.itemCount
+                val scrollOutItems: Int = layoutManager.findFirstVisibleItemPosition()
+                if (isScrolling && currentItems + scrollOutItems == totalItems) {
+                    isScrolling = false
+                    if (currentPage < lastPage) {
+                        currentPage++
+                        lifecycleScope.launch {
+                            delay(1500)
+                            Toast.makeText(this@SearchJob, "pagination page $currentPage", Toast.LENGTH_SHORT).show()
+                            calSearchApi()
+                        }
+                    }
+                }
+            }
+        })
+
+        calSearchApi()
+
+    }
+
+    /**
+     * function to set on click listener
+     * */
+    private fun setOnClick(){
+        binding.editSearch.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                searchJobList.clear()
+                searchName = binding.editSearch.text.toString()
+                calSearchApi()
+            }
+            true
+        }
+
+        binding.toolbar.backBtn.setOnClickListener(this)
+        binding.editFilter.setOnClickListener(this)
+    }
+
+    /**
+     * function to call search api
+     * */
+    private fun calSearchApi(){
+
+        paramsMap["q[job_title_or_skills_title_or_state_or_industry_title_or_job_company_cont]"] = searchName
+        paramsMap["q[city_or_workplace_type_cont]"] = "on site"
+        paramsMap["job_nature"] = ""
+        paramsMap["job_type"] = "0"
+        paramsMap["current_page"] = currentPage.toString()
+        viewModel.search(sessionManager.getValue(SessionManager.tokenKey), paramsMap)
+    }
+
+    /**
+     * function to initialize view model listeners
+     * */
+    private fun initViewModel(){
+        viewModel.searchResponse.observe(this) {
+            if (it.status == 200){
+                it.pagination?.let { pagination ->
+                    currentPage = pagination.currentPage!!
+                    lastPage = pagination.totalPages!!
+                }
+                if (it.data.size > 0) {
+                    binding.NoDataFoundLay.visibility = View.GONE
+                    searchJobList.addAll(it.data)
+                    binding.itemFoundText.text = "${searchJobList.size} Found"
+                }else {
+                    binding.NoDataFoundLay.visibility = View.VISIBLE
+                    binding.itemFoundText.text = "${searchJobList.size} Found"
+                }
+                submitList()
+            }else {
+                Toast.makeText(this@SearchJob, it.message, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        viewModel.errorMessage.observe(this) {
+            Toast.makeText(this, it, Toast.LENGTH_SHORT).show()
+        }
+
+        viewModel.loading.observe(this) {
+            if (it) {
+                binding.progressBar.visibility = View.VISIBLE
+            } else {
+                binding.progressBar.visibility = View.GONE
+            }
+        }
+    }
+
+    private fun submitList(){
+        val list = searchJobList.map { it.copy() }
+        searchJobAdapter.submitList(list)
+    }
+
+    /**
+     * function to remove view model callback listeners
+     * */
+    private fun removeViewModelListeners(){
+        viewModel.searchResponse.removeObservers(this)
+        viewModel.errorMessage.removeObservers(this)
+        viewModel.loading.removeObservers(this)
+    }
+
+//    private fun getDumyList(): ArrayList<JobData>{
+//        val list = ArrayList<JobData>()
+//        val model = JobData(
+//            id = 1,
+//            jobTitle = "Android Developer",
+//            jobCompany = "Google LLC",
+//            city = "California, United States",
+//            minSalary = 10000,
+//            maxSalary = 15000
+//            )
+//        list.add(model)
+//
+//        val model2 = JobData(
+//            id = 2,
+//            jobTitle = "Dot Net Developer",
+//            jobCompany = "Google LLC",
+//            city = "California, United States",
+//            minSalary = 10000,
+//            maxSalary = 15000
+//            )
+//        list.add(model2)
+//
+//        val model3 = JobData(
+//            id = 3,
+//            jobTitle = "Python Developer",
+//            jobCompany = "Google LLC",
+//            city = "California, United States",
+//            minSalary = 10000,
+//            maxSalary = 15000
+//            )
+//        list.add(model3)
+//
+//        return list
+//    }
+
+    override fun onClick(p0: View?) {
+        when(p0?.id){
+            R.id.backBtn -> {
+                finish()
+            }
+            R.id.editFilter -> {
+                val intent = Intent(this, FilterOptions::class.java)
+                startActivity(intent)
+            }
+        }
+    }
+}

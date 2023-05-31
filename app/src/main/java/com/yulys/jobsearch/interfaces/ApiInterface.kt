@@ -2,6 +2,7 @@ package com.yulys.jobsearch.interfaces
 
 import com.yulys.jobsearch.model.apiParams.SignUpParams
 import com.yulys.jobsearch.model.apiResponse.LoginResponse
+import com.yulys.jobsearch.model.apiResponse.SearchJobModel
 import com.yulys.jobsearch.model.apiResponse.SignUpResponse
 import okhttp3.RequestBody
 import retrofit2.Response
@@ -33,4 +34,9 @@ interface ApiInterface {
     @Headers("Accept: application/json")
     @POST("social")
     suspend fun socialLogin(@Body socialParam: RequestBody): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @GET("api/v1/jobs")
+    suspend fun search(@Header("Authorization") auth: String,
+                       @QueryMap paramsMap: Map<String, String>): Response<SearchJobModel>
 }

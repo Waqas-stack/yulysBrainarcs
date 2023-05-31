@@ -12,6 +12,7 @@ import com.yulys.jobsearch.R
 import com.yulys.jobsearch.activities.LoginOption
 import com.yulys.jobsearch.activities.NotificationScreen
 import com.yulys.jobsearch.activities.RecentJobs
+import com.yulys.jobsearch.activities.SearchJob
 import com.yulys.jobsearch.adapters.HomeRecommendationAdapter
 import com.yulys.jobsearch.adapters.JobTypeAdapter
 import com.yulys.jobsearch.adapters.RecentJobAdapter
@@ -241,7 +242,10 @@ class HomeFragment : Fragment(), OnClickListener {
                 val intent = Intent(requireContext(), RecentJobs::class.java)
                 startActivity(intent)
             }
-            R.id.searchLay -> {}
+            R.id.searchLay -> {
+                val intent = Intent(requireContext(), SearchJob::class.java)
+                startActivity(intent)
+            }
         }
     }
 }
