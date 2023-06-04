@@ -14,11 +14,13 @@ import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.databinding.CustomApplicationNotificationListViewBinding
 import com.yulys.jobsearch.databinding.CustomGeneralNotificationListViewBinding
+import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.model.ApplicationNotificationModel
 import com.yulys.jobsearch.model.GeneralNotificationModel
 
 class ApplicationNotiAdapter : ListAdapter<ApplicationNotificationModel, ApplicationNotiViewHolder>(DIFFUTIL_CALLBACK) {
 
+    var itemClickListener: ItemClickListener? = null
     companion object {
         val DIFFUTIL_CALLBACK = object : DiffUtil.ItemCallback<ApplicationNotificationModel>() {
             override fun areItemsTheSame(oldItem: ApplicationNotificationModel,
@@ -49,7 +51,13 @@ class ApplicationNotiAdapter : ListAdapter<ApplicationNotificationModel, Applica
             LayoutInflater.from(parent.context),
             parent, false)
         val holder = ApplicationNotiViewHolder(view)
-
+        holder.itemView.setOnClickListener {
+            if (itemClickListener != null){
+                val position = holder.adapterPosition
+                if (position != RecyclerView.NO_POSITION)
+                    itemClickListener!!.onClick(position)
+            }
+        }
         return holder
     }
 

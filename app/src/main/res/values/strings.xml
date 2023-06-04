@@ -44,4 +44,10 @@
     <string name="sorrySearchNotFound">Sorry, the keyword you entered cannot be\nfound, please check again or search with\nanother keyword.</string>
     <string name="notFound">Not Found</string>
     <string name="filterOptions">Filter Options</string>
+    <string name="apply">Apply</string>
+    <string name="reset">Reset</string>
+    <string name="savedJobs">Saved Jobs</string>
+    <string name="cancel">Cancel</string>
+    <string name="yesRemove">Yes, Remove</string>
+    <string name="applicationStages">Application Stages</string>
 </resources>

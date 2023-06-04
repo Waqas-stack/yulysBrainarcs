@@ -1,5 +1,6 @@
 package com.yulys.jobsearch.activities
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -7,6 +8,7 @@ import android.view.View.OnClickListener
 import android.view.inputmethod.EditorInfo
 import android.widget.AbsListView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -15,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.SearchJobAdapter
 import com.yulys.jobsearch.databinding.ActivitySearchJobBinding
+import com.yulys.jobsearch.model.FilterOptionModel
 import com.yulys.jobsearch.model.apiResponse.JobData
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.SearchViewModel
@@ -34,8 +37,21 @@ class SearchJob : AppCompatActivity(), OnClickListener {
     private var isScrolling = false
     var currentPage = 1
     var lastPage = 0
-    var paramsMap: MutableMap<String, String> = HashMap()
     var searchName = ""
+    var jobType = 0
+    var jobNature = ArrayList<FilterOptionModel>()
+
+    val filterLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.let {
+                jobType = it.getIntExtra("postingDate", 0)
+                jobNature = it.getSerializableExtra("employmentType") as ArrayList<FilterOptionModel>
+                currentPage = 1
+                searchJobList.clear()
+                callSearchApi()
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -78,16 +94,15 @@ class SearchJob : AppCompatActivity(), OnClickListener {
                     if (currentPage < lastPage) {
                         currentPage++
                         lifecycleScope.launch {
-                            delay(1500)
-                            Toast.makeText(this@SearchJob, "pagination page $currentPage", Toast.LENGTH_SHORT).show()
-                            calSearchApi()
+                            delay(1000)
+                            callSearchApi()
                         }
                     }
                 }
             }
         })
 
-        calSearchApi()
+        callSearchApi()
 
     }
 
@@ -98,8 +113,9 @@ class SearchJob : AppCompatActivity(), OnClickListener {
         binding.editSearch.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 searchJobList.clear()
+                currentPage = 1
                 searchName = binding.editSearch.text.toString()
-                calSearchApi()
+                callSearchApi()
             }
             true
         }
@@ -111,14 +127,25 @@ class SearchJob : AppCompatActivity(), OnClickListener {
     /**
      * function to call search api
      * */
-    private fun calSearchApi(){
-
+    private fun callSearchApi(){
+        val paramsMap: MutableMap<String, Any> = HashMap()
         paramsMap["q[job_title_or_skills_title_or_state_or_industry_title_or_job_company_cont]"] = searchName
         paramsMap["q[city_or_workplace_type_cont]"] = "on site"
-        paramsMap["job_nature"] = ""
-        paramsMap["job_type"] = "0"
-        paramsMap["current_page"] = currentPage.toString()
-        viewModel.search(sessionManager.getValue(SessionManager.tokenKey), paramsMap)
+        val nature = mutableListOf<String>()
+        for (u in 0 until jobNature.size) {
+            if (jobNature[u].isSelected) {
+                nature.add(jobNature[u].name.toString())
+            }
+        }
+        if (nature.size > 0){
+            paramsMap["job_nature"] = nature.toTypedArray()
+        }
+        paramsMap["job_type"] = jobType
+        paramsMap["page"] = currentPage
+        val queryMap = paramsMap.mapValues { entry ->
+            entry.value.toString()
+        }
+        viewModel.search(sessionManager.getValue(SessionManager.tokenKey), queryMap)
     }
 
     /**
@@ -214,7 +241,8 @@ class SearchJob : AppCompatActivity(), OnClickListener {
             }
             R.id.editFilter -> {
                 val intent = Intent(this, FilterOptions::class.java)
-                startActivity(intent)
+                intent.putExtras(Bundle().apply { this.putSerializable("employmentType",jobNature) })
+                filterLauncher.launch(intent)
             }
         }
     }

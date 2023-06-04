@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    style="@style/rootLayoutBg"
     tools:context=".activities.FilterOptions">
 
     <include
@@ -20,7 +21,7 @@
         app:layout_constraintTop_toBottomOf="@id/toolbar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent">
+        app:layout_constraintBottom_toTopOf="@id/bottomBtnLay">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -122,5 +123,46 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
 
     </androidx.core.widget.NestedScrollView>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/bottomBtnLay"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <TextView
+            android:id="@+id/btnApply"
+            android:layout_width="@dimen/_135sdp"
+            android:layout_height="@dimen/_45sdp"
+            android:gravity="center"
+            android:layout_marginVertical="@dimen/_15sdp"
+            android:background="@drawable/button_shadow"
+            android:text="@string/apply"
+            android:fontFamily="@font/roboto_medium"
+            style="@style/BtnText"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/btnReset"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+
+        <TextView
+            android:id="@+id/btnReset"
+            android:layout_width="@dimen/_135sdp"
+            android:layout_height="@dimen/_45sdp"
+            android:gravity="center"
+            android:layout_marginVertical="@dimen/_15sdp"
+            android:background="@drawable/blue_dim_bg"
+            android:text="@string/reset"
+            android:fontFamily="@font/roboto_medium"
+            style="@style/BtnText"
+            android:textColor="@color/blue_btn"
+            app:layout_constraintEnd_toStartOf="@id/btnApply"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

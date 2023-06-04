@@ -5,4 +5,4 @@ data class ApplicationNotificationModel(
     var name: String? = "",
     var companyName: String? = "",
     var status: String? = "",
-)
+): java.io.Serializable

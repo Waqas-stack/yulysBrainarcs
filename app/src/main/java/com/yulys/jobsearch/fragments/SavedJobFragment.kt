@@ -9,7 +9,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.RecentJobAdapter
 import com.yulys.jobsearch.databinding.FragmentSavedJobBinding
+import com.yulys.jobsearch.dialogs.MyAlertDialogs
 import com.yulys.jobsearch.interfaces.JobItemListener
+import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.RecommendedJobModel
 
 // TODO: Rename parameter arguments, choose names that match
@@ -71,18 +73,25 @@ class SavedJobFragment : Fragment() {
 
     private fun init(){
         binding.toolbar.backBtn.setImageResource(R.drawable.yulys_icon)
-        binding.toolbar.title.text = "Saved Jobs"
+        binding.toolbar.title.text = resources.getString(R.string.savedJobs)
 
         binding.savedJobRecycler.layoutManager = LinearLayoutManager(context)
         recentJobList = getDumyList()
         binding.savedJobRecycler.adapter = recentJobAdapter
+        binding.savedJobRecycler.itemAnimator = null
         recentJobAdapter.submitList(recentJobList)
         recentJobAdapter.jobItemListener = object : JobItemListener {
             override fun onUpdate(position: Int, model: RecommendedJobModel) {
-                recentJobList[position].apply {
-                    this.bookMark = !model.bookMark!!
-                }
-                mapRecentListAndSubmit()
+                MyAlertDialogs.removedFromSavedDialog(requireContext(), model, object : StatusListener{
+                    override fun onStatus(status: String) {
+                        when(status){
+                            "remove" -> {
+                                recentJobList.removeAt(position)
+                                mapRecentListAndSubmit()
+                            }
+                        }
+                    }
+                })
             }
         }
     }
