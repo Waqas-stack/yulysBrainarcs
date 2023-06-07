@@ -1,0 +1,71 @@
+package com.yulys.jobsearch.adapters
+
+import android.annotation.SuppressLint
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
+import com.yulys.jobsearch.databinding.CustomRecommendedJobListViewBinding
+import com.yulys.jobsearch.interfaces.ItemClickListener
+import com.yulys.jobsearch.model.apiResponse.SavedJobData
+
+class SavedJobsAdapter : ListAdapter<SavedJobData, SavedJobsViewHolder>(DIFFUTIL_CALLBACK) {
+
+    var itemListener: ItemClickListener? = null
+
+    companion object {
+        val DIFFUTIL_CALLBACK = object : DiffUtil.ItemCallback<SavedJobData>() {
+            override fun areItemsTheSame(oldItem: SavedJobData,
+                                         newItem: SavedJobData
+            ) = oldItem.job_id == newItem.job_id
+
+            @SuppressLint("DiffUtilEquals")
+            override fun areContentsTheSame(oldItem: SavedJobData,
+                                            newItem: SavedJobData
+            ) = oldItem == newItem
+
+        }
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SavedJobsViewHolder {
+        val view = CustomRecommendedJobListViewBinding.inflate(
+            LayoutInflater.from(parent.context), parent, false)
+        val holder = SavedJobsViewHolder(view)
+
+        holder.bookMarkImage.setOnClickListener {
+            if (itemListener != null){
+                val position = holder.adapterPosition
+                if (position != RecyclerView.NO_POSITION)
+                    itemListener!!.onClick(position)
+            }
+        }
+        return holder
+    }
+
+    override fun onBindViewHolder(holder: SavedJobsViewHolder, position: Int) {
+        getItem(position)?.let {
+            bind(holder, it)
+        }
+    }
+
+}
+
+private fun bind(holder: SavedJobsViewHolder, savedJobData: SavedJobData){
+    holder.jobTitle.text = savedJobData.jobs.jobTitle
+    holder.companyName.text = savedJobData.jobs.jobCompany
+    holder.city.text = savedJobData.jobs.city
+    holder.salary.text = "$"+ savedJobData.jobs.minSalary +" - $"+ savedJobData.jobs.maxSalary +" /month"
+
+}
+
+class SavedJobsViewHolder(itemView: CustomRecommendedJobListViewBinding) : RecyclerView.ViewHolder(itemView.root) {
+    val jobTitle: TextView = itemView.jobTitle
+    val companyName: TextView = itemView.companyName
+    val bookMarkImage: ImageView = itemView.bookMarkImage
+    val city: TextView = itemView.city
+    val salary: TextView = itemView.salary
+
+}

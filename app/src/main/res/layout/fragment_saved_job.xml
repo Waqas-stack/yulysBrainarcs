@@ -7,121 +7,23 @@
     style="@style/rootLayoutBg"
     tools:context=".fragments.SavedJobFragment">
 
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:elevation="5dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"/>
+
     <include
         android:id="@+id/toolbar"
         layout="@layout/toolbar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"/>
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/searchLay"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:background="@drawable/edit_text_shadow"
-        android:layout_marginTop="@dimen/_20sdp"
-        android:layout_marginStart="@dimen/_15sdp"
-        android:layout_marginEnd="@dimen/_15sdp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/toolbar">
-
-        <TextView
-            android:id="@+id/searchText"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/_40sdp"
-            android:gravity="center_vertical"
-            android:background="@color/transparent"
-            android:drawableStart="@drawable/search_icon"
-            android:drawablePadding="@dimen/_10sdp"
-            android:maxLines="1"
-            android:hint="@string/search"
-            style="@style/value"
-            android:fontFamily="@font/roboto_regular"
-            android:paddingHorizontal="@dimen/_10sdp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/blue_btn"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/searchText"/>
-
-        <TextView
-            android:id="@+id/filterText"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/_40sdp"
-            android:gravity="center_vertical"
-            android:maxLines="1"
-            android:background="@color/transparent"
-            android:drawableStart="@drawable/filter_icon"
-            android:drawablePadding="@dimen/_10sdp"
-            android:hint="@string/filter"
-            style="@style/value"
-            android:fontFamily="@font/roboto_regular"
-            android:paddingStart="@dimen/_10sdp"
-            android:paddingEnd="@dimen/_10sdp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/searchText" />
-
-
-        <!--                <EditText-->
-        <!--                    android:id="@+id/editSearch"-->
-        <!--                    android:layout_width="match_parent"-->
-        <!--                    android:layout_height="@dimen/_40sdp"-->
-        <!--                    android:layout_gravity="center"-->
-        <!--                    android:background="@color/transparent"-->
-        <!--                    android:drawableStart="@drawable/search_icon"-->
-        <!--                    android:drawablePadding="@dimen/_10sdp"-->
-        <!--                    android:imeOptions="actionNext"-->
-        <!--                    android:maxLines="1"-->
-        <!--                    android:hint="@string/search"-->
-        <!--                    style="@style/value"-->
-        <!--                    android:fontFamily="@font/roboto_regular"-->
-        <!--                    android:inputType="text"-->
-        <!--                    android:paddingStart="@dimen/_10sdp"-->
-        <!--                    android:paddingEnd="@dimen/_10sdp"-->
-        <!--                    app:layout_constraintEnd_toEndOf="parent"-->
-        <!--                    app:layout_constraintStart_toStartOf="parent"-->
-        <!--                    app:layout_constraintTop_toTopOf="parent" />-->
-
-        <!--                <View-->
-        <!--                    android:layout_width="match_parent"-->
-        <!--                    android:layout_height="1dp"-->
-        <!--                    android:background="@color/blue_btn"-->
-        <!--                    app:layout_constraintEnd_toEndOf="parent"-->
-        <!--                    app:layout_constraintStart_toStartOf="parent"-->
-        <!--                    app:layout_constraintTop_toBottomOf="@id/editSearch"/>-->
-
-        <!--                <EditText-->
-        <!--                    android:id="@+id/editFilter"-->
-        <!--                    android:layout_width="match_parent"-->
-        <!--                    android:layout_height="@dimen/_40sdp"-->
-        <!--                    android:layout_gravity="center"-->
-        <!--                    android:maxLines="1"-->
-        <!--                    android:background="@color/transparent"-->
-        <!--                    android:drawableStart="@drawable/filter_icon"-->
-        <!--                    android:drawablePadding="@dimen/_10sdp"-->
-        <!--                    android:hint="@string/filter"-->
-        <!--                    android:imeOptions="actionNext"-->
-        <!--                    style="@style/value"-->
-        <!--                    android:fontFamily="@font/roboto_regular"-->
-        <!--                    android:inputType="text"-->
-        <!--                    android:paddingStart="@dimen/_10sdp"-->
-        <!--                    android:paddingEnd="@dimen/_10sdp"-->
-        <!--                    app:layout_constraintEnd_toEndOf="parent"-->
-        <!--                    app:layout_constraintStart_toStartOf="parent"-->
-        <!--                    app:layout_constraintTop_toBottomOf="@id/editSearch" />-->
-
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/savedJobRecycler"
@@ -130,7 +32,41 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/searchLay"/>
+        app:layout_constraintTop_toBottomOf="@id/toolbar"/>
+
+    <LinearLayout
+        android:id="@+id/NoDataFoundLay"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/toolbar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/empty_notification_placeholder" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/empty"
+            android:layout_marginTop="@dimen/_20sdp"
+            style="@style/homeTitleText"
+            android:textSize="@dimen/_22sdp"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/dontHaveSavedJobs"
+            android:layout_marginTop="@dimen/_5sdp"
+            style="@style/value" />
+
+    </LinearLayout>
 
 
 

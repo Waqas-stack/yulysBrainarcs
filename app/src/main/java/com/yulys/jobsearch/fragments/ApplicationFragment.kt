@@ -66,62 +66,62 @@ class ApplicationFragment : Fragment() {
         binding = FragmentApplicationBinding.inflate(inflater, container, false)
         val view = binding.root
 
-//        init()
+        init()
         return view
     }
 
-//    private fun init(){
-//        binding.toolbar.backBtn.setImageResource(R.drawable.yulys_icon)
-//        binding.toolbar.title.text = resources.getString(R.string.application)
-//
-//        binding.applicationsRecycler.layoutManager = LinearLayoutManager(context)
-//        applicationNotiList = getDumyList()
-//        binding.applicationsRecycler.adapter = applicationNotiAdapter
-//        applicationNotiAdapter.submitList(applicationNotiList)
-//        applicationNotiAdapter.itemClickListener = object : ItemClickListener {
-//            override fun onClick(position: Int) {
-//                val intent = Intent(requireContext(), ApplicationStatus::class.java)
-//                intent.putExtras(Bundle().apply { this.putSerializable("ApplicationData",applicationNotiList[position]) })
-//                startActivity(intent)
-//            }
-//        }
-//    }
-//
-//    private fun getDumyList(): ArrayList<ApplicationNotificationModel>{
-//        val list = ArrayList<ApplicationNotificationModel>()
-//        for (u in 1 until 5){
-//            when(u){
-//                1 -> {
-//                    val model = ApplicationNotificationModel(id = u,
-//                        name = "Project Manager",
-//                        companyName = "Dribble Inc",
-//                        status = "Application Sent")
-//                    list.add(model)
-//                }
-//                2 -> {
-//                    val model = ApplicationNotificationModel(id = u,
-//                        name = "UI/UX Designer",
-//                        companyName = "Dribble Inc",
-//                        status = "Application Accepted")
-//                    list.add(model)
-//                }
-//                3 -> {
-//                    val model = ApplicationNotificationModel(id = u,
-//                        name = "Quality Assurance",
-//                        companyName = "Dribble Inc",
-//                        status = "Application Rejected")
-//                    list.add(model)
-//                }
-//                4 -> {
-//                    val model = ApplicationNotificationModel(id = u,
-//                        name = "Software Engineer",
-//                        companyName = "Dribble Inc",
-//                        status = "Application Pending")
-//                    list.add(model)
-//                }
-//            }
-//        }
-//
-//        return list
-//    }
+    private fun init(){
+        binding.toolbar.backBtn.setImageResource(R.drawable.yulys_icon)
+        binding.toolbar.title.text = resources.getString(R.string.application)
+
+        binding.applicationsRecycler.layoutManager = LinearLayoutManager(context)
+        applicationNotiList = getDumyList()
+        binding.applicationsRecycler.adapter = applicationNotiAdapter
+        applicationNotiAdapter.submitList(applicationNotiList)
+        applicationNotiAdapter.itemClickListener = object : ItemClickListener {
+            override fun onClick(position: Int) {
+                val intent = Intent(requireContext(), ApplicationStatus::class.java)
+                intent.putExtras(Bundle().apply { this.putSerializable("ApplicationData",applicationNotiList[position]) })
+                startActivity(intent)
+            }
+        }
+    }
+
+    private fun getDumyList(): ArrayList<ApplicationNotificationModel>{
+        val list = ArrayList<ApplicationNotificationModel>()
+        for (u in 1 until 5){
+            when(u){
+                1 -> {
+                    val model = ApplicationNotificationModel(id = u,
+                        name = "Project Manager",
+                        companyName = "Dribble Inc",
+                        status = "Application Sent")
+                    list.add(model)
+                }
+                2 -> {
+                    val model = ApplicationNotificationModel(id = u,
+                        name = "UI/UX Designer",
+                        companyName = "Dribble Inc",
+                        status = "Application Accepted")
+                    list.add(model)
+                }
+                3 -> {
+                    val model = ApplicationNotificationModel(id = u,
+                        name = "Quality Assurance",
+                        companyName = "Dribble Inc",
+                        status = "Application Rejected")
+                    list.add(model)
+                }
+                4 -> {
+                    val model = ApplicationNotificationModel(id = u,
+                        name = "Software Engineer",
+                        companyName = "Dribble Inc",
+                        status = "Application Pending")
+                    list.add(model)
+                }
+            }
+        }
+
+        return list
+    }
 }

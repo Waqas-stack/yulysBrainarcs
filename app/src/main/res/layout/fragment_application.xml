@@ -8,130 +8,55 @@
     tools:context=".fragments.ApplicationFragment">
 
 
-<!--    <include-->
-<!--        android:id="@+id/toolbar"-->
-<!--        layout="@layout/toolbar"-->
-<!--        app:layout_constraintStart_toStartOf="parent"-->
-<!--        app:layout_constraintEnd_toEndOf="parent"-->
-<!--        app:layout_constraintTop_toTopOf="parent"/>-->
+    <include
+        android:id="@+id/toolbar"
+        layout="@layout/toolbar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
 
-<!--    <androidx.constraintlayout.widget.ConstraintLayout-->
-<!--        android:id="@+id/searchLay"-->
-<!--        android:layout_width="match_parent"-->
-<!--        android:layout_height="wrap_content"-->
-<!--        android:layout_gravity="center"-->
-<!--        android:background="@drawable/edit_text_shadow"-->
-<!--        android:layout_marginTop="@dimen/_20sdp"-->
-<!--        android:layout_marginStart="@dimen/_15sdp"-->
-<!--        android:layout_marginEnd="@dimen/_15sdp"-->
-<!--        app:layout_constraintEnd_toEndOf="parent"-->
-<!--        app:layout_constraintStart_toStartOf="parent"-->
-<!--        app:layout_constraintTop_toBottomOf="@id/toolbar">-->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/applicationsRecycler"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbar"/>
 
-<!--        <TextView-->
-<!--            android:id="@+id/searchText"-->
-<!--            android:layout_width="match_parent"-->
-<!--            android:layout_height="@dimen/_40sdp"-->
-<!--            android:gravity="center_vertical"-->
-<!--            android:background="@color/transparent"-->
-<!--            android:drawableStart="@drawable/search_icon"-->
-<!--            android:drawablePadding="@dimen/_10sdp"-->
-<!--            android:maxLines="1"-->
-<!--            android:hint="@string/search"-->
-<!--            style="@style/value"-->
-<!--            android:fontFamily="@font/roboto_regular"-->
-<!--            android:paddingHorizontal="@dimen/_10sdp"-->
-<!--            app:layout_constraintEnd_toEndOf="parent"-->
-<!--            app:layout_constraintStart_toStartOf="parent"-->
-<!--            app:layout_constraintTop_toTopOf="parent" />-->
+    <LinearLayout
+        android:id="@+id/NoDataFoundLay"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/toolbar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent">
 
-<!--        <View-->
-<!--            android:layout_width="match_parent"-->
-<!--            android:layout_height="1dp"-->
-<!--            android:background="@color/blue_btn"-->
-<!--            app:layout_constraintEnd_toEndOf="parent"-->
-<!--            app:layout_constraintStart_toStartOf="parent"-->
-<!--            app:layout_constraintTop_toBottomOf="@id/searchText"/>-->
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/empty_notification_placeholder" />
 
-<!--        <TextView-->
-<!--            android:id="@+id/filterText"-->
-<!--            android:layout_width="match_parent"-->
-<!--            android:layout_height="@dimen/_40sdp"-->
-<!--            android:gravity="center_vertical"-->
-<!--            android:maxLines="1"-->
-<!--            android:background="@color/transparent"-->
-<!--            android:drawableStart="@drawable/filter_icon"-->
-<!--            android:drawablePadding="@dimen/_10sdp"-->
-<!--            android:hint="@string/filter"-->
-<!--            style="@style/value"-->
-<!--            android:fontFamily="@font/roboto_regular"-->
-<!--            android:paddingStart="@dimen/_10sdp"-->
-<!--            android:paddingEnd="@dimen/_10sdp"-->
-<!--            app:layout_constraintEnd_toEndOf="parent"-->
-<!--            app:layout_constraintStart_toStartOf="parent"-->
-<!--            app:layout_constraintTop_toBottomOf="@id/searchText" />-->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/empty"
+            android:layout_marginTop="@dimen/_20sdp"
+            style="@style/homeTitleText"
+            android:textSize="@dimen/_22sdp"/>
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/dontHaveApplications"
+            android:layout_marginTop="@dimen/_5sdp"
+            style="@style/value" />
 
-<!--        &lt;!&ndash;                <EditText&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:id="@+id/editSearch"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:layout_width="match_parent"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:layout_height="@dimen/_40sdp"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:layout_gravity="center"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:background="@color/transparent"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:drawableStart="@drawable/search_icon"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:drawablePadding="@dimen/_10sdp"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:imeOptions="actionNext"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:maxLines="1"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:hint="@string/search"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    style="@style/value"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:fontFamily="@font/roboto_regular"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:inputType="text"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:paddingStart="@dimen/_10sdp"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:paddingEnd="@dimen/_10sdp"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    app:layout_constraintEnd_toEndOf="parent"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    app:layout_constraintStart_toStartOf="parent"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    app:layout_constraintTop_toTopOf="parent" />&ndash;&gt;-->
-
-<!--        &lt;!&ndash;                <View&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:layout_width="match_parent"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:layout_height="1dp"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:background="@color/blue_btn"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    app:layout_constraintEnd_toEndOf="parent"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    app:layout_constraintStart_toStartOf="parent"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    app:layout_constraintTop_toBottomOf="@id/editSearch"/>&ndash;&gt;-->
-
-<!--        &lt;!&ndash;                <EditText&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:id="@+id/editFilter"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:layout_width="match_parent"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:layout_height="@dimen/_40sdp"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:layout_gravity="center"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:maxLines="1"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:background="@color/transparent"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:drawableStart="@drawable/filter_icon"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:drawablePadding="@dimen/_10sdp"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:hint="@string/filter"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:imeOptions="actionNext"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    style="@style/value"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:fontFamily="@font/roboto_regular"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:inputType="text"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:paddingStart="@dimen/_10sdp"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    android:paddingEnd="@dimen/_10sdp"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    app:layout_constraintEnd_toEndOf="parent"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    app:layout_constraintStart_toStartOf="parent"&ndash;&gt;-->
-<!--        &lt;!&ndash;                    app:layout_constraintTop_toBottomOf="@id/editSearch" />&ndash;&gt;-->
-
-
-<!--    </androidx.constraintlayout.widget.ConstraintLayout>-->
-
-
-<!--    <androidx.recyclerview.widget.RecyclerView-->
-<!--        android:id="@+id/applicationsRecycler"-->
-<!--        android:layout_width="match_parent"-->
-<!--        android:layout_height="0dp"-->
-<!--        app:layout_constraintStart_toStartOf="parent"-->
-<!--        app:layout_constraintEnd_toEndOf="parent"-->
-<!--        app:layout_constraintBottom_toBottomOf="parent"-->
-<!--        app:layout_constraintTop_toBottomOf="@id/searchLay"/>-->
+    </LinearLayout>
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

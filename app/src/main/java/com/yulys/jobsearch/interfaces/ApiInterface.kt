@@ -2,6 +2,7 @@ package com.yulys.jobsearch.interfaces
 
 import com.yulys.jobsearch.model.apiParams.SignUpParams
 import com.yulys.jobsearch.model.apiResponse.LoginResponse
+import com.yulys.jobsearch.model.apiResponse.SavedJobsModel
 import com.yulys.jobsearch.model.apiResponse.SearchJobModel
 import com.yulys.jobsearch.model.apiResponse.SignUpResponse
 import okhttp3.RequestBody
@@ -39,4 +40,8 @@ interface ApiInterface {
     @GET("api/v1/jobs")
     suspend fun search(@Header("Authorization") auth: String,
                        @QueryMap paramsMap: Map<String, String>): Response<SearchJobModel>
+
+    @Headers("Accept: application/json")
+    @GET("api/v1/user/saved_job")
+    suspend fun savedJobs(@Header("Authorization") auth: String): Response<SavedJobsModel>
 }

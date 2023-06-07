@@ -146,7 +146,6 @@ class HomeFragment : Fragment(), OnClickListener {
 //            }
 //        }
 
-        callSearchApi()
     }
 
     /**
@@ -171,6 +170,7 @@ class HomeFragment : Fragment(), OnClickListener {
         viewModel.searchResponse.observe(viewLifecycleOwner) {
             if (it.status == 200){
                 if (it.data.size > 0) {
+                    searchJobList.clear()
                     searchJobList.addAll(it.data)
                 }
                 submitList()
@@ -190,6 +190,8 @@ class HomeFragment : Fragment(), OnClickListener {
                 binding.progressBar.visibility = View.GONE
             }
         }
+
+        callSearchApi()
     }
 
     /**

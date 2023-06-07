@@ -5,7 +5,13 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.yulys.jobsearch.R
+import com.yulys.jobsearch.adapters.ApplicationNotiAdapter
+import com.yulys.jobsearch.adapters.MessengerAdapter
 import com.yulys.jobsearch.databinding.FragmentChatBinding
+import com.yulys.jobsearch.model.ApplicationNotificationModel
+import com.yulys.jobsearch.model.MessengerModel
 
 private const val ARG_PARAM1 = "param1"
 private const val ARG_PARAM2 = "param2"
@@ -14,7 +20,8 @@ class ChatFragment : Fragment() {
     private lateinit var binding: FragmentChatBinding
     private var param1: String? = null
     private var param2: String? = null
-
+    private lateinit var messengerList: MutableList<MessengerModel>
+    private val messengerAdapter by lazy { MessengerAdapter() }
     companion object {
         /**
          * Use this factory method to create a new instance of
@@ -52,6 +59,55 @@ class ChatFragment : Fragment() {
         binding = FragmentChatBinding.inflate(inflater, container, false)
         val view = binding.root
 
+        init()
         return view
+    }
+
+    private fun init(){
+            binding.toolbar.backBtn.setImageResource(R.drawable.yulys_icon)
+            binding.toolbar.title.text = resources.getString(R.string.message)
+
+        binding.messengerRecycler.layoutManager = LinearLayoutManager(context)
+        messengerList = getDumyList()
+        binding.messengerRecycler.adapter = messengerAdapter
+        messengerAdapter.submitList(messengerList)
+    }
+
+    private fun getDumyList(): MutableList<MessengerModel>{
+        val list = mutableListOf<MessengerModel>()
+        for (u in 1 until 5){
+            when(u){
+                1 -> {
+                    list.add(MessengerModel(id = u,
+                        name = "Dribble Inc.",
+                        lastMessage = "Ok do we have a deal?",
+                        time = "06:00",
+                        messageCount = 2))
+                }
+                2 -> {
+                    list.add(MessengerModel(id = u,
+                        name = "Sketch",
+                        lastMessage = "Ok do we have a deal?",
+                        time = "12:20",
+                        messageCount = 3))
+                }
+                3 -> {
+                    list.add(MessengerModel(id = u,
+                        name = "Google",
+                        lastMessage = "Ok do we have a deal?",
+                        time = "Yesterday",
+                        messageCount = 0))
+                }
+                4 -> {
+                    list.add(MessengerModel(id = u,
+                        name = "Apple Inc.",
+                        lastMessage = "Ok do we have a deal?",
+                        time = "Yesterday",
+                        messageCount = 0))
+                }
+            }
+        }
+
+        return list
     }
 }

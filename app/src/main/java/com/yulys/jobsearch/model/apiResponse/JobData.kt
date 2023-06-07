@@ -6,8 +6,8 @@ data class JobData (
 
     @SerializedName("id") var id: Int? = null,
     @SerializedName("job_title") var jobTitle: String? = null,
-    @SerializedName("min_salary") var minSalary: Int? = null,
-    @SerializedName("max_salary") var maxSalary: Int? = null,
+    @SerializedName("min_salary") var minSalary: Double? = null,
+    @SerializedName("max_salary") var maxSalary: Double? = null,
     @SerializedName("job_description") var jobDescription: String? = null,
     @SerializedName("job_company") var jobCompany: String? = null,
     @SerializedName("country") var country: String? = null,
