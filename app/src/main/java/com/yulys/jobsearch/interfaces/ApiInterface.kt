@@ -44,4 +44,14 @@ interface ApiInterface {
     @Headers("Accept: application/json")
     @GET("api/v1/user/saved_job")
     suspend fun savedJobs(@Header("Authorization") auth: String): Response<SavedJobsModel>
+
+    @Headers("Accept: application/json")
+    @GET("api/v1/user/saved_job/{slug}/create_save_job")
+    suspend fun bookMarkJob(@Header("Authorization") auth: String,
+                            @Path("slug") slug: String): Response<SavedJobsModel>
+
+    @Headers("Accept: application/json")
+    @DELETE("api/v1/user/saved_job/{id}")
+    suspend fun removeBookMarkJob(@Header("Authorization") auth: String,
+                            @Path("id") id: String): Response<SavedJobsModel>
 }

@@ -75,14 +75,14 @@ class ApplicantsFragment : Fragment() {
         recentJobList = getDumyList()
         binding.recentJobsRecycler.adapter = recentJobAdapter
         recentJobAdapter.submitList(recentJobList)
-        recentJobAdapter.jobItemListener = object : JobItemListener {
-            override fun onUpdate(position: Int, model: RecommendedJobModel) {
-                recentJobList[position].apply {
-                    this.bookMark = !model.bookMark!!
-                }
-                mapRecentListAndSubmit()
-            }
-        }
+//        recentJobAdapter.jobItemListener = object : JobItemListener {
+//            override fun onUpdate(position: Int, model: RecommendedJobModel) {
+//                recentJobList[position].apply {
+//                    this.bookMark = !model.bookMark!!
+//                }
+//                mapRecentListAndSubmit()
+//            }
+//        }
     }
 
     private fun setOnCLick(){

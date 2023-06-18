@@ -24,6 +24,8 @@ import com.google.android.gms.tasks.Task
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.gson.Gson
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.importantFunctions.LogoutClass
 import com.yulys.jobsearch.importantFunctions.SocialLogin
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.utils.Constants
@@ -40,6 +42,7 @@ class Login : AppCompatActivity(), OnClickListener {
     lateinit var callBackManager: CallbackManager
     private val viewModel: LoginViewModel by viewModels()
     private val sessionManager by lazy { SessionManager(this) }
+    private val loadingDialog by lazy { LoadingDialog() }
     var googleSignInClient: GoogleSignInClient? = null
     var firebaseAuth: FirebaseAuth? = null
     var token = ""
@@ -159,11 +162,9 @@ class Login : AppCompatActivity(), OnClickListener {
 
         viewModel.loading.observe(this) {
             if (it) {
-                disableLoginBtn()
-                binding.progressBar.visibility = View.VISIBLE
+                loadingDialog.show(supportFragmentManager, "LoadingDialog")
             } else {
-                enableLoginBtn()
-                binding.progressBar.visibility = View.GONE
+                loadingDialog.dismiss()
             }
         }
     }
@@ -225,20 +226,6 @@ class Login : AppCompatActivity(), OnClickListener {
 
         Log.d(TAG, "loginParam: $json")
         viewModel.loginUser(requestBody)
-    }
-
-    /**
-     * function to enable signUp btn when api calling is finished
-     * */
-    private fun enableLoginBtn(){
-        binding.btnLogin.isEnabled = true
-    }
-
-    /**
-     * function to disable signUp btn when api is calling
-     * */
-    private fun disableLoginBtn(){
-        binding.btnLogin.isEnabled = false
     }
 
     /**

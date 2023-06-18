@@ -11,7 +11,6 @@ import com.yulys.jobsearch.adapters.GeneralNotiAdapter
 import com.yulys.jobsearch.adapters.RecentJobAdapter
 import com.yulys.jobsearch.databinding.FragmentChatBinding
 import com.yulys.jobsearch.databinding.FragmentGeneralNotificaitonBinding
-import com.yulys.jobsearch.interfaces.JobItemListener
 import com.yulys.jobsearch.model.GeneralNotificationModel
 import com.yulys.jobsearch.model.RecommendedJobModel
 

@@ -53,4 +53,18 @@
     <string name="message">Message</string>
     <string name="dontHaveSavedJobs">You don\'t have a Saved Jobs at this time</string>
     <string name="dontHaveApplications">You don\'t have a Applications at this time</string>
+    <string name="jobDesc">Job Description</string>
+    <string name="minimumQualification">Minimum Qualification</string>
+    <string name="requiredSkills">Required Skills</string>
+    <string name="jobSummary">Job Summary</string>
+    <string name="about">About</string>
+    <string name="JobLevel">Job Level</string>
+    <string name="educational">Educational</string>
+    <string name="experience">Experience</string>
+    <string name="vacancy">Vacancy</string>
+    <string name="website">Website</string>
+    <string name="applyJob">Apply Job</string>
+    <string name="submit">Submit</string>
+    <string name="uploadYourCV">Upload your CV</string>
+    <string name="buildYourCV">Build your CV</string>
 </resources>

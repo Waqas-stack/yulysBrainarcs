@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.yulys.jobsearch.R
 import com.yulys.jobsearch.databinding.CustomRecommendedJobListViewBinding
 import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.model.apiResponse.SavedJobData
@@ -58,6 +59,8 @@ private fun bind(holder: SavedJobsViewHolder, savedJobData: SavedJobData){
     holder.companyName.text = savedJobData.jobs.jobCompany
     holder.city.text = savedJobData.jobs.city
     holder.salary.text = "$"+ savedJobData.jobs.minSalary +" - $"+ savedJobData.jobs.maxSalary +" /month"
+
+    holder.bookMarkImage.setImageResource(R.drawable.book_mark_icon)
 
 }
 

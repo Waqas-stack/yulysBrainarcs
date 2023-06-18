@@ -12,21 +12,22 @@ import androidx.activity.viewModels
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.yulys.jobsearch.R
-import com.yulys.jobsearch.activities.LoginOption
-import com.yulys.jobsearch.activities.NotificationScreen
-import com.yulys.jobsearch.activities.RecentJobs
-import com.yulys.jobsearch.activities.SearchJob
+import com.yulys.jobsearch.activities.*
 import com.yulys.jobsearch.adapters.HomeRecommendationAdapter
 import com.yulys.jobsearch.adapters.JobTypeAdapter
 import com.yulys.jobsearch.adapters.RecentJobAdapter
 import com.yulys.jobsearch.adapters.SearchJobAdapter
 import com.yulys.jobsearch.databinding.FragmentHomeBinding
+import com.yulys.jobsearch.importantFunctions.BookMarkClass
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.JobItemListener
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.JobTypeModel
 import com.yulys.jobsearch.model.RecommendedJobModel
 import com.yulys.jobsearch.importantFunctions.LogoutClass
+import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.model.apiResponse.JobData
+import com.yulys.jobsearch.utils.JobItemClickType
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.SearchViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -42,6 +43,7 @@ class HomeFragment : Fragment(), OnClickListener {
     private val viewModel: SearchViewModel by viewModels()
     private lateinit var searchJobList: MutableList<JobData>
     private val sessionManager by lazy { SessionManager(requireContext()) }
+    private val loadingDialog by lazy { LoadingDialog() }
     private lateinit var recommendedList: ArrayList<RecommendedJobModel>
     private lateinit var recentJobList: ArrayList<RecommendedJobModel>
     private lateinit var jobTypeList: ArrayList<JobTypeModel>
@@ -104,18 +106,29 @@ class HomeFragment : Fragment(), OnClickListener {
 
         searchJobList = mutableListOf()
         binding.recommendationRecycler.layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
-//        recommendedList = getDumyList()
 
         binding.recommendationRecycler.adapter = adapter
-//        adapter.submitList(recommendedList)
-//        adapter.jobItemListener = object : JobItemListener{
-//            override fun onUpdate(position: Int, model: RecommendedJobModel) {
-//                recommendedList[position].apply {
-//                    this.bookMark = !model.bookMark!!
-//                }
-//                mapRecommendedListAndSubmit()
-//            }
-//        }
+        adapter.jobItemListener = object : JobItemListener {
+            override fun onItemClick(position: Int, model: JobData, type: JobItemClickType) {
+                when(type){
+                    JobItemClickType.BookMark ->{
+                        val frags = BookMarkClass(sessionManager.getValue(SessionManager.tokenKey),
+                            model.slug.toString(),
+                            false,
+                            object : StatusListener{
+                                override fun onStatus(status: String) {
+                                    Toast.makeText(requireContext(), "$status", Toast.LENGTH_SHORT).show()
+                                }
+                            })
+                        frags.show(childFragmentManager, "BookMark")
+                    }
+                    JobItemClickType.ItemClick ->{
+                        val intent = Intent(requireContext(), JobDetail::class.java)
+                        startActivity(intent)
+                    }
+                }
+            }
+        }
 
         binding.recentJobTypeRecycler.layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
         jobTypeList = getTypeDumyList()
@@ -134,17 +147,28 @@ class HomeFragment : Fragment(), OnClickListener {
         }
 
         binding.recentJobsRecycler.layoutManager = LinearLayoutManager(context)
-//        recentJobList = getDumyList()
         binding.recentJobsRecycler.adapter = recentJobAdapter
-//        recentJobAdapter.submitList(recentJobList)
-//        recentJobAdapter.jobItemListener = object : JobItemListener{
-//            override fun onUpdate(position: Int, model: RecommendedJobModel) {
-//                recentJobList[position].apply {
-//                    this.bookMark = !model.bookMark!!
-//                }
-//                mapRecentListAndSubmit()
-//            }
-//        }
+        recentJobAdapter.jobItemListener = object : JobItemListener {
+            override fun onItemClick(position: Int, model: JobData, type: JobItemClickType) {
+                when(type){
+                    JobItemClickType.BookMark ->{
+                        val frags = BookMarkClass(sessionManager.getValue(SessionManager.tokenKey),
+                            model.slug.toString(),
+                            false,
+                            object : StatusListener{
+                            override fun onStatus(status: String) {
+                                Toast.makeText(requireContext(), "$status", Toast.LENGTH_SHORT).show()
+                            }
+                        })
+                        frags.show(childFragmentManager, "BookMark")
+                    }
+                    JobItemClickType.ItemClick ->{
+                        val intent = Intent(requireContext(), JobDetail::class.java)
+                        startActivity(intent)
+                    }
+                }
+            }
+        }
 
     }
 
@@ -185,9 +209,9 @@ class HomeFragment : Fragment(), OnClickListener {
 
         viewModel.loading.observe(viewLifecycleOwner) {
             if (it) {
-                binding.progressBar.visibility = View.VISIBLE
+                loadingDialog.show(childFragmentManager, "LoadingDialog")
             } else {
-                binding.progressBar.visibility = View.GONE
+                loadingDialog.dismiss()
             }
         }
 
@@ -209,34 +233,6 @@ class HomeFragment : Fragment(), OnClickListener {
         recentJobAdapter.submitList(list)
     }
 
-//    fun mapRecommendedListAndSubmit(){
-//        val list3 = recommendedList.map {
-//            RecommendedJobModel().apply {
-//                this.jobId = it.jobId
-//                this.positionTitle = it.positionTitle
-//                this.companyName = it.companyName
-//                this.city = it.city
-//                this.salary = it.salary
-//                this.bookMark = it.bookMark
-//            }
-//        }
-//        adapter.submitList(list3)
-//    }
-//
-//    fun mapRecentListAndSubmit(){
-//        val list3 = recentJobList.map {
-//            RecommendedJobModel().apply {
-//                this.jobId = it.jobId
-//                this.positionTitle = it.positionTitle
-//                this.companyName = it.companyName
-//                this.city = it.city
-//                this.salary = it.salary
-//                this.bookMark = it.bookMark
-//            }
-//        }
-//        recentJobAdapter.submitList(list3)
-//    }
-
     private fun getTypeDumyList(): ArrayList<JobTypeModel>{
         val list = ArrayList<JobTypeModel>()
         for (u in 1 until 6){
@@ -251,41 +247,6 @@ class HomeFragment : Fragment(), OnClickListener {
 
         return list
     }
-
-//    private fun getDumyList(): ArrayList<RecommendedJobModel>{
-//        val list = ArrayList<RecommendedJobModel>()
-//        val model = RecommendedJobModel().apply {
-//            this.jobId = 1
-//            this.positionTitle = "Android Developer"
-//            this.companyName = "Google LLC"
-//            this.city = "California, United States"
-//            this.salary = "$10,000 - $15000 / month"
-//            this.bookMark = false
-//        }
-//        list.add(model)
-//
-//        val model2 = RecommendedJobModel().apply {
-//            this.jobId = 2
-//            this.positionTitle = "Dot Net Developer"
-//            this.companyName = "Google LLC"
-//            this.city = "California, United States"
-//            this.salary = "$10,000 - $15000 / month"
-//            this.bookMark = false
-//        }
-//        list.add(model2)
-//
-//        val model3 = RecommendedJobModel().apply {
-//            this.jobId = 3
-//            this.positionTitle = "Python Developer"
-//            this.companyName = "Google LLC"
-//            this.city = "California, United States"
-//            this.salary = "$10,000 - $15000 / month"
-//            this.bookMark = false
-//        }
-//        list.add(model3)
-//
-//        return list
-//    }
 
     private fun setOnCLick(){
         binding.toolbar.burgerMenuBtn.setOnClickListener(this)

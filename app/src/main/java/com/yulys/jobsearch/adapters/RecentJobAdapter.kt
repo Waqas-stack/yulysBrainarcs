@@ -48,13 +48,13 @@ class RecentJobAdapter : ListAdapter<RecommendedJobModel, RecentViewHolder>(DIFF
             parent, false)
         val holder = RecentViewHolder(view)
 
-        holder.bookMarkImage.setOnClickListener {
-            if (jobItemListener != null){
-                val position = holder.adapterPosition
-                if (position != RecyclerView.NO_POSITION)
-                    jobItemListener!!.onUpdate(position, currentList[position])
-            }
-        }
+//        holder.bookMarkImage.setOnClickListener {
+//            if (jobItemListener != null){
+//                val position = holder.adapterPosition
+//                if (position != RecyclerView.NO_POSITION)
+//                    jobItemListener!!.onUpdate(position, currentList[position])
+//            }
+//        }
         return holder
     }
 

@@ -1,5 +1,7 @@
 package com.yulys.jobsearch.importantFunctions
 
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -27,6 +29,7 @@ class SocialLogin(val requestBody: RequestBody, private val myStatusListener: St
         savedInstanceState: Bundle?
     ): View? {
         val view = inflater.inflate(R.layout.fragment_logout_view, container, false)
+        dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         return view
     }
 

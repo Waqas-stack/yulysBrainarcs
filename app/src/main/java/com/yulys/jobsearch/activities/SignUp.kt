@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.MySpinnerAdapter
 import com.yulys.jobsearch.databinding.ActivitySignUpBinding
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.model.apiParams.SignUpParams
 import com.yulys.jobsearch.model.apiParams.User
 import com.yulys.jobsearch.utils.Constants
@@ -25,6 +26,7 @@ class SignUp : AppCompatActivity(), OnClickListener {
     private lateinit var selectedRole: String
     private val viewModel: SignUpViewModel by viewModels()
     private val sessionManager by lazy { SessionManager(this) }
+    private val loadingDialog by lazy { LoadingDialog() }
     var token = ""
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -116,11 +118,9 @@ class SignUp : AppCompatActivity(), OnClickListener {
 
         viewModel.loading.observe(this) {
             if (it) {
-                disableSignUpBtn()
-                binding.progressBar.visibility = View.VISIBLE
+                loadingDialog.show(supportFragmentManager, "LoadingDialog")
             } else {
-                enableSignUpBtn()
-                binding.progressBar.visibility = View.GONE
+                loadingDialog.dismiss()
             }
         }
     }
@@ -200,20 +200,6 @@ class SignUp : AppCompatActivity(), OnClickListener {
         signUp.user = user
 
         viewModel.signUpUser(signUp)
-    }
-
-    /**
-     * function to enable signUp btn when api calling is finished
-     * */
-    private fun enableSignUpBtn(){
-        binding.btnSignUp.isEnabled = true
-    }
-
-    /**
-     * function to disable signUp btn when api is calling
-     * */
-    private fun disableSignUpBtn(){
-        binding.btnSignUp.isEnabled = false
     }
 
     /**

@@ -45,13 +45,13 @@ class HomeRecommendationAdapter : ListAdapter<RecommendedJobModel, RecommendedVi
         val view = CustomRecommendedJobListViewBinding.inflate(LayoutInflater.from(parent.context),
             parent, false)
         val holder = RecommendedViewHolder(view)
-        holder.bookMarkImage.setOnClickListener {
-            if (jobItemListener != null){
-                val position = holder.adapterPosition
-                if (position != RecyclerView.NO_POSITION)
-                    jobItemListener!!.onUpdate(position, currentList[position])
-            }
-        }
+//        holder.bookMarkImage.setOnClickListener {
+//            if (jobItemListener != null){
+//                val position = holder.adapterPosition
+//                if (position != RecyclerView.NO_POSITION)
+//                    jobItemListener!!.onItemClick(position, currentList[position])
+//            }
+//        }
         return holder
     }
 

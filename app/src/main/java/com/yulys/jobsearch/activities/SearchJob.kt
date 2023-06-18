@@ -17,8 +17,13 @@ import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.SearchJobAdapter
 import com.yulys.jobsearch.databinding.ActivitySearchJobBinding
+import com.yulys.jobsearch.importantFunctions.BookMarkClass
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.interfaces.JobItemListener
+import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.FilterOptionModel
 import com.yulys.jobsearch.model.apiResponse.JobData
+import com.yulys.jobsearch.utils.JobItemClickType
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.SearchViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -32,6 +37,7 @@ class SearchJob : AppCompatActivity(), OnClickListener {
     private val viewModel: SearchViewModel by viewModels()
     private lateinit var searchJobList: MutableList<JobData>
     private val searchJobAdapter by lazy { SearchJobAdapter() }
+    private val loadingDialog by lazy { LoadingDialog() }
     private val sessionManager by lazy { SessionManager(this) }
     private val layoutManager by lazy { LinearLayoutManager(this) }
     private var isScrolling = false
@@ -74,6 +80,27 @@ class SearchJob : AppCompatActivity(), OnClickListener {
         searchJobList = mutableListOf()
         binding.searchJobsRecycler.layoutManager = layoutManager
         binding.searchJobsRecycler.adapter = searchJobAdapter
+        searchJobAdapter.jobItemListener = object : JobItemListener {
+            override fun onItemClick(position: Int, model: JobData, type: JobItemClickType) {
+                when(type){
+                    JobItemClickType.BookMark ->{
+                        val frags = BookMarkClass(sessionManager.getValue(SessionManager.tokenKey),
+                            model.slug.toString(),
+                            false,
+                            object : StatusListener {
+                                override fun onStatus(status: String) {
+                                    Toast.makeText(this@SearchJob, "$status", Toast.LENGTH_SHORT).show()
+                                }
+                            })
+                        frags.show(supportFragmentManager, "BookMark")
+                    }
+                    JobItemClickType.ItemClick ->{
+                        val intent = Intent(this@SearchJob, JobDetail::class.java)
+                        startActivity(intent)
+                    }
+                }
+            }
+        }
 
 
         binding.searchJobsRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -178,9 +205,9 @@ class SearchJob : AppCompatActivity(), OnClickListener {
 
         viewModel.loading.observe(this) {
             if (it) {
-                binding.progressBar.visibility = View.VISIBLE
+                loadingDialog.show(supportFragmentManager, "LoadingDialog")
             } else {
-                binding.progressBar.visibility = View.GONE
+                loadingDialog.dismiss()
             }
         }
     }
@@ -198,41 +225,6 @@ class SearchJob : AppCompatActivity(), OnClickListener {
         viewModel.errorMessage.removeObservers(this)
         viewModel.loading.removeObservers(this)
     }
-
-//    private fun getDumyList(): ArrayList<JobData>{
-//        val list = ArrayList<JobData>()
-//        val model = JobData(
-//            id = 1,
-//            jobTitle = "Android Developer",
-//            jobCompany = "Google LLC",
-//            city = "California, United States",
-//            minSalary = 10000,
-//            maxSalary = 15000
-//            )
-//        list.add(model)
-//
-//        val model2 = JobData(
-//            id = 2,
-//            jobTitle = "Dot Net Developer",
-//            jobCompany = "Google LLC",
-//            city = "California, United States",
-//            minSalary = 10000,
-//            maxSalary = 15000
-//            )
-//        list.add(model2)
-//
-//        val model3 = JobData(
-//            id = 3,
-//            jobTitle = "Python Developer",
-//            jobCompany = "Google LLC",
-//            city = "California, United States",
-//            minSalary = 10000,
-//            maxSalary = 15000
-//            )
-//        list.add(model3)
-//
-//        return list
-//    }
 
     override fun onClick(p0: View?) {
         when(p0?.id){

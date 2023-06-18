@@ -8,7 +8,6 @@ import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.JobTypeAdapter
 import com.yulys.jobsearch.adapters.RecentJobAdapter
 import com.yulys.jobsearch.databinding.ActivityRecentJobsBinding
-import com.yulys.jobsearch.interfaces.JobItemListener
 import com.yulys.jobsearch.model.JobTypeModel
 import com.yulys.jobsearch.model.RecommendedJobModel
 
@@ -53,14 +52,14 @@ class RecentJobs : AppCompatActivity() {
         recentJobList = getDumyList()
         binding.recentJobsRecycler.adapter = recentJobAdapter
         recentJobAdapter.submitList(recentJobList)
-        recentJobAdapter.jobItemListener = object : JobItemListener {
-            override fun onUpdate(position: Int, model: RecommendedJobModel) {
-                recentJobList[position].apply {
-                    this.bookMark = !model.bookMark!!
-                }
-                mapRecentListAndSubmit()
-            }
-        }
+//        recentJobAdapter.jobItemListener = object : JobItemListener {
+//            override fun onUpdate(position: Int, model: RecommendedJobModel) {
+//                recentJobList[position].apply {
+//                    this.bookMark = !model.bookMark!!
+//                }
+//                mapRecentListAndSubmit()
+//            }
+//        }
     }
 
     private fun setOnClick(){

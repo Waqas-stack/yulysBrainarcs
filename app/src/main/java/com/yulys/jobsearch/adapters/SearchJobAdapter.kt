@@ -10,9 +10,11 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.databinding.CustomRecommendedJobListViewBinding
+import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.interfaces.JobItemListener
 import com.yulys.jobsearch.model.RecommendedJobModel
 import com.yulys.jobsearch.model.apiResponse.JobData
+import com.yulys.jobsearch.utils.JobItemClickType
 
 class SearchJobAdapter : ListAdapter<JobData, SearchJobViewHolder>(DIFFUTIL_CALLBACK) {
 
@@ -49,13 +51,20 @@ class SearchJobAdapter : ListAdapter<JobData, SearchJobViewHolder>(DIFFUTIL_CALL
             parent, false)
         val holder = SearchJobViewHolder(view)
 
-//        holder.bookMarkImage.setOnClickListener {
-//            if (jobItemListener != null){
-//                val position = holder.adapterPosition
-//                if (position != RecyclerView.NO_POSITION)
-//                    jobItemListener!!.onUpdate(position, currentList[position])
-//            }
-//        }
+        holder.bookMarkImage.setOnClickListener {
+            if (jobItemListener != null){
+                val position = holder.adapterPosition
+                if (position != RecyclerView.NO_POSITION)
+                    jobItemListener!!.onItemClick(position, currentList[position], JobItemClickType.BookMark)
+            }
+        }
+        holder.itemView.setOnClickListener {
+            if (jobItemListener != null){
+                val position = holder.adapterPosition
+                if (position != RecyclerView.NO_POSITION)
+                    jobItemListener!!.onItemClick(position, currentList[position], JobItemClickType.ItemClick)
+            }
+        }
         return holder
     }
 

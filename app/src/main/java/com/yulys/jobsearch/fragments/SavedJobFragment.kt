@@ -7,12 +7,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.RecentJobAdapter
 import com.yulys.jobsearch.adapters.SavedJobsAdapter
 import com.yulys.jobsearch.databinding.FragmentSavedJobBinding
 import com.yulys.jobsearch.dialogs.MyAlertDialogs
+import com.yulys.jobsearch.importantFunctions.BookMarkClass
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.interfaces.JobItemListener
 import com.yulys.jobsearch.interfaces.StatusListener
@@ -36,6 +39,7 @@ class SavedJobFragment : Fragment() {
     private var param2: String? = null
     private val viewModel: SavedJobsViewModel by viewModels()
     private val sessionManager by lazy { SessionManager(requireContext()) }
+    private val loadingDialog by lazy { LoadingDialog() }
     private lateinit var savedJobList: MutableList<SavedJobData>
     private val savedJobAdapter by lazy { SavedJobsAdapter() }
     private var currentPage = 1
@@ -78,12 +82,16 @@ class SavedJobFragment : Fragment() {
         val view = binding.root
 
         init()
-        initViewModel()
         return view
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
+    override fun onStart() {
+        super.onStart()
+        initViewModel()
+    }
+
+    override fun onStop() {
+        super.onStop()
         removeViewModelListeners()
     }
 
@@ -102,8 +110,31 @@ class SavedJobFragment : Fragment() {
                     override fun onStatus(status: String) {
                         when(status){
                             "remove" -> {
-                                savedJobList.removeAt(position)
-                                submitList()
+                                BookMarkClass(sessionManager.getValue(SessionManager.tokenKey),
+                                    savedJobList[position].id.toString(),
+                                    true,
+                                    object : StatusListener{
+                                        override fun onStatus(status: String) {
+                                            Toast.makeText(requireContext(), "$status", Toast.LENGTH_SHORT).show()
+                                            when(status){
+                                                "Job Removed From Saved Jobs" ->{
+                                                    viewModel.removeItemFromList(savedJobList[position].id!!)
+                                                    savedJobList.removeAt(position)
+                                                    if (savedJobList.size > 0){
+                                                        if (binding.NoDataFoundLay.visibility == View.VISIBLE) {
+                                                            binding.savedJobRecycler.visibility = View.VISIBLE
+                                                            binding.NoDataFoundLay.visibility = View.GONE
+                                                        }
+                                                        submitList()
+                                                    }else {
+                                                        binding.NoDataFoundLay.visibility = View.VISIBLE
+                                                        binding.savedJobRecycler.visibility = View.GONE
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }).show(childFragmentManager, "RemoveBookMark")
+
                             }
                         }
                     }
@@ -116,28 +147,48 @@ class SavedJobFragment : Fragment() {
      * function to initialize view model listeners
      * */
     private fun initViewModel(){
-        viewModel.savedJobsResponse.observe(viewLifecycleOwner) {
-            if (it.status == 200){
-                if (it.data.size > 0) {
-                    if (binding.NoDataFoundLay.visibility == View.VISIBLE) {
-                        binding.NoDataFoundLay.visibility = View.GONE
-                    }
-                    if (currentPage == 1){
-                        savedJobList.clear()
-                    }
-                    it.pagination?.let { pagination ->
-                        currentPage = pagination.currentPage!!
-                        lastPage = pagination.totalPages!!
-                    }
-                    savedJobList.addAll(it.data)
-                }else {
-                    binding.NoDataFoundLay.visibility = View.VISIBLE
+//        viewModel.savedJobsResponse.observe(viewLifecycleOwner) {
+//            if (it.status == 200){
+//                if (it.data.size > 0) {
+//                    if (currentPage == 1){
+//                        savedJobList.clear()
+//                    }
+//                    it.pages?.let { pagination ->
+//                        currentPage = pagination.currentPage!!
+//                        lastPage = pagination.totalPages!!
+//                    }
+//                    savedJobList.addAll(it.data)
+//                }
+//
+//                if (savedJobList.size > 0){
+//                    if (binding.NoDataFoundLay.visibility == View.VISIBLE) {
+//                        binding.savedJobRecycler.visibility = View.VISIBLE
+//                        binding.NoDataFoundLay.visibility = View.GONE
+//                    }
+//                    submitList()
+//                }else {
+//                    binding.NoDataFoundLay.visibility = View.VISIBLE
+//                    binding.savedJobRecycler.visibility = View.GONE
+//                }
+//            }else {
+//                Toast.makeText(requireContext(), it.message, Toast.LENGTH_SHORT).show()
+//            }
+//        }
+
+        viewModel.savedJobsData.observe(requireActivity(), Observer {
+            if (it.isNotEmpty()){
+                if (binding.NoDataFoundLay.visibility == View.VISIBLE) {
+                    binding.savedJobRecycler.visibility = View.VISIBLE
+                    binding.NoDataFoundLay.visibility = View.GONE
                 }
-                submitList()
+                savedJobList.clear()
+                savedJobList.addAll(it)
+                savedJobAdapter.submitList(it)
             }else {
-                Toast.makeText(requireContext(), it.message, Toast.LENGTH_SHORT).show()
+                binding.NoDataFoundLay.visibility = View.VISIBLE
+                binding.savedJobRecycler.visibility = View.GONE
             }
-        }
+        })
 
         viewModel.errorMessage.observe(viewLifecycleOwner) {
             Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
@@ -145,9 +196,9 @@ class SavedJobFragment : Fragment() {
 
         viewModel.loading.observe(viewLifecycleOwner) {
             if (it) {
-                binding.progressBar.visibility = View.VISIBLE
+                loadingDialog.show(childFragmentManager, "LoadingDialog")
             } else {
-                binding.progressBar.visibility = View.GONE
+                loadingDialog.dismiss()
             }
         }
 
