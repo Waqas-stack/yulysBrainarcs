@@ -19,7 +19,6 @@ class SavedJobsViewModel @Inject constructor(private val savedJobRepository: Sav
 
     val errorMessage = MutableLiveData<String>()
     val savedJobsResponse = MutableLiveData<SavedJobsModel>()
-    val savedJobsData = MutableLiveData<MutableList<SavedJobData>>()
     val token = MutableLiveData<String>()
     var job: Job? = null
     val loading = MutableLiveData<Boolean>()
@@ -35,10 +34,7 @@ class SavedJobsViewModel @Inject constructor(private val savedJobRepository: Sav
                 val response = savedJobRepository.savedJobs(token)
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {
-                        if(response.body()?.status == 200){
-                            savedJobsData.value = response.body()!!.data
-                        }
-//                        savedJobsResponse.postValue(response.body())
+                        savedJobsResponse.postValue(response.body())
                         loading.value = false
                     } else {
                         onError(response.message())
@@ -49,21 +45,6 @@ class SavedJobsViewModel @Inject constructor(private val savedJobRepository: Sav
             }
         }
 
-    }
-    fun removeItemFromList(id: Int) {
-        val currentList = savedJobsData.value
-
-// Check if the list is not null
-        currentList?.let { list ->
-            // Remove the desired data from the list
-            list.removeAll { savedJobData ->
-                // Replace this condition with your own logic to determine which data to remove
-                // For example, remove the data with a specific ID
-                savedJobData.id == id
-            }
-            // Update the savedJobsData with the modified list
-            savedJobsData.value = list
-        }
     }
 
     private fun onError(message: String) {

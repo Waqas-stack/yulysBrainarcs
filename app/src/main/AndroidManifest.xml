@@ -15,6 +15,9 @@
         android:theme="@style/Theme.Yulys"
         tools:targetApi="31">
         <activity
+            android:name=".activities.PostJob"
+            android:exported="false" />
+        <activity
             android:name=".activities.ApplyJob"
             android:exported="false" />
         <activity

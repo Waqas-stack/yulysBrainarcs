@@ -9,8 +9,7 @@ import android.widget.BaseAdapter
 import android.widget.TextView
 import com.yulys.jobsearch.R
 
-class MySpinnerAdapter(context: Context,
-                                private val typeList: List<String?>) : BaseAdapter() {
+class MySpinnerAdapter(context: Context, private val typeList: List<String?>) : BaseAdapter() {
 
     private var inflater: LayoutInflater? = null
 

@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.R
@@ -62,13 +63,18 @@ private fun bind(holder: SavedJobsViewHolder, savedJobData: SavedJobData){
 
     holder.bookMarkImage.setImageResource(R.drawable.book_mark_icon)
 
+    holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time", "Part Time"))
+
 }
 
 class SavedJobsViewHolder(itemView: CustomRecommendedJobListViewBinding) : RecyclerView.ViewHolder(itemView.root) {
     val jobTitle: TextView = itemView.jobTitle
     val companyName: TextView = itemView.companyName
-    val bookMarkImage: ImageView = itemView.bookMarkImage
+    val bookMarkImage: ImageView = itemView.rightIcon
     val city: TextView = itemView.city
     val salary: TextView = itemView.salary
-
+    val employmentRecycler = itemView.employmentTypeRecycler
+    init {
+        employmentRecycler.layoutManager = LinearLayoutManager(itemView.root.context, LinearLayoutManager.HORIZONTAL, false)
+    }
 }

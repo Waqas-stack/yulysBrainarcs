@@ -34,4 +34,14 @@
         app:layout_constraintStart_toStartOf="parent"
         app:menu="@menu/employer_bottom_menu" />
 
+    <View
+        android:id="@+id/postJobBtn"
+        android:layout_width="@dimen/_40sdp"
+        android:layout_height="0dp"
+        android:elevation="6dp"
+        app:layout_constraintEnd_toEndOf="@id/bottomNavigationView"
+        app:layout_constraintStart_toStartOf="@id/bottomNavigationView"
+        app:layout_constraintBottom_toBottomOf="@id/bottomNavigationView"
+        app:layout_constraintTop_toTopOf="@id/bottomNavigationView"/>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

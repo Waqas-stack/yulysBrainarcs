@@ -1,0 +1,72 @@
+package com.yulys.jobsearch.adapters
+
+import android.annotation.SuppressLint
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.yulys.jobsearch.R
+import com.yulys.jobsearch.databinding.CustomRecommendedJobListViewBinding
+import com.yulys.jobsearch.interfaces.ItemClickListener
+import com.yulys.jobsearch.model.apiResponse.JobData
+
+class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHolder>() {
+
+    var list: MutableList<JobData> = mutableListOf()
+    var itemListener: ItemClickListener? = null
+
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PostedJobViewHolder {
+        val view = CustomRecommendedJobListViewBinding.inflate(
+            LayoutInflater.from(parent.context),
+            parent, false)
+        val holder = PostedJobViewHolder(view)
+
+//        holder.crossIcon.setOnClickListener {
+//            if (itemListener != null){
+//                val position = holder.adapterPosition
+//                if (position != RecyclerView.NO_POSITION)
+//                    itemListener!!.onClick(position)
+//            }
+//        }
+        return holder
+    }
+
+    override fun onBindViewHolder(holder: PostedJobViewHolder, position: Int) {
+        val model = list[position]
+
+        holder.jobTitle.text = model.jobTitle
+        holder.companyName.text = model.jobCompany
+        holder.city.text = "${model.city}, ${model.country}"
+        holder.salary.text = "$"+ model.minSalary +" - $"+ model.maxSalary +" /month"
+
+        holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time", "Part Time"))
+    }
+
+    override fun getItemCount() = list.size
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun updateList(newList: MutableList<JobData>){
+        this.list = newList
+        notifyDataSetChanged()
+    }
+
+    class PostedJobViewHolder(itemView: CustomRecommendedJobListViewBinding) : RecyclerView.ViewHolder(itemView.root) {
+        val jobTitle: TextView = itemView.jobTitle
+        val companyName: TextView = itemView.companyName
+        val editIcon: ImageView = itemView.leftIcon
+        val deleteIcon: ImageView = itemView.rightIcon
+        val city: TextView = itemView.city
+        val salary: TextView = itemView.salary
+        val employmentRecycler = itemView.employmentTypeRecycler
+        init {
+            editIcon.visibility = View.VISIBLE
+            deleteIcon.setImageResource(R.drawable.delete_icon)
+            employmentRecycler.layoutManager = LinearLayoutManager(itemView.root.context, LinearLayoutManager.HORIZONTAL, false)
+        }
+    }
+
+}

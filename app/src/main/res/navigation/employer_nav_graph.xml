@@ -12,15 +12,15 @@
         tools:layout="@layout/fragment_applicants" />
 
     <fragment
-        android:id="@+id/PostedJobsFragment"
-        android:name="com.yulys.jobsearch.fragments.ApplicantsFragment"
+        android:id="@+id/postedJobFragment"
+        android:name="com.yulys.jobsearch.fragments.PostedJobs"
         android:label="fragment_postedJobs"
-        tools:layout="@layout/fragment_applicants" />
-    <fragment
-        android:id="@+id/postJobFragment"
-        android:name="com.yulys.jobsearch.fragments.ApplicantsFragment"
-        android:label="fragment_post_job"
-        tools:layout="@layout/fragment_applicants" />
+        tools:layout="@layout/fragment_posted_jobs" />
+<!--    <fragment-->
+<!--        android:id="@+id/postJobFragment"-->
+<!--        android:name="com.yulys.jobsearch.fragments.PostJobFragment"-->
+<!--        android:label="fragment_post_job"-->
+<!--        tools:layout="@layout/fragment_post_job" />-->
     <fragment
         android:id="@+id/chatFragment"
         android:name="com.yulys.jobsearch.fragments.ChatFragment"

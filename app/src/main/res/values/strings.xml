@@ -67,4 +67,21 @@
     <string name="submit">Submit</string>
     <string name="uploadYourCV">Upload your CV</string>
     <string name="buildYourCV">Build your CV</string>
+    <string name="postYulysJob">Post Yulys Job</string>
+    <string name="jobTitleSteric">Job Title *</string>
+    <string name="companyNameSteric">Company Name *</string>
+    <string name="workPlaceTypeSteric">Workplace Type *</string>
+    <string name="employmentTypeSteric">Employment Type *</string>
+    <string name="industry">Industry</string>
+    <string name="countrySteric">Country *</string>
+    <string name="state">State</string>
+    <string name="minSalary">Min Salary</string>
+    <string name="maxSalary">Max Salary</string>
+    <string name="motivationLetterOptional">Motivation Letter (Optional)</string>
+    <string name="addSkills">Add Skills</string>
+    <string name="postJob">Post Job</string>
+    <string name="preview">Preview</string>
+    <string name="jobInfoMenu">You will receive applicants on your register email or also you can check them under Job Applicants Job Menu</string>
+    <string name="addScreenQuestion">Add Screening Questions</string>
+    <string name="postedJobs">Posted Jobs</string>
 </resources>

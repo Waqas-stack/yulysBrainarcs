@@ -20,7 +20,7 @@ data class JobData (
     @SerializedName("workplace_type") var workplaceType: String? = null,
     @SerializedName("created_at") var createdAt: String? = null,
     @SerializedName("slug") var slug: String? = null,
-    @SerializedName("industries") var industries: String? = null,
+    @SerializedName("industries") var industries: Industries = Industries(),
     @SerializedName("skills") var skills: ArrayList<Skills> = arrayListOf(),
     @SerializedName("questions") var questions: ArrayList<Questions> = arrayListOf()
 

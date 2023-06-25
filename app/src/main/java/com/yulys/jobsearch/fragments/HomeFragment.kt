@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.View.OnClickListener
 import android.view.ViewGroup
+import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.fragment.app.viewModels
@@ -258,19 +259,25 @@ class HomeFragment : Fragment(), OnClickListener {
     override fun onClick(p0: View?) {
         when(p0?.id){
             R.id.burgerMenuBtn -> {
-                val frags = LogoutClass(sessionManager.getValue(SessionManager.tokenKey), object : StatusListener{
-                    override fun onStatus(status: String) {
-                        if (status == "You are logged out."){
-                            sessionManager.logoutUser()
-                            sessionManager.logoutGoogle()
-                            val i = Intent(context, LoginOption::class.java)
-                            i.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-                            i.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                            context!!.startActivity(i)
+                val popupMenu = PopupMenu(requireContext(), binding.toolbar.burgerMenuBtn)
+                popupMenu.menu.add(0, 1, 1, "Logout")
+                popupMenu.setOnMenuItemClickListener {
+                    when(it.itemId){
+                        1 -> {
+                            val frags = LogoutClass(sessionManager.getValue(SessionManager.tokenKey), object : StatusListener{
+                                override fun onStatus(status: String) {
+                                    if (status == "You are logged out."){
+                                        sessionManager.logoutUser()
+                                        sessionManager.logoutGoogle()
+                                    }
+                                }
+                            })
+                            frags.show(childFragmentManager, "LogoutDialog")
                         }
                     }
-                })
-                frags.show(childFragmentManager, "LogoutDialog")
+                    true
+                }
+                popupMenu.show()
             }
             R.id.bellBtn -> {
                 val intent = Intent(requireContext(), NotificationScreen::class.java)

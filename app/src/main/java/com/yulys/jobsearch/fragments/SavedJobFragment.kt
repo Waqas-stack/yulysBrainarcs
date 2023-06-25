@@ -85,13 +85,13 @@ class SavedJobFragment : Fragment() {
         return view
     }
 
-    override fun onStart() {
-        super.onStart()
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
         initViewModel()
     }
 
-    override fun onStop() {
-        super.onStop()
+    override fun onDestroyView() {
+        super.onDestroyView()
         removeViewModelListeners()
     }
 
@@ -118,7 +118,6 @@ class SavedJobFragment : Fragment() {
                                             Toast.makeText(requireContext(), "$status", Toast.LENGTH_SHORT).show()
                                             when(status){
                                                 "Job Removed From Saved Jobs" ->{
-                                                    viewModel.removeItemFromList(savedJobList[position].id!!)
                                                     savedJobList.removeAt(position)
                                                     if (savedJobList.size > 0){
                                                         if (binding.NoDataFoundLay.visibility == View.VISIBLE) {
@@ -147,48 +146,31 @@ class SavedJobFragment : Fragment() {
      * function to initialize view model listeners
      * */
     private fun initViewModel(){
-//        viewModel.savedJobsResponse.observe(viewLifecycleOwner) {
-//            if (it.status == 200){
-//                if (it.data.size > 0) {
-//                    if (currentPage == 1){
-//                        savedJobList.clear()
-//                    }
-//                    it.pages?.let { pagination ->
-//                        currentPage = pagination.currentPage!!
-//                        lastPage = pagination.totalPages!!
-//                    }
-//                    savedJobList.addAll(it.data)
-//                }
-//
-//                if (savedJobList.size > 0){
-//                    if (binding.NoDataFoundLay.visibility == View.VISIBLE) {
-//                        binding.savedJobRecycler.visibility = View.VISIBLE
-//                        binding.NoDataFoundLay.visibility = View.GONE
-//                    }
-//                    submitList()
-//                }else {
-//                    binding.NoDataFoundLay.visibility = View.VISIBLE
-//                    binding.savedJobRecycler.visibility = View.GONE
-//                }
-//            }else {
-//                Toast.makeText(requireContext(), it.message, Toast.LENGTH_SHORT).show()
-//            }
-//        }
-
-        viewModel.savedJobsData.observe(requireActivity(), Observer {
-            if (it.isNotEmpty()){
-                if (binding.NoDataFoundLay.visibility == View.VISIBLE) {
-                    binding.savedJobRecycler.visibility = View.VISIBLE
-                    binding.NoDataFoundLay.visibility = View.GONE
+        viewModel.savedJobsResponse.observe(viewLifecycleOwner) {
+            if (it.status == 200){
+                it.pages?.let { pagination ->
+                    currentPage = pagination.currentPage!!
+                    lastPage = pagination.totalPages!!
                 }
-                savedJobList.clear()
-                savedJobList.addAll(it)
-                savedJobAdapter.submitList(it)
+                if (it.data.size > 0) {
+                    if (binding.NoDataFoundLay.visibility == View.VISIBLE) {
+                        binding.savedJobRecycler.visibility = View.VISIBLE
+                        binding.NoDataFoundLay.visibility = View.GONE
+                    }
+
+                    if (currentPage == 1){
+                        savedJobList.clear()
+                    }
+                    savedJobList.addAll(it.data)
+                    submitList()
+                }else {
+                    binding.NoDataFoundLay.visibility = View.VISIBLE
+                    binding.savedJobRecycler.visibility = View.GONE
+                }
             }else {
-                binding.NoDataFoundLay.visibility = View.VISIBLE
-                binding.savedJobRecycler.visibility = View.GONE
+                Toast.makeText(requireContext(), it.message, Toast.LENGTH_SHORT).show()
             }
-        })
+        }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) {
             Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()

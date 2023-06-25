@@ -1,20 +1,25 @@
 package com.yulys.jobsearch.fragments
 
+import android.R
+import android.R.attr.button
 import android.content.Intent
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.PopupMenu
+import android.widget.Toast
+import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.yulys.jobsearch.activities.NotificationScreen
 import com.yulys.jobsearch.adapters.RecentJobAdapter
 import com.yulys.jobsearch.databinding.FragmentApplicantsBinding
-import com.yulys.jobsearch.interfaces.JobItemListener
+import com.yulys.jobsearch.importantFunctions.LogoutClass
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.RecommendedJobModel
-import com.yulys.jobsearch.importantFunctions.LogoutClass
 import com.yulys.jobsearch.utils.SessionManager
+
 
 // TODO: Rename parameter arguments, choose names that match
 // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -87,15 +92,26 @@ class ApplicantsFragment : Fragment() {
 
     private fun setOnCLick(){
         binding.toolbar.burgerMenuBtn.setOnClickListener {
-            val frags = LogoutClass(sessionManager.getValue(SessionManager.tokenKey), object : StatusListener {
-                override fun onStatus(status: String) {
-                    if (status == "You are logged out."){
-                        sessionManager.logoutUser()
-                        sessionManager.logoutGoogle()
+            val popupMenu = PopupMenu(requireContext(), binding.toolbar.burgerMenuBtn)
+            popupMenu.menu.add(0, 1, 1, "Logout")
+            popupMenu.setOnMenuItemClickListener {
+                when(it.itemId){
+                    1 -> {
+                        val frags = LogoutClass(sessionManager.getValue(SessionManager.tokenKey), object : StatusListener {
+                            override fun onStatus(status: String) {
+                                if (status == "You are logged out."){
+                                    sessionManager.logoutUser()
+                                    sessionManager.logoutGoogle()
+                                }
+                            }
+                        })
+                        frags.show(childFragmentManager, "LogoutDialog")
                     }
                 }
-            })
-            frags.show(childFragmentManager, "LogoutDialog")
+                true
+            }
+            popupMenu.show()
+
         }
 
         binding.toolbar.bellBtn.setOnClickListener {

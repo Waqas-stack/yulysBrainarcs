@@ -1,10 +1,7 @@
 package com.yulys.jobsearch.interfaces
 
 import com.yulys.jobsearch.model.apiParams.SignUpParams
-import com.yulys.jobsearch.model.apiResponse.LoginResponse
-import com.yulys.jobsearch.model.apiResponse.SavedJobsModel
-import com.yulys.jobsearch.model.apiResponse.SearchJobModel
-import com.yulys.jobsearch.model.apiResponse.SignUpResponse
+import com.yulys.jobsearch.model.apiResponse.*
 import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.*
@@ -54,4 +51,13 @@ interface ApiInterface {
     @DELETE("api/v1/user/saved_job/{id}")
     suspend fun removeBookMarkJob(@Header("Authorization") auth: String,
                             @Path("id") id: String): Response<SavedJobsModel>
+
+    @Headers("Accept: application/json")
+    @POST("api/v1/employer/jobs")
+    suspend fun postJob(@Header("Authorization") auth: String,
+                        @Body postBody: RequestBody): Response<PostJobModel>
+
+    @Headers("Accept: application/json")
+    @GET("api/v1/employer/jobs")
+    suspend fun postedJobs(@Header("Authorization") auth: String, @Query("page") page: Int): Response<PostJobModel>
 }
