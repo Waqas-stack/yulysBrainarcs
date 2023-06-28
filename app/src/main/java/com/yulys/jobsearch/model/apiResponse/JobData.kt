@@ -1,7 +1,10 @@
 package com.yulys.jobsearch.model.apiResponse
 
+import android.os.Parcelable
 import com.google.gson.annotations.SerializedName
+import kotlinx.parcelize.Parcelize
 
+@Parcelize
 data class JobData (
 
     @SerializedName("id") var id: Int? = null,
@@ -24,4 +27,4 @@ data class JobData (
     @SerializedName("skills") var skills: ArrayList<Skills> = arrayListOf(),
     @SerializedName("questions") var questions: ArrayList<Questions> = arrayListOf()
 
-)
+): Parcelable

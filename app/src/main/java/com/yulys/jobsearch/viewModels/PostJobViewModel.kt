@@ -21,6 +21,7 @@ class PostJobViewModel @Inject constructor(private val postJobRepository: PostJo
 
     val errorMessage = MutableLiveData<String>()
     val postJobResponse = MutableLiveData<PostJobModel>()
+    val deletePostedJobResponse = MutableLiveData<PostJobModel>()
     var job: Job? = null
     val loading = MutableLiveData<Boolean>()
 
@@ -52,6 +53,46 @@ class PostJobViewModel @Inject constructor(private val postJobRepository: PostJo
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {
                         postJobResponse.postValue(response.body())
+                        loading.value = false
+                    } else {
+                        onError(response.message())
+                    }
+                }
+            }catch (e: Exception){
+                onError("Exception handled: ${e.message}")
+            }
+        }
+
+    }
+
+    fun updateJob(token: String, queryParam: RequestBody, slug: String) {
+        loading.value = true
+        job = viewModelScope.launch {
+            try {
+                val response = postJobRepository.updateJob(token, queryParam, slug)
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful) {
+                        postJobResponse.postValue(response.body())
+                        loading.value = false
+                    } else {
+                        onError(response.message())
+                    }
+                }
+            }catch (e: Exception){
+                onError("Exception handled: ${e.message}")
+            }
+        }
+
+    }
+
+    fun deletePostedJobs(token: String, slug: String) {
+        loading.value = true
+        job = viewModelScope.launch {
+            try {
+                val response = postJobRepository.deletePostedJob(token, slug)
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful) {
+                        deletePostedJobResponse.postValue(response.body())
                         loading.value = false
                     } else {
                         onError(response.message())

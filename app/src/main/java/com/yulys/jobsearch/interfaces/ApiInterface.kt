@@ -60,4 +60,15 @@ interface ApiInterface {
     @Headers("Accept: application/json")
     @GET("api/v1/employer/jobs")
     suspend fun postedJobs(@Header("Authorization") auth: String, @Query("page") page: Int): Response<PostJobModel>
+
+    @Headers("Accept: application/json")
+    @PATCH("api/v1/employer/jobs/{slug}")
+    suspend fun updateJob(@Header("Authorization") auth: String,
+                          @Body postBody: RequestBody,
+                          @Path("slug") id: String): Response<PostJobModel>
+
+    @Headers("Accept: application/json")
+    @DELETE("api/v1/employer/jobs/{slug}")
+    suspend fun deletePostedJobs(@Header("Authorization") auth: String,
+                                 @Path("slug") id: String): Response<PostJobModel>
 }

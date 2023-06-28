@@ -127,6 +127,7 @@ class HomeFragment : Fragment(), OnClickListener {
                         val intent = Intent(requireContext(), JobDetail::class.java)
                         startActivity(intent)
                     }
+                    else ->{}
                 }
             }
         }
@@ -167,6 +168,7 @@ class HomeFragment : Fragment(), OnClickListener {
                         val intent = Intent(requireContext(), JobDetail::class.java)
                         startActivity(intent)
                     }
+                    else ->{}
                 }
             }
         }
@@ -262,8 +264,8 @@ class HomeFragment : Fragment(), OnClickListener {
                 val popupMenu = PopupMenu(requireContext(), binding.toolbar.burgerMenuBtn)
                 popupMenu.menu.add(0, 1, 1, "Logout")
                 popupMenu.setOnMenuItemClickListener {
-                    when(it.itemId){
-                        1 -> {
+                    when(it.title){
+                        "Logout" -> {
                             val frags = LogoutClass(sessionManager.getValue(SessionManager.tokenKey), object : StatusListener{
                                 override fun onStatus(status: String) {
                                     if (status == "You are logged out."){

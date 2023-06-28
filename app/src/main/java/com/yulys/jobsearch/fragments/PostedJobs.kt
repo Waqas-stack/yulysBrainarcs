@@ -1,29 +1,30 @@
 package com.yulys.jobsearch.fragments
 
+import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AbsListView
 import android.widget.Toast
-import androidx.activity.viewModels
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.activities.PostJob
 import com.yulys.jobsearch.adapters.PostedJobsAdapter
-import com.yulys.jobsearch.adapters.SavedJobsAdapter
 import com.yulys.jobsearch.databinding.FragmentPostedJobsBinding
-import com.yulys.jobsearch.databinding.FragmentSavedJobBinding
-import com.yulys.jobsearch.dialogs.MyAlertDialogs
-import com.yulys.jobsearch.importantFunctions.BookMarkClass
+import com.yulys.jobsearch.importantFunctions.DeletePostedJob
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
-import com.yulys.jobsearch.interfaces.ItemClickListener
+import com.yulys.jobsearch.interfaces.JobItemListener
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.apiResponse.JobData
-import com.yulys.jobsearch.model.apiResponse.SavedJobData
+import com.yulys.jobsearch.utils.JobItemClickType
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.PostJobViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -47,6 +48,7 @@ class PostedJobs : Fragment() {
     private var isScrolling = false
     private var currentPage = 1
     private var lastPage = 1
+    private var editPosition = 0
 
     companion object {
         /**
@@ -67,6 +69,22 @@ class PostedJobs : Fragment() {
                 }
             }
     }
+
+    val startForEditResult = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result: ActivityResult ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            //  you will get result here in result.data
+            result.data?.let {
+                val jobData = it.getParcelableExtra("editedModel") as JobData?
+                jobData?.let { jData ->
+                    postedJobList[editPosition] = jData
+                    postedJobsAdapter.changeItemList(editPosition)
+                }
+            }
+        }
+    }
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -107,44 +125,35 @@ class PostedJobs : Fragment() {
         binding.postedJobRecycler.layoutManager = layoutManager
         binding.postedJobRecycler.adapter = postedJobsAdapter
         binding.postedJobRecycler.itemAnimator = null
-//        savedJobAdapter.itemListener = object : ItemClickListener {
-//            override fun onClick(position: Int) {
-//                MyAlertDialogs.removedFromSavedDialog(requireContext(), savedJobList[position], object :
-//                    StatusListener {
-//                    override fun onStatus(status: String) {
-//                        when(status){
-//                            "remove" -> {
-//                                BookMarkClass(sessionManager.getValue(SessionManager.tokenKey),
-//                                    savedJobList[position].id.toString(),
-//                                    true,
-//                                    object : StatusListener {
-//                                        override fun onStatus(status: String) {
-//                                            Toast.makeText(requireContext(), "$status", Toast.LENGTH_SHORT).show()
-//                                            when(status){
-//                                                "Job Removed From Saved Jobs" ->{
-//                                                    viewModel.removeItemFromList(savedJobList[position].id!!)
-//                                                    savedJobList.removeAt(position)
-//                                                    if (savedJobList.size > 0){
-//                                                        if (binding.NoDataFoundLay.visibility == View.VISIBLE) {
-//                                                            binding.savedJobRecycler.visibility = View.VISIBLE
-//                                                            binding.NoDataFoundLay.visibility = View.GONE
-//                                                        }
-//                                                        submitList()
-//                                                    }else {
-//                                                        binding.NoDataFoundLay.visibility = View.VISIBLE
-//                                                        binding.savedJobRecycler.visibility = View.GONE
-//                                                    }
-//                                                }
-//                                            }
-//                                        }
-//                                    }).show(childFragmentManager, "RemoveBookMark")
-//
-//                            }
-//                        }
-//                    }
-//                })
-//            }
-//        }
+        postedJobsAdapter.itemListener = object : JobItemListener {
+            override fun onItemClick(position: Int, model: JobData, type: JobItemClickType) {
+                when(type){
+                    JobItemClickType.Delete ->{
+                        val frags = DeletePostedJob(sessionManager.getValue(SessionManager.tokenKey),
+                            model.slug.toString(),
+                            object : StatusListener{
+                                override fun onStatus(status: String) {
+                                    if (status == "200"){
+                                        postedJobList.removeAt(position)
+                                        postedJobsAdapter.removeItemList(position)
+                                    }else {
+                                        Toast.makeText(requireContext(), "$status", Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            })
+                        frags.show(childFragmentManager, "DeletePostedJob")
+                    }
+                    JobItemClickType.Edit ->{
+                        editPosition = position
+                        val intent = Intent(requireContext(), PostJob::class.java)
+                        intent.putExtra("editModel", postedJobList[position])
+                        startForEditResult.launch(intent)
+
+                    }
+                    else ->{}
+                }
+            }
+        }
 
         binding.postedJobRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {

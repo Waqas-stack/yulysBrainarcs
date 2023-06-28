@@ -2,5 +2,7 @@ package com.yulys.jobsearch.utils
 
 enum class JobItemClickType {
     BookMark,
-    ItemClick
+    ItemClick,
+    Delete,
+    Edit
 }

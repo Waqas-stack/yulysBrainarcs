@@ -98,6 +98,7 @@ class SearchJob : AppCompatActivity(), OnClickListener {
                         val intent = Intent(this@SearchJob, JobDetail::class.java)
                         startActivity(intent)
                     }
+                    else ->{}
                 }
             }
         }

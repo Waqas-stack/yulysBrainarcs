@@ -1,7 +1,10 @@
 package com.yulys.jobsearch.model.apiResponse
 
+import android.os.Parcelable
 import com.google.gson.annotations.SerializedName
+import kotlinx.parcelize.Parcelize
 
+@Parcelize
 data class Questions (
     @SerializedName("id") var id: Int? = null,
     @SerializedName("slug") var slug: String? = null,
@@ -13,4 +16,4 @@ data class Questions (
     @SerializedName("created_at") var createdAt: String? = null,
     @SerializedName("updated_at") var updatedAt: String? = null
 
-)
+): Parcelable

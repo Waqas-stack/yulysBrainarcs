@@ -84,4 +84,7 @@
     <string name="jobInfoMenu">You will receive applicants on your register email or also you can check them under Job Applicants Job Menu</string>
     <string name="addScreenQuestion">Add Screening Questions</string>
     <string name="postedJobs">Posted Jobs</string>
+    <string name="screenQuestion">Screening Question</string>
+    <string name="jobPreview">Job Preview</string>
+    <string name="update">Update</string>
 </resources>

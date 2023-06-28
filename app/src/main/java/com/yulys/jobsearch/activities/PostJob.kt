@@ -1,5 +1,6 @@
 package com.yulys.jobsearch.activities
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.View.OnClickListener
@@ -20,12 +21,14 @@ import com.yulys.jobsearch.adapters.SkillsAdapter
 import com.yulys.jobsearch.databinding.ActivityPostJobBinding
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.ItemClickListener
+import com.yulys.jobsearch.model.apiResponse.JobData
 import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.PostJobViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
+
 
 @AndroidEntryPoint
 class PostJob : AppCompatActivity(), OnClickListener {
@@ -42,18 +45,28 @@ class PostJob : AppCompatActivity(), OnClickListener {
     private lateinit var skillsList: MutableList<String>
     private lateinit var questionList: MutableList<String>
     private lateinit var skillsAdapter: SkillsAdapter
+    private lateinit var previewSkillsAdapter: SkillsAdapter
     private lateinit var questionAdapter: SkillsAdapter
+    private lateinit var previewQuestionAdapter: SkillsAdapter
     private val sessionManager by lazy { SessionManager(this) }
-    private var shouldFetchData = false
+    private var jobData: JobData? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityPostJobBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        intent?.let {
+            jobData = it.getParcelableExtra("editModel") as JobData?
+        }
+
         init()
         initViewModel()
         setOnClick()
+        if (jobData != null){ // set old data for update
+            binding.btnRight.text = resources.getString(R.string.update)
+            setOldData()
+        }
     }
 
     override fun onDestroy() {
@@ -70,27 +83,43 @@ class PostJob : AppCompatActivity(), OnClickListener {
         layoutManager.justifyContent = JustifyContent.FLEX_START
         layoutManager.alignItems = AlignItems.FLEX_START
         binding.skillsRecycler.layoutManager = layoutManager
-        skillsAdapter = SkillsAdapter(skillsList)
+        skillsAdapter = SkillsAdapter(skillsList, true)
         binding.skillsRecycler.adapter = skillsAdapter
         skillsAdapter.itemListener = object : ItemClickListener{
             override fun onClick(position: Int) {
                 skillsList.removeAt(position)
                 skillsAdapter.notifyItemRemoved(position)
                 skillsAdapter.notifyItemRangeChanged(position, skillsList.size)
+                previewSkillsAdapter.notifyItemRemoved(position)
+                previewSkillsAdapter.notifyItemRangeChanged(position, skillsList.size)
             }
         }
 
+        val layoutManager2 = FlexboxLayoutManager(this)
+        layoutManager2.flexDirection = FlexDirection.ROW
+        layoutManager2.justifyContent = JustifyContent.FLEX_START
+        layoutManager2.alignItems = AlignItems.FLEX_START
+        binding.jobPreviewLay.skillRecycler.layoutManager = layoutManager2
+        previewSkillsAdapter = SkillsAdapter(skillsList, false)
+        binding.jobPreviewLay.skillRecycler.adapter = previewSkillsAdapter
+
         questionList = mutableListOf()
         binding.questionRecycler.layoutManager = LinearLayoutManager(this)
-        questionAdapter = SkillsAdapter(questionList)
+        questionAdapter = SkillsAdapter(questionList, true)
         binding.questionRecycler.adapter = questionAdapter
         questionAdapter.itemListener = object : ItemClickListener{
             override fun onClick(position: Int) {
                 questionList.removeAt(position)
                 questionAdapter.notifyItemRemoved(position)
                 questionAdapter.notifyItemRangeChanged(position, questionList.size)
+                previewQuestionAdapter.notifyItemRemoved(position)
+                previewQuestionAdapter.notifyItemRangeChanged(position, questionList.size)
             }
         }
+
+        binding.jobPreviewLay.previewQuestionRecycler.layoutManager = LinearLayoutManager(this)
+        previewQuestionAdapter = SkillsAdapter(questionList, false)
+        binding.jobPreviewLay.previewQuestionRecycler.adapter = previewQuestionAdapter
 
 
        setSpinners()
@@ -100,12 +129,16 @@ class PostJob : AppCompatActivity(), OnClickListener {
         binding.btnLeft.setOnClickListener(this)
         binding.btnRight.setOnClickListener(this)
         binding.toolbar.backBtn.setOnClickListener(this)
+        binding.jobPreviewLay.postJobPreview.setOnClickListener(this)
+        binding.jobPreviewLay.editIcon.setOnClickListener(this)
+        binding.jobPreviewLay.applicantEditIcon.setOnClickListener(this)
 
         binding.editSkill.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 if (binding.editSkill.text.isNotEmpty()) {
-                    skillsList.add(binding.editSkill.text.toString())
+                    skillsList.add(binding.editSkill.text.trim().toString())
                     skillsAdapter.notifyItemInserted(skillsList.size)
+                    previewSkillsAdapter.notifyItemInserted(skillsList.size)
                     binding.editSkill.setText("")
                 }
                 true
@@ -116,8 +149,9 @@ class PostJob : AppCompatActivity(), OnClickListener {
         binding.editQuestion.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 if (binding.editQuestion.text.isNotEmpty()) {
-                    questionList.add(binding.editQuestion.text.toString())
+                    questionList.add(binding.editQuestion.text.trim().toString())
                     questionAdapter.notifyItemInserted(questionList.size)
+                    previewQuestionAdapter.notifyItemInserted(questionList.size)
                     binding.editQuestion.setText("")
                 }
                 true
@@ -209,6 +243,31 @@ class PostJob : AppCompatActivity(), OnClickListener {
         }
     }
 
+    /**
+     * function to set old data for edit
+     * */
+    private fun setOldData(){
+        jobData?.let {
+            binding.editJobTitle.setText(it.jobTitle)
+            binding.editCompanyName.setText(it.jobCompany)
+            binding.editMinSalary.setText(it.minSalary.toString())
+            binding.editMaxSalary.setText(it.maxSalary.toString())
+            binding.editMotiLetter.setText(it.jobDescription.toString())
+
+            for (u in 0 until it.skills.size){
+                skillsList.add(it.skills[u].title.toString())
+            }
+            skillsAdapter.updateList(skillsList)
+            previewSkillsAdapter.updateList(skillsList)
+
+            for (u in 0 until it.questions.size){
+                questionList.add(it.questions[u].title.toString())
+            }
+            questionAdapter.updateList(questionList)
+            previewQuestionAdapter.updateList(questionList)
+        }
+    }
+
     private fun postJobValidator(){
 
         if (binding.editJobTitle.text.isEmpty()){
@@ -230,11 +289,11 @@ class PostJob : AppCompatActivity(), OnClickListener {
     private fun postJob(){
         val paramsMap: MutableMap<String, Any> = HashMap()
         val jobMap: MutableMap<String, Any> = HashMap()
-        jobMap["job_title"] = binding.editJobTitle.text.toString()
+        jobMap["job_title"] = binding.editJobTitle.text.trim().toString()
         jobMap["min_salary"] = if (binding.editMinSalary.text.isNotEmpty()) binding.editMinSalary.text.toString().toDouble() else 0.0
         jobMap["max_salary"] = if (binding.editMaxSalary.text.isNotEmpty()) binding.editMaxSalary.text.toString().toDouble() else 0.0
-        jobMap["job_description"] = binding.editMotiLetter.text.toString()
-        jobMap["job_company"] = binding.editCompanyName.text.toString()
+        jobMap["job_description"] = binding.editMotiLetter.text.trim().toString()
+        jobMap["job_company"] = binding.editCompanyName.text.trim().toString()
         jobMap["country"] = selectedCountry
         jobMap["state"] = selectedStates
         jobMap["city"] = "Lahore"
@@ -265,8 +324,11 @@ class PostJob : AppCompatActivity(), OnClickListener {
         paramsMap["new_questions"] = newQuestionsMap
         val json = Gson().toJson(paramsMap)
         val requestBody: RequestBody = RequestBody.create("application/json".toMediaTypeOrNull(), json)
-        shouldFetchData = true
-        viewModel.postJob(sessionManager.getValue(SessionManager.tokenKey), requestBody)
+        if (jobData != null) { // set old data for update
+            viewModel.updateJob(sessionManager.getValue(SessionManager.tokenKey), requestBody, jobData?.slug.toString())
+        }else {
+            viewModel.postJob(sessionManager.getValue(SessionManager.tokenKey), requestBody)
+        }
     }
 
     /**
@@ -274,13 +336,16 @@ class PostJob : AppCompatActivity(), OnClickListener {
      * */
     private fun initViewModel(){
         viewModel.postJobResponse.observe(this) {
-            if (shouldFetchData){
-                if (it.status == 200){
-                    Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show()
-                }else {
-                    Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show()
+            if (it.status == 200) {
+                Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show()
+                if (jobData != null){ // for edit
+                    val returnIntent = Intent()
+                    returnIntent.putExtra("editedModel", it.data[0])
+                    setResult(RESULT_OK, returnIntent)
                 }
-                shouldFetchData = false
+                finish()
+            } else {
+                Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -289,12 +354,10 @@ class PostJob : AppCompatActivity(), OnClickListener {
         }
 
         viewModel.loading.observe(this) { isLoading ->
-            if (shouldFetchData) {
-                if (isLoading) {
-                    loadingDialog.show(supportFragmentManager, "LoadingDialog")
-                } else {
-                    loadingDialog.dismiss()
-                }
+            if (isLoading) {
+                loadingDialog.show(supportFragmentManager, "LoadingDialog")
+            } else {
+                loadingDialog.dismiss()
             }
 
         }
@@ -309,11 +372,43 @@ class PostJob : AppCompatActivity(), OnClickListener {
         viewModel.loading.removeObservers(this)
     }
 
+    /**
+     * function to show preview layout & set data from form
+     * */
+    private fun jobPreview(){
+        binding.toolbar.title.text = resources.getString(R.string.jobPreview)
+        binding.jobPreviewLay.jobPreview.visibility = View.VISIBLE
+        binding.jobFormLay.visibility = View.GONE
+
+        binding.jobPreviewLay.employmentType.text = selectedEmployment
+        binding.jobPreviewLay.country.text = selectedCountry
+        binding.jobPreviewLay.workPlaceType.text = selectedWorkPlace
+        binding.jobPreviewLay.cityState.text = selectedStates
+        binding.jobPreviewLay.industry.text = selectedIndustry
+        binding.jobPreviewLay.salary.text = "$ ${binding.editMinSalary.text} - ${binding.editMaxSalary.text}"
+        binding.jobPreviewLay.detail.text = binding.editMotiLetter.text.toString()
+    }
+
     override fun onClick(p0: View?) {
         when(p0?.id){
-            R.id.btnLeft -> {}
+            R.id.btnLeft -> {
+                jobPreview()
+            }
             R.id.btnRight -> {
                 postJobValidator()
+            }
+            R.id.postJobPreview ->{
+                postJobValidator()
+            }
+            R.id.editIcon ->{
+                binding.toolbar.title.text = resources.getString(R.string.postYulysJob)
+                binding.jobPreviewLay.jobPreview.visibility = View.GONE
+                binding.jobFormLay.visibility = View.VISIBLE
+            }
+            R.id.applicantEditIcon ->{
+                binding.toolbar.title.text = resources.getString(R.string.postYulysJob)
+                binding.jobPreviewLay.jobPreview.visibility = View.GONE
+                binding.jobFormLay.visibility = View.VISIBLE
             }
             R.id.backBtn -> {
                 finish()

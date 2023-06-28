@@ -11,12 +11,14 @@ import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.databinding.CustomRecommendedJobListViewBinding
 import com.yulys.jobsearch.interfaces.ItemClickListener
+import com.yulys.jobsearch.interfaces.JobItemListener
 import com.yulys.jobsearch.model.apiResponse.JobData
+import com.yulys.jobsearch.utils.JobItemClickType
 
 class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHolder>() {
 
     var list: MutableList<JobData> = mutableListOf()
-    var itemListener: ItemClickListener? = null
+    var itemListener: JobItemListener? = null
 
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PostedJobViewHolder {
@@ -25,13 +27,21 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
             parent, false)
         val holder = PostedJobViewHolder(view)
 
-//        holder.crossIcon.setOnClickListener {
-//            if (itemListener != null){
-//                val position = holder.adapterPosition
-//                if (position != RecyclerView.NO_POSITION)
-//                    itemListener!!.onClick(position)
-//            }
-//        }
+        holder.deleteIcon.setOnClickListener {
+            if (itemListener != null){
+                val position = holder.adapterPosition
+                if (position != RecyclerView.NO_POSITION)
+                    itemListener!!.onItemClick(position, list[position], JobItemClickType.Delete)
+            }
+        }
+
+        holder.editIcon.setOnClickListener {
+            if (itemListener != null){
+                val position = holder.adapterPosition
+                if (position != RecyclerView.NO_POSITION)
+                    itemListener!!.onItemClick(position, list[position], JobItemClickType.Edit)
+            }
+        }
         return holder
     }
 
@@ -52,6 +62,16 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
     fun updateList(newList: MutableList<JobData>){
         this.list = newList
         notifyDataSetChanged()
+    }
+
+    fun removeItemList(position: Int){
+        notifyItemRemoved(position)
+        notifyItemRangeChanged(position, list.size)
+    }
+
+    fun changeItemList(position: Int){
+        notifyItemChanged(position)
+        notifyItemRangeChanged(position, list.size)
     }
 
     class PostedJobViewHolder(itemView: CustomRecommendedJobListViewBinding) : RecyclerView.ViewHolder(itemView.root) {

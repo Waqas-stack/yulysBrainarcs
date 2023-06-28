@@ -7,4 +7,4 @@ data class PostJobModel(
     @SerializedName("status") var status: Int? = null,
     @SerializedName("data") var data : ArrayList<JobData> = arrayListOf(),
     @SerializedName("pages") var pages: Pagination? = Pagination()
-)
+): java.io.Serializable
