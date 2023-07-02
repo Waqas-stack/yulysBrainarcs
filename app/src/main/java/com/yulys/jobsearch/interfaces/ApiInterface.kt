@@ -71,4 +71,8 @@ interface ApiInterface {
     @DELETE("api/v1/employer/jobs/{slug}")
     suspend fun deletePostedJobs(@Header("Authorization") auth: String,
                                  @Path("slug") id: String): Response<PostJobModel>
+
+    @Headers("Accept: application/json")
+    @GET("api/v1/employer/jobs/questions_industries")
+    suspend fun industryAndQuestion(@Header("Authorization") auth: String): Response<IndustryAndQuestion>
 }

@@ -19,9 +19,15 @@ import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.MySpinnerAdapter
 import com.yulys.jobsearch.adapters.SkillsAdapter
 import com.yulys.jobsearch.databinding.ActivityPostJobBinding
+import com.yulys.jobsearch.importantFunctions.BookMarkClass
+import com.yulys.jobsearch.importantFunctions.IndustryAndQuestionClass
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.interfaces.IndustryAndQuestionListener
 import com.yulys.jobsearch.interfaces.ItemClickListener
+import com.yulys.jobsearch.interfaces.StatusListener
+import com.yulys.jobsearch.model.apiResponse.IndustriesFull
 import com.yulys.jobsearch.model.apiResponse.JobData
+import com.yulys.jobsearch.model.apiResponse.Questions
 import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.PostJobViewModel
@@ -38,12 +44,15 @@ class PostJob : AppCompatActivity(), OnClickListener {
     private lateinit var selectedWorkPlace: String
     private lateinit var selectedEmployment: String
     private lateinit var selectedIndustry: String
+    private var selectedIndustryID = 0
     private lateinit var selectedCountry: String
     private lateinit var selectedStates: String
     private val viewModel: PostJobViewModel by viewModels()
     private val loadingDialog by lazy { LoadingDialog() }
     private lateinit var skillsList: MutableList<String>
     private lateinit var questionList: MutableList<String>
+    private lateinit var industryList: MutableList<IndustriesFull>
+    private lateinit var definedQuestionList: MutableList<Questions>
     private lateinit var skillsAdapter: SkillsAdapter
     private lateinit var previewSkillsAdapter: SkillsAdapter
     private lateinit var questionAdapter: SkillsAdapter
@@ -122,7 +131,38 @@ class PostJob : AppCompatActivity(), OnClickListener {
         binding.jobPreviewLay.previewQuestionRecycler.adapter = previewQuestionAdapter
 
 
-       setSpinners()
+        setSpinners()
+//        callIndustryAndQuestionApi()
+    }
+
+    private fun callIndustryAndQuestionApi(){
+        val frags = IndustryAndQuestionClass(sessionManager.getValue(SessionManager.tokenKey),
+            object : IndustryAndQuestionListener {
+                override fun onStatus(industList: MutableList<IndustriesFull>, questionList: MutableList<Questions>) {
+                    industryList = mutableListOf()
+                    industryList = industList
+
+                    definedQuestionList = mutableListOf()
+                    definedQuestionList = questionList
+
+                    binding.spinnerIndustry.adapter = MySpinnerAdapter(this@PostJob, Constants.getSpinnerModel("industry", industryList))
+                    selectedIndustry = industryList[0].title.toString()
+                    selectedIndustryID = industryList[0].id!!
+                    binding.spinnerIndustry.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
+                        override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
+
+                            if(binding.spinnerIndustry.selectedItemPosition >= 0){
+                                selectedIndustry = industryList[p2].title.toString()
+                                selectedIndustryID = industryList[p2].id!!
+                            }
+
+                        }
+
+                        override fun onNothingSelected(p0: AdapterView<*>?) {}
+                    }
+                }
+            })
+        frags.show(supportFragmentManager, "Industry&Question")
     }
 
     private fun setOnClick(){
@@ -161,7 +201,7 @@ class PostJob : AppCompatActivity(), OnClickListener {
     }
 
     private fun setSpinners(){
-        binding.spinnerWorkPlace.adapter = MySpinnerAdapter(this, Constants.workPlaceTypes)
+        binding.spinnerWorkPlace.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("workplace", null))
         selectedWorkPlace = Constants.workPlaceTypes[0]
         binding.spinnerWorkPlace.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
@@ -179,7 +219,7 @@ class PostJob : AppCompatActivity(), OnClickListener {
             override fun onNothingSelected(p0: AdapterView<*>?) {}
         }
 
-        binding.spinnerEmployment.adapter = MySpinnerAdapter(this, Constants.employmentTypes)
+        binding.spinnerEmployment.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("employment", null))
         selectedEmployment = Constants.employmentTypes[0]
         binding.spinnerEmployment.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
@@ -200,7 +240,7 @@ class PostJob : AppCompatActivity(), OnClickListener {
             override fun onNothingSelected(p0: AdapterView<*>?) {}
         }
 
-        binding.spinnerIndustry.adapter = MySpinnerAdapter(this, Constants.industryTypes)
+        binding.spinnerIndustry.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("indus", null))
         selectedIndustry = Constants.industryTypes[0]
         binding.spinnerIndustry.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
@@ -214,7 +254,7 @@ class PostJob : AppCompatActivity(), OnClickListener {
             override fun onNothingSelected(p0: AdapterView<*>?) {}
         }
 
-        binding.spinnerCountry.adapter = MySpinnerAdapter(this, Constants.country)
+        binding.spinnerCountry.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("country", null))
         selectedCountry = Constants.country[0]
         binding.spinnerCountry.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
@@ -228,7 +268,7 @@ class PostJob : AppCompatActivity(), OnClickListener {
             override fun onNothingSelected(p0: AdapterView<*>?) {}
         }
 
-        binding.spinnerState.adapter = MySpinnerAdapter(this, Constants.states)
+        binding.spinnerState.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("states", null))
         selectedStates = Constants.states[0]
         binding.spinnerState.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {

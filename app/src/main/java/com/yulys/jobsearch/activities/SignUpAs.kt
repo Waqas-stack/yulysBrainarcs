@@ -53,7 +53,7 @@ class SignUpAs : AppCompatActivity() {
     private fun init(){
         binding.signupTitle.text = "Signup As*"
 
-        val customAdapter = MySpinnerAdapter(this, Constants.roleList)
+        val customAdapter = MySpinnerAdapter(this, Constants.getSpinnerModel("roleList", null))
         binding.spinnerSignUpAs.adapter = customAdapter
         selectedRole = Constants.roleList[0]
         binding.spinnerSignUpAs.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
