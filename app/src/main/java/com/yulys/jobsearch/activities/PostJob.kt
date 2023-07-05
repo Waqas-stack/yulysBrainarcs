@@ -1,7 +1,9 @@
 package com.yulys.jobsearch.activities
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.view.View.OnClickListener
 import android.view.inputmethod.EditorInfo
@@ -9,6 +11,8 @@ import android.widget.AdapterView
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.flexbox.AlignItems
 import com.google.android.flexbox.FlexDirection
@@ -19,17 +23,18 @@ import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.MySpinnerAdapter
 import com.yulys.jobsearch.adapters.SkillsAdapter
 import com.yulys.jobsearch.databinding.ActivityPostJobBinding
-import com.yulys.jobsearch.importantFunctions.BookMarkClass
-import com.yulys.jobsearch.importantFunctions.IndustryAndQuestionClass
+import com.yulys.jobsearch.importantFunctions.CountryAndStateClass
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
-import com.yulys.jobsearch.interfaces.IndustryAndQuestionListener
+import com.yulys.jobsearch.interfaces.CountryListener
 import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.apiResponse.IndustriesFull
 import com.yulys.jobsearch.model.apiResponse.JobData
 import com.yulys.jobsearch.model.apiResponse.Questions
 import com.yulys.jobsearch.utils.Constants
+import com.yulys.jobsearch.utils.Countries
 import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.viewModels.IndustryAndQuestionViewModel
 import com.yulys.jobsearch.viewModels.PostJobViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -37,7 +42,7 @@ import okhttp3.RequestBody
 
 
 @AndroidEntryPoint
-class PostJob : AppCompatActivity(), OnClickListener {
+class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
     private var param1: String? = null
     private var param2: String? = null
     private lateinit var binding: ActivityPostJobBinding
@@ -48,7 +53,9 @@ class PostJob : AppCompatActivity(), OnClickListener {
     private lateinit var selectedCountry: String
     private lateinit var selectedStates: String
     private val viewModel: PostJobViewModel by viewModels()
+    private val industryViewModel: IndustryAndQuestionViewModel by viewModels()
     private val loadingDialog by lazy { LoadingDialog() }
+    private val csLoadingDialog by lazy { LoadingDialog() }
     private lateinit var skillsList: MutableList<String>
     private lateinit var questionList: MutableList<String>
     private lateinit var industryList: MutableList<IndustriesFull>
@@ -58,7 +65,9 @@ class PostJob : AppCompatActivity(), OnClickListener {
     private lateinit var questionAdapter: SkillsAdapter
     private lateinit var previewQuestionAdapter: SkillsAdapter
     private val sessionManager by lazy { SessionManager(this) }
+    private val countriesAndState by lazy { CountryAndStateClass(this, this) }
     private var jobData: JobData? = null
+    private var isPredefinedQuestion = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -71,6 +80,8 @@ class PostJob : AppCompatActivity(), OnClickListener {
 
         init()
         initViewModel()
+        initIndustryViewModel()
+        industryViewModel.industryAndQuestion(sessionManager.getValue(SessionManager.tokenKey))
         setOnClick()
         if (jobData != null){ // set old data for update
             binding.btnRight.text = resources.getString(R.string.update)
@@ -81,6 +92,7 @@ class PostJob : AppCompatActivity(), OnClickListener {
     override fun onDestroy() {
         super.onDestroy()
         removeViewModelListeners()
+        countriesAndState.removeViewModelListener()
     }
 
     private fun init(){
@@ -132,37 +144,18 @@ class PostJob : AppCompatActivity(), OnClickListener {
 
 
         setSpinners()
-//        callIndustryAndQuestionApi()
+        callCountriesApi()
     }
 
-    private fun callIndustryAndQuestionApi(){
-        val frags = IndustryAndQuestionClass(sessionManager.getValue(SessionManager.tokenKey),
-            object : IndustryAndQuestionListener {
-                override fun onStatus(industList: MutableList<IndustriesFull>, questionList: MutableList<Questions>) {
-                    industryList = mutableListOf()
-                    industryList = industList
-
-                    definedQuestionList = mutableListOf()
-                    definedQuestionList = questionList
-
-                    binding.spinnerIndustry.adapter = MySpinnerAdapter(this@PostJob, Constants.getSpinnerModel("industry", industryList))
-                    selectedIndustry = industryList[0].title.toString()
-                    selectedIndustryID = industryList[0].id!!
-                    binding.spinnerIndustry.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
-                        override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
-
-                            if(binding.spinnerIndustry.selectedItemPosition >= 0){
-                                selectedIndustry = industryList[p2].title.toString()
-                                selectedIndustryID = industryList[p2].id!!
-                            }
-
-                        }
-
-                        override fun onNothingSelected(p0: AdapterView<*>?) {}
-                    }
-                }
-            })
-        frags.show(supportFragmentManager, "Industry&Question")
+    /**
+     * function to call country api if the singleton country list is empty
+     * */
+    private fun callCountriesApi(){
+        if (Countries.countriesList!!.isEmpty()){ // call countries api
+            countriesAndState.callFor(true, sessionManager.getValue(SessionManager.tokenKey), null)
+        }else {
+            setCountrySpinner()
+        }
     }
 
     private fun setOnClick(){
@@ -172,14 +165,21 @@ class PostJob : AppCompatActivity(), OnClickListener {
         binding.jobPreviewLay.postJobPreview.setOnClickListener(this)
         binding.jobPreviewLay.editIcon.setOnClickListener(this)
         binding.jobPreviewLay.applicantEditIcon.setOnClickListener(this)
+        binding.addPreDefinedQTitle.setOnClickListener(this)
 
         binding.editSkill.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 if (binding.editSkill.text.isNotEmpty()) {
-                    skillsList.add(binding.editSkill.text.trim().toString())
-                    skillsAdapter.notifyItemInserted(skillsList.size)
-                    previewSkillsAdapter.notifyItemInserted(skillsList.size)
-                    binding.editSkill.setText("")
+                    val searchPredicate: (String) -> Boolean = { it == binding.editSkill.text.trim().toString() }
+                    val found = skillsList.any(searchPredicate)
+                    if (!found) {
+                        skillsList.add(binding.editSkill.text.trim().toString())
+                        skillsAdapter.notifyItemInserted(skillsList.size)
+                        previewSkillsAdapter.notifyItemInserted(skillsList.size)
+                        binding.editSkill.setText("")
+                    }else {
+                        Toast.makeText(this, "already added", Toast.LENGTH_SHORT).show()
+                    }
                 }
                 true
             }
@@ -189,10 +189,16 @@ class PostJob : AppCompatActivity(), OnClickListener {
         binding.editQuestion.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 if (binding.editQuestion.text.isNotEmpty()) {
-                    questionList.add(binding.editQuestion.text.trim().toString())
-                    questionAdapter.notifyItemInserted(questionList.size)
-                    previewQuestionAdapter.notifyItemInserted(questionList.size)
-                    binding.editQuestion.setText("")
+                    val searchPredicate: (String) -> Boolean = { it == binding.editQuestion.text.trim().toString() }
+                    val found = questionList.any(searchPredicate)
+                    if (!found) {
+                        questionList.add(binding.editQuestion.text.trim().toString())
+                        questionAdapter.notifyItemInserted(questionList.size)
+                        previewQuestionAdapter.notifyItemInserted(questionList.size)
+                        binding.editQuestion.setText("")
+                    }else {
+                        Toast.makeText(this, "already added", Toast.LENGTH_SHORT).show()
+                    }
                 }
                 true
             }
@@ -201,7 +207,7 @@ class PostJob : AppCompatActivity(), OnClickListener {
     }
 
     private fun setSpinners(){
-        binding.spinnerWorkPlace.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("workplace", null))
+        binding.spinnerWorkPlace.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("workplace", null, null))
         selectedWorkPlace = Constants.workPlaceTypes[0]
         binding.spinnerWorkPlace.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
@@ -219,7 +225,7 @@ class PostJob : AppCompatActivity(), OnClickListener {
             override fun onNothingSelected(p0: AdapterView<*>?) {}
         }
 
-        binding.spinnerEmployment.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("employment", null))
+        binding.spinnerEmployment.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("employment", null, null))
         selectedEmployment = Constants.employmentTypes[0]
         binding.spinnerEmployment.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
@@ -240,46 +246,78 @@ class PostJob : AppCompatActivity(), OnClickListener {
             override fun onNothingSelected(p0: AdapterView<*>?) {}
         }
 
-        binding.spinnerIndustry.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("indus", null))
-        selectedIndustry = Constants.industryTypes[0]
-        binding.spinnerIndustry.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
-            override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
+//        binding.spinnerIndustry.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("indus", null, null))
+//        selectedIndustry = Constants.industryTypes[0]
+//        binding.spinnerIndustry.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
+//            override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
+//
+//                if(binding.spinnerIndustry.selectedItemPosition >= 0){
+//                    selectedIndustry = Constants.industryTypes[p2]
+//                }
+//
+//            }
+//
+//            override fun onNothingSelected(p0: AdapterView<*>?) {}
+//        }
+    }
 
-                if(binding.spinnerIndustry.selectedItemPosition >= 0){
-                    selectedIndustry = Constants.industryTypes[p2]
-                }
-
-            }
-
-            override fun onNothingSelected(p0: AdapterView<*>?) {}
-        }
-
-        binding.spinnerCountry.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("country", null))
-        selectedCountry = Constants.country[0]
+    /**
+     * function to set country spinner after api call
+     * */
+    private fun setCountrySpinner(){
+        binding.spinnerCountry.adapter = MySpinnerAdapter(this@PostJob, Constants.getSpinnerModel("country", null, Countries.countriesList))
+        selectedCountry = Countries.countriesList!![0].code
         binding.spinnerCountry.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
 
                 if(binding.spinnerCountry.selectedItemPosition >= 0){
-                    selectedCountry = Constants.country[p2]
+                    selectedCountry = Countries.countriesList!![p2].code
+                    callStatesApi()
                 }
 
             }
 
             override fun onNothingSelected(p0: AdapterView<*>?) {}
         }
+        if (jobData != null) { // set old data for update when coming from edit
+            jobData?.let { jobData ->
+                selectedCountry = jobData.country.toString()
+                val selectedCountryIndex: Int = Countries.countriesList!!.indexOfFirst { it.code == jobData.country.toString() }
+                if (selectedCountryIndex > -1) {
+                    binding.spinnerCountry.setSelection(selectedCountryIndex)
+                }
+            }
+        }else {
+            callStatesApi()
+        }
+    }
 
-        binding.spinnerState.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("states", null))
-        selectedStates = Constants.states[0]
-        binding.spinnerState.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
-            override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
+    /**
+     * function to call states api
+     * */
+    private fun callStatesApi(){
+        countriesAndState.callFor(false, sessionManager.getValue(SessionManager.tokenKey), selectedCountry)
+    }
 
-                if(binding.spinnerState.selectedItemPosition >= 0){
-                    selectedStates = Constants.states[p2]
+    /**
+     * function to set states spinner after selecting country
+     * */
+    private fun setStatesSpinner(){
+        binding.spinnerState.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("states", null, Countries.statesList))
+        if (Countries.statesList!!.size > 0){
+            selectedStates = Countries.statesList!![0].code
+            binding.spinnerState.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
+                override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
+
+                    if(binding.spinnerState.selectedItemPosition >= 0){
+                        selectedStates = Countries.statesList!![p2].code
+
+                    }
+
                 }
 
+                override fun onNothingSelected(p0: AdapterView<*>?) {}
             }
-
-            override fun onNothingSelected(p0: AdapterView<*>?) {}
         }
     }
 
@@ -293,6 +331,25 @@ class PostJob : AppCompatActivity(), OnClickListener {
             binding.editMinSalary.setText(it.minSalary.toString())
             binding.editMaxSalary.setText(it.maxSalary.toString())
             binding.editMotiLetter.setText(it.jobDescription.toString())
+
+            /** function to set already selected employment type*/
+            when(it.employmentType.toString()){
+                "full_time" -> binding.spinnerEmployment.setSelection(0)
+                "part_time" -> binding.spinnerEmployment.setSelection(1)
+                "contract" -> binding.spinnerEmployment.setSelection(2)
+                "temporary" -> binding.spinnerEmployment.setSelection(3)
+                "internship" -> binding.spinnerEmployment.setSelection(4)
+                "fresher" -> binding.spinnerEmployment.setSelection(5)
+            }
+
+            /** function to set already selected employment type*/
+            when(it.workplaceType.toString()){
+                "on_site" -> binding.spinnerWorkPlace.setSelection(0)
+                "remote" -> binding.spinnerWorkPlace.setSelection(1)
+                "hybrid" -> binding.spinnerWorkPlace.setSelection(2)
+            }
+
+
 
             for (u in 0 until it.skills.size){
                 skillsList.add(it.skills[u].title.toString())
@@ -337,7 +394,7 @@ class PostJob : AppCompatActivity(), OnClickListener {
         jobMap["country"] = selectedCountry
         jobMap["state"] = selectedStates
         jobMap["city"] = "Lahore"
-        jobMap["industry_id"] = 1
+        jobMap["industry_id"] = selectedIndustryID
         jobMap["employment_type"] = selectedEmployment
         jobMap["workplace_type"] = selectedWorkPlace
         var jobskills = ""
@@ -352,6 +409,7 @@ class PostJob : AppCompatActivity(), OnClickListener {
         }
         jobMap["job_skills"] = jobskills
 
+
         val newQuestionsMap: MutableMap<String, Any> = HashMap()
         for (y in 0 until questionList.size){
             val questionsInnerMap: MutableMap<String, Any> = HashMap()
@@ -360,8 +418,7 @@ class PostJob : AppCompatActivity(), OnClickListener {
         }
 
         paramsMap["job"] = jobMap
-//        paramsMap["job_questions"] = jobQuestionsMap
-        paramsMap["new_questions"] = newQuestionsMap
+        paramsMap["job_questions"] = newQuestionsMap
         val json = Gson().toJson(paramsMap)
         val requestBody: RequestBody = RequestBody.create("application/json".toMediaTypeOrNull(), json)
         if (jobData != null) { // set old data for update
@@ -401,6 +458,61 @@ class PostJob : AppCompatActivity(), OnClickListener {
             }
 
         }
+
+    }
+
+    private fun initIndustryViewModel(){
+        industryViewModel.industryResponse.observe(this) {
+            if (it.status == 200){
+                industryList = mutableListOf()
+                industryList = it.data.industry
+
+                definedQuestionList = mutableListOf()
+                definedQuestionList = it.data.question
+
+                Log.d("asfafdbafbaf", ""+it.data.industry.size)
+
+                binding.spinnerIndustry.adapter = MySpinnerAdapter(this@PostJob, Constants.getSpinnerModel("industry", industryList, null))
+                selectedIndustry = industryList[0].title.toString()
+                selectedIndustryID = industryList[0].id!!
+                binding.spinnerIndustry.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
+                    override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
+
+                        if(binding.spinnerIndustry.selectedItemPosition >= 0){
+                            selectedIndustry = industryList[p2].title.toString()
+                            selectedIndustryID = industryList[p2].id!!
+                        }
+
+                    }
+
+                    override fun onNothingSelected(p0: AdapterView<*>?) {}
+                }
+
+                if (jobData != null) { // set old data for update when coming from edit
+                    jobData?.let { jobData ->
+                        selectedIndustryID = jobData.industryId!!
+                        val selectedIndustryIndex: Int = industryList.indexOfFirst { it.id == jobData.industryId }
+                        if (selectedIndustryIndex > -1) {
+                            selectedIndustry = industryList[selectedIndustryIndex].title.toString()
+                            binding.spinnerIndustry.setSelection(selectedIndustryIndex)
+                        }
+                    }
+                }
+            }else {
+                Toast.makeText(this, "${it.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
+        industryViewModel.errorMessage.observe(this) {
+            Toast.makeText(this, "$it", Toast.LENGTH_SHORT).show()
+        }
+
+        industryViewModel.loading.observe(this) {
+            if (it) {
+                loadingDialog.show(supportFragmentManager, "LoadingDialog")
+            } else {
+                loadingDialog.dismiss()
+            }
+        }
     }
 
     /**
@@ -410,6 +522,9 @@ class PostJob : AppCompatActivity(), OnClickListener {
         viewModel.postJobResponse.removeObservers(this)
         viewModel.errorMessage.removeObservers(this)
         viewModel.loading.removeObservers(this)
+        industryViewModel.industryResponse.removeObservers(this)
+        industryViewModel.errorMessage.removeObservers(this)
+        industryViewModel.loading.removeObservers(this)
     }
 
     /**
@@ -453,6 +568,45 @@ class PostJob : AppCompatActivity(), OnClickListener {
             R.id.backBtn -> {
                 finish()
             }
+
+            R.id.addPreDefinedQTitle -> {
+                for(u in 0 until definedQuestionList.size){
+                    questionList.add(definedQuestionList[u].title.toString())
+                }
+                questionAdapter.notifyItemInserted(questionList.size)
+                previewQuestionAdapter.notifyItemInserted(questionList.size)
+            }
+        }
+    }
+
+    /**
+     * callback function to for country & state listener
+     * @param status api status parameter along with type (country or state)
+     * */
+    override fun onStatus(status: String) {
+        when(status){
+            "200 country" -> setCountrySpinner()
+            "200 state" -> {
+                setStatesSpinner()
+                if (jobData != null) { // set old data for update when coming from edit
+                    jobData?.let { jobData ->
+                        selectedStates = jobData.state.toString()
+                        val selectedStateIndex: Int = Countries.statesList!!.indexOfFirst { it.code == jobData.state.toString() }
+                        if (selectedStateIndex > -1) {
+                            binding.spinnerState.setSelection(selectedStateIndex)
+                        }
+                    }
+                }
+            }
+            else -> Toast.makeText(this@PostJob, "$status", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    override fun onLoading(isLoading: Boolean){
+        if (isLoading) {
+            csLoadingDialog.show(supportFragmentManager, "LoadingDialog")
+        } else {
+            csLoadingDialog.dismiss()
         }
     }
 }

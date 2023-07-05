@@ -453,6 +453,21 @@
                     app:layout_constraintTop_toBottomOf="@id/infoTitle"
                     app:layout_constraintStart_toStartOf="@id/skillsLay" />
 
+                <TextView
+                    android:id="@+id/addPreDefinedQTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/addDefinedQuestion"
+                    android:background="@drawable/border_only"
+                    android:paddingVertical="@dimen/_2sdp"
+                    android:paddingHorizontal="@dimen/_5sdp"
+                    style="@style/value"
+                    android:textSize="@dimen/_10sdp"
+                    android:fontFamily="@font/roboto_medium"
+                    app:layout_constraintTop_toTopOf="@id/addScreeningTitle"
+                    app:layout_constraintEnd_toEndOf="@id/infoTitle" />
+
+
                 <EditText
                     android:id="@+id/editQuestion"
                     android:layout_width="@dimen/_260sdp"

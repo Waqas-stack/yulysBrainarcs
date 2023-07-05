@@ -159,7 +159,7 @@
                 app:layout_constraintBottom_toBottomOf="@id/recentJobsTitle"/>
 
             <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recentJobsRecycler"
+                android:id="@+id/applicantJobsRecycler"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_15sdp"

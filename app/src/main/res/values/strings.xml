@@ -87,4 +87,6 @@
     <string name="screenQuestion">Screening Question</string>
     <string name="jobPreview">Job Preview</string>
     <string name="update">Update</string>
+    <string name="searchForAPerson">Search for a Person</string>
+    <string name="addDefinedQuestion">Add Question</string>
 </resources>

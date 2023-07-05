@@ -2,6 +2,7 @@ package com.yulys.jobsearch.utils
 
 import android.util.Log
 import com.yulys.jobsearch.model.SpinnerModel
+import com.yulys.jobsearch.model.apiResponse.CountryData
 import com.yulys.jobsearch.model.apiResponse.IndustriesFull
 
 object Constants {
@@ -18,45 +19,37 @@ object Constants {
     val socialLoginProvider by lazy { listOf("Google", "Facebook") }
 
 
-    fun getSpinnerModel(type: String, industryList: MutableList<IndustriesFull>?): List<SpinnerModel>{
+    fun getSpinnerModel(type: String, industryList: MutableList<IndustriesFull>?,
+                        countriesList: MutableList<CountryData>?): List<SpinnerModel>{
         var spinnerList = mutableListOf<SpinnerModel>()
         when(type){
             "roleList" ->{
                 for (u in roleList.indices){
-                    spinnerList.add(SpinnerModel(u, roleList[u]))
+                    spinnerList.add(SpinnerModel(u.toString(), roleList[u]))
                 }
             }
             "workplace" ->{
                 for (u in workPlaceTypes.indices){
-                    spinnerList.add(SpinnerModel(u, workPlaceTypes[u]))
+                    spinnerList.add(SpinnerModel(u.toString(), workPlaceTypes[u]))
                 }
             }
             "employment" ->{
                 for (u in employmentTypes.indices){
-                    spinnerList.add(SpinnerModel(u, employmentTypes[u]))
+                    spinnerList.add(SpinnerModel(u.toString(), employmentTypes[u]))
                 }
             }
-            "country" ->{
-                for (u in country.indices){
-                    spinnerList.add(SpinnerModel(u, country[u]))
-                }
-            }
-            "states" ->{
-                for (u in states.indices){
-                    spinnerList.add(SpinnerModel(u, states[u]))
-                }
+            "country", "states" ->{
+                spinnerList = countriesList?.map { SpinnerModel(it.code, it.name) } as MutableList<SpinnerModel>
             }
             "indus" ->{
                 for (u in industryTypes.indices){
-                    spinnerList.add(SpinnerModel(u, industryTypes[u]))
+                    spinnerList.add(SpinnerModel(u.toString(), industryTypes[u]))
                 }
             }
             "industry" ->{
                 industryList?.let {
                     for (u in it.indices){
-                        val id = it[u].id.toString()
-                        Log.d("asdads", id)
-                        spinnerList.add(SpinnerModel(id.toInt(), it[u].title.toString()))
+                        spinnerList.add(SpinnerModel(it[u].id.toString(), it[u].title.toString()))
                     }
                 }
             }

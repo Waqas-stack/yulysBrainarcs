@@ -12,10 +12,13 @@ import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.yulys.jobsearch.activities.JobApplicants
 import com.yulys.jobsearch.activities.NotificationScreen
+import com.yulys.jobsearch.adapters.ApplicantAdapter
 import com.yulys.jobsearch.adapters.RecentJobAdapter
 import com.yulys.jobsearch.databinding.FragmentApplicantsBinding
 import com.yulys.jobsearch.importantFunctions.LogoutClass
+import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.RecommendedJobModel
 import com.yulys.jobsearch.utils.SessionManager
@@ -30,8 +33,8 @@ class ApplicantsFragment : Fragment() {
     private lateinit var binding: FragmentApplicantsBinding
     private var param1: String? = null
     private var param2: String? = null
-    private lateinit var recentJobList: ArrayList<RecommendedJobModel>
-    private val recentJobAdapter by lazy { RecentJobAdapter() }
+    private lateinit var applicantJobList: ArrayList<RecommendedJobModel>
+    private val applicantJobAdapter by lazy { ApplicantAdapter() }
     private val sessionManager by lazy { SessionManager(requireContext()) }
 
     companion object {
@@ -76,18 +79,17 @@ class ApplicantsFragment : Fragment() {
     }
 
     private fun init(){
-        binding.recentJobsRecycler.layoutManager = LinearLayoutManager(context)
-        recentJobList = getDumyList()
-        binding.recentJobsRecycler.adapter = recentJobAdapter
-        recentJobAdapter.submitList(recentJobList)
-//        recentJobAdapter.jobItemListener = object : JobItemListener {
-//            override fun onUpdate(position: Int, model: RecommendedJobModel) {
-//                recentJobList[position].apply {
-//                    this.bookMark = !model.bookMark!!
-//                }
-//                mapRecentListAndSubmit()
-//            }
-//        }
+        binding.applicantJobsRecycler.layoutManager = LinearLayoutManager(context)
+        applicantJobList = getDumyList()
+        binding.applicantJobsRecycler.adapter = applicantJobAdapter
+        applicantJobAdapter.submitList(applicantJobList)
+        applicantJobAdapter.itemClickListener = object : ItemClickListener {
+            override fun onClick(position: Int) {
+                val intent = Intent(requireContext(), JobApplicants::class.java)
+                intent.putExtra("jobTitle", applicantJobList[position].positionTitle)
+                startActivity(intent)
+            }
+        }
     }
 
     private fun setOnCLick(){
@@ -121,7 +123,7 @@ class ApplicantsFragment : Fragment() {
     }
 
     fun mapRecentListAndSubmit(){
-        val list3 = recentJobList.map {
+        val list3 = applicantJobList.map {
             RecommendedJobModel().apply {
                 this.jobId = it.jobId
                 this.positionTitle = it.positionTitle
@@ -131,7 +133,7 @@ class ApplicantsFragment : Fragment() {
                 this.bookMark = it.bookMark
             }
         }
-        recentJobAdapter.submitList(list3)
+        applicantJobAdapter.submitList(list3)
     }
 
     private fun getDumyList(): ArrayList<RecommendedJobModel>{

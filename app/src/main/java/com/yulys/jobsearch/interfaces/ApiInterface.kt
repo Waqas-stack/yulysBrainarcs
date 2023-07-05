@@ -2,6 +2,7 @@ package com.yulys.jobsearch.interfaces
 
 import com.yulys.jobsearch.model.apiParams.SignUpParams
 import com.yulys.jobsearch.model.apiResponse.*
+import com.yulys.jobsearch.utils.Constants
 import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.*
@@ -21,12 +22,12 @@ interface ApiInterface {
     suspend fun logout(@Header("Authorization") auth: String): Response<LoginResponse>
 
     @Headers("Accept: application/json")
-    @POST("api/v1/user/verify_otp")
+    @POST("${Constants.apiV1}user/verify_otp")
     suspend fun verifyOtp(@Header("Authorization") auth: String,
                           @Body otpParam: RequestBody): Response<LoginResponse>
 
     @Headers("Accept: application/json")
-    @GET("api/v1/user/resend_otp")
+    @GET("${Constants.apiV1}user/resend_otp")
     suspend fun resendOtp(@Header("Authorization") auth: String): Response<LoginResponse>
 
     @Headers("Accept: application/json")
@@ -34,45 +35,54 @@ interface ApiInterface {
     suspend fun socialLogin(@Body socialParam: RequestBody): Response<LoginResponse>
 
     @Headers("Accept: application/json")
-    @GET("api/v1/jobs")
+    @GET("${Constants.apiV1}jobs")
     suspend fun search(@Header("Authorization") auth: String,
                        @QueryMap paramsMap: Map<String, String>): Response<SearchJobModel>
 
     @Headers("Accept: application/json")
-    @GET("api/v1/user/saved_job")
+    @GET("${Constants.apiV1}user/saved_job")
     suspend fun savedJobs(@Header("Authorization") auth: String): Response<SavedJobsModel>
 
     @Headers("Accept: application/json")
-    @GET("api/v1/user/saved_job/{slug}/create_save_job")
+    @GET("${Constants.apiV1}user/saved_job/{slug}/create_save_job")
     suspend fun bookMarkJob(@Header("Authorization") auth: String,
                             @Path("slug") slug: String): Response<SavedJobsModel>
 
     @Headers("Accept: application/json")
-    @DELETE("api/v1/user/saved_job/{id}")
+    @DELETE("${Constants.apiV1}user/saved_job/{id}")
     suspend fun removeBookMarkJob(@Header("Authorization") auth: String,
                             @Path("id") id: String): Response<SavedJobsModel>
 
     @Headers("Accept: application/json")
-    @POST("api/v1/employer/jobs")
+    @POST("${Constants.apiV1}employer/jobs")
     suspend fun postJob(@Header("Authorization") auth: String,
                         @Body postBody: RequestBody): Response<PostJobModel>
 
     @Headers("Accept: application/json")
-    @GET("api/v1/employer/jobs")
+    @GET("${Constants.apiV1}employer/jobs")
     suspend fun postedJobs(@Header("Authorization") auth: String, @Query("page") page: Int): Response<PostJobModel>
 
     @Headers("Accept: application/json")
-    @PATCH("api/v1/employer/jobs/{slug}")
+    @PATCH("${Constants.apiV1}employer/jobs/{slug}")
     suspend fun updateJob(@Header("Authorization") auth: String,
                           @Body postBody: RequestBody,
                           @Path("slug") id: String): Response<PostJobModel>
 
     @Headers("Accept: application/json")
-    @DELETE("api/v1/employer/jobs/{slug}")
+    @DELETE("${Constants.apiV1}employer/jobs/{slug}")
     suspend fun deletePostedJobs(@Header("Authorization") auth: String,
                                  @Path("slug") id: String): Response<PostJobModel>
 
     @Headers("Accept: application/json")
-    @GET("api/v1/employer/jobs/questions_industries")
+    @GET("${Constants.apiV1}employer/jobs/country")
+    suspend fun getCountries(@Header("Authorization") auth: String): Response<CountryModel>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}employer/jobs/state")
+    suspend fun getStates(@Header("Authorization") auth: String,
+                          @Query("country") countryCode: String): Response<CountryModel>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}employer/jobs/questions_industries")
     suspend fun industryAndQuestion(@Header("Authorization") auth: String): Response<IndustryAndQuestion>
 }

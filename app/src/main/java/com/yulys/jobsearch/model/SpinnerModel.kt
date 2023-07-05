@@ -1,6 +1,6 @@
 package com.yulys.jobsearch.model
 
 data class SpinnerModel(
-    var id: Int? = 0,
+    var id: String? = "",
     var title: String? = ""
 )
