@@ -16,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.activities.JobApplicants
 import com.yulys.jobsearch.activities.PostJob
 import com.yulys.jobsearch.adapters.PostedJobsAdapter
 import com.yulys.jobsearch.databinding.FragmentPostedJobsBinding
@@ -149,6 +150,12 @@ class PostedJobs : Fragment() {
                         intent.putExtra("editModel", postedJobList[position])
                         startForEditResult.launch(intent)
 
+                    }
+                    JobItemClickType.ItemClick -> {
+                        val intent = Intent(requireContext(), JobApplicants::class.java)
+                        intent.putExtra("jobId", postedJobList[position].id)
+                        intent.putExtra("jobTitle", postedJobList[position].jobTitle)
+                        startActivity(intent)
                     }
                     else ->{}
                 }

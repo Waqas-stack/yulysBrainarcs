@@ -1,5 +1,6 @@
 package com.yulys.jobsearch.fragments
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -7,9 +8,11 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.activities.ChatScreen
 import com.yulys.jobsearch.adapters.ApplicationNotiAdapter
 import com.yulys.jobsearch.adapters.MessengerAdapter
 import com.yulys.jobsearch.databinding.FragmentChatBinding
+import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.model.ApplicationNotificationModel
 import com.yulys.jobsearch.model.MessengerModel
 
@@ -71,6 +74,13 @@ class ChatFragment : Fragment() {
         messengerList = getDumyList()
         binding.messengerRecycler.adapter = messengerAdapter
         messengerAdapter.submitList(messengerList)
+        messengerAdapter.itemClickListener = object : ItemClickListener{
+            override fun onClick(position: Int) {
+                val intent = Intent(requireContext(), ChatScreen::class.java)
+                intent.putExtra("title", messengerList[position].name)
+                startActivity(intent)
+            }
+        }
     }
 
     private fun getDumyList(): MutableList<MessengerModel>{

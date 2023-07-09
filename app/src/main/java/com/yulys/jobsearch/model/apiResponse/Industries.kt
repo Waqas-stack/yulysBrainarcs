@@ -6,5 +6,5 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class Industries(
-    @SerializedName("industries") var title: String ? = null
+    @SerializedName("title") var title: String ? = null
 ): Parcelable

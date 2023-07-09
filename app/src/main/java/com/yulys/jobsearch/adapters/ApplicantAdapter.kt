@@ -12,20 +12,21 @@ import com.yulys.jobsearch.databinding.CustomApplicantListViewBinding
 import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.interfaces.JobItemListener
 import com.yulys.jobsearch.model.RecommendedJobModel
+import com.yulys.jobsearch.model.apiResponse.JobData
 
-class ApplicantAdapter : ListAdapter<RecommendedJobModel, ApplicantViewHolder>(DIFFUTIL_CALLBACK) {
+class ApplicantAdapter : ListAdapter<JobData, ApplicantViewHolder>(DIFFUTIL_CALLBACK) {
 
     var itemClickListener: ItemClickListener? = null
 
     companion object {
-        val DIFFUTIL_CALLBACK = object : DiffUtil.ItemCallback<RecommendedJobModel>() {
-            override fun areItemsTheSame(oldItem: RecommendedJobModel,
-                                         newItem: RecommendedJobModel
-            ) = oldItem.jobId == newItem.jobId
+        val DIFFUTIL_CALLBACK = object : DiffUtil.ItemCallback<JobData>() {
+            override fun areItemsTheSame(oldItem: JobData,
+                                         newItem: JobData
+            ) = oldItem.id == newItem.id
 
             @SuppressLint("DiffUtilEquals")
-            override fun areContentsTheSame(oldItem: RecommendedJobModel,
-                                            newItem: RecommendedJobModel
+            override fun areContentsTheSame(oldItem: JobData,
+                                            newItem: JobData
             ) = oldItem == newItem
 
         }
@@ -54,11 +55,12 @@ class ApplicantAdapter : ListAdapter<RecommendedJobModel, ApplicantViewHolder>(D
     }
 }
 
-private fun bind(holder: ApplicantViewHolder, recommendedJobModel: RecommendedJobModel){
-    holder.jobTitle.text = recommendedJobModel.positionTitle
-    holder.companyName.text = recommendedJobModel.companyName
-    holder.city.text = recommendedJobModel.city
-    holder.salary.text = recommendedJobModel.salary
+private fun bind(holder: ApplicantViewHolder, jobData: JobData){
+    holder.jobTitle.text = jobData.jobTitle
+    holder.companyName.text = jobData.jobCompany
+    holder.city.text = jobData.city
+    holder.applicantCount.text = "${jobData.applicants}"
+    holder.salary.text = "$"+ jobData.minSalary +" - $"+ jobData.maxSalary +" /month"
 
 
     holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time", "Part Time"))
@@ -69,6 +71,7 @@ class ApplicantViewHolder(itemView: CustomApplicantListViewBinding) : RecyclerVi
     val companyName: TextView = itemView.companyName
     val city: TextView = itemView.city
     val salary: TextView = itemView.salary
+    val applicantCount: TextView = itemView.applicantCount
     val employmentRecycler = itemView.employmentTypeRecycler
     init {
         employmentRecycler.layoutManager = LinearLayoutManager(itemView.root.context, LinearLayoutManager.HORIZONTAL, false)

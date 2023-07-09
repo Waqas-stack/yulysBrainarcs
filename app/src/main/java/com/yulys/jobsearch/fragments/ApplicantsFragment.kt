@@ -11,17 +11,22 @@ import android.view.ViewGroup
 import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.yulys.jobsearch.activities.JobApplicants
 import com.yulys.jobsearch.activities.NotificationScreen
 import com.yulys.jobsearch.adapters.ApplicantAdapter
 import com.yulys.jobsearch.adapters.RecentJobAdapter
 import com.yulys.jobsearch.databinding.FragmentApplicantsBinding
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.importantFunctions.LogoutClass
 import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.RecommendedJobModel
+import com.yulys.jobsearch.model.apiResponse.JobData
 import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.viewModels.SearchViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
 
 // TODO: Rename parameter arguments, choose names that match
@@ -29,11 +34,14 @@ import com.yulys.jobsearch.utils.SessionManager
 private const val ARG_PARAM1 = "param1"
 private const val ARG_PARAM2 = "param2"
 
+@AndroidEntryPoint
 class ApplicantsFragment : Fragment() {
     private lateinit var binding: FragmentApplicantsBinding
     private var param1: String? = null
     private var param2: String? = null
-    private lateinit var applicantJobList: ArrayList<RecommendedJobModel>
+    private val viewModel: SearchViewModel by viewModels()
+    private val loadingDialog by lazy { LoadingDialog() }
+    private lateinit var applicantJobList: MutableList<JobData>
     private val applicantJobAdapter by lazy { ApplicantAdapter() }
     private val sessionManager by lazy { SessionManager(requireContext()) }
 
@@ -74,22 +82,20 @@ class ApplicantsFragment : Fragment() {
         val view = binding.root
 
         init()
+        initViewModel()
         setOnCLick()
         return view
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        removeViewModelListeners()
+    }
+
     private fun init(){
         binding.applicantJobsRecycler.layoutManager = LinearLayoutManager(context)
-        applicantJobList = getDumyList()
+        applicantJobList = mutableListOf()
         binding.applicantJobsRecycler.adapter = applicantJobAdapter
-        applicantJobAdapter.submitList(applicantJobList)
-        applicantJobAdapter.itemClickListener = object : ItemClickListener {
-            override fun onClick(position: Int) {
-                val intent = Intent(requireContext(), JobApplicants::class.java)
-                intent.putExtra("jobTitle", applicantJobList[position].positionTitle)
-                startActivity(intent)
-            }
-        }
     }
 
     private fun setOnCLick(){
@@ -122,52 +128,63 @@ class ApplicantsFragment : Fragment() {
         }
     }
 
-    fun mapRecentListAndSubmit(){
-        val list3 = applicantJobList.map {
-            RecommendedJobModel().apply {
-                this.jobId = it.jobId
-                this.positionTitle = it.positionTitle
-                this.companyName = it.companyName
-                this.city = it.city
-                this.salary = it.salary
-                this.bookMark = it.bookMark
-            }
+    /**
+     * function to call search api
+     * */
+    private fun callSearchApi(){
+        val paramsMap: MutableMap<String, Any> = HashMap()
+        paramsMap["q[job_title_or_skills_title_or_state_or_industry_title_or_job_company_cont]"] = ""
+        paramsMap["q[city_or_workplace_type_cont]"] = "on site"
+        paramsMap["job_type"] = 0
+        paramsMap["page"] = 1
+        val queryMap = paramsMap.mapValues { entry ->
+            entry.value.toString()
         }
-        applicantJobAdapter.submitList(list3)
+        viewModel.search(sessionManager.getValue(SessionManager.tokenKey), queryMap)
     }
 
-    private fun getDumyList(): ArrayList<RecommendedJobModel>{
-        val list = ArrayList<RecommendedJobModel>()
-        val model = RecommendedJobModel().apply {
-            this.jobId = 1
-            this.positionTitle = "Android Developer"
-            this.companyName = "Google LLC"
-            this.city = "California, United States"
-            this.salary = "$10,000 - $15000 / month"
-            this.bookMark = false
+    /**
+     * function to initialize view model listeners
+     * */
+    private fun initViewModel(){
+        viewModel.searchResponse.observe(viewLifecycleOwner) {
+            if (it.status == 200){
+                if (it.data.size > 0) {
+                    applicantJobList.clear()
+                    applicantJobList.addAll(it.data)
+                }
+                submitList()
+            }else {
+                Toast.makeText(requireContext(), it.message, Toast.LENGTH_SHORT).show()
+            }
         }
-        list.add(model)
 
-        val model2 = RecommendedJobModel().apply {
-            this.jobId = 2
-            this.positionTitle = "Dot Net Developer"
-            this.companyName = "Google LLC"
-            this.city = "California, United States"
-            this.salary = "$10,000 - $15000 / month"
-            this.bookMark = false
+        viewModel.errorMessage.observe(viewLifecycleOwner) {
+            Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
         }
-        list.add(model2)
 
-        val model3 = RecommendedJobModel().apply {
-            this.jobId = 3
-            this.positionTitle = "Python Developer"
-            this.companyName = "Google LLC"
-            this.city = "California, United States"
-            this.salary = "$10,000 - $15000 / month"
-            this.bookMark = false
+        viewModel.loading.observe(viewLifecycleOwner) {
+            if (it) {
+                loadingDialog.show(childFragmentManager, "LoadingDialog")
+            } else {
+                loadingDialog.dismiss()
+            }
         }
-        list.add(model3)
 
-        return list
+        callSearchApi()
+    }
+
+    /**
+     * function to remove view model callback listeners
+     * */
+    private fun removeViewModelListeners(){
+        viewModel.searchResponse.removeObservers(viewLifecycleOwner)
+        viewModel.errorMessage.removeObservers(viewLifecycleOwner)
+        viewModel.loading.removeObservers(viewLifecycleOwner)
+    }
+
+    fun submitList(){
+        val list = applicantJobList.map { it.copy() }
+        applicantJobAdapter.submitList(list)
     }
 }

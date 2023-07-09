@@ -76,6 +76,10 @@ class SessionManager(context: Context) {
         return pref?.getString(key, "").toString()
     }
 
+    fun getIntValue(key: String): Int{
+        return pref?.getInt(key, 0)!!.toInt()
+    }
+
     fun logoutGoogle(){
         val firebaseAuth = FirebaseAuth.getInstance()
         val firebaseUser: FirebaseUser? = firebaseAuth.currentUser

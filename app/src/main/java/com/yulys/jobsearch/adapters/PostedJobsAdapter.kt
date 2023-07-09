@@ -27,6 +27,14 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
             parent, false)
         val holder = PostedJobViewHolder(view)
 
+        holder.itemView.setOnClickListener {
+            if (itemListener != null){
+                val position = holder.adapterPosition
+                if (position != RecyclerView.NO_POSITION)
+                    itemListener!!.onItemClick(position, list[position], JobItemClickType.ItemClick)
+            }
+        }
+
         holder.deleteIcon.setOnClickListener {
             if (itemListener != null){
                 val position = holder.adapterPosition

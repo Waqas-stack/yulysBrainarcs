@@ -1,0 +1,101 @@
+package com.yulys.jobsearch.adapters
+
+import android.content.Context
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.yulys.jobsearch.R
+import com.yulys.jobsearch.model.ChatModel
+import com.yulys.jobsearch.utils.Constants
+import com.yulys.jobsearch.utils.SessionManager
+
+
+class ChatAdapter(private var list: MutableList<ChatModel>, val context: Context): RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+
+    private val sessionManager by lazy { SessionManager(context) }
+
+    override fun getItemViewType(position: Int): Int {
+        val model = list[position]
+//        if (model.messageType == 1){
+//
+//        }else { // for simple test message
+//            if (model.id == sessionManager.getIntValue(SessionManager.userIdKey)) {
+////                 If the current user is the sender of the message
+//                    return Constants.VIEW_TYPE_MESSAGE_SENT
+//                } else {
+//                   return Constants.VIEW_TYPE_MESSAGE_RECEIVED
+//                }
+//        }
+        when(model.messageType){
+            1 -> {
+
+            }
+            else -> { // for simple test message
+                return if(model.from == sessionManager.getIntValue(SessionManager.userIdKey)) {
+                    // If the current user is the sender of the message
+                    Constants.VIEW_TYPE_MESSAGE_SENT
+                } else {
+                    Constants.VIEW_TYPE_MESSAGE_RECEIVED
+                }
+            }
+        }
+        return super.getItemViewType(position)
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        val view: View
+
+        when(viewType){
+            Constants.VIEW_TYPE_MESSAGE_SENT -> {
+                view = LayoutInflater.from(parent.context)
+                    .inflate(R.layout.custom_text_send_chat_list_view, parent, false)
+                val holder = SentMessageHolder(view)
+
+                return holder
+            }
+            Constants.VIEW_TYPE_MESSAGE_RECEIVED -> {
+                view = LayoutInflater.from(parent.context)
+                    .inflate(R.layout.custom_text_received_chat_list_view, parent, false)
+                val holder = ReceivedMessageHolder(view)
+
+                return holder
+            }else ->{
+            view = LayoutInflater.from(parent.context)
+                .inflate(R.layout.custom_text_send_chat_list_view, parent, false)
+            val holder = SentMessageHolder(view)
+
+            return holder
+            }
+        }
+
+    }
+
+    override fun getItemCount() = list.size
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        val model = list[position]
+        when(getItemViewType(position)){
+            Constants.VIEW_TYPE_MESSAGE_SENT ->{
+                val sentMessageHolder = holder as SentMessageHolder
+                sentMessageHolder.messageText.text = model.message
+
+            }
+            Constants.VIEW_TYPE_MESSAGE_RECEIVED ->{
+                val receivedMessageHolder = holder as ReceivedMessageHolder
+                receivedMessageHolder.receiveMessageText.text = model.message
+            }
+        }
+    }
+
+}
+
+private class SentMessageHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    var messageText: TextView = itemView.findViewById(R.id.text_message_body)
+}
+
+private class ReceivedMessageHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    var receiveMessageText: TextView = itemView.findViewById(R.id.text_message_body)
+
+}

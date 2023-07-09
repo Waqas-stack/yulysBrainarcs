@@ -10,6 +10,10 @@ object Constants {
     const val baseUrl = "https://yulys-apis-mobile-apis-wh1fktf.herokuapp.com/"
     const val apiV1 = "api/v1/"
 
+    // chat view types
+    const val VIEW_TYPE_MESSAGE_SENT = 1
+    const val VIEW_TYPE_MESSAGE_RECEIVED = 2
+
     val roleList by lazy { listOf("employer", "job seeker") }
     val workPlaceTypes by lazy { listOf("On Site", "Remote","Hybrid") }
     val employmentTypes by lazy { listOf("Full Time","Part Time", "Contract", "Temporary", "Internship", "Fresher") }

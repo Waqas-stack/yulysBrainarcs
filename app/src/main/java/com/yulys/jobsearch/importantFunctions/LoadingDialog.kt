@@ -18,6 +18,7 @@ class LoadingDialog(): DialogFragment() {
     ): View? {
         val view = inflater.inflate(R.layout.fragment_logout_view, container, false)
         dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog?.setCancelable(false)
         return view
     }
 }

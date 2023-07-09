@@ -85,4 +85,9 @@ interface ApiInterface {
     @Headers("Accept: application/json")
     @GET("${Constants.apiV1}employer/jobs/questions_industries")
     suspend fun industryAndQuestion(@Header("Authorization") auth: String): Response<IndustryAndQuestion>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}employer/applied_job/{jobID}")
+    suspend fun jobApplicants(@Header("Authorization") auth: String,
+                              @Path("jobID") id: Int): Response<JobApplicantsModel>
 }
