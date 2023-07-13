@@ -41,7 +41,7 @@ interface ApiInterface {
 
     @Headers("Accept: application/json")
     @GET("${Constants.apiV1}user/saved_job")
-    suspend fun savedJobs(@Header("Authorization") auth: String): Response<SavedJobsModel>
+    suspend fun savedJobs(@Header("Authorization") auth: String, @Query("page") page: Int): Response<SavedJobsModel>
 
     @Headers("Accept: application/json")
     @GET("${Constants.apiV1}user/saved_job/{slug}/create_save_job")
@@ -52,6 +52,12 @@ interface ApiInterface {
     @DELETE("${Constants.apiV1}user/saved_job/{id}")
     suspend fun removeBookMarkJob(@Header("Authorization") auth: String,
                             @Path("id") id: String): Response<SavedJobsModel>
+
+    @Headers("Accept: application/json")
+    @PUT("${Constants.apiV1}user/users/{userID}")
+    suspend fun editProfile(@Header("Authorization") auth: String,
+                            @Path("userID") id: String,
+                            @Body profileBody: RequestBody): Response<LoginResponse>
 
     @Headers("Accept: application/json")
     @POST("${Constants.apiV1}employer/jobs")
@@ -87,7 +93,8 @@ interface ApiInterface {
     suspend fun industryAndQuestion(@Header("Authorization") auth: String): Response<IndustryAndQuestion>
 
     @Headers("Accept: application/json")
-    @GET("${Constants.apiV1}employer/applied_job/{jobID}")
+    @GET("${Constants.apiV1}employer/applied_job/{jobID}/user_applied_job")
     suspend fun jobApplicants(@Header("Authorization") auth: String,
-                              @Path("jobID") id: Int): Response<JobApplicantsModel>
+                              @Path("jobID") id: Int,
+                              @Query("page") page: Int): Response<JobApplicantsModel>
 }

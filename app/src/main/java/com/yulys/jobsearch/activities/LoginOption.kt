@@ -36,6 +36,7 @@ import org.json.JSONException
 import java.security.MessageDigest
 import java.security.NoSuchAlgorithmException
 import java.util.*
+import javax.inject.Inject
 
 
 @AndroidEntryPoint
@@ -45,7 +46,8 @@ class LoginOption : AppCompatActivity(), OnClickListener {
     private val viewModel: SocialLoginViewModel by viewModels()
     var googleSignInClient: GoogleSignInClient? = null
     var firebaseAuth: FirebaseAuth? = null
-    private val sessionManager by lazy { SessionManager(this) }
+    @Inject
+    lateinit var sessionManager: SessionManager
     var socialLoginId = ""
     var socialLoginFirstName = ""
     var socialLoginLastName = ""

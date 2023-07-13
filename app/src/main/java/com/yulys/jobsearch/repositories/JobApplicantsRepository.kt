@@ -8,5 +8,5 @@ import javax.inject.Inject
 @ActivityRetainedScoped
 class JobApplicantsRepository @Inject constructor(private val apiInterface: ApiInterface) {
 
-    suspend fun jobApplicants(token: String, jobID: Int) = apiInterface.jobApplicants(token, jobID)
+    suspend fun jobApplicants(token: String, jobID: Int, page: Int) = apiInterface.jobApplicants(token, jobID, page)
 }

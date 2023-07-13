@@ -15,7 +15,11 @@ object Constants {
     const val VIEW_TYPE_MESSAGE_RECEIVED = 2
 
     val roleList by lazy { listOf("employer", "job seeker") }
+    val genderList by lazy { listOf("Male", "Female","None Binary") }
     val workPlaceTypes by lazy { listOf("On Site", "Remote","Hybrid") }
+    val raceTypes by lazy { listOf("Asian", "American","African American","African","European","Other","I don't wish to answer") }
+    val veteranStatusTypes by lazy { listOf("Yes", "No","I don't wish to answer") }
+    val disabilityTypes by lazy { listOf("Yes", "No","I don't wish to answer") }
     val employmentTypes by lazy { listOf("Full Time","Part Time", "Contract", "Temporary", "Internship", "Fresher") }
     val industryTypes by lazy { listOf("IT") }
     val country by lazy { listOf("Pakistan") }
@@ -30,6 +34,26 @@ object Constants {
             "roleList" ->{
                 for (u in roleList.indices){
                     spinnerList.add(SpinnerModel(u.toString(), roleList[u]))
+                }
+            }
+            "genderList" ->{
+                for (u in genderList.indices){
+                    spinnerList.add(SpinnerModel(u.toString(), genderList[u]))
+                }
+            }
+            "raceTypes" ->{
+                for (u in raceTypes.indices){
+                    spinnerList.add(SpinnerModel(u.toString(), raceTypes[u]))
+                }
+            }
+            "veteranStatusTypes" ->{
+                for (u in veteranStatusTypes.indices){
+                    spinnerList.add(SpinnerModel(u.toString(), veteranStatusTypes[u]))
+                }
+            }
+            "disabilityTypes" ->{
+                for (u in disabilityTypes.indices){
+                    spinnerList.add(SpinnerModel(u.toString(), disabilityTypes[u]))
                 }
             }
             "workplace" ->{

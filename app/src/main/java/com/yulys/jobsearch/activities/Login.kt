@@ -33,6 +33,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
 import org.json.JSONException
+import javax.inject.Inject
 
 
 @AndroidEntryPoint
@@ -41,8 +42,10 @@ class Login : AppCompatActivity(), OnClickListener {
     private lateinit var binding: ActivityLoginBinding
     lateinit var callBackManager: CallbackManager
     private val viewModel: LoginViewModel by viewModels()
-    private val sessionManager by lazy { SessionManager(this) }
-    private val loadingDialog by lazy { LoadingDialog() }
+    @Inject
+    lateinit var sessionManager: SessionManager
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
     var googleSignInClient: GoogleSignInClient? = null
     var firebaseAuth: FirebaseAuth? = null
     var token = ""
@@ -128,7 +131,18 @@ class Login : AppCompatActivity(), OnClickListener {
                                 user.email,
                                 user.role,
                                 token,
-                                false
+                                false,
+                                user.mobile_code,
+                                user.mobile,
+                                user.country,
+                                user.state,
+                                user.gender,
+                                user.city,
+                                user.address,
+                                user.zipcode,
+                                user.race,
+                                user.vateran_status,
+                                user.disability
                             )
                             if (user.role == "user"){
                                 val intent = Intent(this, JobSeekerMain::class.java)

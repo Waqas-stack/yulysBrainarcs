@@ -19,7 +19,7 @@
         android:title="Chat"/>
 
     <item
-        android:id="@+id/profileFragment"
+        android:id="@+id/employerProfileFragment"
         android:icon="@drawable/profile_icon"
         android:title="Profile"/>
 

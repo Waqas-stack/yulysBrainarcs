@@ -1,7 +1,6 @@
 package com.yulys.jobsearch.activities
 
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -11,8 +10,6 @@ import android.widget.AdapterView
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
-import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.flexbox.AlignItems
 import com.google.android.flexbox.FlexDirection
@@ -27,7 +24,6 @@ import com.yulys.jobsearch.importantFunctions.CountryAndStateClass
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.CountryListener
 import com.yulys.jobsearch.interfaces.ItemClickListener
-import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.apiResponse.IndustriesFull
 import com.yulys.jobsearch.model.apiResponse.JobData
 import com.yulys.jobsearch.model.apiResponse.Questions
@@ -39,6 +35,7 @@ import com.yulys.jobsearch.viewModels.PostJobViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
+import javax.inject.Inject
 
 
 @AndroidEntryPoint
@@ -54,7 +51,8 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
     private lateinit var selectedStates: String
     private val viewModel: PostJobViewModel by viewModels()
     private val industryViewModel: IndustryAndQuestionViewModel by viewModels()
-    private val loadingDialog by lazy { LoadingDialog() }
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
     private val csLoadingDialog by lazy { LoadingDialog() }
     private lateinit var skillsList: MutableList<String>
     private lateinit var questionList: MutableList<String>
@@ -64,10 +62,10 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
     private lateinit var previewSkillsAdapter: SkillsAdapter
     private lateinit var questionAdapter: SkillsAdapter
     private lateinit var previewQuestionAdapter: SkillsAdapter
-    private val sessionManager by lazy { SessionManager(this) }
+    @Inject
+    lateinit var sessionManager: SessionManager
     private val countriesAndState by lazy { CountryAndStateClass(this, this) }
     private var jobData: JobData? = null
-    private var isPredefinedQuestion = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -170,7 +168,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         binding.editSkill.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 if (binding.editSkill.text.isNotEmpty()) {
-                    val searchPredicate: (String) -> Boolean = { it == binding.editSkill.text.trim().toString() }
+                    val searchPredicate: (String) -> Boolean = { it.lowercase() == binding.editSkill.text.trim().toString().lowercase() }
                     val found = skillsList.any(searchPredicate)
                     if (!found) {
                         skillsList.add(binding.editSkill.text.trim().toString())
@@ -189,7 +187,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         binding.editQuestion.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 if (binding.editQuestion.text.isNotEmpty()) {
-                    val searchPredicate: (String) -> Boolean = { it == binding.editQuestion.text.trim().toString() }
+                    val searchPredicate: (String) -> Boolean = { it.lowercase() == binding.editQuestion.text.trim().toString().lowercase() }
                     val found = questionList.any(searchPredicate)
                     if (!found) {
                         questionList.add(binding.editQuestion.text.trim().toString())

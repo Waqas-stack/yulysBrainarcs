@@ -32,6 +32,7 @@ import com.yulys.jobsearch.utils.JobItemClickType
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.SearchViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 private const val ARG_PARAM1 = "param1"
 private const val ARG_PARAM2 = "param2"
@@ -43,8 +44,10 @@ class HomeFragment : Fragment(), OnClickListener {
     private var param2: String? = null
     private val viewModel: SearchViewModel by viewModels()
     private lateinit var searchJobList: MutableList<JobData>
-    private val sessionManager by lazy { SessionManager(requireContext()) }
-    private val loadingDialog by lazy { LoadingDialog() }
+    @Inject
+    lateinit var sessionManager: SessionManager
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
     private lateinit var recommendedList: ArrayList<RecommendedJobModel>
     private lateinit var recentJobList: ArrayList<RecommendedJobModel>
     private lateinit var jobTypeList: ArrayList<JobTypeModel>

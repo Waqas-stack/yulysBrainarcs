@@ -12,11 +12,15 @@ import com.yulys.jobsearch.adapters.ChatAdapter
 import com.yulys.jobsearch.databinding.ActivityChatScreenBinding
 import com.yulys.jobsearch.model.ChatModel
 import com.yulys.jobsearch.utils.SessionManager
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class ChatScreen : AppCompatActivity(), OnClickListener {
     private lateinit var binding: ActivityChatScreenBinding
     private val layoutManager by lazy { LinearLayoutManager(this, RecyclerView.VERTICAL, true) }
-    private val sessionManager by lazy { SessionManager(this) }
+    @Inject
+    lateinit var sessionManager: SessionManager
     private lateinit var chatList: MutableList<ChatModel>
     private lateinit var chatAdapter: ChatAdapter
     private var title = ""

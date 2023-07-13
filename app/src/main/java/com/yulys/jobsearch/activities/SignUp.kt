@@ -18,6 +18,7 @@ import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.SignUpViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 
 @AndroidEntryPoint
@@ -25,8 +26,10 @@ class SignUp : AppCompatActivity(), OnClickListener {
     private lateinit var binding: ActivitySignUpBinding
     private lateinit var selectedRole: String
     private val viewModel: SignUpViewModel by viewModels()
-    private val sessionManager by lazy { SessionManager(this) }
-    private val loadingDialog by lazy { LoadingDialog() }
+    @Inject
+    lateinit var sessionManager: SessionManager
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
     var token = ""
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -82,7 +85,18 @@ class SignUp : AppCompatActivity(), OnClickListener {
                                 user.email,
                                 user.role,
                                 token,
-                                false
+                                false,
+                                user.mobile_code,
+                                user.mobile,
+                                user.country,
+                                user.state,
+                                user.gender,
+                                user.city,
+                                user.address,
+                                user.zipcode,
+                                user.race,
+                                user.vateran_status,
+                                user.disability
                             )
                             if (user.role == "user"){
                                 val intent = Intent(this, JobSeekerMain::class.java)

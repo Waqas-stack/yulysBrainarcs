@@ -15,26 +15,28 @@ import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.JobApplicantsAdapter
 import com.yulys.jobsearch.databinding.ActivityJobApplicantsBinding
-import com.yulys.jobsearch.interfaces.ItemClickListener
-import com.yulys.jobsearch.model.RecommendedJobModel
-import com.yulys.jobsearch.model.apiResponse.JobApplicantData
-import com.yulys.jobsearch.model.apiResponse.JobApplicantsModel
-import com.yulys.jobsearch.model.apiResponse.JobData
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.model.apiResponse.User
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.JobApplicantsViewModel
-import com.yulys.jobsearch.viewModels.SearchViewModel
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class JobApplicants : AppCompatActivity(), OnClickListener {
     private lateinit var binding: ActivityJobApplicantsBinding
     private val jobApplicantJobAdapter by lazy { JobApplicantsAdapter() }
-    private lateinit var jobApplicantList: MutableList<JobApplicantData>
+    private lateinit var jobApplicantList: MutableList<User>
     private val viewModel: JobApplicantsViewModel by viewModels()
     private lateinit var jobTitle: String
     private var jobId: Int = 0
     private val layoutManager by lazy { LinearLayoutManager(this) }
-    private val sessionManager by lazy { SessionManager(this) }
+    @Inject
+    lateinit var sessionManager: SessionManager
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
     private var isScrolling = false
     var currentPage = 1
     var lastPage = 0
@@ -48,14 +50,14 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
             jobTitle = it.getString("jobTitle", "")
         }
         init()
-//        initViewModel()
-//        viewModel.getJobApplicants(sessionManager.getValue(SessionManager.tokenKey), jobId)
+        initViewModel()
+        jobApplicantApiCall(currentPage)
         setOnClick()
     }
 
     override fun onDestroy() {
         super.onDestroy()
-//        removeViewModelListeners()
+        removeViewModelListeners()
     }
 
     private fun init(){
@@ -84,7 +86,7 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
                         currentPage++
                         lifecycleScope.launch {
                             delay(1000)
-//                            callSearchApi()
+                            jobApplicantApiCall(currentPage)
                         }
                     }
                 }
@@ -92,28 +94,32 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
         })
     }
 
+    private fun jobApplicantApiCall(page: Int){
+        viewModel.getJobApplicants(sessionManager.getValue(SessionManager.tokenKey), jobId, page)
+    }
+
     /**
      * function to initialize view model listeners
      * */
     private fun initViewModel(){
         viewModel.jobApplicantResponse.observe(this) {
-//            if (it.status == 200){
-//                it.pagination?.let { pagination ->
-//                    currentPage = pagination.currentPage!!
-//                    lastPage = pagination.totalPages!!
-//                }
-//                if (it.data.size > 0) {
-//                    binding.NoDataFoundLay.visibility = View.GONE
-//                    searchJobList.addAll(it.data)
-//                    binding.itemFoundText.text = "${searchJobList.size} Found"
-//                }else {
-//                    binding.NoDataFoundLay.visibility = View.VISIBLE
-//                    binding.itemFoundText.text = "${searchJobList.size} Found"
-//                }
-//                submitList()
-//            }else {
-//                Toast.makeText(this@SearchJob, it.message, Toast.LENGTH_SHORT).show()
-//            }
+            if (it.status == 200){
+                it.pages?.let { pagination ->
+                    currentPage = pagination.currentPage!!
+                    lastPage = pagination.totalPages!!
+                }
+                if (it.data.size > 0) {
+                    binding.NoDataFoundLay.visibility = View.GONE
+                    jobApplicantList.addAll(it.data)
+                    binding.applicantCount.text = "Applicants: ${jobApplicantList.size}"
+                }else {
+                    binding.NoDataFoundLay.visibility = View.VISIBLE
+                    binding.applicantCount.text = "Applicants: ${jobApplicantList.size}"
+                }
+                submitList()
+            }else {
+                Toast.makeText(this@JobApplicants, it.message, Toast.LENGTH_SHORT).show()
+            }
         }
 
         viewModel.errorMessage.observe(this) {
@@ -121,17 +127,17 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
         }
 
         viewModel.loading.observe(this) {
-//            if (it) {
-//                loadingDialog.show(supportFragmentManager, "LoadingDialog")
-//            } else {
-//                loadingDialog.dismiss()
-//            }
+            if (it) {
+                loadingDialog.show(supportFragmentManager, "LoadingDialog")
+            } else {
+                loadingDialog.dismiss()
+            }
         }
     }
 
     private fun submitList(){
-//        val list = searchJobList.map { it.copy() }
-//        jobApplicantJobAdapter.submitList(jobApplicantList)
+        val list = jobApplicantList.map { it.copy() }
+        jobApplicantJobAdapter.submitList(list)
     }
 
     /**

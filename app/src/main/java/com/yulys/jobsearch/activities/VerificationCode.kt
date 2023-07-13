@@ -17,11 +17,13 @@ import com.yulys.jobsearch.viewModels.ResendOtpViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class VerificationCode : AppCompatActivity(), OnClickListener {
     private lateinit var binding: ActivityVerificationCodeBinding
-    private val sessionManager by lazy { SessionManager(this) }
+    @Inject
+    lateinit var sessionManager: SessionManager
     private val viewModel: OtpViewModel by viewModels()
     private val resendOtpViewModel: ResendOtpViewModel by viewModels()
     private var token = ""
@@ -79,7 +81,18 @@ class VerificationCode : AppCompatActivity(), OnClickListener {
                         user.email,
                         user.role,
                         token,
-                        false
+                        false,
+                        user.mobile_code,
+                        user.mobile,
+                        user.country,
+                        user.state,
+                        user.gender,
+                        user.city,
+                        user.address,
+                        user.zipcode,
+                        user.race,
+                        user.vateran_status,
+                        user.disability
                     )
                     if (user.role == "user"){
                         val intent = Intent(this, JobSeekerMain::class.java)

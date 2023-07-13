@@ -31,6 +31,7 @@ import com.yulys.jobsearch.viewModels.PostJobViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 private const val ARG_PARAM1 = "param1"
 private const val ARG_PARAM2 = "param2"
@@ -41,8 +42,10 @@ class PostedJobs : Fragment() {
     private var param1: String? = null
     private var param2: String? = null
     private val postedViewModel: PostJobViewModel by viewModels()
-    private val sessionManager by lazy { SessionManager(requireContext()) }
-    private val loadingDialog by lazy { LoadingDialog() }
+    @Inject
+    lateinit var sessionManager: SessionManager
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
     private lateinit var postedJobList: MutableList<JobData>
     private val postedJobsAdapter by lazy { PostedJobsAdapter() }
     private val layoutManager by lazy { LinearLayoutManager(requireContext()) }

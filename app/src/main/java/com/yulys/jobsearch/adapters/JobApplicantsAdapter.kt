@@ -12,20 +12,21 @@ import com.yulys.jobsearch.databinding.CustomApplicantListViewBinding
 import com.yulys.jobsearch.databinding.CustomJobApplicantListViewBinding
 import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.model.RecommendedJobModel
+import com.yulys.jobsearch.model.apiResponse.User
 
-class JobApplicantsAdapter : ListAdapter<RecommendedJobModel, JobApplicantViewHolder>(DIFFUTIL_CALLBACK) {
+class JobApplicantsAdapter : ListAdapter<User, JobApplicantViewHolder>(DIFFUTIL_CALLBACK) {
 
     var itemClickListener: ItemClickListener? = null
 
     companion object {
-        val DIFFUTIL_CALLBACK = object : DiffUtil.ItemCallback<RecommendedJobModel>() {
-            override fun areItemsTheSame(oldItem: RecommendedJobModel,
-                                         newItem: RecommendedJobModel
-            ) = oldItem.jobId == newItem.jobId
+        val DIFFUTIL_CALLBACK = object : DiffUtil.ItemCallback<User>() {
+            override fun areItemsTheSame(oldItem: User,
+                                         newItem: User
+            ) = oldItem.id == newItem.id
 
             @SuppressLint("DiffUtilEquals")
-            override fun areContentsTheSame(oldItem: RecommendedJobModel,
-                                            newItem: RecommendedJobModel
+            override fun areContentsTheSame(oldItem: User,
+                                            newItem: User
             ) = oldItem == newItem
 
         }
@@ -54,10 +55,10 @@ class JobApplicantsAdapter : ListAdapter<RecommendedJobModel, JobApplicantViewHo
     }
 }
 
-private fun bind(holder: JobApplicantViewHolder, recommendedJobModel: RecommendedJobModel){
-    holder.applicantName.text = recommendedJobModel.positionTitle
-    holder.companyName.text = recommendedJobModel.companyName
-    holder.city.text = recommendedJobModel.city
+private fun bind(holder: JobApplicantViewHolder, user: User){
+    holder.applicantName.text = "${user.first_name} ${user.last_name}"
+    holder.companyName.text = "Google"
+    holder.city.text = "${user.state}, ${user.country}"
 
 }
 

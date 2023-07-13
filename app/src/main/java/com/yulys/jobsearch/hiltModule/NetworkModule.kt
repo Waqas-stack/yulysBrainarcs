@@ -1,10 +1,15 @@
 package com.yulys.jobsearch.hiltModule
 
+import android.content.Context
+import android.content.SharedPreferences
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.ApiInterface
 import com.yulys.jobsearch.utils.Constants
+import com.yulys.jobsearch.utils.SessionManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -62,5 +67,17 @@ object NetworkModule {
     @Provides
     fun provideApiService(retrofit: Retrofit): ApiInterface {
         return retrofit.create(ApiInterface::class.java)
+    }
+
+    @Singleton
+    @Provides
+    fun provideSessionManager(@ApplicationContext context: Context): SessionManager {
+        return SessionManager(context)
+    }
+
+    @Singleton
+    @Provides
+    fun provideLoadingDialog(): LoadingDialog {
+        return LoadingDialog()
     }
 }

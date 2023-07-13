@@ -34,7 +34,18 @@ class SessionManager(context: Context) {
         const val emailKey = "email"
         const val roleKey = "roleKey"
         const val tokenKey = "tokenKey"
+        const val mobileCodeKey = "mobileCodeKey"
+        const val mobileKey = "mobileKey"
         const val isSocialKey = "isSocialKey"
+        const val countryKey = "countryKey"
+        const val stateKey = "stateKey"
+        const val genderKey = "genderKey"
+        const val cityKey = "cityKey"
+        const val addressKey = "addressKey"
+        const val zipCodeKey = "zipCodeKey"
+        const val raceKey = "raceKey"
+        const val veteranStatusKey = "veteranStatusKey"
+        const val disabilityKey = "disabilityKey"
     }
 
 
@@ -46,13 +57,27 @@ class SessionManager(context: Context) {
      * @param email person email from login/signup api
      * */
     fun createUserSession(userID: Int, firstName: String?, lastName: String?, email: String?,
-                          role: String?, token: String, isSocialLogin: Boolean) {
+                          role: String?, token: String, isSocialLogin: Boolean, mobileCode: String?,
+                          mobile: String?, country: String?, state: String?, gender: String?,
+                          city: String?, address: String?, zipCode: String?, race: String?,
+                          veteranStatus: String?, disability: String?) {
         editor!!.putInt(userIdKey, userID)
         editor!!.putString(firstNameKey, firstName)
         editor!!.putString(lastNameKey, lastName)
         editor!!.putString(emailKey, email)
         editor!!.putString(roleKey, role)
         editor!!.putString(tokenKey, token)
+        editor!!.putString(mobileCodeKey, mobileCode)
+        editor!!.putString(mobileKey, mobile)
+        editor!!.putString(countryKey, country)
+        editor!!.putString(stateKey, state)
+        editor!!.putString(genderKey, gender)
+        editor!!.putString(cityKey, city)
+        editor!!.putString(addressKey, address)
+        editor!!.putString(zipCodeKey, zipCode)
+        editor!!.putString(raceKey, race)
+        editor!!.putString(veteranStatusKey, veteranStatus)
+        editor!!.putString(disabilityKey, disability)
         editor!!.putBoolean(isSocialKey, isSocialLogin)
         editor!!.commit()
     }

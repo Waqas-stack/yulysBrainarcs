@@ -26,11 +26,11 @@ class JobApplicantsViewModel @Inject constructor(private val jobApplicantsReposi
         onError("Exception handled: ${throwable.localizedMessage}")
     }
 
-    fun getJobApplicants(token: String, jobId: Int) {
+    fun getJobApplicants(token: String, jobId: Int, page: Int) {
         loading.value = true
         job = viewModelScope.launch {
             try {
-                val response = jobApplicantsRepository.jobApplicants(token, jobId)
+                val response = jobApplicantsRepository.jobApplicants(token, jobId, page)
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {
                         jobApplicantResponse.postValue(response.body())

@@ -5,10 +5,13 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AbsListView
 import android.widget.Toast
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.RecentJobAdapter
 import com.yulys.jobsearch.adapters.SavedJobsAdapter
@@ -26,6 +29,9 @@ import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.SavedJobsViewModel
 import com.yulys.jobsearch.viewModels.SearchViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 // TODO: Rename parameter arguments, choose names that match
 // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -38,12 +44,16 @@ class SavedJobFragment : Fragment() {
     private var param1: String? = null
     private var param2: String? = null
     private val viewModel: SavedJobsViewModel by viewModels()
-    private val sessionManager by lazy { SessionManager(requireContext()) }
-    private val loadingDialog by lazy { LoadingDialog() }
+    @Inject
+    lateinit var sessionManager: SessionManager
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
     private lateinit var savedJobList: MutableList<SavedJobData>
     private val savedJobAdapter by lazy { SavedJobsAdapter() }
+    private val layoutManager by lazy { LinearLayoutManager(requireContext()) }
     private var currentPage = 1
     private var lastPage = 1
+    private var isScrolling = false
     companion object {
         /**
          * Use this factory method to create a new instance of
@@ -100,10 +110,9 @@ class SavedJobFragment : Fragment() {
         binding.toolbar.title.text = resources.getString(R.string.savedJobs)
 
         savedJobList = mutableListOf()
-        binding.savedJobRecycler.layoutManager = LinearLayoutManager(context)
+        binding.savedJobRecycler.layoutManager = layoutManager
         binding.savedJobRecycler.adapter = savedJobAdapter
         binding.savedJobRecycler.itemAnimator = null
-        savedJobAdapter.submitList(savedJobList)
         savedJobAdapter.itemListener = object : ItemClickListener {
             override fun onClick(position: Int) {
                 MyAlertDialogs.removedFromSavedDialog(requireContext(), savedJobList[position], object : StatusListener{
@@ -140,6 +149,32 @@ class SavedJobFragment : Fragment() {
                 })
             }
         }
+
+        binding.savedJobRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                super.onScrollStateChanged(recyclerView, newState)
+                if (newState == AbsListView.OnScrollListener.SCROLL_STATE_TOUCH_SCROLL) {
+                    isScrolling = true
+                }
+            }
+
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                super.onScrolled(recyclerView, dx, dy)
+                val currentItems: Int = layoutManager.childCount
+                val totalItems: Int = layoutManager.itemCount
+                val scrollOutItems: Int = layoutManager.findFirstVisibleItemPosition()
+                if (isScrolling && currentItems + scrollOutItems == totalItems) {
+                    isScrolling = false
+                    if (currentPage < lastPage) {
+                        currentPage++
+                        lifecycleScope.launch {
+                            delay(1000)
+                            viewModel.savedJobs(sessionManager.getValue(SessionManager.tokenKey), currentPage)
+                        }
+                    }
+                }
+            }
+        })
     }
 
     /**
@@ -184,7 +219,7 @@ class SavedJobFragment : Fragment() {
             }
         }
 
-        viewModel.savedJobs(sessionManager.getValue(SessionManager.tokenKey))
+        viewModel.savedJobs(sessionManager.getValue(SessionManager.tokenKey), currentPage)
     }
 
     /**

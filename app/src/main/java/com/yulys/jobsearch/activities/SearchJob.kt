@@ -29,6 +29,7 @@ import com.yulys.jobsearch.viewModels.SearchViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 
 @AndroidEntryPoint
@@ -37,8 +38,10 @@ class SearchJob : AppCompatActivity(), OnClickListener {
     private val viewModel: SearchViewModel by viewModels()
     private lateinit var searchJobList: MutableList<JobData>
     private val searchJobAdapter by lazy { SearchJobAdapter() }
-    private val loadingDialog by lazy { LoadingDialog() }
-    private val sessionManager by lazy { SessionManager(this) }
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
+    @Inject
+    lateinit var sessionManager: SessionManager
     private val layoutManager by lazy { LinearLayoutManager(this) }
     private var isScrolling = false
     var currentPage = 1

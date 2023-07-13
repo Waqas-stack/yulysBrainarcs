@@ -1,10 +1,18 @@
 package com.yulys.jobsearch.dialogs
 
+import android.app.Dialog
 import android.content.Context
+import android.view.WindowManager
 import android.widget.TextView
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.adapters.CountryCodePickerAdapter
+import com.yulys.jobsearch.interfaces.AlertDialogListener
+import com.yulys.jobsearch.interfaces.CountryCodeListener
 import com.yulys.jobsearch.interfaces.StatusListener
+import com.yulys.jobsearch.model.CountryCodeModel
 import com.yulys.jobsearch.model.RecommendedJobModel
 import com.yulys.jobsearch.model.apiResponse.SavedJobData
 
@@ -42,4 +50,84 @@ object MyAlertDialogs {
 
         bottomSheetDialog.show()
     }
+
+    /**
+     * show alert dialog with message, title & other options
+     * @param context activity context
+     * @param title title to show in dialog
+     * @param msg message to show in dialog
+     * @param positiveBtnMsg yes button option to show in dialog
+     * @param negativeBtnMsg no button option to show in dialog
+     * @param alertDialogListener listener for what user selected
+     * */
+    fun showDialog(context: Context, title: String, msg: String, positiveBtnMsg: String, negativeBtnMsg: String,
+                   alertDialogListener: AlertDialogListener?){
+
+        val dialog = Dialog(context)
+        dialog.setContentView(R.layout.custom_alert_dialog_view)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.window?.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT)
+
+        val alertTitle: TextView = dialog.findViewById(R.id.title)
+        val message: TextView = dialog.findViewById(R.id.message)
+        val noBtn: TextView = dialog.findViewById(R.id.noBtn)
+        val yesBtn: TextView = dialog.findViewById(R.id.yesBtn)
+
+        alertTitle.text = title
+        message.text = msg
+        yesBtn.text = positiveBtnMsg
+        noBtn.text = negativeBtnMsg
+
+        noBtn.setOnClickListener {
+            dialog.dismiss()
+            alertDialogListener?.onNegativeClick()
+        }
+
+        yesBtn.setOnClickListener {
+            dialog.dismiss()
+            alertDialogListener?.onPositiveClick()
+        }
+
+        dialog.show()
+
+    }
+
+    /**
+     * show country picker dialog
+     * @param context activity context
+     * @param list list of countries
+     * */
+    fun showCountryPickerDialog(context: Context, list: MutableList<CountryCodeModel>,
+                                countryCodeListener: CountryCodeListener){
+
+        // custom dialog
+        val dialog = Dialog(context)
+        dialog.setContentView(R.layout.custom_country_popup)
+        dialog.window?.setLayout(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT)
+
+        val countryList: RecyclerView = dialog.findViewById(R.id.countryList)
+        val cancelBtn: TextView = dialog.findViewById(R.id.cancelBtn)
+        cancelBtn.setOnClickListener {
+            dialog.dismiss()
+        }
+
+
+        countryList.layoutManager = LinearLayoutManager(context)
+        val countryAdapter = CountryCodePickerAdapter(list)
+        countryList.adapter = countryAdapter
+        countryAdapter.countryCodeListener = object: CountryCodeListener {
+
+            override fun onCountrySelect(valueModel: CountryCodeModel?) {
+                dialog.dismiss()
+                countryCodeListener.onCountrySelect(valueModel)
+            }
+        }
+
+
+        dialog.show()
+
+    }
+
 }

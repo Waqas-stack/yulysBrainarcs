@@ -23,4 +23,5 @@
     <color name="green_application_accepted">#0EBF77</color>
     <color name="green_application_pending">#FBCC16</color>
     <color name="green_application_rejected">#F85656</color>
+    <color name="dim_red">#FFF2F2</color>
 </resources>

@@ -63,7 +63,18 @@ class SocialLogin(val requestBody: RequestBody, private val myStatusListener: St
                             user.email,
                             user.role,
                             token,
-                            true
+                            true,
+                            user.mobile_code,
+                            user.mobile,
+                            user.country,
+                            user.state,
+                            user.gender,
+                            user.city,
+                            user.address,
+                            user.zipcode,
+                            user.race,
+                            user.vateran_status,
+                            user.disability
                         )
                         statusListener?.onStatus(user.role.toString())
 

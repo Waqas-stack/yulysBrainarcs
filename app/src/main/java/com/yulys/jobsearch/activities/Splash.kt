@@ -7,10 +7,14 @@ import android.os.Handler
 import androidx.appcompat.app.AppCompatActivity
 import com.yulys.jobsearch.databinding.ActivitySplashBinding
 import com.yulys.jobsearch.utils.SessionManager
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class Splash : AppCompatActivity() {
     private lateinit var binding: ActivitySplashBinding
-    private val sessionManager by lazy { SessionManager(this) }
+    @Inject
+    lateinit var sessionManager: SessionManager
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySplashBinding.inflate(layoutInflater)

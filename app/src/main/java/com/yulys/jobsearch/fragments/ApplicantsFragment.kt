@@ -27,6 +27,7 @@ import com.yulys.jobsearch.model.apiResponse.JobData
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.SearchViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 
 // TODO: Rename parameter arguments, choose names that match
@@ -40,10 +41,12 @@ class ApplicantsFragment : Fragment() {
     private var param1: String? = null
     private var param2: String? = null
     private val viewModel: SearchViewModel by viewModels()
-    private val loadingDialog by lazy { LoadingDialog() }
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
     private lateinit var applicantJobList: MutableList<JobData>
     private val applicantJobAdapter by lazy { ApplicantAdapter() }
-    private val sessionManager by lazy { SessionManager(requireContext()) }
+    @Inject
+    lateinit var sessionManager: SessionManager
 
     companion object {
         /**
