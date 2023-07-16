@@ -110,4 +110,14 @@
     <string name="currentPassWord">Current Password</string>
     <string name="newPassWord">New Password</string>
     <string name="confirmpassword">Confirm Password</string>
+    <string name="workExperience">Work Experience</string>
+    <string name="certificates">Certificates</string>
+    <string name="projects">Projects</string>
+    <string name="awardAndPublication"><![CDATA[Awards & Publications]]></string>
+    <string name="skills">Skills</string>
+    <string name="languages">Languages</string>
+    <string name="hobbies">Hobbies</string>
+    <string name="socialProfiles">Social Profiles</string>
+    <string name="downloadResume">Download Resume</string>
+    <string name="sendMessage">Send Message</string>
 </resources>

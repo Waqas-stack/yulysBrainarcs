@@ -15,12 +15,14 @@ import com.yulys.jobsearch.model.apiResponse.LoginResponse
 import com.yulys.jobsearch.viewModels.BookMarkViewModel
 import com.yulys.jobsearch.viewModels.ProfileViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import okhttp3.MultipartBody
 import okhttp3.RequestBody
 
 @AndroidEntryPoint
 class EditProfileClass(private val token: String,
                     private val userId: String,
                     private val requestBody: RequestBody,
+//                       private val pdf: MultipartBody.Part,
                     private val myStatusListener: EditProfileListener
 ): DialogFragment() {
     private lateinit var viewModel: ProfileViewModel
@@ -45,6 +47,7 @@ class EditProfileClass(private val token: String,
         viewModel = ViewModelProvider(this)[ProfileViewModel::class.java]
         this.statusListener = myStatusListener
         initViewModel()
+//        viewModel.editProfile(token, userId, requestBody, pdf)
         viewModel.editProfile(token, userId, requestBody)
     }
 

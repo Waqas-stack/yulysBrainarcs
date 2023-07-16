@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import javax.inject.Inject
 
@@ -23,10 +24,12 @@ class ProfileViewModel @Inject constructor(private val profileRepository: Profil
     var job: Job? = null
     val loading = MutableLiveData<Boolean>()
 
+//    fun editProfile(token: String, userID: String, queryParam: RequestBody, pdf: MultipartBody.Part) {
     fun editProfile(token: String, userID: String, queryParam: RequestBody) {
         loading.value = true
         job = viewModelScope.launch {
             try {
+//                val response = profileRepository.editProfile(token, userID, queryParam, pdf)
                 val response = profileRepository.editProfile(token, userID, queryParam)
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {

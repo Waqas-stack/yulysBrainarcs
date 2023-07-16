@@ -1,0 +1,49 @@
+package com.yulys.jobsearch.adapters
+
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.yulys.jobsearch.databinding.CustomEducationListViewBinding
+import com.yulys.jobsearch.databinding.CustomExperienceListViewBinding
+import com.yulys.jobsearch.model.apiResponse.Education
+import com.yulys.jobsearch.model.apiResponse.Experience
+
+class ExperienceAdapter(private var list: MutableList<Experience>, private val isEdit: Boolean):
+    RecyclerView.Adapter<ExperienceAdapter.ExperienceViewHolder>() {
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ExperienceViewHolder {
+        val view = CustomExperienceListViewBinding.inflate(
+            LayoutInflater.from(parent.context),
+            parent, false)
+        val holder = ExperienceViewHolder(view)
+
+        return holder
+    }
+
+    override fun getItemCount() = list.size
+
+    override fun onBindViewHolder(holder: ExperienceViewHolder, position: Int) {
+        val experience = list[position]
+        holder.title.text = experience.job_title
+        holder.companyName.text = experience.company_name
+        holder.startEndDate.text = "${experience.starting} - ${experience.ending}"
+
+        if (isEdit) {
+            holder.editIcon.visibility = View.VISIBLE
+        }else {
+            holder.editIcon.visibility = View.GONE
+        }
+    }
+
+
+    class ExperienceViewHolder(itemView: CustomExperienceListViewBinding) : RecyclerView.ViewHolder(itemView.root) {
+        val title: TextView = itemView.title
+        val companyName: TextView = itemView.companyName
+        val startEndDate: TextView = itemView.startEndDate
+        val editIcon: ImageView = itemView.rightIcon
+
+    }
+}

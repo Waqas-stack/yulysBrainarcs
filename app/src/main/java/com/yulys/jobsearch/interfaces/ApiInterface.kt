@@ -3,6 +3,7 @@ package com.yulys.jobsearch.interfaces
 import com.yulys.jobsearch.model.apiParams.SignUpParams
 import com.yulys.jobsearch.model.apiResponse.*
 import com.yulys.jobsearch.utils.Constants
+import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.*
@@ -59,6 +60,14 @@ interface ApiInterface {
                             @Path("userID") id: String,
                             @Body profileBody: RequestBody): Response<LoginResponse>
 
+//    @Headers("Accept: application/json")
+//    @Multipart
+//    @PUT("${Constants.apiV1}user/users/{userID}")
+//    suspend fun editProfile(@Header("Authorization") auth: String,
+//                            @Path("userID") id: String,
+//                            @Part("profileBody") profileBody: RequestBody,
+//                            @Part pdf: MultipartBody.Part): Response<LoginResponse>
+
     @Headers("Accept: application/json")
     @POST("${Constants.apiV1}employer/jobs")
     suspend fun postJob(@Header("Authorization") auth: String,
@@ -97,4 +106,10 @@ interface ApiInterface {
     suspend fun jobApplicants(@Header("Authorization") auth: String,
                               @Path("jobID") id: Int,
                               @Query("page") page: Int): Response<JobApplicantsModel>
+
+    @Headers("Accept: application/json")
+    @PATCH("${Constants.apiV1}employer/applied_job/{jobID}")
+    suspend fun applicantsStatus(@Header("Authorization") auth: String,
+                                 @Path("jobID") id: Int,
+                                 @Body postBody: RequestBody): Response<JobApplicantsModel>
 }

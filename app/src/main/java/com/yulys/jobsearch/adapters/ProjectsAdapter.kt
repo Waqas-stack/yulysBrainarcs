@@ -1,0 +1,49 @@
+package com.yulys.jobsearch.adapters
+
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.yulys.jobsearch.databinding.CustomCertificateListViewBinding
+import com.yulys.jobsearch.databinding.CustomProjectListViewBinding
+import com.yulys.jobsearch.model.apiResponse.Certification
+import com.yulys.jobsearch.model.apiResponse.Projects
+
+class ProjectsAdapter(private var list: MutableList<Projects>, private val isEdit: Boolean):
+    RecyclerView.Adapter<ProjectsAdapter.ProjectsViewHolder>() {
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProjectsViewHolder {
+        val view = CustomProjectListViewBinding.inflate(
+            LayoutInflater.from(parent.context),
+            parent, false)
+        val holder = ProjectsViewHolder(view)
+
+        return holder
+    }
+
+    override fun getItemCount() = list.size
+
+    override fun onBindViewHolder(holder: ProjectsViewHolder, position: Int) {
+        val model = list[position]
+        holder.title.text = model.project_name
+        holder.startEndDate.text = "${model.start_date} - ${model.end_date}"
+
+
+        if (isEdit) {
+            holder.editIcon.visibility = View.VISIBLE
+        }else {
+            holder.editIcon.visibility = View.GONE
+        }
+    }
+
+
+    class ProjectsViewHolder(itemView: CustomProjectListViewBinding) : RecyclerView.ViewHolder(itemView.root) {
+        val title: TextView = itemView.title
+        val companyName: TextView = itemView.companyName
+        val startEndDate: TextView = itemView.startEndDate
+        val editIcon: ImageView = itemView.rightIcon
+
+    }
+}

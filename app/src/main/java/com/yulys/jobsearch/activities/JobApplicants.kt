@@ -16,6 +16,7 @@ import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.JobApplicantsAdapter
 import com.yulys.jobsearch.databinding.ActivityJobApplicantsBinding
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.model.apiResponse.User
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.JobApplicantsViewModel
@@ -66,6 +67,14 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
         binding.applicantsJobRecycler.layoutManager = layoutManager
         jobApplicantList = mutableListOf()
         binding.applicantsJobRecycler.adapter = jobApplicantJobAdapter
+        jobApplicantJobAdapter.itemClickListener = object : ItemClickListener{
+            override fun onClick(position: Int) {
+                val intent = Intent(this@JobApplicants, JobApplicantDetail::class.java)
+                intent.putExtra("userModel", jobApplicantList[position])
+                intent.putExtra("jobID", jobId)
+                startActivity(intent)
+            }
+        }
 
         binding.applicantsJobRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {

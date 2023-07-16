@@ -24,6 +24,7 @@ object Constants {
     val industryTypes by lazy { listOf("IT") }
     val country by lazy { listOf("Pakistan") }
     val states by lazy { listOf("Lahore, Punjab") }
+    val applicantStatus by lazy { listOf("Select Applicant Status", "Pending Processing","Processing", "Completed", "Selected", "Not Selected") }
     val socialLoginProvider by lazy { listOf("Google", "Facebook") }
 
 
@@ -34,6 +35,11 @@ object Constants {
             "roleList" ->{
                 for (u in roleList.indices){
                     spinnerList.add(SpinnerModel(u.toString(), roleList[u]))
+                }
+            }
+            "applicantStatus" ->{
+                for (u in applicantStatus.indices){
+                    spinnerList.add(SpinnerModel(u.toString(), applicantStatus[u]))
                 }
             }
             "genderList" ->{

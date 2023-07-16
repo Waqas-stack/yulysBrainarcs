@@ -1,42 +1,41 @@
 package com.yulys.jobsearch.fragments
 
-import android.content.Context
+import android.app.Activity
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.View.OnClickListener
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.Toast
-import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
-import androidx.fragment.app.viewModels
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.fragment.app.Fragment
 import com.google.gson.Gson
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.MySpinnerAdapter
 import com.yulys.jobsearch.databinding.FragmentProfileBinding
 import com.yulys.jobsearch.dialogs.MyAlertDialogs
-import com.yulys.jobsearch.importantFunctions.BookMarkClass
 import com.yulys.jobsearch.importantFunctions.CountryAndStateClass
 import com.yulys.jobsearch.importantFunctions.EditProfileClass
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.interfaces.AlertDialogListener
 import com.yulys.jobsearch.interfaces.CountryCodeListener
 import com.yulys.jobsearch.interfaces.CountryListener
-import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.CountryCodeModel
 import com.yulys.jobsearch.model.apiResponse.LoginResponse
 import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.Countries
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.utils.Utils
-import com.yulys.jobsearch.viewModels.PostJobViewModel
-import com.yulys.jobsearch.viewModels.ProfileViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
 import okhttp3.RequestBody
+import java.io.File
 import javax.inject.Inject
 
 private const val ARG_PARAM1 = "param1"
@@ -54,6 +53,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
     private val countriesAndState by lazy { CountryAndStateClass(requireActivity(), this) }
     private var countryCodeList: MutableList<CountryCodeModel> = mutableListOf()
     private var countryCode = ""
+    private lateinit var myPdfPath: String
     private lateinit var gender: String
     private lateinit var race: String
     private lateinit var veteranStatus: String
@@ -81,6 +81,28 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                 }
             }
     }
+
+    private val pdfLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.let {
+                val pdfUri: Uri? = it.data
+                pdfUri?.let { uri ->
+                    myPdfPath = Utils.getPathFromUri(requireContext(),uri).toString()
+                    Log.d("asdvasdv", myPdfPath)
+                    binding.resumeName.text = "${Utils.getPdfFileName(requireContext(), uri)}"
+                }
+            }
+        }
+    }
+
+    private val requestStoragePermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
+            if (isGranted) {
+                selectPDF()
+            } else {
+                Toast.makeText(requireContext(), "Permission denied", Toast.LENGTH_SHORT).show()
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -199,6 +221,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
     private fun setOnClick(){
         binding.countryFlag.setOnClickListener(this)
         binding.btnUpdate.setOnClickListener(this)
+        binding.resumeName.setOnClickListener(this)
     }
 
     /**
@@ -420,11 +443,17 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         val json = Gson().toJson(paramsMap)
         val requestBody: RequestBody = RequestBody.create("application/json".toMediaTypeOrNull(), json)
 
+//        val requestFile: RequestBody = RequestBody.create("multipart/form-data".toMediaTypeOrNull(), File(myPdfPath))
+//        val body: MultipartBody.Part = MultipartBody.Part.createFormData("document_url", File(myPdfPath).name, requestFile)
+
         EditProfileClass(sessionManager.getValue(SessionManager.tokenKey),
             sessionManager.getIntValue(SessionManager.userIdKey).toString(),
             requestBody, object : EditProfileClass.EditProfileListener {
                 override fun status(loginResponse: LoginResponse) {
                     if (loginResponse.status == 200) {
+                        binding.editCurrentPassword.setText("")
+                        binding.editNewPassword.setText("")
+                        binding.editConfirmPassword.setText("")
                         Toast.makeText(requireContext(), loginResponse.message, Toast.LENGTH_SHORT).show()
                         loginResponse.data!![0].let { user ->
                             sessionManager.createUserSession(
@@ -457,6 +486,29 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
 
     }
 
+    private fun selectPDF() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+        intent.type = "application/pdf"
+        pdfLauncher.launch(intent)
+    }
+
+    private fun requestStoragePermission() {
+        if (Utils.shouldShowRequestPermissionRational(requireActivity())) {
+            MyAlertDialogs.showDialog(requireContext(),
+                "Permission Needed",
+                "Storage Permission is needed to get pdf document from your phone",
+                "ok", "", object : AlertDialogListener {
+                    override fun onNegativeClick() {}
+                    override fun onPositiveClick() {
+                        requestStoragePermissionLauncher.launch(Utils.storagePermissions()[0])
+                    }
+                })
+
+        } else {
+            requestStoragePermissionLauncher.launch(Utils.storagePermissions()[0])
+        }
+    }
+
     override fun onClick(p0: View?) {
         when(p0?.id){
             R.id.countryFlag -> {
@@ -469,6 +521,13 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
             }
             R.id.btnUpdate -> {
                 editProfile()
+            }
+            R.id.resumeName -> {
+                if (Utils.checkStoragePermissions(requireContext())) {
+                    selectPDF()
+                }else {
+                    requestStoragePermission()
+                }
             }
         }
     }
