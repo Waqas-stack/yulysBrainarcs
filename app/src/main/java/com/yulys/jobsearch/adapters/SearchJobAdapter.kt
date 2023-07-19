@@ -121,7 +121,15 @@ private fun bind(holder: SearchJobViewHolder, jobData: JobData){
 //        holder.bookMarkImage.setImageResource(R.drawable.saved_job_icon)
 //    }
 
-    holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time", "Part Time"))
+    when(jobData.employmentType){
+        "full_time" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time"))
+        "part_time" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Part Time"))
+        "contract" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Contract"))
+        "temporary" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Temporary"))
+        "internship" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Internship"))
+        "fresher" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Fresher"))
+        else -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf(jobData.employmentType.toString()))
+    }
 }
 
 class SearchJobViewHolder(itemView: CustomRecommendedJobListViewBinding) : RecyclerView.ViewHolder(itemView.root) {

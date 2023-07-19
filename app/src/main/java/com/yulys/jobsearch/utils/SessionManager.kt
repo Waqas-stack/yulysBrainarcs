@@ -46,6 +46,8 @@ class SessionManager(context: Context) {
         const val raceKey = "raceKey"
         const val veteranStatusKey = "veteranStatusKey"
         const val disabilityKey = "disabilityKey"
+        const val imageKey = "imageKey"
+        const val documentKey = "documentKey"
     }
 
 
@@ -60,7 +62,7 @@ class SessionManager(context: Context) {
                           role: String?, token: String, isSocialLogin: Boolean, mobileCode: String?,
                           mobile: String?, country: String?, state: String?, gender: String?,
                           city: String?, address: String?, zipCode: String?, race: String?,
-                          veteranStatus: String?, disability: String?) {
+                          veteranStatus: String?, disability: String?, image: String?, document: String?) {
         editor!!.putInt(userIdKey, userID)
         editor!!.putString(firstNameKey, firstName)
         editor!!.putString(lastNameKey, lastName)
@@ -78,6 +80,8 @@ class SessionManager(context: Context) {
         editor!!.putString(raceKey, race)
         editor!!.putString(veteranStatusKey, veteranStatus)
         editor!!.putString(disabilityKey, disability)
+        editor!!.putString(imageKey, image)
+        editor!!.putString(documentKey, document)
         editor!!.putBoolean(isSocialKey, isSocialLogin)
         editor!!.commit()
     }

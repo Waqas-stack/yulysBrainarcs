@@ -120,4 +120,8 @@
     <string name="socialProfiles">Social Profiles</string>
     <string name="downloadResume">Download Resume</string>
     <string name="sendMessage">Send Message</string>
+    <string name="hourPerWeek">Hour Per Week</string>
+    <string name="contractLength">Contract Length</string>
+    <string name="contractPeriod">Contract Period</string>
+    <string name="jobDescriptionSteric">Job Description *</string>
 </resources>

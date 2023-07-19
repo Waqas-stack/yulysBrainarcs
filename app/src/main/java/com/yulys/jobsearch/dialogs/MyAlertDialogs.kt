@@ -9,12 +9,15 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.CountryCodePickerAdapter
+import com.yulys.jobsearch.adapters.OptionsDialogAdapter
 import com.yulys.jobsearch.interfaces.AlertDialogListener
 import com.yulys.jobsearch.interfaces.CountryCodeListener
+import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.CountryCodeModel
 import com.yulys.jobsearch.model.RecommendedJobModel
 import com.yulys.jobsearch.model.apiResponse.SavedJobData
+import com.yulys.jobsearch.utils.Constants
 
 object MyAlertDialogs {
 
@@ -87,6 +90,44 @@ object MyAlertDialogs {
             dialog.dismiss()
             alertDialogListener?.onPositiveClick()
         }
+
+        dialog.show()
+
+    }
+
+    /**
+     * show Options picker dialog
+     * @param context activity context
+     * @param list list of options
+     * @param statusListener listener for status
+     * */
+    fun showOptionsPickerDialog(context: Context, list: List<String>,
+                                statusListener: StatusListener){
+
+        // custom dialog
+        val dialog = Dialog(context)
+        dialog.setContentView(R.layout.custom_options_popup)
+        dialog.window?.setLayout(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.WRAP_CONTENT)
+
+        val recycler: RecyclerView = dialog.findViewById(R.id.recycler)
+        val cancelBtn: TextView = dialog.findViewById(R.id.cancelBtn)
+        cancelBtn.setOnClickListener {
+            dialog.dismiss()
+        }
+
+
+        recycler.layoutManager = LinearLayoutManager(context)
+        val optionAdapter = OptionsDialogAdapter(list)
+        recycler.adapter = optionAdapter
+        optionAdapter.statusListener = object: StatusListener {
+            override fun onStatus(status: String) {
+                dialog.dismiss()
+                statusListener.onStatus(status)
+            }
+        }
+
 
         dialog.show()
 

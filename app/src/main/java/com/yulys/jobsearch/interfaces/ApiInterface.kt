@@ -54,19 +54,108 @@ interface ApiInterface {
     suspend fun removeBookMarkJob(@Header("Authorization") auth: String,
                             @Path("id") id: String): Response<SavedJobsModel>
 
-    @Headers("Accept: application/json")
-    @PUT("${Constants.apiV1}user/users/{userID}")
-    suspend fun editProfile(@Header("Authorization") auth: String,
-                            @Path("userID") id: String,
-                            @Body profileBody: RequestBody): Response<LoginResponse>
-
 //    @Headers("Accept: application/json")
-//    @Multipart
 //    @PUT("${Constants.apiV1}user/users/{userID}")
 //    suspend fun editProfile(@Header("Authorization") auth: String,
 //                            @Path("userID") id: String,
-//                            @Part("profileBody") profileBody: RequestBody,
-//                            @Part pdf: MultipartBody.Part): Response<LoginResponse>
+//                            @Body profileBody: RequestBody): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @Multipart
+    @PUT("${Constants.apiV1}user/users/{userID}")
+    suspend fun editProfile(@Header("Authorization") auth: String,
+                            @Path("userID") id: String,
+                            @Part("user[email]") email: RequestBody ,
+                            @Part("user[first_name]") first_name: RequestBody ,
+                            @Part("user[last_name]") last_name: RequestBody ,
+                            @Part("user[gender]") gender: RequestBody ,
+                            @Part("user[country]") country: RequestBody ,
+                            @Part("user[state]") state: RequestBody ,
+                            @Part("user[city]") city: RequestBody ,
+                            @Part("user[address]") address: RequestBody ,
+                            @Part("user[zipcode]") zipcode: RequestBody ,
+                            @Part("user[race]") race: RequestBody ,
+                            @Part("user[vateran_status]") vateran_status: RequestBody ,
+                            @Part("user[disability]") disability: RequestBody ,
+                            @Part("user[mobile_code]") mobile_code: RequestBody ,
+                            @Part("user[mobile]") mobile: RequestBody ,
+                            @Part("user[current_password]") current_password: RequestBody ,
+                            @Part("user[password]") password: RequestBody ,
+                            @Part("user[password_confirmation]") password_confirmation: RequestBody
+    ): Response<LoginResponse>
+    @Headers("Accept: application/json")
+    @Multipart
+    @PUT("${Constants.apiV1}user/users/{userID}")
+    suspend fun editProfile(@Header("Authorization") auth: String,
+                            @Path("userID") id: String,
+                            @Part("user[email]") email: RequestBody ,
+                            @Part("user[first_name]") first_name: RequestBody ,
+                            @Part("user[last_name]") last_name: RequestBody ,
+                            @Part("user[gender]") gender: RequestBody ,
+                            @Part("user[country]") country: RequestBody ,
+                            @Part("user[state]") state: RequestBody ,
+                            @Part("user[city]") city: RequestBody ,
+                            @Part("user[address]") address: RequestBody ,
+                            @Part("user[zipcode]") zipcode: RequestBody ,
+                            @Part("user[race]") race: RequestBody ,
+                            @Part("user[vateran_status]") vateran_status: RequestBody ,
+                            @Part("user[disability]") disability: RequestBody ,
+                            @Part("user[mobile_code]") mobile_code: RequestBody ,
+                            @Part("user[mobile]") mobile: RequestBody ,
+                            @Part("user[current_password]") current_password: RequestBody ,
+                            @Part("user[password]") password: RequestBody ,
+                            @Part("user[password_confirmation]") password_confirmation: RequestBody ,
+                            @Part pdf: MultipartBody.Part
+    ): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @Multipart
+    @PUT("${Constants.apiV1}user/users/{userID}")
+    suspend fun editProfile(@Header("Authorization") auth: String,
+                            @Path("userID") id: String,
+                            @Part("user[email]") email: RequestBody ,
+                            @Part("user[first_name]") first_name: RequestBody ,
+                            @Part("user[last_name]") last_name: RequestBody ,
+                            @Part("user[gender]") gender: RequestBody ,
+                            @Part("user[country]") country: RequestBody ,
+                            @Part("user[state]") state: RequestBody ,
+                            @Part("user[city]") city: RequestBody ,
+                            @Part("user[address]") address: RequestBody ,
+                            @Part("user[zipcode]") zipcode: RequestBody ,
+                            @Part("user[race]") race: RequestBody ,
+                            @Part("user[vateran_status]") vateran_status: RequestBody ,
+                            @Part("user[disability]") disability: RequestBody ,
+                            @Part("user[mobile_code]") mobile_code: RequestBody ,
+                            @Part("user[mobile]") mobile: RequestBody ,
+                            @Part("user[current_password]") current_password: RequestBody ,
+                            @Part("user[password]") password: RequestBody ,
+                            @Part("user[password_confirmation]") password_confirmation: RequestBody ,
+                            @Part pdf: MultipartBody.Part,
+                            @Part image: MultipartBody.Part
+    ): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @Multipart
+    @PUT("${Constants.apiV1}user/users/{userID}")
+    suspend fun editProfile(@Header("Authorization") auth: String,
+                            @Path("userID") id: String,
+                            @Part("user[email]") email: RequestBody ,
+                            @Part("user[current_password]") current_password: RequestBody ,
+                            @Part("user[password]") password: RequestBody ,
+                            @Part("user[password_confirmation]") password_confirmation: RequestBody,
+                            @Part image: MultipartBody.Part
+    ): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @Multipart
+    @PUT("${Constants.apiV1}user/users/{userID}")
+    suspend fun editProfile(@Header("Authorization") auth: String,
+                            @Path("userID") id: String,
+                            @Part("user[email]") email: RequestBody ,
+                            @Part("user[current_password]") current_password: RequestBody ,
+                            @Part("user[password]") password: RequestBody ,
+                            @Part("user[password_confirmation]") password_confirmation: RequestBody
+    ): Response<LoginResponse>
 
     @Headers("Accept: application/json")
     @POST("${Constants.apiV1}employer/jobs")

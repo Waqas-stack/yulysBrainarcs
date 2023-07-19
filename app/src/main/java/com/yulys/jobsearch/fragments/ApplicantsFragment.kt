@@ -1,29 +1,32 @@
 package com.yulys.jobsearch.fragments
 
-import android.R
 import android.R.attr.button
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
+import android.view.View.OnClickListener
 import android.view.ViewGroup
 import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.yulys.jobsearch.activities.JobApplicants
-import com.yulys.jobsearch.activities.NotificationScreen
+import com.yulys.jobsearch.R
+import com.yulys.jobsearch.activities.*
 import com.yulys.jobsearch.adapters.ApplicantAdapter
 import com.yulys.jobsearch.adapters.RecentJobAdapter
 import com.yulys.jobsearch.databinding.FragmentApplicantsBinding
+import com.yulys.jobsearch.importantFunctions.BookMarkClass
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.importantFunctions.LogoutClass
 import com.yulys.jobsearch.interfaces.ItemClickListener
+import com.yulys.jobsearch.interfaces.JobItemListener
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.RecommendedJobModel
 import com.yulys.jobsearch.model.apiResponse.JobData
+import com.yulys.jobsearch.utils.JobItemClickType
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.SearchViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -36,7 +39,7 @@ private const val ARG_PARAM1 = "param1"
 private const val ARG_PARAM2 = "param2"
 
 @AndroidEntryPoint
-class ApplicantsFragment : Fragment() {
+class ApplicantsFragment : Fragment(), OnClickListener {
     private lateinit var binding: FragmentApplicantsBinding
     private var param1: String? = null
     private var param2: String? = null
@@ -99,36 +102,20 @@ class ApplicantsFragment : Fragment() {
         binding.applicantJobsRecycler.layoutManager = LinearLayoutManager(context)
         applicantJobList = mutableListOf()
         binding.applicantJobsRecycler.adapter = applicantJobAdapter
+        applicantJobAdapter.itemClickListener = object : ItemClickListener {
+            override fun onClick(position: Int) {
+                val intent = Intent(requireContext(), JobDetail::class.java)
+                intent.putExtra("jobData", applicantJobList[position])
+                intent.putExtra("whereFrom", "applicantFragment")
+                startActivity(intent)
+            }
+        }
     }
 
     private fun setOnCLick(){
-        binding.toolbar.burgerMenuBtn.setOnClickListener {
-            val popupMenu = PopupMenu(requireContext(), binding.toolbar.burgerMenuBtn)
-            popupMenu.menu.add(0, 1, 1, "Logout")
-            popupMenu.setOnMenuItemClickListener {
-                when(it.title){
-                    "Logout" -> {
-                        val frags = LogoutClass(sessionManager.getValue(SessionManager.tokenKey), object : StatusListener {
-                            override fun onStatus(status: String) {
-                                if (status == "You are logged out."){
-                                    sessionManager.logoutUser()
-                                    sessionManager.logoutGoogle()
-                                }
-                            }
-                        })
-                        frags.show(childFragmentManager, "LogoutDialog")
-                    }
-                }
-                true
-            }
-            popupMenu.show()
-
-        }
-
-        binding.toolbar.bellBtn.setOnClickListener {
-            val intent = Intent(requireContext(), NotificationScreen::class.java)
-            startActivity(intent)
-        }
+        binding.toolbar.burgerMenuBtn.setOnClickListener(this)
+        binding.toolbar.bellBtn.setOnClickListener(this)
+        binding.searchLay.setOnClickListener(this)
     }
 
     /**
@@ -189,5 +176,39 @@ class ApplicantsFragment : Fragment() {
     fun submitList(){
         val list = applicantJobList.map { it.copy() }
         applicantJobAdapter.submitList(list)
+    }
+
+    override fun onClick(p0: View?) {
+        when(p0?.id){
+            R.id.burgerMenuBtn -> {
+                val popupMenu = PopupMenu(requireContext(), binding.toolbar.burgerMenuBtn)
+                popupMenu.menu.add(0, 1, 1, "Logout")
+                popupMenu.setOnMenuItemClickListener {
+                    when(it.title){
+                        "Logout" -> {
+                            val frags = LogoutClass(sessionManager.getValue(SessionManager.tokenKey), object : StatusListener {
+                                override fun onStatus(status: String) {
+                                    if (status == "You are logged out."){
+                                        sessionManager.logoutUser()
+                                        sessionManager.logoutGoogle()
+                                    }
+                                }
+                            })
+                            frags.show(childFragmentManager, "LogoutDialog")
+                        }
+                    }
+                    true
+                }
+                popupMenu.show()
+            }
+            R.id.bellBtn -> {
+                val intent = Intent(requireContext(), NotificationScreen::class.java)
+                startActivity(intent)
+            }
+            R.id.searchLay -> {
+                val intent = Intent(requireContext(), SearchJob::class.java)
+                startActivity(intent)
+            }
+        }
     }
 }

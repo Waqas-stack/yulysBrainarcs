@@ -63,7 +63,15 @@ private fun bind(holder: ApplicantViewHolder, jobData: JobData){
     holder.salary.text = "$"+ jobData.minSalary +" - $"+ jobData.maxSalary +" /month"
 
 
-    holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time", "Part Time"))
+    when(jobData.employmentType){
+        "full_time" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time"))
+        "part_time" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Part Time"))
+        "contract" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Contract"))
+        "temporary" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Temporary"))
+        "internship" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Internship"))
+        "fresher" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Fresher"))
+        else -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf(jobData.employmentType.toString()))
+    }
 }
 
 class ApplicantViewHolder(itemView: CustomApplicantListViewBinding) : RecyclerView.ViewHolder(itemView.root) {

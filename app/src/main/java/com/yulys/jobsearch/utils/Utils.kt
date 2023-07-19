@@ -39,11 +39,15 @@ object Utils {
         return name
     }
 
-    fun getPathFromUri(context: Context, uri: Uri): String? {
+    fun getPathFromUri(context: Context, uri: Uri, type: String): String? {
         val contentResolver: ContentResolver = context.contentResolver
 
         // Create a temporary file to copy the content
-        val tempFile = createTempFile(context)
+        var tempFile: File? = null
+        when(type){
+            "pdf" -> tempFile = createTempFile(context)
+            "image" -> tempFile = createTempImageFile(context)
+        }
 
         try {
             val inputStream: InputStream? = contentResolver.openInputStream(uri)
@@ -58,7 +62,7 @@ object Utils {
                     output.flush()
                 }
             }
-            return tempFile.absolutePath
+            return tempFile?.absolutePath
         } catch (e: IOException) {
             e.printStackTrace()
         }
@@ -68,6 +72,10 @@ object Utils {
     private fun createTempFile(context: Context): File {
         val tempDir = context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS)
         return File.createTempFile("temp_", ".pdf", tempDir)
+    }
+    fun createTempImageFile(context: Context): File {
+        val tempDir = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
+        return File.createTempFile("temp_", ".png", tempDir)
     }
     fun loadJSONFromAsset(context: Context?): ArrayList<CountryCodeModel?> {
         var userArray: ArrayList<CountryCodeModel?>? = null
@@ -105,6 +113,19 @@ object Utils {
                 Manifest.permission.READ_EXTERNAL_STORAGE
             ) == PackageManager.PERMISSION_GRANTED
         }
+    }
+
+    fun checkCameraPermissions(context: Context?): Boolean {
+        return ContextCompat.checkSelfPermission(
+                context!!,
+                Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+    }
+
+    fun shouldShowRequestPermissionRationalForCamera(activity: Activity?): Boolean {
+        return ActivityCompat.shouldShowRequestPermissionRationale(
+                activity!!,
+                Manifest.permission.CAMERA
+            )
     }
 
     fun shouldShowRequestPermissionRational(activity: Activity?): Boolean {

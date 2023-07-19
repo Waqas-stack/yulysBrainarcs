@@ -1,8 +1,10 @@
 package com.yulys.jobsearch.fragments
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -12,8 +14,10 @@ import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
-import com.google.gson.Gson
+import com.bumptech.glide.Glide
+import com.yulys.jobsearch.BuildConfig
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.MySpinnerAdapter
 import com.yulys.jobsearch.databinding.FragmentProfileBinding
@@ -24,6 +28,7 @@ import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.AlertDialogListener
 import com.yulys.jobsearch.interfaces.CountryCodeListener
 import com.yulys.jobsearch.interfaces.CountryListener
+import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.CountryCodeModel
 import com.yulys.jobsearch.model.apiResponse.LoginResponse
 import com.yulys.jobsearch.utils.Constants
@@ -31,12 +36,14 @@ import com.yulys.jobsearch.utils.Countries
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.utils.Utils
 import dagger.hilt.android.AndroidEntryPoint
-import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import javax.inject.Inject
+
 
 private const val ARG_PARAM1 = "param1"
 private const val ARG_PARAM2 = "param2"
@@ -53,7 +60,9 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
     private val countriesAndState by lazy { CountryAndStateClass(requireActivity(), this) }
     private var countryCodeList: MutableList<CountryCodeModel> = mutableListOf()
     private var countryCode = ""
-    private lateinit var myPdfPath: String
+    private var myPdfPath: String = ""
+    private var myImagePath: String = ""
+    private var cameraImageUri: Uri? = null
     private lateinit var gender: String
     private lateinit var race: String
     private lateinit var veteranStatus: String
@@ -87,11 +96,33 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
             result.data?.let {
                 val pdfUri: Uri? = it.data
                 pdfUri?.let { uri ->
-                    myPdfPath = Utils.getPathFromUri(requireContext(),uri).toString()
-                    Log.d("asdvasdv", myPdfPath)
+                    myPdfPath = Utils.getPathFromUri(requireContext(),uri, "pdf").toString()
                     binding.resumeName.text = "${Utils.getPdfFileName(requireContext(), uri)}"
                 }
             }
+        }
+    }
+
+    private val imageLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.let {
+                val imageUri: Uri? = it.data
+                imageUri?.let { uri ->
+                    myImagePath = Utils.getPathFromUri(requireContext(),uri,"image").toString()
+                    binding.userImg.setImageURI(uri)
+                }
+            }
+        }
+    }
+
+    private val takePictureLauncher = registerForActivityResult(ActivityResultContracts.TakePicture()) { isSuccess ->
+        if (isSuccess) {
+            cameraImageUri?.let { uri ->
+                myImagePath = Utils.getPathFromUri(requireContext(),uri,"image").toString()
+                binding.userImg.setImageURI(uri)
+            }
+        } else {
+            Log.d("ProfileFragment", "picture taken is cancelled or failed")
         }
     }
 
@@ -99,6 +130,24 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
             if (isGranted) {
                 selectPDF()
+            } else {
+                Toast.makeText(requireContext(), "Permission denied", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+    private val requestCameraPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
+            if (isGranted) {
+                openCamera()
+            } else {
+                Toast.makeText(requireContext(), "Permission denied", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+    private val requestStoragePermissionLauncherForImage =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
+            if (isGranted) {
+                selectImage()
             } else {
                 Toast.makeText(requireContext(), "Permission denied", Toast.LENGTH_SHORT).show()
             }
@@ -157,6 +206,15 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         binding.editCity.setText(sessionManager.getValue(SessionManager.cityKey))
         binding.editAddress.setText(sessionManager.getValue(SessionManager.addressKey))
         binding.editZipCode.setText(sessionManager.getValue(SessionManager.zipCodeKey))
+
+        if (sessionManager.getValue(SessionManager.imageKey) != ""){
+            sessionManager.getValue(SessionManager.imageKey).let{
+                Glide.with(requireContext())
+                    .load(it)
+                    .placeholder(R.drawable.intro_bg_image)
+                    .into(binding.userImg)
+            }
+        }
 
         ///// get the selected country code
         countryCodeList.find { it.dialCode == sessionManager.getValue(SessionManager.mobileCodeKey) }?.apply {
@@ -222,6 +280,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         binding.countryFlag.setOnClickListener(this)
         binding.btnUpdate.setOnClickListener(this)
         binding.resumeName.setOnClickListener(this)
+        binding.userImg.setOnClickListener(this)
     }
 
     /**
@@ -403,52 +462,58 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
             binding.editCurrentPassword.requestFocus()
             return
         }
-        if (binding.editNewPassword.text.isEmpty()){
-            binding.editNewPassword.error = "Please enter new password"
-            binding.editNewPassword.requestFocus()
-            return
+
+        val nPass: RequestBody
+        val conPass: RequestBody
+        if (binding.editNewPassword.text.isEmpty() && binding.editConfirmPassword.text.isEmpty()){
+
+            val reqBody = binding.editCurrentPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+            nPass = reqBody
+            conPass = reqBody
+
+        }else {
+            if (binding.editNewPassword.text.toString() != binding.editConfirmPassword.text.toString()){
+                binding.editConfirmPassword.error = "Password doesn't match with confirmation password"
+                binding.editConfirmPassword.requestFocus()
+                return
+            }
+            nPass = binding.editNewPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+            conPass = binding.editConfirmPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+
         }
-        if (binding.editConfirmPassword.text.isEmpty()){
-            binding.editConfirmPassword.error = "Please enter confirm password"
-            binding.editConfirmPassword.requestFocus()
-            return
+
+        val email: RequestBody = binding.editEmail.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+        val firstName: RequestBody = binding.editFirstName.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+        val lastName: RequestBody = binding.editLastName.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+        val genderR: RequestBody = gender.toRequestBody("text/plain".toMediaTypeOrNull())
+        val country: RequestBody = selectedCountry.toRequestBody("text/plain".toMediaTypeOrNull())
+        val state: RequestBody = selectedStates.toRequestBody("text/plain".toMediaTypeOrNull())
+        val city: RequestBody = binding.editCity.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+        val address: RequestBody = binding.editAddress.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+        val zip: RequestBody = binding.editZipCode.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+        val raceR: RequestBody = race.toRequestBody("text/plain".toMediaTypeOrNull())
+        val veteran: RequestBody = veteranStatus.toRequestBody("text/plain".toMediaTypeOrNull())
+        val disablityR: RequestBody = disablity.toRequestBody("text/plain".toMediaTypeOrNull())
+        val countryCodeR: RequestBody = countryCode.toRequestBody("text/plain".toMediaTypeOrNull())
+        val mobile: RequestBody = binding.editPhone.text.toString().toRequestBody("text/plain".toMediaTypeOrNull())
+        val cPass: RequestBody = binding.editCurrentPassword.text.toString().toRequestBody("text/plain".toMediaTypeOrNull())
+
+        var imagePart: MultipartBody.Part? = null
+        if (myImagePath != "") {
+            val imageRequestBody = File(myImagePath).asRequestBody("image/*".toMediaTypeOrNull())
+            imagePart = MultipartBody.Part.createFormData("user[file]", File(myImagePath).name, imageRequestBody)
         }
-        if (binding.editNewPassword.text.toString() != binding.editConfirmPassword.text.toString()){
-            binding.editConfirmPassword.error = "Password doesn't match with confirmation password"
-            binding.editConfirmPassword.requestFocus()
-            return
+
+        var filePart: MultipartBody.Part? = null
+        if (myPdfPath != ""){
+            val fileRequestBody = File(myPdfPath).asRequestBody("application/pdf".toMediaTypeOrNull())
+            filePart = MultipartBody.Part.createFormData("user[document]", File(myPdfPath).name, fileRequestBody)
         }
-
-        val paramsMap: MutableMap<String, Any> = HashMap()
-        val userMap: MutableMap<String, Any> = HashMap()
-        userMap["email"] = binding.editEmail.text.trim().toString()
-        userMap["first_name"] = binding.editFirstName.text.toString()
-        userMap["last_name"] = binding.editLastName.text.toString()
-        userMap["gender"] = gender
-        userMap["country"] = selectedCountry
-        userMap["state"] = selectedStates
-        userMap["city"] = binding.editCity.text.toString()
-        userMap["address"] = binding.editAddress.text.toString()
-        userMap["zipcode"] = binding.editZipCode.text.toString()
-        userMap["race"] = race
-        userMap["vateran_status"] = veteranStatus
-        userMap["disability"] = disablity
-        userMap["mobile_code"] = countryCode
-        userMap["mobile"] = binding.editPhone.text.toString()
-        userMap["current_password"] = binding.editCurrentPassword.text.toString()
-        userMap["password"] = binding.editNewPassword.text.toString()
-        userMap["password_confirmation"] = binding.editConfirmPassword.text.toString()
-
-        paramsMap["user"] = userMap
-        val json = Gson().toJson(paramsMap)
-        val requestBody: RequestBody = RequestBody.create("application/json".toMediaTypeOrNull(), json)
-
-//        val requestFile: RequestBody = RequestBody.create("multipart/form-data".toMediaTypeOrNull(), File(myPdfPath))
-//        val body: MultipartBody.Part = MultipartBody.Part.createFormData("document_url", File(myPdfPath).name, requestFile)
-
         EditProfileClass(sessionManager.getValue(SessionManager.tokenKey),
             sessionManager.getIntValue(SessionManager.userIdKey).toString(),
-            requestBody, object : EditProfileClass.EditProfileListener {
+            email, firstName, lastName, genderR, country, state, city, address,zip,
+            raceR, veteran, disablityR, countryCodeR, mobile, cPass, nPass, conPass,filePart, imagePart,true,
+            object : EditProfileClass.EditProfileListener {
                 override fun status(loginResponse: LoginResponse) {
                     if (loginResponse.status == 200) {
                         binding.editCurrentPassword.setText("")
@@ -474,7 +539,9 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                                 user.zipcode,
                                 user.race,
                                 user.vateran_status,
-                                user.disability
+                                user.disability,
+                                user.file_url,
+                                user.document_url
                             )
                         }
 
@@ -492,7 +559,19 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         pdfLauncher.launch(intent)
     }
 
-    private fun requestStoragePermission() {
+    private fun selectImage() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+        intent.type = "image/*"
+        imageLauncher.launch(intent)
+    }
+
+    private fun openCamera(){
+        val imageFile = Utils.createTempImageFile(requireContext())
+        cameraImageUri = FileProvider.getUriForFile(requireContext(),  "${BuildConfig.APPLICATION_ID}.provider", imageFile)
+        takePictureLauncher.launch(cameraImageUri)
+    }
+
+    private fun requestStoragePermission(type: String) {
         if (Utils.shouldShowRequestPermissionRational(requireActivity())) {
             MyAlertDialogs.showDialog(requireContext(),
                 "Permission Needed",
@@ -500,12 +579,35 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                 "ok", "", object : AlertDialogListener {
                     override fun onNegativeClick() {}
                     override fun onPositiveClick() {
-                        requestStoragePermissionLauncher.launch(Utils.storagePermissions()[0])
+                        when(type){
+                            "pdf" -> requestStoragePermissionLauncher.launch(Utils.storagePermissions()[0])
+                            "image" -> requestStoragePermissionLauncherForImage.launch(Utils.storagePermissions()[0])
+                        }
                     }
                 })
 
         } else {
-            requestStoragePermissionLauncher.launch(Utils.storagePermissions()[0])
+            when(type){
+                "pdf" -> requestStoragePermissionLauncher.launch(Utils.storagePermissions()[0])
+                "image" -> requestStoragePermissionLauncherForImage.launch(Utils.storagePermissions()[0])
+            }
+        }
+    }
+
+    private fun requestCameraPermission() {
+        if (Utils.shouldShowRequestPermissionRationalForCamera(requireActivity())) {
+            MyAlertDialogs.showDialog(requireContext(),
+                "Permission Needed",
+                "Camera Permission is needed to get Picture from camera",
+                "ok", "", object : AlertDialogListener {
+                    override fun onNegativeClick() {}
+                    override fun onPositiveClick() {
+                        requestCameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                    }
+                })
+
+        } else {
+            requestCameraPermissionLauncher.launch(Manifest.permission.CAMERA)
         }
     }
 
@@ -526,8 +628,32 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                 if (Utils.checkStoragePermissions(requireContext())) {
                     selectPDF()
                 }else {
-                    requestStoragePermission()
+                    requestStoragePermission("pdf")
                 }
+            }
+            R.id.userImg -> {
+
+                MyAlertDialogs.showOptionsPickerDialog(requireContext(),
+                    Constants.imageSelectOptionsList, object : StatusListener{
+                        override fun onStatus(status: String) {
+                            when(status){
+                                Constants.imageSelectOptionsList[0] -> { // Camera
+                                    if (Utils.checkCameraPermissions(requireContext())) {
+                                        openCamera()
+                                    }else {
+                                        requestCameraPermission()
+                                    }
+                                }
+                                Constants.imageSelectOptionsList[1] -> { // gallery
+                                    if (Utils.checkStoragePermissions(requireContext())) {
+                                        selectImage()
+                                    }else {
+                                        requestStoragePermission("image")
+                                    }
+                                }
+                            }
+                        }
+                    })
             }
         }
     }

@@ -92,7 +92,9 @@ class VerificationCode : AppCompatActivity(), OnClickListener {
                         user.zipcode,
                         user.race,
                         user.vateran_status,
-                        user.disability
+                        user.disability,
+                        user.file_url,
+                        user.document_url
                     )
                     if (user.role == "user"){
                         val intent = Intent(this, JobSeekerMain::class.java)

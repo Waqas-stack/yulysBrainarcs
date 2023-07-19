@@ -22,10 +22,12 @@ object Constants {
     val disabilityTypes by lazy { listOf("Yes", "No","I don't wish to answer") }
     val employmentTypes by lazy { listOf("Full Time","Part Time", "Contract", "Temporary", "Internship", "Fresher") }
     val industryTypes by lazy { listOf("IT") }
+    val contractPeriod by lazy { listOf("Select Period","Days", "Weeks", "Months") }
     val country by lazy { listOf("Pakistan") }
     val states by lazy { listOf("Lahore, Punjab") }
     val applicantStatus by lazy { listOf("Select Applicant Status", "Pending Processing","Processing", "Completed", "Selected", "Not Selected") }
     val socialLoginProvider by lazy { listOf("Google", "Facebook") }
+    val imageSelectOptionsList by lazy { listOf("Camera", "Choose from gallery") }
 
 
     fun getSpinnerModel(type: String, industryList: MutableList<IndustriesFull>?,
@@ -35,6 +37,11 @@ object Constants {
             "roleList" ->{
                 for (u in roleList.indices){
                     spinnerList.add(SpinnerModel(u.toString(), roleList[u]))
+                }
+            }
+            "contractPeriod" ->{
+                for (u in contractPeriod.indices){
+                    spinnerList.add(SpinnerModel(u.toString(), contractPeriod[u]))
                 }
             }
             "applicantStatus" ->{

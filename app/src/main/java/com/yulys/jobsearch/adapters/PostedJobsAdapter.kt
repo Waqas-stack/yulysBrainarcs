@@ -61,7 +61,15 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
         holder.city.text = "${model.city}, ${model.country}"
         holder.salary.text = "$"+ model.minSalary +" - $"+ model.maxSalary +" /month"
 
-        holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time", "Part Time"))
+        when(model.employmentType){
+            "full_time" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time"))
+            "part_time" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Part Time"))
+            "contract" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Contract"))
+            "temporary" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Temporary"))
+            "internship" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Internship"))
+            "fresher" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Fresher"))
+            else -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf(model.employmentType.toString()))
+        }
     }
 
     override fun getItemCount() = list.size

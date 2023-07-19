@@ -45,10 +45,13 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
     private lateinit var binding: ActivityPostJobBinding
     private lateinit var selectedWorkPlace: String
     private lateinit var selectedEmployment: String
+    private var selectedContractPeriod = ""
     private lateinit var selectedIndustry: String
     private var selectedIndustryID = 0
     private lateinit var selectedCountry: String
+    private lateinit var selectedCountryName: String
     private lateinit var selectedStates: String
+    private lateinit var selectedStatesName: String
     private val viewModel: PostJobViewModel by viewModels()
     private val industryViewModel: IndustryAndQuestionViewModel by viewModels()
     @Inject
@@ -237,6 +240,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                         "Internship" -> selectedEmployment = "internship"
                         "Fresher" -> selectedEmployment = "fresher"
                     }
+                    handleUI(Constants.employmentTypes[p2])
                 }
 
             }
@@ -244,19 +248,42 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
             override fun onNothingSelected(p0: AdapterView<*>?) {}
         }
 
-//        binding.spinnerIndustry.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("indus", null, null))
-//        selectedIndustry = Constants.industryTypes[0]
-//        binding.spinnerIndustry.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
-//            override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
-//
-//                if(binding.spinnerIndustry.selectedItemPosition >= 0){
-//                    selectedIndustry = Constants.industryTypes[p2]
-//                }
-//
-//            }
-//
-//            override fun onNothingSelected(p0: AdapterView<*>?) {}
-//        }
+        binding.spinnerContractPeriod.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("contractPeriod", null, null))
+        binding.spinnerContractPeriod.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
+            override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
+
+                if(binding.spinnerContractPeriod.selectedItemPosition >= 0){
+                    when(Constants.contractPeriod[p2]){
+                        "Select Period" -> selectedContractPeriod = ""
+                        "Days" -> selectedContractPeriod = "days(s)"
+                        "Weeks" -> selectedContractPeriod = "week(s)"
+                        "Months" -> selectedContractPeriod = "month(s)"
+                    }
+                }
+
+            }
+
+            override fun onNothingSelected(p0: AdapterView<*>?) {}
+        }
+
+    }
+
+    private fun handleUI(type: String){
+        when(type){
+            "Full Time", "Temporary", "Internship", "Fresher" -> {
+                binding.hourPerWeekLay.visibility = View.GONE
+                binding.contractLay.visibility = View.GONE
+            }
+            "Part Time" -> {
+                binding.hourPerWeekLay.visibility = View.VISIBLE
+                binding.contractLay.visibility = View.GONE
+            }
+            "Contract" -> {
+                binding.hourPerWeekLay.visibility = View.GONE
+                binding.contractLay.visibility = View.VISIBLE
+            }
+        }
+
     }
 
     /**
@@ -265,11 +292,13 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
     private fun setCountrySpinner(){
         binding.spinnerCountry.adapter = MySpinnerAdapter(this@PostJob, Constants.getSpinnerModel("country", null, Countries.countriesList))
         selectedCountry = Countries.countriesList!![0].code
+        selectedCountryName = Countries.countriesList!![0].name
         binding.spinnerCountry.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
 
                 if(binding.spinnerCountry.selectedItemPosition >= 0){
                     selectedCountry = Countries.countriesList!![p2].code
+                    selectedCountryName = Countries.countriesList!![p2].name
                     callStatesApi()
                 }
 
@@ -282,6 +311,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                 selectedCountry = jobData.country.toString()
                 val selectedCountryIndex: Int = Countries.countriesList!!.indexOfFirst { it.code == jobData.country.toString() }
                 if (selectedCountryIndex > -1) {
+                    selectedCountryName = Countries.countriesList!![selectedCountryIndex].name
                     binding.spinnerCountry.setSelection(selectedCountryIndex)
                 }
             }
@@ -304,11 +334,13 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         binding.spinnerState.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("states", null, Countries.statesList))
         if (Countries.statesList!!.size > 0){
             selectedStates = Countries.statesList!![0].code
+            selectedStatesName = Countries.statesList!![0].name
             binding.spinnerState.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
                 override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
 
                     if(binding.spinnerState.selectedItemPosition >= 0){
                         selectedStates = Countries.statesList!![p2].code
+                        selectedStatesName = Countries.statesList!![p2].name
 
                     }
 
@@ -377,6 +409,30 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
             return
         }
 
+        if (selectedEmployment == "part_time"){
+            if (binding.editHourPerWeek.text.trim().toString().isEmpty()){
+                binding.editHourPerWeek.error = "please enter hour per week"
+                binding.editHourPerWeek.requestFocus()
+                return
+            }
+        }else if(selectedEmployment == "contract"){
+            if (binding.editContractLength.text.trim().toString().isEmpty()){
+                binding.editContractLength.error = "please enter contract Length"
+                binding.editContractLength.requestFocus()
+                return
+            }
+            if (selectedContractPeriod.isEmpty()){
+                Toast.makeText(this, "please select contract Period", Toast.LENGTH_SHORT).show()
+                return
+            }
+        }
+
+        if (binding.editMotiLetter.text.isEmpty()){
+            binding.editMotiLetter.error = "Please Enter Job Description"
+            binding.editMotiLetter.requestFocus()
+            return
+        }
+
 
         postJob()
     }
@@ -394,6 +450,12 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         jobMap["city"] = "Lahore"
         jobMap["industry_id"] = selectedIndustryID
         jobMap["employment_type"] = selectedEmployment
+        if (selectedEmployment == "part_time"){
+            jobMap["hours"] = binding.editHourPerWeek.text.trim().toString()
+        }else if(selectedEmployment == "contract"){
+            jobMap["contract_length"] = binding.editContractLength.text.trim().toString()
+            jobMap["contract_period"] = selectedContractPeriod
+        }
         jobMap["workplace_type"] = selectedWorkPlace
         var jobskills = ""
         if (skillsList.size > 0){
@@ -534,9 +596,9 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         binding.jobFormLay.visibility = View.GONE
 
         binding.jobPreviewLay.employmentType.text = selectedEmployment
-        binding.jobPreviewLay.country.text = selectedCountry
+        binding.jobPreviewLay.country.text = selectedCountryName
         binding.jobPreviewLay.workPlaceType.text = selectedWorkPlace
-        binding.jobPreviewLay.cityState.text = selectedStates
+        binding.jobPreviewLay.cityState.text = selectedStatesName
         binding.jobPreviewLay.industry.text = selectedIndustry
         binding.jobPreviewLay.salary.text = "$ ${binding.editMinSalary.text} - ${binding.editMaxSalary.text}"
         binding.jobPreviewLay.detail.text = binding.editMotiLetter.text.toString()
@@ -564,7 +626,13 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                 binding.jobFormLay.visibility = View.VISIBLE
             }
             R.id.backBtn -> {
-                finish()
+                if (binding.toolbar.title.text == resources.getString(R.string.jobPreview)){ // if job preview screen is shown then show form on back press
+                    binding.toolbar.title.text = resources.getString(R.string.postYulysJob)
+                    binding.jobPreviewLay.jobPreview.visibility = View.GONE
+                    binding.jobFormLay.visibility = View.VISIBLE
+                }else {
+                    finish()
+                }
             }
 
             R.id.addPreDefinedQTitle -> {
@@ -591,6 +659,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                         selectedStates = jobData.state.toString()
                         val selectedStateIndex: Int = Countries.statesList!!.indexOfFirst { it.code == jobData.state.toString() }
                         if (selectedStateIndex > -1) {
+                            selectedStatesName = Countries.statesList!![selectedStateIndex].name
                             binding.spinnerState.setSelection(selectedStateIndex)
                         }
                     }
