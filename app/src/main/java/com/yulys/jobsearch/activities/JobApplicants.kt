@@ -17,6 +17,7 @@ import com.yulys.jobsearch.adapters.JobApplicantsAdapter
 import com.yulys.jobsearch.databinding.ActivityJobApplicantsBinding
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.ItemClickListener
+import com.yulys.jobsearch.model.apiResponse.JobApplicantsData
 import com.yulys.jobsearch.model.apiResponse.User
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.JobApplicantsViewModel
@@ -29,7 +30,7 @@ import javax.inject.Inject
 class JobApplicants : AppCompatActivity(), OnClickListener {
     private lateinit var binding: ActivityJobApplicantsBinding
     private val jobApplicantJobAdapter by lazy { JobApplicantsAdapter() }
-    private lateinit var jobApplicantList: MutableList<User>
+    private lateinit var jobApplicantList: MutableList<JobApplicantsData>
     private val viewModel: JobApplicantsViewModel by viewModels()
     private lateinit var jobTitle: String
     private var jobId: Int = 0
@@ -71,7 +72,6 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
             override fun onClick(position: Int) {
                 val intent = Intent(this@JobApplicants, JobApplicantDetail::class.java)
                 intent.putExtra("userModel", jobApplicantList[position])
-                intent.putExtra("jobID", jobId)
                 startActivity(intent)
             }
         }

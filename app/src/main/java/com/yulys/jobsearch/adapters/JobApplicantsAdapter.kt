@@ -12,21 +12,22 @@ import com.yulys.jobsearch.databinding.CustomApplicantListViewBinding
 import com.yulys.jobsearch.databinding.CustomJobApplicantListViewBinding
 import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.model.RecommendedJobModel
+import com.yulys.jobsearch.model.apiResponse.JobApplicantsData
 import com.yulys.jobsearch.model.apiResponse.User
 
-class JobApplicantsAdapter : ListAdapter<User, JobApplicantViewHolder>(DIFFUTIL_CALLBACK) {
+class JobApplicantsAdapter : ListAdapter<JobApplicantsData, JobApplicantViewHolder>(DIFFUTIL_CALLBACK) {
 
     var itemClickListener: ItemClickListener? = null
 
     companion object {
-        val DIFFUTIL_CALLBACK = object : DiffUtil.ItemCallback<User>() {
-            override fun areItemsTheSame(oldItem: User,
-                                         newItem: User
+        val DIFFUTIL_CALLBACK = object : DiffUtil.ItemCallback<JobApplicantsData>() {
+            override fun areItemsTheSame(oldItem: JobApplicantsData,
+                                         newItem: JobApplicantsData
             ) = oldItem.id == newItem.id
 
             @SuppressLint("DiffUtilEquals")
-            override fun areContentsTheSame(oldItem: User,
-                                            newItem: User
+            override fun areContentsTheSame(oldItem: JobApplicantsData,
+                                            newItem: JobApplicantsData
             ) = oldItem == newItem
 
         }
@@ -55,10 +56,10 @@ class JobApplicantsAdapter : ListAdapter<User, JobApplicantViewHolder>(DIFFUTIL_
     }
 }
 
-private fun bind(holder: JobApplicantViewHolder, user: User){
-    holder.applicantName.text = "${user.first_name} ${user.last_name}"
+private fun bind(holder: JobApplicantViewHolder, jobData: JobApplicantsData){
+    holder.applicantName.text = "${jobData.users?.first_name} ${jobData.users?.last_name}"
     holder.companyName.text = "Google"
-    holder.city.text = "${user.state}, ${user.country}"
+    holder.city.text = "${jobData.users?.state}, ${jobData.users?.country}"
 
 }
 

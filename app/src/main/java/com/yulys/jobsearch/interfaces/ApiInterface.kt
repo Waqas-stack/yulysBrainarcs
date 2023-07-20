@@ -200,5 +200,10 @@ interface ApiInterface {
     @PATCH("${Constants.apiV1}employer/applied_job/{jobID}")
     suspend fun applicantsStatus(@Header("Authorization") auth: String,
                                  @Path("jobID") id: Int,
-                                 @Body postBody: RequestBody): Response<JobApplicantsModel>
+                                 @Body postBody: RequestBody): Response<JobApplicantsResponse>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}user/conversations")
+    suspend fun messengerChat(@Header("Authorization") auth: String,
+                                 @Query("page") id: Int): Response<MessengerChatModel>
 }

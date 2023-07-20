@@ -53,6 +53,7 @@
     <string name="applicationStages">Application Stages</string>
     <string name="message">Message</string>
     <string name="dontHaveSavedJobs">You don\'t have a Saved Jobs at this time</string>
+    <string name="dontHaveMessages">You don\'t have a Messages at this time</string>
     <string name="dontHaveApplications">You don\'t have a Applications at this time</string>
     <string name="jobDesc">Job Description</string>
     <string name="minimumQualification">Minimum Qualification</string>

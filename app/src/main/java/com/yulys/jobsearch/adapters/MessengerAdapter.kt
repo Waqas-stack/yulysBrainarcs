@@ -1,35 +1,28 @@
 package com.yulys.jobsearch.adapters
 
 import android.annotation.SuppressLint
-import android.content.res.ColorStateList
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.TextView
-import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.yulys.jobsearch.R
-import com.yulys.jobsearch.databinding.CustomApplicationNotificationListViewBinding
 import com.yulys.jobsearch.databinding.CustomMessengerListViewBinding
 import com.yulys.jobsearch.interfaces.ItemClickListener
-import com.yulys.jobsearch.model.ApplicationNotificationModel
-import com.yulys.jobsearch.model.MessengerModel
+import com.yulys.jobsearch.model.apiResponse.MessengerData
 
-class MessengerAdapter : ListAdapter<MessengerModel, MessengerViewHolder>(DIFFUTIL_CALLBACK) {
+class MessengerAdapter : ListAdapter<MessengerData, MessengerViewHolder>(DIFFUTIL_CALLBACK) {
 
     var itemClickListener: ItemClickListener? = null
     companion object {
-        val DIFFUTIL_CALLBACK = object : DiffUtil.ItemCallback<MessengerModel>() {
-            override fun areItemsTheSame(oldItem: MessengerModel,
-                                         newItem: MessengerModel
+        val DIFFUTIL_CALLBACK = object : DiffUtil.ItemCallback<MessengerData>() {
+            override fun areItemsTheSame(oldItem: MessengerData,
+                                         newItem: MessengerData
             ) = oldItem.id == newItem.id
 
             @SuppressLint("DiffUtilEquals")
-            override fun areContentsTheSame(oldItem: MessengerModel,
-                                            newItem: MessengerModel
+            override fun areContentsTheSame(oldItem: MessengerData,
+                                            newItem: MessengerData
             ) = oldItem == newItem
         }
     }
@@ -61,16 +54,16 @@ class MessengerAdapter : ListAdapter<MessengerModel, MessengerViewHolder>(DIFFUT
 
 }
 
-private fun bind(holder: MessengerViewHolder, messengerModel: MessengerModel){
+private fun bind(holder: MessengerViewHolder, messengerModel: MessengerData){
     holder.name.text = messengerModel.name
-    holder.lastMessage.text = messengerModel.lastMessage
-    if (messengerModel.messageCount!! > 0){
-        holder.messageCount.visibility = View.VISIBLE
-        holder.messageCount.text = messengerModel.messageCount.toString()
-    }else {
-        holder.messageCount.visibility = View.INVISIBLE
-    }
-    holder.time.text = messengerModel.time
+//    holder.lastMessage.text = messengerModel.lastMessage
+//    if (messengerModel.messageCount!! > 0){
+//        holder.messageCount.visibility = View.VISIBLE
+//        holder.messageCount.text = messengerModel.messageCount.toString()
+//    }else {
+//        holder.messageCount.visibility = View.INVISIBLE
+//    }
+//    holder.time.text = messengerModel.time
 }
 
 class MessengerViewHolder(itemView: CustomMessengerListViewBinding) : RecyclerView.ViewHolder(itemView.root) {

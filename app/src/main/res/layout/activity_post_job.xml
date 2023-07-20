@@ -502,22 +502,51 @@
                     app:layout_constraintTop_toBottomOf="@id/addSkillsTitle"
                     app:layout_constraintStart_toStartOf="@id/addSkillsTitle" />
 
-                <EditText
-                    android:id="@+id/editSkill"
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/skillLay"
                     android:layout_width="@dimen/_260sdp"
                     android:layout_height="@dimen/_40sdp"
-                    android:layout_gravity="center"
-                    android:background="@drawable/edit_text_shadow"
-                    android:imeOptions="actionDone"
-                    style="@style/value"
-                    android:fontFamily="@font/roboto_regular"
-                    android:inputType="text"
                     android:layout_marginTop="@dimen/_5sdp"
-                    android:paddingStart="@dimen/_10sdp"
-                    android:paddingEnd="@dimen/_10sdp"
+                    android:background="@drawable/edit_text_shadow"
                     app:layout_constraintTop_toBottomOf="@id/addSkillsTitle2"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"/>
+                    app:layout_constraintEnd_toEndOf="parent">
+
+                    <EditText
+                        android:id="@+id/editSkill"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_gravity="center"
+                        android:background="@color/transparent"
+                        android:imeOptions="actionDone"
+                        style="@style/value"
+                        android:fontFamily="@font/roboto_regular"
+                        android:inputType="text"
+                        android:paddingStart="@dimen/_10sdp"
+                        android:paddingEnd="@dimen/_10sdp"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toStartOf="@id/addSkillBtn"/>
+
+
+                    <ImageView
+                        android:id="@+id/addSkillBtn"
+                        android:layout_width="@dimen/_30sdp"
+                        android:layout_height="@dimen/_30sdp"
+                        android:layout_marginEnd="@dimen/_5sdp"
+                        android:background="@drawable/edit_text_shadow"
+                        android:backgroundTint="@color/blue_btn"
+                        android:src="@drawable/add_icon"
+                        app:tint="@color/white"
+                        android:padding="@dimen/_3sdp"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"/>
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
 
                 <LinearLayout
                     android:id="@+id/skillsLay"
@@ -531,7 +560,7 @@
                     android:orientation="vertical"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/editSkill">
+                    app:layout_constraintTop_toBottomOf="@id/skillLay">
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/skillsRecycler"
@@ -576,28 +605,67 @@
                     android:paddingVertical="@dimen/_2sdp"
                     android:paddingHorizontal="@dimen/_5sdp"
                     style="@style/value"
+                    android:visibility="gone"
                     android:textSize="@dimen/_10sdp"
                     android:fontFamily="@font/roboto_medium"
                     app:layout_constraintTop_toTopOf="@id/addScreeningTitle"
                     app:layout_constraintEnd_toEndOf="@id/infoTitle" />
 
-
-                <EditText
-                    android:id="@+id/editQuestion"
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/preDefinedQRecycler"
                     android:layout_width="@dimen/_260sdp"
-                    android:layout_height="@dimen/_40sdp"
+                    android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:background="@drawable/edit_text_shadow"
-                    android:imeOptions="actionDone"
-                    style="@style/value"
-                    android:fontFamily="@font/roboto_regular"
-                    android:inputType="text"
                     android:layout_marginTop="@dimen/_5sdp"
                     android:paddingStart="@dimen/_10sdp"
                     android:paddingEnd="@dimen/_10sdp"
                     app:layout_constraintTop_toBottomOf="@id/addScreeningTitle"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"/>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/editQuestionLay"
+                android:layout_width="@dimen/_260sdp"
+                android:layout_height="@dimen/_40sdp"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:background="@drawable/edit_text_shadow"
+                app:layout_constraintTop_toBottomOf="@id/preDefinedQRecycler"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent">
+
+                <EditText
+                    android:id="@+id/editQuestion"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:layout_gravity="center"
+                    android:background="@color/transparent"
+                    android:imeOptions="actionDone"
+                    style="@style/value"
+                    android:fontFamily="@font/roboto_regular"
+                    android:inputType="text"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"/>
+
+                <ImageView
+                    android:id="@+id/addQuestionBtn"
+                    android:layout_width="@dimen/_30sdp"
+                    android:layout_height="@dimen/_30sdp"
+                    android:layout_marginEnd="@dimen/_5sdp"
+                    android:background="@drawable/edit_text_shadow"
+                    android:backgroundTint="@color/blue_btn"
+                    android:src="@drawable/add_icon"
+                    app:tint="@color/white"
+                    android:padding="@dimen/_3sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"/>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+
 
                 <LinearLayout
                     android:id="@+id/questionLay"
@@ -610,7 +678,7 @@
                     android:paddingEnd="@dimen/_10sdp"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/editQuestion">
+                    app:layout_constraintTop_toBottomOf="@id/editQuestionLay">
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/questionRecycler"

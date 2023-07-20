@@ -4,6 +4,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yulys.jobsearch.model.apiResponse.JobApplicantsModel
+import com.yulys.jobsearch.model.apiResponse.JobApplicantsResponse
 import com.yulys.jobsearch.model.apiResponse.LoginResponse
 import com.yulys.jobsearch.repositories.ApplicantsStatusRepository
 import com.yulys.jobsearch.repositories.ProfileRepository
@@ -19,7 +20,7 @@ import javax.inject.Inject
 class ApplicantStatusViewModel @Inject constructor(private val applicantsStatusRepository: ApplicantsStatusRepository) : ViewModel() {
 
     val errorMessage = MutableLiveData<String>()
-    val applicantResponse = MutableLiveData<JobApplicantsModel>()
+    val applicantResponse = MutableLiveData<JobApplicantsResponse>()
     var job: Job? = null
     val loading = MutableLiveData<Boolean>()
 

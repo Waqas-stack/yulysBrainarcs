@@ -18,6 +18,7 @@ import com.google.android.flexbox.JustifyContent
 import com.google.gson.Gson
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.MySpinnerAdapter
+import com.yulys.jobsearch.adapters.PreDefinedQuestionAdapter
 import com.yulys.jobsearch.adapters.SkillsAdapter
 import com.yulys.jobsearch.databinding.ActivityPostJobBinding
 import com.yulys.jobsearch.importantFunctions.CountryAndStateClass
@@ -64,6 +65,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
     private lateinit var skillsAdapter: SkillsAdapter
     private lateinit var previewSkillsAdapter: SkillsAdapter
     private lateinit var questionAdapter: SkillsAdapter
+    private lateinit var preDefinedQuestionAdapter: PreDefinedQuestionAdapter
     private lateinit var previewQuestionAdapter: SkillsAdapter
     @Inject
     lateinit var sessionManager: SessionManager
@@ -139,6 +141,18 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
             }
         }
 
+        definedQuestionList = mutableListOf()
+        binding.preDefinedQRecycler.layoutManager = LinearLayoutManager(this)
+        preDefinedQuestionAdapter = PreDefinedQuestionAdapter(definedQuestionList)
+        binding.preDefinedQRecycler.adapter = preDefinedQuestionAdapter
+        preDefinedQuestionAdapter.itemListener = object : ItemClickListener{
+            override fun onClick(position: Int) {
+                questionList.add(definedQuestionList[position].title.toString())
+                questionAdapter.notifyItemInserted(questionList.size)
+                previewQuestionAdapter.notifyItemInserted(questionList.size)
+            }
+        }
+
         binding.jobPreviewLay.previewQuestionRecycler.layoutManager = LinearLayoutManager(this)
         previewQuestionAdapter = SkillsAdapter(questionList, false)
         binding.jobPreviewLay.previewQuestionRecycler.adapter = previewQuestionAdapter
@@ -167,9 +181,35 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         binding.jobPreviewLay.editIcon.setOnClickListener(this)
         binding.jobPreviewLay.applicantEditIcon.setOnClickListener(this)
         binding.addPreDefinedQTitle.setOnClickListener(this)
+        binding.addSkillBtn.setOnClickListener(this)
+        binding.addQuestionBtn.setOnClickListener(this)
 
         binding.editSkill.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
+                if (binding.editSkill.text.isNotEmpty()) {
+                    addSkillAndQuestionFunction("skill")
+                }
+                true
+            }
+            false
+        }
+
+        binding.editQuestion.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                addSkillAndQuestionFunction("question")
+                true
+            }
+            false
+        }
+    }
+
+    /**
+     * function to add skill & question in list from edit texts
+     * @param type to identify if it is skill or question
+     * */
+    private fun addSkillAndQuestionFunction(type: String){
+        when(type){
+            "skill" -> {
                 if (binding.editSkill.text.isNotEmpty()) {
                     val searchPredicate: (String) -> Boolean = { it.lowercase() == binding.editSkill.text.trim().toString().lowercase() }
                     val found = skillsList.any(searchPredicate)
@@ -182,13 +222,8 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                         Toast.makeText(this, "already added", Toast.LENGTH_SHORT).show()
                     }
                 }
-                true
             }
-            false
-        }
-
-        binding.editQuestion.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_DONE) {
+            "question" -> {
                 if (binding.editQuestion.text.isNotEmpty()) {
                     val searchPredicate: (String) -> Boolean = { it.lowercase() == binding.editQuestion.text.trim().toString().lowercase() }
                     val found = questionList.any(searchPredicate)
@@ -201,10 +236,9 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                         Toast.makeText(this, "already added", Toast.LENGTH_SHORT).show()
                     }
                 }
-                true
             }
-            false
         }
+
     }
 
     private fun setSpinners(){
@@ -365,8 +399,15 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
             /** function to set already selected employment type*/
             when(it.employmentType.toString()){
                 "full_time" -> binding.spinnerEmployment.setSelection(0)
-                "part_time" -> binding.spinnerEmployment.setSelection(1)
-                "contract" -> binding.spinnerEmployment.setSelection(2)
+                "part_time" -> {
+                    binding.spinnerEmployment.setSelection(1)
+                    binding.editHourPerWeek.setText(it.hours)
+                }
+                "contract" -> {
+                    binding.spinnerEmployment.setSelection(2)
+                    binding.editContractLength.setText(it.contract_length)
+                    setSelectedContractPeriod(it.contract_period.toString())
+                }
                 "temporary" -> binding.spinnerEmployment.setSelection(3)
                 "internship" -> binding.spinnerEmployment.setSelection(4)
                 "fresher" -> binding.spinnerEmployment.setSelection(5)
@@ -393,6 +434,19 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
             questionAdapter.updateList(questionList)
             previewQuestionAdapter.updateList(questionList)
         }
+    }
+
+    /**
+     * function to set already selected contract period
+     * @param contractPeriod selected period from posted jobs
+     * */
+    private fun setSelectedContractPeriod(contractPeriod: String){
+        when(contractPeriod){
+            "days(s)" -> binding.spinnerContractPeriod.setSelection(1)
+            "week(s)" -> binding.spinnerContractPeriod.setSelection(2)
+            "month(s)" -> binding.spinnerContractPeriod.setSelection(3)
+        }
+
     }
 
     private fun postJobValidator(){
@@ -527,10 +581,11 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                 industryList = mutableListOf()
                 industryList = it.data.industry
 
-                definedQuestionList = mutableListOf()
+                definedQuestionList.clear()
                 definedQuestionList = it.data.question
+                preDefinedQuestionAdapter.updateList(definedQuestionList)
 
-                Log.d("asfafdbafbaf", ""+it.data.industry.size)
+//                Log.d("asfafdbafbaf", ""+it.data.industry.size)
 
                 binding.spinnerIndustry.adapter = MySpinnerAdapter(this@PostJob, Constants.getSpinnerModel("industry", industryList, null))
                 selectedIndustry = industryList[0].title.toString()
@@ -641,6 +696,12 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                 }
                 questionAdapter.notifyItemInserted(questionList.size)
                 previewQuestionAdapter.notifyItemInserted(questionList.size)
+            }
+            R.id.addSkillBtn ->{
+                addSkillAndQuestionFunction("skill")
+            }
+            R.id.addQuestionBtn ->{
+                addSkillAndQuestionFunction("question")
             }
         }
     }

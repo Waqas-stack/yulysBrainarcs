@@ -52,7 +52,7 @@ class ApplicantStatus(private val token: String, private val jobID: Int,
     fun initViewModel(){
         viewModel.applicantResponse.observe(viewLifecycleOwner) {
             if (it.status == 200){
-                statusListener?.onStatus(it.status.toString())
+                statusListener?.onStatus(it.message)
             }else {
                 statusListener?.onStatus(it.message)
             }

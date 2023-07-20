@@ -31,7 +31,7 @@ import javax.inject.Inject
 class JobApplicantDetail : AppCompatActivity(), OnClickListener {
     private lateinit var binding: ActivityJobApplicantDetailBinding
     private lateinit var selectedStatus: String
-    private var user: User? = null
+    private var jobData: JobApplicantsData? = null
     private var jobID = 0
     private lateinit var educationAdapter: EducationAdapter
     private lateinit var educationList: MutableList<Education>
@@ -53,6 +53,7 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
     private lateinit var socialProfileList: MutableList<Profile>
     @Inject
     lateinit var sessionManager: SessionManager
+    private var isSettingPrevious = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,8 +61,8 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
         setContentView(binding.root)
 
         intent?.let {
-            user = it.getParcelableExtra("userModel") as User?
-            jobID = it.getIntExtra("jobID", 0)
+            jobData = it.getParcelableExtra("userModel") as JobApplicantsData?
+            jobID = jobData?.let { jobData -> jobData.id }!!
         }
         init()
         setOnClick()
@@ -77,20 +78,36 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
         languageList = mutableListOf()
         hobbiesList = mutableListOf()
         socialProfileList = mutableListOf()
-        user?.let { user ->
-            binding.email.text = user.email
-            binding.phone.text = "${user.mobile_code} ${user.mobile}"
-            binding.location.text = "${user.city} ${user.country}"
-            binding.gender.text = user.gender
-            educationList = user.education as MutableList<Education>
-            experienceList = user.work_experience as MutableList<Experience>
-            certificationList = user.certification as MutableList<Certification>
-            projectList = user.project as MutableList<Projects>
-            awardsList = user.publication as MutableList<Publications>
-            skillList = user.userskill as MutableList<Skills>
-            languageList = user.language as MutableList<Languages>
-            hobbiesList = user.hobby as MutableList<Hobbies>
-            socialProfileList = user.profile as MutableList<Profile>
+        setStatusSpinner()
+        jobData?.let { job ->
+            job.users?.let { user ->
+                binding.email.text = user.email
+                binding.phone.text = "${user.mobile_code} ${user.mobile}"
+                binding.location.text = "${user.city} ${user.country}"
+                binding.gender.text = user.gender
+                educationList = user.education as MutableList<Education>
+                experienceList = user.work_experience as MutableList<Experience>
+                certificationList = user.certification as MutableList<Certification>
+                projectList = user.project as MutableList<Projects>
+                awardsList = user.publication as MutableList<Publications>
+                skillList = user.userskill as MutableList<Skills>
+                languageList = user.language as MutableList<Languages>
+                hobbiesList = user.hobby as MutableList<Hobbies>
+                socialProfileList = user.profile as MutableList<Profile>
+            }
+
+            /** function to set already selected applicant status*/
+            job.status?.let {
+                isSettingPrevious = true
+                when(it){
+                    "pending_processing" -> binding.spinnerStatus.setSelection(1)
+                    "processing" -> binding.spinnerStatus.setSelection(2)
+                    "completed" -> binding.spinnerStatus.setSelection(3)
+                    "selected" -> binding.spinnerStatus.setSelection(4)
+                    "not_selected" -> binding.spinnerStatus.setSelection(5)
+                }
+                isSettingPrevious = false
+            }
         }
 
         binding.educationRecycler.layoutManager = LinearLayoutManager(this)
@@ -140,7 +157,9 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
         binding.socialProfilesRecycler.layoutManager = LinearLayoutManager(this)
         profileAdapter = SocialProfileAdapter(socialProfileList)
         binding.socialProfilesRecycler.adapter = profileAdapter
+    }
 
+    private fun setStatusSpinner(){
         binding.spinnerStatus.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("applicantStatus", null, null))
         selectedStatus = Constants.applicantStatus[0]
         binding.spinnerStatus.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
@@ -165,21 +184,23 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
     }
 
     private fun setApplicantStatus(status: String){
-        val paramsMap: MutableMap<String, Any> = HashMap()
-        val jobMap: MutableMap<String, Any> = HashMap()
-        jobMap["status"] = status
-        paramsMap["applied_job"] = jobMap
-        val json = Gson().toJson(paramsMap)
-        val requestBody: RequestBody = RequestBody.create("application/json".toMediaTypeOrNull(), json)
+        if (!isSettingPrevious){
+            val paramsMap: MutableMap<String, Any> = HashMap()
+            val jobMap: MutableMap<String, Any> = HashMap()
+            jobMap["status"] = status
+            paramsMap["applied_job"] = jobMap
+            val json = Gson().toJson(paramsMap)
+            val requestBody: RequestBody = RequestBody.create("application/json".toMediaTypeOrNull(), json)
 
-        ApplicantStatus(sessionManager.getValue(SessionManager.tokenKey),
-            jobID,
-            requestBody,
-            object : StatusListener {
-                override fun onStatus(status: String) {
-                    Toast.makeText(this@JobApplicantDetail, "$status", Toast.LENGTH_SHORT).show()
-                }
-            }).show(supportFragmentManager, "ApplicantStatus")
+            ApplicantStatus(sessionManager.getValue(SessionManager.tokenKey),
+                jobID,
+                requestBody,
+                object : StatusListener {
+                    override fun onStatus(status: String) {
+                        Toast.makeText(this@JobApplicantDetail, "$status", Toast.LENGTH_SHORT).show()
+                    }
+                }).show(supportFragmentManager, "ApplicantStatus")
+        }
     }
 
     private fun setOnClick(){
