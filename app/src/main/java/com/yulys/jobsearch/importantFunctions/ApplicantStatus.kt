@@ -52,15 +52,15 @@ class ApplicantStatus(private val token: String, private val jobID: Int,
     fun initViewModel(){
         viewModel.applicantResponse.observe(viewLifecycleOwner) {
             if (it.status == 200){
-                statusListener?.onStatus(it.message)
+                statusListener?.onStatus(Pair(it.status.toString(), it.data.status.toString()))
+                Toast.makeText(context, it.message, Toast.LENGTH_SHORT).show()
             }else {
-                statusListener?.onStatus(it.message)
+                statusListener?.onStatus(Pair(it.status.toString(), it.message))
             }
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) {
-            statusListener?.onStatus(it)
-            Toast.makeText(context, "$it", Toast.LENGTH_SHORT).show()
+            statusListener?.onStatus(Pair("", it))
         }
 
         viewModel.loading.observe(viewLifecycleOwner) {

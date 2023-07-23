@@ -3,8 +3,8 @@
 
     <item
         android:id="@+id/applicantsFragment"
-        android:icon="@drawable/applicants_icon"
-        android:title="Applicants"/>
+        android:icon="@drawable/home_icon"
+        android:title="Home"/>
     <item
         android:id="@+id/postedJobFragment"
         android:icon="@drawable/application_bag_icon"

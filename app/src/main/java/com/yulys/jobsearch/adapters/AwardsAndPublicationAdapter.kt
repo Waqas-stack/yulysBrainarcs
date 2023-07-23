@@ -1,5 +1,6 @@
 package com.yulys.jobsearch.adapters
 
+import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -7,6 +8,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.databinding.CustomAwardsPublicationListViewBinding
+import com.yulys.jobsearch.model.apiResponse.Profile
 import com.yulys.jobsearch.model.apiResponse.Publications
 
 class AwardsAndPublicationAdapter(private var list: MutableList<Publications>, private val isEdit: Boolean):
@@ -35,6 +37,13 @@ class AwardsAndPublicationAdapter(private var list: MutableList<Publications>, p
             holder.editIcon.visibility = View.GONE
         }
     }
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun updateList(newList: MutableList<Publications>){
+        this.list = newList
+        notifyDataSetChanged()
+    }
+
 
 
     class AwardAndPublicationViewHolder(itemView: CustomAwardsPublicationListViewBinding) : RecyclerView.ViewHolder(itemView.root) {

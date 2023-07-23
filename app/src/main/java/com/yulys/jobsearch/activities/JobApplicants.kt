@@ -1,13 +1,15 @@
 package com.yulys.jobsearch.activities
 
+import android.app.Activity
 import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.view.View
 import android.view.View.OnClickListener
-import android.view.inputmethod.EditorInfo
 import android.widget.AbsListView
 import android.widget.Toast
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -18,7 +20,6 @@ import com.yulys.jobsearch.databinding.ActivityJobApplicantsBinding
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.model.apiResponse.JobApplicantsData
-import com.yulys.jobsearch.model.apiResponse.User
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.JobApplicantsViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -42,6 +43,24 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
     private var isScrolling = false
     var currentPage = 1
     var lastPage = 0
+
+    val startForEditResult = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()) { result: ActivityResult ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            //  you will get result here in result.data
+            result.data?.let {
+                val status = it.getStringExtra("status")
+                val position = it.getIntExtra("position", 0)
+                status?.let { st ->
+                    jobApplicantList[position].apply {
+                        this.status = st
+                    }
+                    submitList()
+                }
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityJobApplicantsBinding.inflate(layoutInflater)
@@ -72,7 +91,8 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
             override fun onClick(position: Int) {
                 val intent = Intent(this@JobApplicants, JobApplicantDetail::class.java)
                 intent.putExtra("userModel", jobApplicantList[position])
-                startActivity(intent)
+                intent.putExtra("applicantPosition", position)
+                startForEditResult.launch(intent)
             }
         }
 

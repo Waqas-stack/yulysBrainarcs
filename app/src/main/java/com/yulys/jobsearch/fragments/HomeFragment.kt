@@ -9,14 +9,12 @@ import android.view.View.OnClickListener
 import android.view.ViewGroup
 import android.widget.PopupMenu
 import android.widget.Toast
-import androidx.activity.viewModels
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.activities.*
-import com.yulys.jobsearch.adapters.HomeRecommendationAdapter
+import com.yulys.jobsearch.activities.resume.BuildResume
 import com.yulys.jobsearch.adapters.JobTypeAdapter
-import com.yulys.jobsearch.adapters.RecentJobAdapter
 import com.yulys.jobsearch.adapters.SearchJobAdapter
 import com.yulys.jobsearch.databinding.FragmentHomeBinding
 import com.yulys.jobsearch.importantFunctions.BookMarkClass
@@ -26,7 +24,6 @@ import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.JobTypeModel
 import com.yulys.jobsearch.model.RecommendedJobModel
 import com.yulys.jobsearch.importantFunctions.LogoutClass
-import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.model.apiResponse.JobData
 import com.yulys.jobsearch.utils.JobItemClickType
 import com.yulys.jobsearch.utils.SessionManager
@@ -120,8 +117,12 @@ class HomeFragment : Fragment(), OnClickListener {
                             model.slug.toString(),
                             false,
                             object : StatusListener{
-                                override fun onStatus(status: String) {
-                                    Toast.makeText(requireContext(), "$status", Toast.LENGTH_SHORT).show()
+                                override fun onStatus(status: Pair<String, String>) {
+                                    if (status.first == "200"){
+                                        Toast.makeText(requireContext(), "${status.second}", Toast.LENGTH_SHORT).show()
+                                    }else {
+                                        Toast.makeText(requireContext(), "${status.second}", Toast.LENGTH_SHORT).show()
+                                    }
                                 }
                             })
                         frags.show(childFragmentManager, "BookMark")
@@ -161,9 +162,13 @@ class HomeFragment : Fragment(), OnClickListener {
                             model.slug.toString(),
                             false,
                             object : StatusListener{
-                            override fun onStatus(status: String) {
-                                Toast.makeText(requireContext(), "$status", Toast.LENGTH_SHORT).show()
-                            }
+                                override fun onStatus(status: Pair<String, String>) {
+                                    if (status.first == "200"){
+                                        Toast.makeText(requireContext(), "${status.second}", Toast.LENGTH_SHORT).show()
+                                    }else {
+                                        Toast.makeText(requireContext(), "${status.second}", Toast.LENGTH_SHORT).show()
+                                    }
+                                }
                         })
                         frags.show(childFragmentManager, "BookMark")
                     }
@@ -265,15 +270,22 @@ class HomeFragment : Fragment(), OnClickListener {
         when(p0?.id){
             R.id.burgerMenuBtn -> {
                 val popupMenu = PopupMenu(requireContext(), binding.toolbar.burgerMenuBtn)
-                popupMenu.menu.add(0, 1, 1, "Logout")
+                popupMenu.menu.add(0, 1, 1, "Build Resume")
+                popupMenu.menu.add(1, 2, 2, "Logout")
                 popupMenu.setOnMenuItemClickListener {
                     when(it.title){
+                        "Build Resume" -> {
+                            val intent = Intent(requireContext(), BuildResume::class.java)
+                            startActivity(intent)
+                        }
                         "Logout" -> {
                             val frags = LogoutClass(sessionManager.getValue(SessionManager.tokenKey), object : StatusListener{
-                                override fun onStatus(status: String) {
-                                    if (status == "You are logged out."){
+                                override fun onStatus(status: Pair<String, String>) {
+                                    if (status.first == "200" && status.second == "You are logged out."){
                                         sessionManager.logoutUser()
                                         sessionManager.logoutGoogle()
+                                    }else {
+                                        Toast.makeText(context, status.second, Toast.LENGTH_SHORT).show()
                                     }
                                 }
                             })

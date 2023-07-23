@@ -1,5 +1,6 @@
 package com.yulys.jobsearch.adapters
 
+import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -8,6 +9,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.databinding.CustomEducationListViewBinding
 import com.yulys.jobsearch.databinding.CustomExperienceListViewBinding
+import com.yulys.jobsearch.model.apiResponse.Certification
 import com.yulys.jobsearch.model.apiResponse.Education
 import com.yulys.jobsearch.model.apiResponse.Experience
 
@@ -36,6 +38,12 @@ class ExperienceAdapter(private var list: MutableList<Experience>, private val i
         }else {
             holder.editIcon.visibility = View.GONE
         }
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun updateList(newList: MutableList<Experience>){
+        this.list = newList
+        notifyDataSetChanged()
     }
 
 

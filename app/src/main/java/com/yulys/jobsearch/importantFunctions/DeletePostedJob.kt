@@ -48,15 +48,11 @@ class DeletePostedJob(private val token: String, private val slug: String,
      * */
     fun initViewModel(){
         viewModel.deletePostedJobResponse.observe(viewLifecycleOwner) {
-            if (it.status == 200){
-                statusListener?.onStatus(it.status.toString())
-            }else {
-                statusListener?.onStatus(it.message!!)
-            }
+            statusListener?.onStatus(Pair(it.status.toString(), it.message!!))
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) {
-            statusListener?.onStatus(it)
+            statusListener?.onStatus(Pair("", it))
             Toast.makeText(context, "$it", Toast.LENGTH_SHORT).show()
         }
 

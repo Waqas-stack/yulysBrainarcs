@@ -106,7 +106,6 @@ class ApplicantsFragment : Fragment(), OnClickListener {
             override fun onClick(position: Int) {
                 val intent = Intent(requireContext(), JobDetail::class.java)
                 intent.putExtra("jobData", applicantJobList[position])
-                intent.putExtra("whereFrom", "applicantFragment")
                 startActivity(intent)
             }
         }
@@ -187,10 +186,12 @@ class ApplicantsFragment : Fragment(), OnClickListener {
                     when(it.title){
                         "Logout" -> {
                             val frags = LogoutClass(sessionManager.getValue(SessionManager.tokenKey), object : StatusListener {
-                                override fun onStatus(status: String) {
-                                    if (status == "You are logged out."){
+                                override fun onStatus(status: Pair<String, String>) {
+                                    if (status.first == "200" && status.second == "You are logged out."){
                                         sessionManager.logoutUser()
                                         sessionManager.logoutGoogle()
+                                    }else {
+                                        Toast.makeText(context, status.second, Toast.LENGTH_SHORT).show()
                                     }
                                 }
                             })

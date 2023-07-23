@@ -1,5 +1,5 @@
 package com.yulys.jobsearch.interfaces
 
 interface StatusListener {
-    fun onStatus(status: String)
+    fun onStatus(status: Pair<String,String>)
 }

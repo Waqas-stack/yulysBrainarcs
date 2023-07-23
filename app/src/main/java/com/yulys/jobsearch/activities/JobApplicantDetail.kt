@@ -1,11 +1,24 @@
 package com.yulys.jobsearch.activities
 
-import androidx.appcompat.app.AppCompatActivity
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.Settings
 import android.view.View
 import android.view.View.OnClickListener
 import android.widget.AdapterView
 import android.widget.Toast
+import androidx.activity.addCallback
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.flexbox.AlignItems
 import com.google.android.flexbox.FlexDirection
@@ -15,17 +28,23 @@ import com.google.gson.Gson
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.*
 import com.yulys.jobsearch.databinding.ActivityJobApplicantDetailBinding
-import com.yulys.jobsearch.databinding.ActivityJobApplicantsBinding
+import com.yulys.jobsearch.dialogs.MyAlertDialogs
 import com.yulys.jobsearch.importantFunctions.ApplicantStatus
-import com.yulys.jobsearch.importantFunctions.BookMarkClass
+import com.yulys.jobsearch.importantFunctions.DownLoadFunction
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.interfaces.AlertDialogListener
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.apiResponse.*
 import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.utils.Utils
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.File
 import javax.inject.Inject
+
 
 @AndroidEntryPoint
 class JobApplicantDetail : AppCompatActivity(), OnClickListener {
@@ -53,7 +72,54 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
     private lateinit var socialProfileList: MutableList<Profile>
     @Inject
     lateinit var sessionManager: SessionManager
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
+    private lateinit var downLoad: DownLoadFunction
     private var isSettingPrevious = false
+    private var applicantStatus = ""
+    private var resume = ""
+    private lateinit var downLoadedResume: File
+    private var applicantPosition = 0
+
+//    private val requestStoragePermissionLauncher =
+//        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
+//            if (isGranted) {
+//                Toast.makeText(this, "Permission granted", Toast.LENGTH_SHORT).show()
+//            } else {
+//                Toast.makeText(this, "Permission denied", Toast.LENGTH_SHORT).show()
+//            }
+//        }
+
+    val allFileManageResult = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()) { result: ActivityResult ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            //  you will get result here in result.data
+            result.data?.let {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    if (Environment.isExternalStorageManager()) {
+                        // perform action when allow permission success
+                    } else {
+                        Toast.makeText(this, "Allow permission for storage access!", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            }
+        }
+    }
+
+    private val requestStoragePermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
+            var allGranted = false
+            for (permission in permissions) {
+                if (!permission.value) {
+                    allGranted = false
+                }
+            }
+            if (allGranted){
+                Toast.makeText(this, "permission granted", Toast.LENGTH_SHORT).show()
+            }else {
+                Toast.makeText(this, "permission denied", Toast.LENGTH_SHORT).show()
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,6 +128,7 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
 
         intent?.let {
             jobData = it.getParcelableExtra("userModel") as JobApplicantsData?
+            applicantPosition = it.getIntExtra("applicantPosition", 0)
             jobID = jobData?.let { jobData -> jobData.id }!!
         }
         init()
@@ -69,6 +136,7 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
     }
 
     private fun init(){
+//        downLoad = DownLoadFunction()
         educationList = mutableListOf()
         experienceList = mutableListOf()
         certificationList = mutableListOf()
@@ -80,7 +148,9 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
         socialProfileList = mutableListOf()
         setStatusSpinner()
         jobData?.let { job ->
+            resume = job.resume?.let { it }.toString()
             job.users?.let { user ->
+                binding.applicantName.text = "${user.first_name} ${user.last_name}"
                 binding.email.text = user.email
                 binding.phone.text = "${user.mobile_code} ${user.mobile}"
                 binding.location.text = "${user.city} ${user.country}"
@@ -96,7 +166,16 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
                 socialProfileList = user.profile as MutableList<Profile>
             }
 
-            /** function to set already selected applicant status*/
+            when(resume){
+                Constants.resumeType[0] ->{
+                    binding.yulysResumeLay.visibility = View.VISIBLE
+                }
+                Constants.resumeType[1] ->{
+                    binding.yulysResumeLay.visibility = View.GONE
+                }
+            }
+
+                    /** function to set already selected applicant status*/
             job.status?.let {
                 isSettingPrevious = true
                 when(it){
@@ -190,14 +269,18 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
             jobMap["status"] = status
             paramsMap["applied_job"] = jobMap
             val json = Gson().toJson(paramsMap)
-            val requestBody: RequestBody = RequestBody.create("application/json".toMediaTypeOrNull(), json)
+            val requestBody: RequestBody = json.toRequestBody("application/json".toMediaTypeOrNull())
 
             ApplicantStatus(sessionManager.getValue(SessionManager.tokenKey),
                 jobID,
                 requestBody,
                 object : StatusListener {
-                    override fun onStatus(status: String) {
-                        Toast.makeText(this@JobApplicantDetail, "$status", Toast.LENGTH_SHORT).show()
+                    override fun onStatus(status: Pair<String, String>) {
+                        if (status.first == "200"){
+                            applicantStatus = status.second
+                        }else {
+                            Toast.makeText(this@JobApplicantDetail, status.second, Toast.LENGTH_SHORT).show()
+                        }
                     }
                 }).show(supportFragmentManager, "ApplicantStatus")
         }
@@ -205,12 +288,158 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
 
     private fun setOnClick(){
         binding.backBtn.setOnClickListener(this)
+        binding.btnRight.setOnClickListener(this)
+
+        onBackPressedDispatcher.addCallback(this /* lifecycle owner */) {
+            if (applicantStatus.isNotEmpty()) {
+                val returnIntent = Intent()
+                returnIntent.putExtra("status", applicantStatus)
+                returnIntent.putExtra("position", applicantPosition)
+                setResult(RESULT_OK, returnIntent)
+            }
+            finish()
+        }
     }
+
+    private fun checkPermission(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ContextCompat.checkSelfPermission(this,
+                Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED
+        }else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Environment.isExternalStorageManager()
+        } else {
+            val result = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
+            val result1 = ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            result == PackageManager.PERMISSION_GRANTED && result1 == PackageManager.PERMISSION_GRANTED
+        }
+    }
+
+    private fun requestStoragePermission() {
+        if (shouldShowRequestPermissionRational()) {
+            MyAlertDialogs.showDialog(this,
+                "Permission Needed",
+                "Storage Permission is needed to get download document in your phone",
+                "ok", "", object : AlertDialogListener {
+                    override fun onNegativeClick() {}
+                    override fun onPositiveClick() {
+                        val permission = storagePermissions()
+                        if (permission != null)
+                            requestStoragePermissionLauncher.launch(permission)
+                    }
+                })
+        } else {
+            val permission = storagePermissions()
+            if (permission != null)
+                requestStoragePermissionLauncher.launch(permission)
+        }
+    }
+
+    private fun shouldShowRequestPermissionRational(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ActivityCompat.shouldShowRequestPermissionRationale(this,
+                Manifest.permission.READ_MEDIA_IMAGES)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            ActivityCompat.shouldShowRequestPermissionRationale(this,
+                Manifest.permission.MANAGE_EXTERNAL_STORAGE)
+        } else {
+            ActivityCompat.shouldShowRequestPermissionRationale(this,
+                Manifest.permission.READ_EXTERNAL_STORAGE)
+                    && ActivityCompat.shouldShowRequestPermissionRationale(this,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        }
+    }
+
+    private fun storagePermissions(): Array<String>? {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            arrayOf(Manifest.permission.READ_MEDIA_IMAGES)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)
+                intent.addCategory("android.intent.category.DEFAULT")
+                intent.data = Uri.parse(String.format("package:%s", applicationContext.packageName))
+                allFileManageResult.launch(intent)
+            } catch (e: Exception) {
+                val intent = Intent()
+                intent.action = Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION
+                allFileManageResult.launch(intent)
+            }
+            return null
+        } else {
+            //below android 11
+            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        }
+    }
+
 
     override fun onClick(p0: View?) {
         when(p0?.id){
             R.id.backBtn -> {
+                if (applicantStatus.isNotEmpty()) {
+                    val returnIntent = Intent()
+                    returnIntent.putExtra("status", applicantStatus)
+                    returnIntent.putExtra("position", applicantPosition)
+                    setResult(RESULT_OK, returnIntent)
+                }
                 finish()
+            }
+            R.id.btnRight -> {
+                if (resume.isNotEmpty()){
+                    when(resume){
+                        Constants.resumeType[0] ->{ // show yulys resume on web
+                            val resume = jobData?.let {
+                                it.users?.let { user -> user.yulys_resume }
+                            }
+                            if (resume != null){ // open link
+                                val intent = Intent(Intent.ACTION_VIEW)
+                                intent.data = Uri.parse(resume)
+                                intent.setPackage("com.android.chrome") // Explicitly set Chrome package
+                                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+
+                                // Verify that there is a browser app that can handle the intent
+                                if (intent.resolveActivity(packageManager) != null) {
+                                    startActivity(intent)
+                                } else {
+                                    // If Chrome is not installed, open the link in the default browser
+                                    intent.setPackage(null)
+                                    startActivity(intent)
+                                }
+                            }else {
+                                Toast.makeText(this@JobApplicantDetail, "resume link not found", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                        Constants.resumeType[1] ->{ // download resume in phone
+                            val resume = jobData?.let {
+                                it.users?.let { user -> user.document_url }
+                            }
+                            resume?.let {
+                                Utils.downloadFile(this, resume)
+//                                if (checkPermission()) {
+//                                    loadingDialog.show(supportFragmentManager, "DownLoadingDialog")
+//                                    downLoadedResume = Utils.createTempPdfFile(Utils.getFileExtension(resume))
+//                                    CoroutineScope(Dispatchers.IO).launch{
+//                                        downLoad.downloadFile(it,
+//                                            downLoadedResume,
+//                                            object : StatusListener{
+//                                                override fun onStatus(status: Pair<String, String>) {
+//                                                    if (status.first == "100"){
+//                                                        loadingDialog.dismiss()
+//                                                        Toast.makeText(this@JobApplicantDetail, "File Saved in downloads", Toast.LENGTH_SHORT).show()
+//                                                    }
+//                                                }
+//                                            })
+//                                    }
+//                                }else {
+//                                    requestStoragePermission()
+//                                }
+                            }
+                        }
+                        else -> {
+                            Toast.makeText(this@JobApplicantDetail, "getting different resume type", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }else {
+                    Toast.makeText(this@JobApplicantDetail, "empty resume", Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }

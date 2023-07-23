@@ -21,5 +21,6 @@ data class JobApplicantsResponse(
 data class JobApplicantsData(
     @SerializedName("id") var id: Int,
     @SerializedName("status") var status: String? = null,
+    @SerializedName("resume") var resume: String? = null,
     @SerializedName("users") var users: User? = null,
 ): Parcelable

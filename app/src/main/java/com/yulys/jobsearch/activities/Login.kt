@@ -25,7 +25,6 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.gson.Gson
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
-import com.yulys.jobsearch.importantFunctions.LogoutClass
 import com.yulys.jobsearch.importantFunctions.SocialLogin
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.utils.Constants
@@ -372,12 +371,12 @@ class Login : AppCompatActivity(), OnClickListener {
         val requestBody: RequestBody = RequestBody.create("application/json".toMediaTypeOrNull(), json)
 
         val frags = SocialLogin(requestBody, object : StatusListener {
-            override fun onStatus(status: String) {
-                if (status == "user"){
+            override fun onStatus(status: Pair<String, String>) {
+                if (status.first == "user"){
                     val intent = Intent(this@Login, JobSeekerMain::class.java)
                     startActivity(intent)
                     finish()
-                }else if (status == "employer") {
+                }else if (status.first == "employer") {
                     val intent = Intent(this@Login, EmployerMain::class.java)
                     startActivity(intent)
                     finish()

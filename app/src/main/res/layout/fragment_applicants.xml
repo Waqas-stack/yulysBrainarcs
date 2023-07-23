@@ -138,7 +138,7 @@
                 android:id="@+id/recentJobsTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/recentJobsApplicants"
+                android:text="@string/recentJobs"
                 style="@style/homeTitleText"
                 android:layout_marginTop="@dimen/_20sdp"
                 android:layout_gravity="center"

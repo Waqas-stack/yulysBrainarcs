@@ -136,12 +136,12 @@ class PostedJobs : Fragment() {
                         val frags = DeletePostedJob(sessionManager.getValue(SessionManager.tokenKey),
                             model.slug.toString(),
                             object : StatusListener{
-                                override fun onStatus(status: String) {
-                                    if (status == "200"){
+                                override fun onStatus(status: Pair<String, String>) {
+                                    if (status.first == "200"){
                                         postedJobList.removeAt(position)
                                         postedJobsAdapter.removeItemList(position)
                                     }else {
-                                        Toast.makeText(requireContext(), "$status", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(requireContext(), "${status.second}", Toast.LENGTH_SHORT).show()
                                     }
                                 }
                             })

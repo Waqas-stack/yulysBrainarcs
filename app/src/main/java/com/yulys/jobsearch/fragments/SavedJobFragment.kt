@@ -116,16 +116,16 @@ class SavedJobFragment : Fragment() {
         savedJobAdapter.itemListener = object : ItemClickListener {
             override fun onClick(position: Int) {
                 MyAlertDialogs.removedFromSavedDialog(requireContext(), savedJobList[position], object : StatusListener{
-                    override fun onStatus(status: String) {
-                        when(status){
+                    override fun onStatus(status: Pair<String, String>) {
+                        when(status.first){
                             "remove" -> {
                                 BookMarkClass(sessionManager.getValue(SessionManager.tokenKey),
                                     savedJobList[position].id.toString(),
                                     true,
                                     object : StatusListener{
-                                        override fun onStatus(status: String) {
-                                            Toast.makeText(requireContext(), "$status", Toast.LENGTH_SHORT).show()
-                                            when(status){
+                                        override fun onStatus(status: Pair<String, String>) {
+                                            Toast.makeText(requireContext(), "${status.second}", Toast.LENGTH_SHORT).show()
+                                            when(status.second){
                                                 "Job Removed From Saved Jobs" ->{
                                                     savedJobList.removeAt(position)
                                                     if (savedJobList.size > 0){

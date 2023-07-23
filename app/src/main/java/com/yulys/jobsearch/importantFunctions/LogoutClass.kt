@@ -48,16 +48,11 @@ class LogoutClass(private val token: String, private val myStatusListener: Statu
      * */
     fun initViewModel(){
         viewModel.logoutResponse.observe(viewLifecycleOwner) {
-            if (it.status == 200 && it.message == "You are logged out."){
-                statusListener?.onStatus(it.message!!)
-            }else {
-                statusListener?.onStatus(it.message!!)
-                Toast.makeText(context, it.message, Toast.LENGTH_SHORT).show()
-            }
+            statusListener?.onStatus(Pair(it.status.toString(),it.message!!))
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) {
-            statusListener?.onStatus(it)
+            statusListener?.onStatus(Pair("",it))
             Toast.makeText(context, "$it", Toast.LENGTH_SHORT).show()
         }
 

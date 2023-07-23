@@ -125,4 +125,13 @@
     <string name="contractLength">Contract Length</string>
     <string name="contractPeriod">Contract Period</string>
     <string name="jobDescriptionSteric">Job Description *</string>
+    <string name="buildProfessionalResume">Build A Professional Resume</string>
+    <string name="education">Education</string>
+    <string name="institution">Institution</string>
+    <string name="degree">Degree</string>
+    <string name="degreeType">Degree Type</string>
+    <string name="majors">Major(s)</string>
+    <string name="studyFrom">Study From</string>
+    <string name="studyTo">Study To</string>
+    <string name="add">Add</string>
 </resources>

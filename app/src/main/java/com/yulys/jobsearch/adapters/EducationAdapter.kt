@@ -14,17 +14,25 @@ import com.yulys.jobsearch.databinding.CustomApplicantListViewBinding
 import com.yulys.jobsearch.databinding.CustomEducationListViewBinding
 import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.model.apiResponse.Education
+import com.yulys.jobsearch.model.apiResponse.Experience
 import com.yulys.jobsearch.model.apiResponse.JobData
 
 
 class EducationAdapter(private var list: MutableList<Education>, private val isEdit: Boolean): RecyclerView.Adapter<EducationAdapter.EducationViewHolder>() {
 
+    var itemClickListener: ItemClickListener? = null
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): EducationViewHolder {
         val view = CustomEducationListViewBinding.inflate(
             LayoutInflater.from(parent.context),
             parent, false)
         val holder = EducationViewHolder(view)
 
+        holder.editIcon.setOnClickListener {
+            val position = holder.adapterPosition
+            if(position != RecyclerView.NO_POSITION) {
+                itemClickListener?.onClick(position)
+            }
+        }
         return holder
     }
 
@@ -42,6 +50,13 @@ class EducationAdapter(private var list: MutableList<Education>, private val isE
             holder.editIcon.visibility = View.GONE
         }
     }
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun updateList(newList: MutableList<Education>){
+        this.list = newList
+        notifyDataSetChanged()
+    }
+
 
 
     class EducationViewHolder(itemView: CustomEducationListViewBinding) : RecyclerView.ViewHolder(itemView.root) {

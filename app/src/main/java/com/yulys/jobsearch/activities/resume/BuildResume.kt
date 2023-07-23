@@ -1,0 +1,213 @@
+package com.yulys.jobsearch.activities.resume
+
+import android.content.Intent
+import androidx.appcompat.app.AppCompatActivity
+import android.os.Bundle
+import android.view.View
+import android.view.View.OnClickListener
+import android.widget.Toast
+import androidx.activity.viewModels
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.flexbox.AlignItems
+import com.google.android.flexbox.FlexDirection
+import com.google.android.flexbox.FlexboxLayoutManager
+import com.google.android.flexbox.JustifyContent
+import com.yulys.jobsearch.R
+import com.yulys.jobsearch.adapters.*
+import com.yulys.jobsearch.databinding.ActivityBuildResumeBinding
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.interfaces.ItemClickListener
+import com.yulys.jobsearch.model.apiResponse.*
+import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.viewModels.UserDetailViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
+
+@AndroidEntryPoint
+class BuildResume : AppCompatActivity(), OnClickListener {
+    private lateinit var binding: ActivityBuildResumeBinding
+    private lateinit var educationAdapter: EducationAdapter
+    private lateinit var educationList: MutableList<Education>
+    private lateinit var experienceAdapter: ExperienceAdapter
+    private lateinit var experienceList: MutableList<Experience>
+    private lateinit var certificationAdapter: CertificateAdapter
+    private lateinit var certificationList: MutableList<Certification>
+    private lateinit var projectsAdapter: ProjectsAdapter
+    private lateinit var projectList: MutableList<Projects>
+    private lateinit var awardsAndPublicationAdapter: AwardsAndPublicationAdapter
+    private lateinit var awardsList: MutableList<Publications>
+    private lateinit var skillsAdapter: UserSkillsAdapter
+    private lateinit var skillList: MutableList<Skills>
+    private lateinit var languageAdapter: LanguageAdapter
+    private lateinit var languageList: MutableList<Languages>
+    private lateinit var hobbiesAdapter: HobbiesAdapter
+    private lateinit var hobbiesList: MutableList<Hobbies>
+    private lateinit var profileAdapter: SocialProfileAdapter
+    private lateinit var socialProfileList: MutableList<Profile>
+    @Inject
+    lateinit var sessionManager: SessionManager
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
+    private val viewModel: UserDetailViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityBuildResumeBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        init()
+        initViewModel()
+        setOnClick()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        removeViewModelListeners()
+    }
+
+    private fun init(){
+        binding.toolbar.title.text = resources.getString(R.string.buildProfessionalResume)
+        educationList = mutableListOf()
+        experienceList = mutableListOf()
+        certificationList = mutableListOf()
+        projectList = mutableListOf()
+        awardsList = mutableListOf()
+        skillList = mutableListOf()
+        languageList = mutableListOf()
+        hobbiesList = mutableListOf()
+        socialProfileList = mutableListOf()
+
+        binding.educationRecycler.layoutManager = LinearLayoutManager(this)
+        educationAdapter = EducationAdapter(educationList, true)
+        binding.educationRecycler.adapter = educationAdapter
+        educationAdapter.itemClickListener = object : ItemClickListener{
+            override fun onClick(position: Int) {
+                val intent = Intent(this@BuildResume, EducationForm::class.java)
+                intent.putExtra("idEdit", true)
+                startActivity(intent)
+            }
+        }
+
+        binding.workExperienceRecycler.layoutManager = LinearLayoutManager(this)
+        experienceAdapter = ExperienceAdapter(experienceList, true)
+        binding.workExperienceRecycler.adapter = experienceAdapter
+
+        binding.certificateRecycler.layoutManager = LinearLayoutManager(this)
+        certificationAdapter = CertificateAdapter(certificationList, true)
+        binding.certificateRecycler.adapter = certificationAdapter
+
+        binding.projectRecycler.layoutManager = LinearLayoutManager(this)
+        projectsAdapter = ProjectsAdapter(projectList, true)
+        binding.projectRecycler.adapter = projectsAdapter
+
+        binding.awardAndPublicationRecycler.layoutManager = LinearLayoutManager(this)
+        awardsAndPublicationAdapter = AwardsAndPublicationAdapter(awardsList, true)
+        binding.awardAndPublicationRecycler.adapter = awardsAndPublicationAdapter
+
+        val layoutManager = FlexboxLayoutManager(this)
+        layoutManager.flexDirection = FlexDirection.ROW
+        layoutManager.justifyContent = JustifyContent.FLEX_START
+        layoutManager.alignItems = AlignItems.FLEX_START
+        binding.skillRecycler.layoutManager = layoutManager
+        skillsAdapter = UserSkillsAdapter(skillList)
+        binding.skillRecycler.adapter = skillsAdapter
+
+        val layoutManager2 = FlexboxLayoutManager(this)
+        layoutManager2.flexDirection = FlexDirection.ROW
+        layoutManager2.justifyContent = JustifyContent.FLEX_START
+        layoutManager2.alignItems = AlignItems.FLEX_START
+        binding.languageRecycler.layoutManager = layoutManager2
+        languageAdapter = LanguageAdapter(languageList)
+        binding.languageRecycler.adapter = languageAdapter
+
+        val layoutManager3 = FlexboxLayoutManager(this)
+        layoutManager3.flexDirection = FlexDirection.ROW
+        layoutManager3.justifyContent = JustifyContent.FLEX_START
+        layoutManager3.alignItems = AlignItems.FLEX_START
+        binding.hobbiesRecycler.layoutManager = layoutManager3
+        hobbiesAdapter = HobbiesAdapter(hobbiesList)
+        binding.hobbiesRecycler.adapter = hobbiesAdapter
+
+        binding.socialProfilesRecycler.layoutManager = LinearLayoutManager(this)
+        profileAdapter = SocialProfileAdapter(socialProfileList)
+        binding.socialProfilesRecycler.adapter = profileAdapter
+    }
+
+    private fun setOnClick(){
+        binding.educationAddBtn.setOnClickListener(this)
+    }
+
+    /**
+     * function to initialize view model listeners
+     * */
+    private fun initViewModel(){
+        viewModel.userResponse.observe(this) {
+            if (it.status == 200) {
+                it.data?.let { data ->
+                    if (data.isNotEmpty()) {
+                        data[0].let { user ->
+                            educationList = user.education as MutableList<Education>
+                            experienceList = user.work_experience as MutableList<Experience>
+                            certificationList = user.certification as MutableList<Certification>
+                            projectList = user.project as MutableList<Projects>
+                            awardsList = user.publication as MutableList<Publications>
+                            skillList = user.userskill as MutableList<Skills>
+                            languageList = user.language as MutableList<Languages>
+                            hobbiesList = user.hobby as MutableList<Hobbies>
+                            socialProfileList = user.profile as MutableList<Profile>
+
+                            educationAdapter.updateList(educationList)
+                            experienceAdapter.updateList(experienceList)
+                            certificationAdapter.updateList(certificationList)
+                            projectsAdapter.updateList(projectList)
+                            awardsAndPublicationAdapter.updateList(awardsList)
+                            skillsAdapter.updateList(skillList)
+                            languageAdapter.updateList(languageList)
+                            hobbiesAdapter.updateList(hobbiesList)
+                            profileAdapter.updateList(socialProfileList)
+                        }
+                    }else {
+                        Toast.makeText(this, "user list is empty", Toast.LENGTH_SHORT).show()
+                    }
+                }
+
+            } else {
+                Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        viewModel.errorMessage.observe(this) {
+            Toast.makeText(this, it, Toast.LENGTH_SHORT).show()
+        }
+
+        viewModel.loading.observe(this) { isLoading ->
+            if (isLoading) {
+                loadingDialog.show(supportFragmentManager, "LoadingDialogChat")
+            } else {
+                loadingDialog.dismiss()
+            }
+
+        }
+
+        viewModel.getUserDetail(sessionManager.getValue(SessionManager.tokenKey))
+    }
+
+    /**
+     * function to remove view model callback listeners
+     * */
+    private fun removeViewModelListeners(){
+        viewModel.userResponse.removeObservers(this)
+        viewModel.errorMessage.removeObservers(this)
+        viewModel.loading.removeObservers(this)
+    }
+
+    override fun onClick(p0: View?) {
+        when(p0?.id){
+            R.id.educationAddBtn -> {
+                val intent = Intent(this, EducationForm::class.java)
+                intent.putExtra("idEdit", false)
+                startActivity(intent)
+            }
+        }
+    }
+}

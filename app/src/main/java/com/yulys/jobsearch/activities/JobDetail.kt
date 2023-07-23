@@ -21,13 +21,18 @@ import com.yulys.jobsearch.databinding.ActivityApplicationStatusBinding
 import com.yulys.jobsearch.databinding.ActivityJobDetailBinding
 import com.yulys.jobsearch.model.JobTypeModel
 import com.yulys.jobsearch.model.apiResponse.*
+import com.yulys.jobsearch.utils.SessionManager
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class JobDetail : AppCompatActivity(), OnClickListener {
     private lateinit var binding: ActivityJobDetailBinding
     private lateinit var skillsAdapter: UserSkillsAdapter
     private lateinit var skillsList: MutableList<Skills>
     private var jobData: JobData? = null
-    private var whereFrom: String? = null
+    @Inject
+    lateinit var sessionManager: SessionManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,7 +41,6 @@ class JobDetail : AppCompatActivity(), OnClickListener {
 
         intent?.let {
             jobData = it.getParcelableExtra("jobData") as JobData?
-            whereFrom = it.getStringExtra("applicantFragment")
         }
         init()
         setOnClick()
@@ -49,7 +53,7 @@ class JobDetail : AppCompatActivity(), OnClickListener {
         binding.toolbar.rightBtn.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.black))
         binding.toolbar.rightMostBtn.visibility = View.VISIBLE
 
-        if (whereFrom.equals("applicantFragment")){
+        if (sessionManager.getValue(SessionManager.roleKey) == "employer"){
             binding.btnApply.visibility = View.GONE
         }
 
@@ -61,13 +65,13 @@ class JobDetail : AppCompatActivity(), OnClickListener {
             binding.salary.text = "${jobData.minSalary} - ${jobData.maxSalary} / month"
             binding.employmentType.text = jobData.employmentType
             skillsList = jobData.skills
-            binding.about.text = jobData.jobDescription
+            binding.jobDesc.text = jobData.jobDescription
         }
 
-        binding.jobDesc.text = Html.fromHtml(
-            "<p>This is the test of bulets</p>\r\n\r\n<ol>\r\n\t<li>first bullet</li>\r\n\t<li>second bullet</li>\r\n</ol>\r\n\r\n<p>this is second bullets</p>\r\n\r\n<ul>\r\n\t<li>first&nbsp;</li>\r\n\t<li>second&nbsp;</li>\r\n\t<li>third</li>\r\n</ul>\r\n",
-            Html.FROM_HTML_MODE_COMPACT
-        )
+//        binding.jobDesc.text = Html.fromHtml(
+//            "<p>This is the test of bulets</p>\r\n\r\n<ol>\r\n\t<li>first bullet</li>\r\n\t<li>second bullet</li>\r\n</ol>\r\n\r\n<p>this is second bullets</p>\r\n\r\n<ul>\r\n\t<li>first&nbsp;</li>\r\n\t<li>second&nbsp;</li>\r\n\t<li>third</li>\r\n</ul>\r\n",
+//            Html.FROM_HTML_MODE_COMPACT
+//        )
         binding.miniQualification.text = Html.fromHtml(
             "<p>This is the test of bulets</p>\r\n\r\n<ol>\r\n\t<li>first bullet</li>\r\n\t<li>second bullet</li>\r\n</ol>\r\n\r\n<p>this is second bullets</p>\r\n\r\n<ul>\r\n\t<li>first&nbsp;</li>\r\n\t<li>second&nbsp;</li>\r\n\t<li>third</li>\r\n</ul>\r\n",
             Html.FROM_HTML_MODE_COMPACT

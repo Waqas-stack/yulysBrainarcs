@@ -3,6 +3,7 @@ package com.yulys.jobsearch.utils
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.DownloadManager
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
@@ -15,8 +16,10 @@ import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.util.Log
+import android.webkit.MimeTypeMap
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.yulys.jobsearch.R
@@ -26,6 +29,9 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.net.URISyntaxException
+import java.text.SimpleDateFormat
+import java.util.*
+import kotlin.collections.ArrayList
 
 
 object Utils {
@@ -45,7 +51,7 @@ object Utils {
         // Create a temporary file to copy the content
         var tempFile: File? = null
         when(type){
-            "pdf" -> tempFile = createTempFile(context)
+            "pdf" -> tempFile = createTempPdfFile(context)
             "image" -> tempFile = createTempImageFile(context)
         }
 
@@ -69,13 +75,28 @@ object Utils {
         return null
     }
 
-    private fun createTempFile(context: Context): File {
+    fun createTempPdfFile(context: Context): File {
+        val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+        val imageFileName = "PDF_" + timeStamp + "_"
         val tempDir = context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS)
-        return File.createTempFile("temp_", ".pdf", tempDir)
+        return File.createTempFile(imageFileName, ".pdf", tempDir)
+    }
+
+    fun createTempPdfFile(extension: String): File {
+        val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+        val imageFileName = "file_" + timeStamp + "_"
+        val tempDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        return File(tempDir, "$imageFileName.$extension")
+    }
+
+    fun getFileExtension(filename: String): String {
+        return filename.substringAfterLast('.', "")
     }
     fun createTempImageFile(context: Context): File {
+        val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+        val imageFileName = "IMAGE_" + timeStamp + "_"
         val tempDir = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
-        return File.createTempFile("temp_", ".png", tempDir)
+        return File.createTempFile(imageFileName, ".png", tempDir)
     }
     fun loadJSONFromAsset(context: Context?): ArrayList<CountryCodeModel?> {
         var userArray: ArrayList<CountryCodeModel?>? = null
@@ -140,5 +161,29 @@ object Utils {
                 Manifest.permission.READ_EXTERNAL_STORAGE
             )
         }
+    }
+
+    fun downloadFile(context: Context, url: String) {
+        val downloadManager = context.getSystemService(DownloadManager::class.java)
+        val fileName= getFileNameFromUri(url)
+        val request = DownloadManager.Request(url.toUri())
+            .setMimeType(parseMimeType(url))
+            .setAllowedNetworkTypes(DownloadManager.Request.NETWORK_MOBILE)
+            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
+            .setTitle(fileName)
+//            .addRequestHeader("Authorization", "Bearer <token>")
+            .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
+        downloadManager.enqueue(request)
+    }
+    private fun parseMimeType(url: String): String {
+        val file = File(url)
+        val map = MimeTypeMap.getSingleton()
+        val ext = MimeTypeMap.getFileExtensionFromUrl(file.name)
+        var type = map.getMimeTypeFromExtension(ext)
+        type = type ?: "*/*"
+        return type
+    }
+    private fun getFileNameFromUri(url: String): String {
+        return url.substring( url.lastIndexOf('/')+1, url.length)
     }
 }

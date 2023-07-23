@@ -47,7 +47,7 @@ object MyAlertDialogs {
 
         btnRemove?.setOnClickListener {
             bottomSheetDialog.dismiss()
-            statusListener.onStatus("remove")
+            statusListener.onStatus(Pair("remove", ""))
         }
 
 
@@ -122,9 +122,9 @@ object MyAlertDialogs {
         val optionAdapter = OptionsDialogAdapter(list)
         recycler.adapter = optionAdapter
         optionAdapter.statusListener = object: StatusListener {
-            override fun onStatus(status: String) {
+            override fun onStatus(status: Pair<String, String>) {
                 dialog.dismiss()
-                statusListener.onStatus(status)
+                statusListener.onStatus(Pair(status.first, ""))
             }
         }
 

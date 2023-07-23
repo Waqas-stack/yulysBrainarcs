@@ -1,16 +1,11 @@
 package com.yulys.jobsearch.importantFunctions
 
-import android.app.Activity
 import android.content.Context
-import android.os.Bundle
-import android.os.PersistableBundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.viewModels
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModelProvider
 import com.yulys.jobsearch.interfaces.CountryListener
-import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.utils.Countries
 import com.yulys.jobsearch.viewModels.CountryAndStateViewModel
 

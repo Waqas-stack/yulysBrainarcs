@@ -26,7 +26,7 @@ class OptionsDialogAdapter(private var list: List<String>):
             if (statusListener != null){
                 val position = holder.adapterPosition
                 if (position != RecyclerView.NO_POSITION)
-                    statusListener!!.onStatus(list[position])
+                    statusListener!!.onStatus(Pair(list[position], ""))
             }
         }
 

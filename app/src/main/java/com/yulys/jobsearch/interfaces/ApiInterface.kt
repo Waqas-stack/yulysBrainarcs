@@ -36,6 +36,10 @@ interface ApiInterface {
     suspend fun socialLogin(@Body socialParam: RequestBody): Response<LoginResponse>
 
     @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}user/users/details")
+    suspend fun userDetail(@Header("Authorization") auth: String): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
     @GET("${Constants.apiV1}jobs")
     suspend fun search(@Header("Authorization") auth: String,
                        @QueryMap paramsMap: Map<String, String>): Response<SearchJobModel>

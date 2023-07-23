@@ -635,8 +635,8 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
 
                 MyAlertDialogs.showOptionsPickerDialog(requireContext(),
                     Constants.imageSelectOptionsList, object : StatusListener{
-                        override fun onStatus(status: String) {
-                            when(status){
+                        override fun onStatus(status: Pair<String, String>) {
+                            when(status.first){
                                 Constants.imageSelectOptionsList[0] -> { // Camera
                                     if (Utils.checkCameraPermissions(requireContext())) {
                                         openCamera()

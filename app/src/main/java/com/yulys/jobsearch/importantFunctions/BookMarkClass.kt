@@ -55,15 +55,11 @@ class BookMarkClass(private val token: String,
      * */
     fun initViewModel(){
         viewModel.bookMarkResponse.observe(viewLifecycleOwner) {
-            if (it.status == 200){
-                statusListener?.onStatus(it.message!!)
-            }else {
-                statusListener?.onStatus(it.message!!)
-            }
+            statusListener?.onStatus(Pair(it.status.toString(),it.message!!))
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) {
-            statusListener?.onStatus(it)
+            statusListener?.onStatus(Pair("",it))
             Toast.makeText(context, "$it", Toast.LENGTH_SHORT).show()
         }
 

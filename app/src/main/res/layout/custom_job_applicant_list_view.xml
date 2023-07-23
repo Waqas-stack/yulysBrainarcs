@@ -48,6 +48,21 @@
             app:layout_constraintStart_toStartOf="@id/applicantName"
             app:layout_constraintEnd_toEndOf="@id/applicantName"/>
 
+        <TextView
+            android:id="@+id/status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Application Sent"
+            style="@style/JobListItemCity"
+            android:background="@drawable/border_only"
+            android:paddingVertical="@dimen/_3sdp"
+            android:paddingHorizontal="@dimen/_8sdp"
+            android:layout_marginTop="@dimen/_5sdp"
+            android:textSize="@dimen/_10sdp"
+            android:layout_gravity="center"
+            app:layout_constraintTop_toBottomOf="@id/companyName"
+            app:layout_constraintStart_toStartOf="@id/companyName" />
+
         <View
             android:id="@+id/view1"
             android:layout_width="0dp"
@@ -56,7 +71,7 @@
             android:layout_marginTop="@dimen/_10sdp"
             app:layout_constraintEnd_toEndOf="@id/applicantName"
             app:layout_constraintStart_toStartOf="@id/applicantPic"
-            app:layout_constraintTop_toBottomOf="@id/applicantPic"/>
+            app:layout_constraintTop_toBottomOf="@id/status"/>
 
 
 

@@ -265,12 +265,12 @@ class LoginOption : AppCompatActivity(), OnClickListener {
         val requestBody: RequestBody = RequestBody.create("application/json".toMediaTypeOrNull(), json)
 
         val frags = SocialLogin(requestBody, object : StatusListener {
-            override fun onStatus(status: String) {
-                if (status == "user"){
+            override fun onStatus(status: Pair<String, String>) {
+                if (status.first == "user"){
                     val intent = Intent(this@LoginOption, JobSeekerMain::class.java)
                     startActivity(intent)
                     finish()
-                }else if (status == "employer") {
+                }else if (status.first == "employer") {
                     val intent = Intent(this@LoginOption, EmployerMain::class.java)
                     startActivity(intent)
                     finish()

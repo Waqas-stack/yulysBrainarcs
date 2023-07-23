@@ -1,5 +1,6 @@
 package com.yulys.jobsearch.adapters
 
+import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,6 +11,7 @@ import com.yulys.jobsearch.databinding.CustomCertificateListViewBinding
 import com.yulys.jobsearch.databinding.CustomProjectListViewBinding
 import com.yulys.jobsearch.model.apiResponse.Certification
 import com.yulys.jobsearch.model.apiResponse.Projects
+import com.yulys.jobsearch.model.apiResponse.Publications
 
 class ProjectsAdapter(private var list: MutableList<Projects>, private val isEdit: Boolean):
     RecyclerView.Adapter<ProjectsAdapter.ProjectsViewHolder>() {
@@ -36,6 +38,12 @@ class ProjectsAdapter(private var list: MutableList<Projects>, private val isEdi
         }else {
             holder.editIcon.visibility = View.GONE
         }
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun updateList(newList: MutableList<Projects>){
+        this.list = newList
+        notifyDataSetChanged()
     }
 
 

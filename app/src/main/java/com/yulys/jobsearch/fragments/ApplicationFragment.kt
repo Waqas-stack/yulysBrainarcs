@@ -10,14 +10,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.activities.ApplicationStatus
 import com.yulys.jobsearch.adapters.ApplicationNotiAdapter
-import com.yulys.jobsearch.adapters.RecentJobAdapter
 import com.yulys.jobsearch.databinding.FragmentApplicationBinding
-import com.yulys.jobsearch.dialogs.MyAlertDialogs
 import com.yulys.jobsearch.interfaces.ItemClickListener
-import com.yulys.jobsearch.interfaces.JobItemListener
-import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.ApplicationNotificationModel
-import com.yulys.jobsearch.model.RecommendedJobModel
 
 private const val ARG_PARAM1 = "param1"
 private const val ARG_PARAM2 = "param2"

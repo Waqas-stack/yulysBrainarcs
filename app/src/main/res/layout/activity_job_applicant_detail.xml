@@ -282,500 +282,508 @@
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/educationLay"
+        <LinearLayout
+            android:id="@+id/yulysResumeLay"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/job_item_list_border_bg"
-            android:layout_margin="@dimen/_15sdp">
+            android:orientation="vertical">
 
-            <ImageView
-                android:id="@+id/degreeImg"
-                android:layout_width="@dimen/_22sdp"
-                android:layout_height="@dimen/_22sdp"
-                android:src="@drawable/degree_hat_icon"
-                android:layout_marginVertical="@dimen/_20sdp"
-                android:layout_marginHorizontal="@dimen/_15sdp"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintBottom_toBottomOf="@id/view3"/>
-
-            <TextView
-                android:id="@+id/educationTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:text="Education"
-                style="@style/homeTitleText"
-                android:layout_marginStart="@dimen/_5sdp"
-                android:layout_marginEnd="@dimen/_15sdp"
-                android:layout_gravity="center"
-                app:layout_constraintTop_toTopOf="@id/degreeImg"
-                app:layout_constraintStart_toEndOf="@id/degreeImg"
-                app:layout_constraintEnd_toEndOf="parent"/>
-
-            <View
-                android:id="@+id/view3"
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:background="@color/lightGrey"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:layout_marginHorizontal="@dimen/_15sdp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/educationTitle"/>
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/educationRecycler"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/educationLay"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/view3"
-                app:layout_constraintBottom_toBottomOf="parent">
+                android:background="@drawable/job_item_list_border_bg"
+                android:layout_margin="@dimen/_15sdp">
 
-            </androidx.recyclerview.widget.RecyclerView>
+                <ImageView
+                    android:id="@+id/degreeImg"
+                    android:layout_width="@dimen/_22sdp"
+                    android:layout_height="@dimen/_22sdp"
+                    android:src="@drawable/degree_hat_icon"
+                    android:layout_marginVertical="@dimen/_20sdp"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintBottom_toBottomOf="@id/view3"/>
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                <TextView
+                    android:id="@+id/educationTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="Education"
+                    style="@style/homeTitleText"
+                    android:layout_marginStart="@dimen/_5sdp"
+                    android:layout_marginEnd="@dimen/_15sdp"
+                    android:layout_gravity="center"
+                    app:layout_constraintTop_toTopOf="@id/degreeImg"
+                    app:layout_constraintStart_toEndOf="@id/degreeImg"
+                    app:layout_constraintEnd_toEndOf="parent"/>
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/workExperienceLay"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/job_item_list_border_bg"
-            android:layout_margin="@dimen/_15sdp">
+                <View
+                    android:id="@+id/view3"
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:background="@color/lightGrey"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/educationTitle"/>
 
-            <ImageView
-                android:id="@+id/workImg"
-                android:layout_width="@dimen/_22sdp"
-                android:layout_height="@dimen/_22sdp"
-                android:src="@drawable/bag_blue_filled"
-                android:layout_marginVertical="@dimen/_20sdp"
-                android:layout_marginHorizontal="@dimen/_15sdp"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintBottom_toBottomOf="@id/view4"/>
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/educationRecycler"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/view3"
+                    app:layout_constraintBottom_toBottomOf="parent">
 
-            <TextView
-                android:id="@+id/WorkExperienceTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:text="@string/workExperience"
-                style="@style/homeTitleText"
-                android:layout_marginStart="@dimen/_5sdp"
-                android:layout_marginEnd="@dimen/_15sdp"
-                android:layout_gravity="center"
-                app:layout_constraintTop_toTopOf="@id/workImg"
-                app:layout_constraintStart_toEndOf="@id/workImg"
-                app:layout_constraintEnd_toEndOf="parent"/>
+                </androidx.recyclerview.widget.RecyclerView>
 
-            <View
-                android:id="@+id/view4"
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:background="@color/lightGrey"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:layout_marginHorizontal="@dimen/_15sdp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/WorkExperienceTitle"/>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/workExperienceRecycler"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/workExperienceLay"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/view4"
-                app:layout_constraintBottom_toBottomOf="parent">
+                android:background="@drawable/job_item_list_border_bg"
+                android:layout_margin="@dimen/_15sdp">
 
-            </androidx.recyclerview.widget.RecyclerView>
+                <ImageView
+                    android:id="@+id/workImg"
+                    android:layout_width="@dimen/_22sdp"
+                    android:layout_height="@dimen/_22sdp"
+                    android:src="@drawable/bag_blue_filled"
+                    android:layout_marginVertical="@dimen/_20sdp"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintBottom_toBottomOf="@id/view4"/>
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                <TextView
+                    android:id="@+id/WorkExperienceTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/workExperience"
+                    style="@style/homeTitleText"
+                    android:layout_marginStart="@dimen/_5sdp"
+                    android:layout_marginEnd="@dimen/_15sdp"
+                    android:layout_gravity="center"
+                    app:layout_constraintTop_toTopOf="@id/workImg"
+                    app:layout_constraintStart_toEndOf="@id/workImg"
+                    app:layout_constraintEnd_toEndOf="parent"/>
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/certificatesLay"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/job_item_list_border_bg"
-            android:layout_margin="@dimen/_15sdp">
+                <View
+                    android:id="@+id/view4"
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:background="@color/lightGrey"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/WorkExperienceTitle"/>
 
-            <ImageView
-                android:id="@+id/certificateImg"
-                android:layout_width="@dimen/_22sdp"
-                android:layout_height="@dimen/_22sdp"
-                android:src="@drawable/certificates_icon"
-                android:layout_marginVertical="@dimen/_20sdp"
-                android:layout_marginHorizontal="@dimen/_15sdp"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintBottom_toBottomOf="@id/view5"/>
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/workExperienceRecycler"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/view4"
+                    app:layout_constraintBottom_toBottomOf="parent">
 
-            <TextView
-                android:id="@+id/certificateImgTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:text="@string/certificates"
-                style="@style/homeTitleText"
-                android:layout_marginStart="@dimen/_5sdp"
-                android:layout_marginEnd="@dimen/_15sdp"
-                android:layout_gravity="center"
-                app:layout_constraintTop_toTopOf="@id/certificateImg"
-                app:layout_constraintStart_toEndOf="@id/certificateImg"
-                app:layout_constraintEnd_toEndOf="parent"/>
+                </androidx.recyclerview.widget.RecyclerView>
 
-            <View
-                android:id="@+id/view5"
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:background="@color/lightGrey"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:layout_marginHorizontal="@dimen/_15sdp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/certificateImgTitle"/>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/certificateRecycler"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/certificatesLay"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/view5"
-                app:layout_constraintBottom_toBottomOf="parent">
+                android:background="@drawable/job_item_list_border_bg"
+                android:layout_margin="@dimen/_15sdp">
 
-            </androidx.recyclerview.widget.RecyclerView>
+                <ImageView
+                    android:id="@+id/certificateImg"
+                    android:layout_width="@dimen/_22sdp"
+                    android:layout_height="@dimen/_22sdp"
+                    android:src="@drawable/certificates_icon"
+                    android:layout_marginVertical="@dimen/_20sdp"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintBottom_toBottomOf="@id/view5"/>
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                <TextView
+                    android:id="@+id/certificateImgTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/certificates"
+                    style="@style/homeTitleText"
+                    android:layout_marginStart="@dimen/_5sdp"
+                    android:layout_marginEnd="@dimen/_15sdp"
+                    android:layout_gravity="center"
+                    app:layout_constraintTop_toTopOf="@id/certificateImg"
+                    app:layout_constraintStart_toEndOf="@id/certificateImg"
+                    app:layout_constraintEnd_toEndOf="parent"/>
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/projectsLay"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/job_item_list_border_bg"
-            android:layout_margin="@dimen/_15sdp">
+                <View
+                    android:id="@+id/view5"
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:background="@color/lightGrey"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/certificateImgTitle"/>
 
-            <ImageView
-                android:id="@+id/projectImg"
-                android:layout_width="@dimen/_22sdp"
-                android:layout_height="@dimen/_22sdp"
-                android:src="@drawable/projects_icon"
-                android:layout_marginVertical="@dimen/_20sdp"
-                android:layout_marginHorizontal="@dimen/_15sdp"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintBottom_toBottomOf="@id/view6"/>
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/certificateRecycler"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/view5"
+                    app:layout_constraintBottom_toBottomOf="parent">
 
-            <TextView
-                android:id="@+id/projectTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:text="@string/projects"
-                style="@style/homeTitleText"
-                android:layout_marginStart="@dimen/_5sdp"
-                android:layout_marginEnd="@dimen/_15sdp"
-                android:layout_gravity="center"
-                app:layout_constraintTop_toTopOf="@id/projectImg"
-                app:layout_constraintStart_toEndOf="@id/projectImg"
-                app:layout_constraintEnd_toEndOf="parent"/>
+                </androidx.recyclerview.widget.RecyclerView>
 
-            <View
-                android:id="@+id/view6"
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:background="@color/lightGrey"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:layout_marginHorizontal="@dimen/_15sdp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/projectTitle"/>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/projectRecycler"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/projectsLay"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/view6"
-                app:layout_constraintBottom_toBottomOf="parent">
+                android:background="@drawable/job_item_list_border_bg"
+                android:layout_margin="@dimen/_15sdp">
 
-            </androidx.recyclerview.widget.RecyclerView>
+                <ImageView
+                    android:id="@+id/projectImg"
+                    android:layout_width="@dimen/_22sdp"
+                    android:layout_height="@dimen/_22sdp"
+                    android:src="@drawable/projects_icon"
+                    android:layout_marginVertical="@dimen/_20sdp"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintBottom_toBottomOf="@id/view6"/>
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                <TextView
+                    android:id="@+id/projectTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/projects"
+                    style="@style/homeTitleText"
+                    android:layout_marginStart="@dimen/_5sdp"
+                    android:layout_marginEnd="@dimen/_15sdp"
+                    android:layout_gravity="center"
+                    app:layout_constraintTop_toTopOf="@id/projectImg"
+                    app:layout_constraintStart_toEndOf="@id/projectImg"
+                    app:layout_constraintEnd_toEndOf="parent"/>
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/awardsAndPublicationLay"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/job_item_list_border_bg"
-            android:layout_margin="@dimen/_15sdp">
+                <View
+                    android:id="@+id/view6"
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:background="@color/lightGrey"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/projectTitle"/>
 
-            <ImageView
-                android:id="@+id/awardImg"
-                android:layout_width="@dimen/_22sdp"
-                android:layout_height="@dimen/_22sdp"
-                android:src="@drawable/awards_publications_icon"
-                android:layout_marginVertical="@dimen/_20sdp"
-                android:layout_marginHorizontal="@dimen/_15sdp"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintBottom_toBottomOf="@id/view7"/>
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/projectRecycler"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/view6"
+                    app:layout_constraintBottom_toBottomOf="parent">
 
-            <TextView
-                android:id="@+id/awardAndPublicationTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:text="@string/awardAndPublication"
-                style="@style/homeTitleText"
-                android:layout_marginStart="@dimen/_5sdp"
-                android:layout_marginEnd="@dimen/_15sdp"
-                android:layout_gravity="center"
-                app:layout_constraintTop_toTopOf="@id/awardImg"
-                app:layout_constraintStart_toEndOf="@id/awardImg"
-                app:layout_constraintEnd_toEndOf="parent"/>
+                </androidx.recyclerview.widget.RecyclerView>
 
-            <View
-                android:id="@+id/view7"
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:background="@color/lightGrey"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:layout_marginHorizontal="@dimen/_15sdp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/awardAndPublicationTitle"/>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/awardAndPublicationRecycler"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/awardsAndPublicationLay"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/view7"
-                app:layout_constraintBottom_toBottomOf="parent">
+                android:background="@drawable/job_item_list_border_bg"
+                android:layout_margin="@dimen/_15sdp">
 
-            </androidx.recyclerview.widget.RecyclerView>
+                <ImageView
+                    android:id="@+id/awardImg"
+                    android:layout_width="@dimen/_22sdp"
+                    android:layout_height="@dimen/_22sdp"
+                    android:src="@drawable/awards_publications_icon"
+                    android:layout_marginVertical="@dimen/_20sdp"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintBottom_toBottomOf="@id/view7"/>
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                <TextView
+                    android:id="@+id/awardAndPublicationTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/awardAndPublication"
+                    style="@style/homeTitleText"
+                    android:layout_marginStart="@dimen/_5sdp"
+                    android:layout_marginEnd="@dimen/_15sdp"
+                    android:layout_gravity="center"
+                    app:layout_constraintTop_toTopOf="@id/awardImg"
+                    app:layout_constraintStart_toEndOf="@id/awardImg"
+                    app:layout_constraintEnd_toEndOf="parent"/>
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/skillsLay"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/job_item_list_border_bg"
-            android:layout_margin="@dimen/_15sdp">
+                <View
+                    android:id="@+id/view7"
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:background="@color/lightGrey"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/awardAndPublicationTitle"/>
 
-            <ImageView
-                android:id="@+id/skillImg"
-                android:layout_width="@dimen/_22sdp"
-                android:layout_height="@dimen/_22sdp"
-                android:src="@drawable/skills_icon"
-                android:layout_marginVertical="@dimen/_20sdp"
-                android:layout_marginHorizontal="@dimen/_15sdp"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintBottom_toBottomOf="@id/view8"/>
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/awardAndPublicationRecycler"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/view7"
+                    app:layout_constraintBottom_toBottomOf="parent">
 
-            <TextView
-                android:id="@+id/skillTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:text="@string/skills"
-                style="@style/homeTitleText"
-                android:layout_marginStart="@dimen/_5sdp"
-                android:layout_marginEnd="@dimen/_15sdp"
-                android:layout_gravity="center"
-                app:layout_constraintTop_toTopOf="@id/skillImg"
-                app:layout_constraintStart_toEndOf="@id/skillImg"
-                app:layout_constraintEnd_toEndOf="parent"/>
+                </androidx.recyclerview.widget.RecyclerView>
 
-            <View
-                android:id="@+id/view8"
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:background="@color/lightGrey"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:layout_marginHorizontal="@dimen/_15sdp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/skillTitle"/>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/skillRecycler"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/skillsLay"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/view8"
-                app:layout_constraintBottom_toBottomOf="parent">
+                android:background="@drawable/job_item_list_border_bg"
+                android:layout_margin="@dimen/_15sdp">
 
-            </androidx.recyclerview.widget.RecyclerView>
+                <ImageView
+                    android:id="@+id/skillImg"
+                    android:layout_width="@dimen/_22sdp"
+                    android:layout_height="@dimen/_22sdp"
+                    android:src="@drawable/skills_icon"
+                    android:layout_marginVertical="@dimen/_20sdp"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintBottom_toBottomOf="@id/view8"/>
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                <TextView
+                    android:id="@+id/skillTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/skills"
+                    style="@style/homeTitleText"
+                    android:layout_marginStart="@dimen/_5sdp"
+                    android:layout_marginEnd="@dimen/_15sdp"
+                    android:layout_gravity="center"
+                    app:layout_constraintTop_toTopOf="@id/skillImg"
+                    app:layout_constraintStart_toEndOf="@id/skillImg"
+                    app:layout_constraintEnd_toEndOf="parent"/>
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/languageLay"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/job_item_list_border_bg"
-            android:layout_margin="@dimen/_15sdp">
+                <View
+                    android:id="@+id/view8"
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:background="@color/lightGrey"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/skillTitle"/>
 
-            <ImageView
-                android:id="@+id/languageImg"
-                android:layout_width="@dimen/_22sdp"
-                android:layout_height="@dimen/_22sdp"
-                android:src="@drawable/languages_icon"
-                android:layout_marginVertical="@dimen/_20sdp"
-                android:layout_marginHorizontal="@dimen/_15sdp"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintBottom_toBottomOf="@id/view9"/>
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/skillRecycler"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/view8"
+                    app:layout_constraintBottom_toBottomOf="parent">
 
-            <TextView
-                android:id="@+id/languageTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:text="@string/languages"
-                style="@style/homeTitleText"
-                android:layout_marginStart="@dimen/_5sdp"
-                android:layout_marginEnd="@dimen/_15sdp"
-                android:layout_gravity="center"
-                app:layout_constraintTop_toTopOf="@id/languageImg"
-                app:layout_constraintStart_toEndOf="@id/languageImg"
-                app:layout_constraintEnd_toEndOf="parent"/>
+                </androidx.recyclerview.widget.RecyclerView>
 
-            <View
-                android:id="@+id/view9"
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:background="@color/lightGrey"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:layout_marginHorizontal="@dimen/_15sdp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/languageTitle"/>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/languageRecycler"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/languageLay"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/view9"
-                app:layout_constraintBottom_toBottomOf="parent">
+                android:background="@drawable/job_item_list_border_bg"
+                android:layout_margin="@dimen/_15sdp">
 
-            </androidx.recyclerview.widget.RecyclerView>
+                <ImageView
+                    android:id="@+id/languageImg"
+                    android:layout_width="@dimen/_22sdp"
+                    android:layout_height="@dimen/_22sdp"
+                    android:src="@drawable/languages_icon"
+                    android:layout_marginVertical="@dimen/_20sdp"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintBottom_toBottomOf="@id/view9"/>
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                <TextView
+                    android:id="@+id/languageTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/languages"
+                    style="@style/homeTitleText"
+                    android:layout_marginStart="@dimen/_5sdp"
+                    android:layout_marginEnd="@dimen/_15sdp"
+                    android:layout_gravity="center"
+                    app:layout_constraintTop_toTopOf="@id/languageImg"
+                    app:layout_constraintStart_toEndOf="@id/languageImg"
+                    app:layout_constraintEnd_toEndOf="parent"/>
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/hobbiesLay"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/job_item_list_border_bg"
-            android:layout_margin="@dimen/_15sdp">
+                <View
+                    android:id="@+id/view9"
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:background="@color/lightGrey"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/languageTitle"/>
 
-            <ImageView
-                android:id="@+id/hobbiesImg"
-                android:layout_width="@dimen/_22sdp"
-                android:layout_height="@dimen/_22sdp"
-                android:src="@drawable/hobbies_icon"
-                android:layout_marginVertical="@dimen/_20sdp"
-                android:layout_marginHorizontal="@dimen/_15sdp"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintBottom_toBottomOf="@id/view10"/>
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/languageRecycler"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/view9"
+                    app:layout_constraintBottom_toBottomOf="parent">
 
-            <TextView
-                android:id="@+id/hobbiesTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:text="@string/hobbies"
-                style="@style/homeTitleText"
-                android:layout_marginStart="@dimen/_5sdp"
-                android:layout_marginEnd="@dimen/_15sdp"
-                android:layout_gravity="center"
-                app:layout_constraintTop_toTopOf="@id/hobbiesImg"
-                app:layout_constraintStart_toEndOf="@id/hobbiesImg"
-                app:layout_constraintEnd_toEndOf="parent"/>
+                </androidx.recyclerview.widget.RecyclerView>
 
-            <View
-                android:id="@+id/view10"
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:background="@color/lightGrey"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:layout_marginHorizontal="@dimen/_15sdp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/hobbiesTitle"/>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/hobbiesRecycler"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/hobbiesLay"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/view10"
-                app:layout_constraintBottom_toBottomOf="parent">
+                android:background="@drawable/job_item_list_border_bg"
+                android:layout_margin="@dimen/_15sdp">
 
-            </androidx.recyclerview.widget.RecyclerView>
+                <ImageView
+                    android:id="@+id/hobbiesImg"
+                    android:layout_width="@dimen/_22sdp"
+                    android:layout_height="@dimen/_22sdp"
+                    android:src="@drawable/hobbies_icon"
+                    android:layout_marginVertical="@dimen/_20sdp"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintBottom_toBottomOf="@id/view10"/>
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                <TextView
+                    android:id="@+id/hobbiesTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/hobbies"
+                    style="@style/homeTitleText"
+                    android:layout_marginStart="@dimen/_5sdp"
+                    android:layout_marginEnd="@dimen/_15sdp"
+                    android:layout_gravity="center"
+                    app:layout_constraintTop_toTopOf="@id/hobbiesImg"
+                    app:layout_constraintStart_toEndOf="@id/hobbiesImg"
+                    app:layout_constraintEnd_toEndOf="parent"/>
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/socialProfileLay"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/job_item_list_border_bg"
-            android:layout_margin="@dimen/_15sdp">
+                <View
+                    android:id="@+id/view10"
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:background="@color/lightGrey"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/hobbiesTitle"/>
 
-            <ImageView
-                android:id="@+id/socialImg"
-                android:layout_width="@dimen/_22sdp"
-                android:layout_height="@dimen/_22sdp"
-                android:src="@drawable/person_icon_blue"
-                android:layout_marginVertical="@dimen/_20sdp"
-                android:layout_marginHorizontal="@dimen/_15sdp"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintBottom_toBottomOf="@id/view11"/>
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/hobbiesRecycler"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/view10"
+                    app:layout_constraintBottom_toBottomOf="parent">
 
-            <TextView
-                android:id="@+id/socialTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:text="@string/socialProfiles"
-                style="@style/homeTitleText"
-                android:layout_marginStart="@dimen/_5sdp"
-                android:layout_marginEnd="@dimen/_15sdp"
-                android:layout_gravity="center"
-                app:layout_constraintTop_toTopOf="@id/socialImg"
-                app:layout_constraintStart_toEndOf="@id/socialImg"
-                app:layout_constraintEnd_toEndOf="parent"/>
+                </androidx.recyclerview.widget.RecyclerView>
 
-            <View
-                android:id="@+id/view11"
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:background="@color/lightGrey"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:layout_marginHorizontal="@dimen/_15sdp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/socialTitle"/>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/socialProfilesRecycler"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/socialProfileLay"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/view11"
-                app:layout_constraintBottom_toBottomOf="parent">
+                android:background="@drawable/job_item_list_border_bg"
+                android:layout_margin="@dimen/_15sdp">
 
-            </androidx.recyclerview.widget.RecyclerView>
+                <ImageView
+                    android:id="@+id/socialImg"
+                    android:layout_width="@dimen/_22sdp"
+                    android:layout_height="@dimen/_22sdp"
+                    android:src="@drawable/person_icon_blue"
+                    android:layout_marginVertical="@dimen/_20sdp"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintBottom_toBottomOf="@id/view11"/>
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                <TextView
+                    android:id="@+id/socialTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/socialProfiles"
+                    style="@style/homeTitleText"
+                    android:layout_marginStart="@dimen/_5sdp"
+                    android:layout_marginEnd="@dimen/_15sdp"
+                    android:layout_gravity="center"
+                    app:layout_constraintTop_toTopOf="@id/socialImg"
+                    app:layout_constraintStart_toEndOf="@id/socialImg"
+                    app:layout_constraintEnd_toEndOf="parent"/>
+
+                <View
+                    android:id="@+id/view11"
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:background="@color/lightGrey"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/socialTitle"/>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/socialProfilesRecycler"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/view11"
+                    app:layout_constraintBottom_toBottomOf="parent">
+
+                </androidx.recyclerview.widget.RecyclerView>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </LinearLayout>
 
     </LinearLayout>
 

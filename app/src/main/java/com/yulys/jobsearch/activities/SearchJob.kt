@@ -91,8 +91,12 @@ class SearchJob : AppCompatActivity(), OnClickListener {
                             model.slug.toString(),
                             false,
                             object : StatusListener {
-                                override fun onStatus(status: String) {
-                                    Toast.makeText(this@SearchJob, "$status", Toast.LENGTH_SHORT).show()
+                                override fun onStatus(status: Pair<String, String>) {
+                                    if (status.first == "200"){
+                                        Toast.makeText(this@SearchJob, "${status.second}", Toast.LENGTH_SHORT).show()
+                                    }else {
+                                        Toast.makeText(this@SearchJob, "${status.second}", Toast.LENGTH_SHORT).show()
+                                    }
                                 }
                             })
                         frags.show(supportFragmentManager, "BookMark")
