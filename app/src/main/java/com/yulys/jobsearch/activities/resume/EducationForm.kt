@@ -1,31 +1,109 @@
 package com.yulys.jobsearch.activities.resume
 
-import androidx.appcompat.app.AppCompatActivity
+import android.app.DatePickerDialog
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.View.OnClickListener
+import android.widget.AdapterView
+import android.widget.Toast
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import com.google.gson.Gson
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.adapters.MySpinnerAdapter
 import com.yulys.jobsearch.databinding.ActivityAddEducationBinding
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.model.apiParams.EducationParam
+import com.yulys.jobsearch.model.apiResponse.Education
+import com.yulys.jobsearch.model.apiResponse.User
+import com.yulys.jobsearch.utils.Constants
+import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.viewModels.UpdateResumeViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.util.*
+import javax.inject.Inject
+import kotlin.collections.HashMap
 
+
+@AndroidEntryPoint
 class EducationForm : AppCompatActivity(), OnClickListener {
     private lateinit var binding: ActivityAddEducationBinding
-    private var isEdit = false
+    private lateinit var selectedDegreeType: String
+    private var education: Education? = null
+    private val viewModel: UpdateResumeViewModel by viewModels()
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
+    @Inject
+    lateinit var sessionManager: SessionManager
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityAddEducationBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        intent.extras?.let {
-            isEdit = it.getBoolean("idEdit")
+        intent?.let {
+            education = it.getParcelableExtra("education") as Education?
         }
         init()
+        initViewModel()
         setOnClick()
+        if (education != null){ // set old data for update
+            binding.addBtn.text = "Update"
+            setEditData()
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        removeViewModelListeners()
     }
 
     private fun init(){
         binding.toolbar.title.text = resources.getString(R.string.education)
-        if (isEdit){
-            binding.addBtn.text = "Update"
+
+        binding.spinnerDegreeType.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("degreeType", null, null))
+        selectedDegreeType = Constants.degreeType[0]
+        binding.spinnerDegreeType.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
+            override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
+
+                if(binding.spinnerDegreeType.selectedItemPosition >= 0){
+                    when(Constants.degreeType[p2]){
+                        "None" -> selectedDegreeType = "none"
+                        "Middle School" -> selectedDegreeType = "middle_school"
+                        "High School" -> selectedDegreeType = "high_school"
+                        "Intermediate" -> selectedDegreeType = "intermediate"
+                        "Bachelor's" -> selectedDegreeType = "bachelor(s)"
+                        "Master's" -> selectedDegreeType = "master(s)"
+                        "Doctorate" -> selectedDegreeType = "doctorate"
+                    }
+                }
+
+            }
+
+            override fun onNothingSelected(p0: AdapterView<*>?) {}
+        }
+    }
+
+    private fun setEditData(){
+        education?.let {
+            binding.editInstitution.setText(it.institution)
+            binding.editDegree.setText(it.degree)
+            binding.editMajor.setText(it.major)
+            binding.studyFromText.text = it.study_from
+            binding.studyToText.text = it.study_to
+
+            /** function to set already selected employment type*/
+            when(it.degree_type.toString()){
+                "middle_school" -> binding.spinnerDegreeType.setSelection(1)
+                "high_school" -> binding.spinnerDegreeType.setSelection(2)
+                "intermediate" -> binding.spinnerDegreeType.setSelection(3)
+                "bachelor(s)" -> binding.spinnerDegreeType.setSelection(4)
+                "master(s)" -> binding.spinnerDegreeType.setSelection(5)
+                "doctorate" -> binding.spinnerDegreeType.setSelection(6)
+            }
         }
     }
 
@@ -33,6 +111,113 @@ class EducationForm : AppCompatActivity(), OnClickListener {
         binding.toolbar.backBtn.setOnClickListener(this)
         binding.addBtn.setOnClickListener(this)
         binding.cancelBtn.setOnClickListener(this)
+        binding.studyFromText.setOnClickListener(this)
+        binding.studyToText.setOnClickListener(this)
+    }
+
+    /**
+     * function to initialize view model listeners
+     * */
+    private fun initViewModel(){
+        viewModel.updateResResponse.observe(this) {
+            if (it.status == 200) {
+                Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show()
+                it.data?.let {list ->
+                    if (list.isNotEmpty()){
+                        val returnIntent = Intent()
+                        returnIntent.putExtra("user", list[0])
+                        returnIntent.putExtra("type", "education")
+                        setResult(RESULT_OK, returnIntent)
+                        finish()
+                    }else {
+                        Toast.makeText(this, "data list is empty", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } else {
+                Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        viewModel.errorMessage.observe(this) {
+            Toast.makeText(this, it, Toast.LENGTH_SHORT).show()
+        }
+
+        viewModel.loading.observe(this) { isLoading ->
+            if (isLoading) {
+                loadingDialog.show(supportFragmentManager, "LoadingDialogUpdateResume")
+            } else {
+                loadingDialog.dismiss()
+            }
+
+        }
+
+    }
+    /**
+     * function to remove view model callback listeners
+     * */
+    private fun removeViewModelListeners(){
+        viewModel.updateResResponse.removeObservers(this)
+        viewModel.errorMessage.removeObservers(this)
+        viewModel.loading.removeObservers(this)
+    }
+
+    private fun updateEducation(){
+
+        if (binding.editInstitution.text.isEmpty()){
+            binding.editInstitution.error = "Please Enter Institution"
+            binding.editInstitution.requestFocus()
+            return
+        }
+
+        if (binding.editDegree.text.isEmpty()){
+            binding.editDegree.error = "Please Enter Degree"
+            binding.editDegree.requestFocus()
+            return
+        }
+
+        if (binding.studyFromText.text.isEmpty()){
+            binding.studyFromText.error = "Please From Date"
+            binding.studyFromText.requestFocus()
+            return
+        }
+
+        if (binding.studyToText.text.isEmpty()){
+            binding.studyToText.error = "Please To Date"
+            binding.studyToText.requestFocus()
+            return
+        }
+
+        if (binding.editMajor.text.isEmpty()){
+            binding.editMajor.error = "Please Enter Major"
+            binding.editMajor.requestFocus()
+            return
+        }
+
+        if (selectedDegreeType == "none"){
+            Toast.makeText(this, "please select degree type", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val list = mutableListOf<EducationParam>()
+
+        val paramsMap: MutableMap<String, Any> = HashMap()
+        val userMap: MutableMap<String, Any> = HashMap()
+        list.add(EducationParam(if (education != null) education?.id.toString() else "",
+            binding.editInstitution.text.toString(),
+            binding.editDegree.text.toString(),
+            selectedDegreeType,
+            binding.studyFromText.text.toString(),
+            binding.studyToText.text.toString(),
+            binding.editMajor.text.toString(),
+            ""))
+
+        userMap["educations_attributes"] = list
+        paramsMap["user"] = userMap
+
+        val json = Gson().toJson(paramsMap)
+        val requestBody: RequestBody = json.toRequestBody("application/json".toMediaTypeOrNull())
+        viewModel.updateResumeEducation(sessionManager.getValue(SessionManager.tokenKey),
+            sessionManager.getIntValue(SessionManager.userIdKey),requestBody)
     }
 
     override fun onClick(p0: View?) {
@@ -41,7 +226,31 @@ class EducationForm : AppCompatActivity(), OnClickListener {
                 finish()
             }
             R.id.addBtn -> {
-                // call api
+                updateEducation()
+            }
+            R.id.studyFromText -> {
+                val newCalendar: Calendar = Calendar.getInstance()
+                DatePickerDialog(this, { view, year, monthOfYear, dayOfMonth ->
+                        val newDate: Calendar = Calendar.getInstance()
+                        newDate.set(year, monthOfYear, dayOfMonth)
+                        binding.studyFromText.text = "$year-${monthOfYear+1}-$dayOfMonth"
+                    },
+                    newCalendar.get(Calendar.YEAR),
+                    newCalendar.get(Calendar.MONTH),
+                    newCalendar.get(Calendar.DAY_OF_MONTH)).show()
+
+            }
+            R.id.studyToText -> {
+                val newCalendar: Calendar = Calendar.getInstance()
+                DatePickerDialog(this, { view, year, monthOfYear, dayOfMonth ->
+                    val newDate: Calendar = Calendar.getInstance()
+                    newDate.set(year, monthOfYear, dayOfMonth)
+                    binding.studyToText.text = "$year-${monthOfYear+1}-$dayOfMonth"
+                },
+                    newCalendar.get(Calendar.YEAR),
+                    newCalendar.get(Calendar.MONTH),
+                    newCalendar.get(Calendar.DAY_OF_MONTH)).show()
+
             }
             R.id.cancelBtn -> {
                 finish()

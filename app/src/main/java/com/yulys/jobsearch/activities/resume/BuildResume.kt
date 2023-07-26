@@ -1,11 +1,14 @@
 package com.yulys.jobsearch.activities.resume
 
+import android.app.Activity
 import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.view.View
 import android.view.View.OnClickListener
 import android.widget.Toast
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.flexbox.AlignItems
@@ -50,6 +53,31 @@ class BuildResume : AppCompatActivity(), OnClickListener {
     lateinit var loadingDialog: LoadingDialog
     private val viewModel: UserDetailViewModel by viewModels()
 
+    val startForEditEducation = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()) { result: ActivityResult ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            //  you will get result here in result.data
+            result.data?.let {
+                val user = it.getParcelableExtra("user") as User?
+                val type = it.getStringExtra("type")
+                user?.let { userData ->
+                    when(type){
+                        "education" -> {
+                            educationList.clear()
+                            educationList = userData.education as MutableList<Education>
+                            educationAdapter.updateList(educationList)
+                        }
+                        "experience" ->{
+                            experienceList.clear()
+                            experienceList = userData.work_experience as MutableList<Experience>
+                            experienceAdapter.updateList(experienceList)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityBuildResumeBinding.inflate(layoutInflater)
@@ -83,14 +111,21 @@ class BuildResume : AppCompatActivity(), OnClickListener {
         educationAdapter.itemClickListener = object : ItemClickListener{
             override fun onClick(position: Int) {
                 val intent = Intent(this@BuildResume, EducationForm::class.java)
-                intent.putExtra("idEdit", true)
-                startActivity(intent)
+                intent.putExtra("education", educationList[position])
+                startForEditEducation.launch(intent)
             }
         }
 
         binding.workExperienceRecycler.layoutManager = LinearLayoutManager(this)
         experienceAdapter = ExperienceAdapter(experienceList, true)
         binding.workExperienceRecycler.adapter = experienceAdapter
+        experienceAdapter.itemClickListener = object : ItemClickListener{
+            override fun onClick(position: Int) {
+                val intent = Intent(this@BuildResume, ExperienceForm::class.java)
+                intent.putExtra("experience", experienceList[position])
+                startForEditEducation.launch(intent)
+            }
+        }
 
         binding.certificateRecycler.layoutManager = LinearLayoutManager(this)
         certificationAdapter = CertificateAdapter(certificationList, true)
@@ -134,6 +169,7 @@ class BuildResume : AppCompatActivity(), OnClickListener {
     }
 
     private fun setOnClick(){
+        binding.toolbar.backBtn.setOnClickListener(this)
         binding.educationAddBtn.setOnClickListener(this)
     }
 
@@ -203,10 +239,14 @@ class BuildResume : AppCompatActivity(), OnClickListener {
 
     override fun onClick(p0: View?) {
         when(p0?.id){
+            R.id.backBtn -> finish()
             R.id.educationAddBtn -> {
                 val intent = Intent(this, EducationForm::class.java)
-                intent.putExtra("idEdit", false)
-                startActivity(intent)
+                startForEditEducation.launch(intent)
+            }
+            R.id.workExperienceAddBtn -> {
+                val intent = Intent(this, ExperienceForm::class.java)
+                startForEditEducation.launch(intent)
             }
         }
     }

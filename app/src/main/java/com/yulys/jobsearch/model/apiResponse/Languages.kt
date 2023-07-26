@@ -7,5 +7,5 @@ import kotlinx.parcelize.Parcelize
 @Parcelize
 data class Languages(
     @SerializedName("id") var id: Int? = null,
-    @SerializedName("title") var title: String? = null
+    @SerializedName("name") var name: String? = null
 ): Parcelable

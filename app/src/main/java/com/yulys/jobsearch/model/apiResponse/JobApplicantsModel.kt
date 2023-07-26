@@ -22,5 +22,6 @@ data class JobApplicantsData(
     @SerializedName("id") var id: Int,
     @SerializedName("status") var status: String? = null,
     @SerializedName("resume") var resume: String? = null,
+    @SerializedName("cv_url") var cv_url: String? = null,
     @SerializedName("users") var users: User? = null,
 ): Parcelable

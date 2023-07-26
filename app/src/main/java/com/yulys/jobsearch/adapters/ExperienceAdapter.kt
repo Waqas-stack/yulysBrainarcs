@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.databinding.CustomEducationListViewBinding
 import com.yulys.jobsearch.databinding.CustomExperienceListViewBinding
+import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.model.apiResponse.Certification
 import com.yulys.jobsearch.model.apiResponse.Education
 import com.yulys.jobsearch.model.apiResponse.Experience
@@ -16,12 +17,18 @@ import com.yulys.jobsearch.model.apiResponse.Experience
 class ExperienceAdapter(private var list: MutableList<Experience>, private val isEdit: Boolean):
     RecyclerView.Adapter<ExperienceAdapter.ExperienceViewHolder>() {
 
+    var itemClickListener: ItemClickListener? = null
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ExperienceViewHolder {
         val view = CustomExperienceListViewBinding.inflate(
             LayoutInflater.from(parent.context),
             parent, false)
         val holder = ExperienceViewHolder(view)
-
+        holder.editIcon.setOnClickListener {
+            val position = holder.adapterPosition
+            if(position != RecyclerView.NO_POSITION) {
+                itemClickListener?.onClick(position)
+            }
+        }
         return holder
     }
 

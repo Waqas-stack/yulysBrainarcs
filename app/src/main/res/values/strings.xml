@@ -134,4 +134,14 @@
     <string name="studyFrom">Study From</string>
     <string name="studyTo">Study To</string>
     <string name="add">Add</string>
+    <string name="employmentType">Employment Type</string>
+    <string name="workPlaceType">Work Place Type</string>
+    <string name="workPlace">Work place</string>
+    <string name="employment">Employment</string>
+    <string name="companyName">Company Name</string>
+    <string name="jobTitle">Job Title</string>
+    <string name="country">Country</string>
+    <string name="jobType">Job Type</string>
+    <string name="areYouCurrentlyWorkingHere">Are you currently working here?</string>
+    <string name="startDate">Start Date</string>
 </resources>

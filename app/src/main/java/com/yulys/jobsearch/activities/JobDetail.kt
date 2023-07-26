@@ -14,6 +14,7 @@ import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.adapters.EmploymentTypeAdapter
 import com.yulys.jobsearch.adapters.JobTypeAdapter
 import com.yulys.jobsearch.adapters.SkillsAdapter
 import com.yulys.jobsearch.adapters.UserSkillsAdapter
@@ -63,9 +64,41 @@ class JobDetail : AppCompatActivity(), OnClickListener {
             binding.companyName.text = jobData.jobCompany
             binding.city.text = "${jobData.state} ${jobData.country}"
             binding.salary.text = "${jobData.minSalary} - ${jobData.maxSalary} / month"
-            binding.employmentType.text = jobData.employmentType
+
+            when(jobData.employmentType){
+                "full_time" -> {
+                    binding.employmentType.text = "Full Time"
+                    binding.employmentType2.text = "Full Time"
+                }
+                "part_time" -> {
+                    binding.employmentType.text = "Part Time"
+                    binding.employmentType2.text = "Part Time"
+                }
+                "contract" -> {
+                    binding.employmentType.text = "Contract"
+                    binding.employmentType2.text = "Contract"
+                }
+                "temporary" -> {
+                    binding.employmentType.text = "Temporary"
+                    binding.employmentType2.text = "Temporary"
+                }
+                "internship" -> {
+                    binding.employmentType.text = "Internship"
+                    binding.employmentType2.text = "Internship"
+                }
+                "fresher" -> {
+                    binding.employmentType.text = "Fresher"
+                    binding.employmentType2.text = "Fresher"
+                }
+                else -> {
+                    binding.employmentType.text = jobData.employmentType.toString()
+                    binding.employmentType2.text = jobData.employmentType.toString()
+                }
+            }
             skillsList = jobData.skills
             binding.jobDesc.text = jobData.jobDescription
+            binding.workPlace.text = jobData.workplaceType
+            binding.industry.text = jobData.industries.title
         }
 
 //        binding.jobDesc.text = Html.fromHtml(

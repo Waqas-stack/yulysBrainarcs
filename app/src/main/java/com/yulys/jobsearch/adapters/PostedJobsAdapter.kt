@@ -60,6 +60,7 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
         holder.companyName.text = model.jobCompany
         holder.city.text = "${model.city}, ${model.country}"
         holder.salary.text = "$"+ model.minSalary +" - $"+ model.maxSalary +" /month"
+        holder.applicantCount.text = model.applicants.toString()
 
         when(model.employmentType){
             "full_time" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time"))
@@ -97,9 +98,13 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
         val deleteIcon: ImageView = itemView.rightIcon
         val city: TextView = itemView.city
         val salary: TextView = itemView.salary
+        val applicants: TextView = itemView.applicants
+        val applicantCount: TextView = itemView.applicantCount
         val employmentRecycler = itemView.employmentTypeRecycler
         init {
             editIcon.visibility = View.VISIBLE
+            applicants.visibility = View.VISIBLE
+            applicantCount.visibility = View.VISIBLE
             deleteIcon.setImageResource(R.drawable.delete_icon)
             employmentRecycler.layoutManager = LinearLayoutManager(itemView.root.context, LinearLayoutManager.HORIZONTAL, false)
         }

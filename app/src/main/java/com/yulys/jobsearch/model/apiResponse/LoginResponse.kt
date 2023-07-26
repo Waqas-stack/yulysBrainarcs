@@ -6,18 +6,14 @@ import com.google.gson.annotations.SerializedName
 class LoginResponse {
 
     @SerializedName("message")
-    @Expose
-    var message: String? = null
+    @Expose var message: String? = null
 
     @SerializedName("data")
-    @Expose
-    var data: List<User>? = null
+    @Expose var data: List<User>? = null
 
     @SerializedName("status")
-    @Expose
-    var status: Int? = 0
+    @Expose var status: Int? = 0
 
     @SerializedName("error")
-    @Expose
-    var error: String? = null
+    @Expose var error: String? = null
 }

@@ -34,7 +34,7 @@ class LanguageAdapter(private var list: MutableList<Languages>)
     }
 
     override fun onBindViewHolder(holder: LanguageViewHolder, position: Int) {
-        holder.name.text = list[position].title
+        holder.name.text = list[position].name
 
         holder.crossIcon.visibility = View.GONE
     }

@@ -23,6 +23,9 @@
         android:theme="@style/Theme.Yulys"
         tools:targetApi="33">
         <activity
+            android:name=".activities.resume.ExperienceForm"
+            android:exported="false" />
+        <activity
             android:name=".activities.resume.EducationForm"
             android:exported="false" />
         <activity

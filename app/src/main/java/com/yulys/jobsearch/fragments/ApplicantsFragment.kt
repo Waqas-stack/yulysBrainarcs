@@ -99,6 +99,10 @@ class ApplicantsFragment : Fragment(), OnClickListener {
     }
 
     private fun init(){
+        binding.toolbar.homeTitle.text = sessionManager.pref?.let {
+            it.getString(SessionManager.firstNameKey, "") + " "+ it.getString(SessionManager.lastNameKey, "")
+        }
+
         binding.applicantJobsRecycler.layoutManager = LinearLayoutManager(context)
         applicantJobList = mutableListOf()
         binding.applicantJobsRecycler.adapter = applicantJobAdapter

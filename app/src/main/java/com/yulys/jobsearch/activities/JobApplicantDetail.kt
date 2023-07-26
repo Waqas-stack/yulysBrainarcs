@@ -408,10 +408,9 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
                             }
                         }
                         Constants.resumeType[1] ->{ // download resume in phone
-                            val resume = jobData?.let {
-                                it.users?.let { user -> user.document_url }
-                            }
+                            val resume = jobData?.let { it.cv_url }
                             resume?.let {
+                                Toast.makeText(this@JobApplicantDetail, "downloading started", Toast.LENGTH_SHORT).show()
                                 Utils.downloadFile(this, resume)
 //                                if (checkPermission()) {
 //                                    loadingDialog.show(supportFragmentManager, "DownLoadingDialog")

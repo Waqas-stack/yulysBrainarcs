@@ -162,6 +162,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/minimumQualification"
                 style="@style/homeTitleText"
+                android:visibility="gone"
                 android:fontFamily="@font/roboto_medium"
                 android:layout_marginTop="@dimen/_20sdp"
                 android:layout_marginStart="@dimen/_20sdp"
@@ -174,6 +175,7 @@
                 android:text="@string/minimumQualification"
                 style="@style/homeTitleText"
                 android:textSize="@dimen/_12sdp"
+                android:visibility="gone"
                 android:fontFamily="@font/roboto_regular"
                 android:layout_marginStart="@dimen/_20sdp"
                 android:layout_marginTop="@dimen/_5sdp"
@@ -218,29 +220,29 @@
                 android:layout_marginVertical="@dimen/_10sdp">
 
                 <LinearLayout
-                    android:id="@+id/jobLevelLay"
+                    android:id="@+id/employmentLay"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toStartOf="@id/jobCategoryLay">
+                    app:layout_constraintEnd_toStartOf="@id/workPlaceLay">
 
                     <TextView
-                        android:id="@+id/jobLevelTitle"
+                        android:id="@+id/employmentTypeTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/JobLevel"
+                        android:text="@string/employment"
                         style="@style/homeTitleText"
                         android:textSize="@dimen/_15sdp"
                         android:fontFamily="@font/roboto_medium"
                         android:layout_gravity="start" />
 
                     <TextView
-                        android:id="@+id/jobLevel"
+                        android:id="@+id/employmentType2"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Associate / Supervisor"
+                        android:text="Full Time"
                         style="@style/jobTypeTextStyle"
                         android:textSize="@dimen/_12sdp"
                         android:fontFamily="@font/roboto_medium"
@@ -249,29 +251,29 @@
                 </LinearLayout>
 
                 <LinearLayout
-                    android:id="@+id/jobCategoryLay"
+                    android:id="@+id/workPlaceLay"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    app:layout_constraintTop_toTopOf="@id/jobLevelLay"
-                    app:layout_constraintStart_toEndOf="@id/jobLevelLay"
+                    app:layout_constraintTop_toTopOf="@id/employmentLay"
+                    app:layout_constraintStart_toEndOf="@id/employmentLay"
                     app:layout_constraintEnd_toEndOf="parent">
 
                     <TextView
-                        android:id="@+id/jobCategoryTitle"
+                        android:id="@+id/workPlaceTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/JobLevel"
+                        android:text="@string/workPlace"
                         style="@style/homeTitleText"
                         android:textSize="@dimen/_15sdp"
                         android:fontFamily="@font/roboto_medium"
                         android:layout_gravity="start" />
 
                     <TextView
-                        android:id="@+id/jobCategory"
+                        android:id="@+id/workPlace"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="IT / Software"
+                        android:text="On Site"
                         style="@style/jobTypeTextStyle"
                         android:textSize="@dimen/_12sdp"
                         android:fontFamily="@font/roboto_medium"
@@ -280,30 +282,30 @@
                 </LinearLayout>
 
                 <LinearLayout
-                    android:id="@+id/educationalLay"
+                    android:id="@+id/industryLay"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:layout_marginTop="@dimen/_10sdp"
-                    app:layout_constraintTop_toBottomOf="@id/jobLevelLay"
-                    app:layout_constraintStart_toStartOf="@id/jobLevelLay"
+                    app:layout_constraintTop_toBottomOf="@id/employmentLay"
+                    app:layout_constraintStart_toStartOf="@id/employmentLay"
                     app:layout_constraintEnd_toStartOf="@id/experienceLay">
 
                     <TextView
-                        android:id="@+id/educationalTitle"
+                        android:id="@+id/industryTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/educational"
+                        android:text="@string/industry"
                         style="@style/homeTitleText"
                         android:textSize="@dimen/_15sdp"
                         android:fontFamily="@font/roboto_medium"
                         android:layout_gravity="start" />
 
                     <TextView
-                        android:id="@+id/educational"
+                        android:id="@+id/industry"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Bachelor's Degree"
+                        android:text="IT"
                         style="@style/jobTypeTextStyle"
                         android:textSize="@dimen/_12sdp"
                         android:fontFamily="@font/roboto_medium"
@@ -316,8 +318,9 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    app:layout_constraintTop_toTopOf="@id/educationalLay"
-                    app:layout_constraintStart_toEndOf="@id/educationalLay"
+                    android:visibility="gone"
+                    app:layout_constraintTop_toTopOf="@id/industryLay"
+                    app:layout_constraintStart_toEndOf="@id/industryLay"
                     app:layout_constraintEnd_toEndOf="parent">
 
                     <TextView
@@ -347,9 +350,10 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
+                    android:visibility="gone"
                     android:layout_marginTop="@dimen/_10sdp"
-                    app:layout_constraintTop_toBottomOf="@id/educationalLay"
-                    app:layout_constraintStart_toStartOf="@id/jobLevelLay"
+                    app:layout_constraintTop_toBottomOf="@id/industryLay"
+                    app:layout_constraintStart_toStartOf="@id/employmentLay"
                     app:layout_constraintEnd_toStartOf="@id/websiteLay">
 
                     <TextView
@@ -379,6 +383,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
+                    android:visibility="gone"
                     app:layout_constraintTop_toTopOf="@id/vacancyLay"
                     app:layout_constraintStart_toEndOf="@id/vacancyLay"
                     app:layout_constraintEnd_toEndOf="parent">
@@ -416,6 +421,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/about"
                 style="@style/homeTitleText"
+                android:visibility="gone"
                 android:fontFamily="@font/roboto_medium"
                 android:layout_marginTop="@dimen/_20sdp"
                 android:layout_marginStart="@dimen/_20sdp"
@@ -427,6 +433,7 @@
                 android:layout_height="wrap_content"
                 android:text="about"
                 style="@style/homeTitleText"
+                android:visibility="gone"
                 android:textSize="@dimen/_12sdp"
                 android:fontFamily="@font/roboto_regular"
                 android:layout_marginStart="@dimen/_20sdp"

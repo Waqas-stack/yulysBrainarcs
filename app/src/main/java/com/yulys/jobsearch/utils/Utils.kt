@@ -169,7 +169,7 @@ object Utils {
         val request = DownloadManager.Request(url.toUri())
             .setMimeType(parseMimeType(url))
             .setAllowedNetworkTypes(DownloadManager.Request.NETWORK_MOBILE)
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
+            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setTitle(fileName)
 //            .addRequestHeader("Authorization", "Bearer <token>")
             .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)

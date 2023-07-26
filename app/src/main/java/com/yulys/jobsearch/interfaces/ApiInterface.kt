@@ -210,4 +210,10 @@ interface ApiInterface {
     @GET("${Constants.apiV1}user/conversations")
     suspend fun messengerChat(@Header("Authorization") auth: String,
                                  @Query("page") id: Int): Response<MessengerChatModel>
+
+    @Headers("Accept: application/json")
+    @PATCH("${Constants.apiV1}user/users/{userID}/update_resume")
+    suspend fun updateResumeEducation(@Header("Authorization") auth: String,
+                                      @Path("userID") userID: Int,
+                                      @Body educationParam: RequestBody): Response<LoginResponse>
 }
