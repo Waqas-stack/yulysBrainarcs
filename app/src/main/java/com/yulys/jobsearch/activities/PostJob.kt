@@ -167,7 +167,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
      * */
     private fun callCountriesApi(){
         if (Countries.countriesList!!.isEmpty()){ // call countries api
-            countriesAndState.callFor(true, sessionManager.getValue(SessionManager.tokenKey), null)
+            countriesAndState.callFor("country", sessionManager.getValue(SessionManager.tokenKey), null, null)
         }else {
             setCountrySpinner()
         }
@@ -343,7 +343,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         if (jobData != null) { // set old data for update when coming from edit
             jobData?.let { jobData ->
                 selectedCountry = jobData.country.toString()
-                val selectedCountryIndex: Int = Countries.countriesList!!.indexOfFirst { it.code == jobData.country.toString() }
+                val selectedCountryIndex: Int = Countries.countriesList!!.indexOfFirst { it.code.lowercase() == jobData.country.toString().lowercase() }
                 if (selectedCountryIndex > -1) {
                     selectedCountryName = Countries.countriesList!![selectedCountryIndex].name
                     binding.spinnerCountry.setSelection(selectedCountryIndex)
@@ -358,7 +358,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
      * function to call states api
      * */
     private fun callStatesApi(){
-        countriesAndState.callFor(false, sessionManager.getValue(SessionManager.tokenKey), selectedCountry)
+        countriesAndState.callFor("state", sessionManager.getValue(SessionManager.tokenKey), selectedCountry, null)
     }
 
     /**
@@ -718,7 +718,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                 if (jobData != null) { // set old data for update when coming from edit
                     jobData?.let { jobData ->
                         selectedStates = jobData.state.toString()
-                        val selectedStateIndex: Int = Countries.statesList!!.indexOfFirst { it.code == jobData.state.toString() }
+                        val selectedStateIndex: Int = Countries.statesList!!.indexOfFirst { it.code.lowercase() == jobData.state.toString().lowercase() }
                         if (selectedStateIndex > -1) {
                             selectedStatesName = Countries.statesList!![selectedStateIndex].name
                             binding.spinnerState.setSelection(selectedStateIndex)

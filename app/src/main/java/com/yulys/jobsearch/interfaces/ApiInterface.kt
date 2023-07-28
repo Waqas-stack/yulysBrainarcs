@@ -191,6 +191,12 @@ interface ApiInterface {
                           @Query("country") countryCode: String): Response<CountryModel>
 
     @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}employer/jobs/city")
+    suspend fun getCity(@Header("Authorization") auth: String,
+                          @Query("country") countryCode: String,
+                          @Query("state") stateCode: String): Response<CountryModel>
+
+    @Headers("Accept: application/json")
     @GET("${Constants.apiV1}employer/jobs/questions_industries")
     suspend fun industryAndQuestion(@Header("Authorization") auth: String): Response<IndustryAndQuestion>
 
@@ -215,5 +221,5 @@ interface ApiInterface {
     @PATCH("${Constants.apiV1}user/users/{userID}/update_resume")
     suspend fun updateResumeEducation(@Header("Authorization") auth: String,
                                       @Path("userID") userID: Int,
-                                      @Body educationParam: RequestBody): Response<LoginResponse>
+                                      @Body param: RequestBody): Response<LoginResponse>
 }

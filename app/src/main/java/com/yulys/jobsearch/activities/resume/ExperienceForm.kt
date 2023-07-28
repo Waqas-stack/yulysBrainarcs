@@ -8,28 +8,48 @@ import android.view.View
 import android.view.View.OnClickListener
 import android.widget.AdapterView
 import android.widget.Toast
-import com.google.gson.Gson
+import androidx.activity.viewModels
 import com.yulys.jobsearch.R
-import com.yulys.jobsearch.adapters.MySpinnerAdapter
-import com.yulys.jobsearch.databinding.ActivityAddEducationBinding
 import com.yulys.jobsearch.databinding.ActivityExperienceFormBinding
+import com.google.gson.Gson
+import com.yulys.jobsearch.adapters.MySpinnerAdapter
+import com.yulys.jobsearch.importantFunctions.CountryAndStateClass
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.interfaces.CountryListener
+import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.apiParams.EducationParam
+import com.yulys.jobsearch.model.apiParams.ExperienceParam
 import com.yulys.jobsearch.model.apiResponse.Education
 import com.yulys.jobsearch.model.apiResponse.Experience
 import com.yulys.jobsearch.utils.Constants
+import com.yulys.jobsearch.utils.Countries
 import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.viewModels.UpdateResumeViewModel
+import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.*
+import javax.inject.Inject
 import kotlin.collections.HashMap
 
-class ExperienceForm : AppCompatActivity(), OnClickListener {
+@AndroidEntryPoint
+class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
     private lateinit var binding: ActivityExperienceFormBinding
     private var experience: Experience? = null
+    private val viewModel: UpdateResumeViewModel by viewModels()
+    private val countriesAndState by lazy { CountryAndStateClass(this, this) }
     private lateinit var selectedCountry: String
+    private lateinit var selectedCountryName: String
     private lateinit var selectedState: String
+    private lateinit var selectedStatesName: String
     private lateinit var selectedCity: String
+    private lateinit var selectedJobType: String
+    @Inject
+    lateinit var sessionManager: SessionManager
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
+    private val csLoadingDialog by lazy { LoadingDialog() }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityExperienceFormBinding.inflate(layoutInflater)
@@ -39,7 +59,8 @@ class ExperienceForm : AppCompatActivity(), OnClickListener {
             experience = it.getParcelableExtra("experience") as Experience?
         }
         init()
-//        initViewModel()
+        callCountriesApi()
+        initViewModel()
         setOnClick()
         if (experience != null){ // set old data for update
             binding.addBtn.text = "Update"
@@ -49,31 +70,51 @@ class ExperienceForm : AppCompatActivity(), OnClickListener {
 
     override fun onDestroy() {
         super.onDestroy()
-//        removeViewModelListeners()
+        removeViewModelListeners()
     }
 
     private fun init(){
         binding.toolbar.title.text = resources.getString(R.string.workExperience)
 
+        binding.spinnerJobType.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("employment", null, null))
+        selectedJobType = Constants.employmentTypes[0]
+        binding.spinnerJobType.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
+            override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
+
+                if(binding.spinnerJobType.selectedItemPosition >= 0){
+                    when(Constants.employmentTypes[p2]){
+                        "Full Time" -> selectedJobType = "full_time"
+                        "Part Time" -> selectedJobType = "part_time"
+                        "Contract" -> selectedJobType = "contract"
+                        "Temporary" -> selectedJobType = "temporary"
+                        "Internship" -> selectedJobType = "internship"
+                        "Fresher" -> selectedJobType = "fresher"
+                    }
+                }
+
+            }
+
+            override fun onNothingSelected(p0: AdapterView<*>?) {}
+        }
+
     }
 
     private fun setEditData(){
         experience?.let {
-//            binding.editInstitution.setText(it.institution)
-//            binding.editDegree.setText(it.degree)
-//            binding.editMajor.setText(it.major)
-//            binding.studyFromText.text = it.study_from
-//            binding.studyToText.text = it.study_to
-//
-//            /** function to set already selected employment type*/
-//            when(it.degree_type.toString()){
-//                "middle_school" -> binding.spinnerDegreeType.setSelection(1)
-//                "high_school" -> binding.spinnerDegreeType.setSelection(2)
-//                "intermediate" -> binding.spinnerDegreeType.setSelection(3)
-//                "bachelor(s)" -> binding.spinnerDegreeType.setSelection(4)
-//                "master(s)" -> binding.spinnerDegreeType.setSelection(5)
-//                "doctorate" -> binding.spinnerDegreeType.setSelection(6)
-//            }
+            binding.editCompanyName.setText(it.company_name)
+            binding.editJobTitle.setText(it.job_title)
+            binding.startDateText.text = it.starting
+            binding.endDateText.text = it.ending
+
+            /** function to set already selected employment type*/
+            when(it.job_type.toString()){
+                "full_time" -> binding.spinnerJobType.setSelection(0)
+                "part_time" -> binding.spinnerJobType.setSelection(1)
+                "contract" -> binding.spinnerJobType.setSelection(2)
+                "temporary" -> binding.spinnerJobType.setSelection(3)
+                "internship" -> binding.spinnerJobType.setSelection(4)
+                "fresher" -> binding.spinnerJobType.setSelection(5)
+            }
         }
     }
 
@@ -85,51 +126,169 @@ class ExperienceForm : AppCompatActivity(), OnClickListener {
         binding.endDateText.setOnClickListener(this)
     }
 
-//    /**
-//     * function to initialize view model listeners
-//     * */
-//    private fun initViewModel(){
-//        viewModel.updateResResponse.observe(this) {
-//            if (it.status == 200) {
-//                Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show()
-//                it.data?.let {list ->
-//                    if (list.isNotEmpty()){
-//                        val returnIntent = Intent()
-//                        returnIntent.putExtra("user", list[0])
-//                        returnIntent.putExtra("type", "experience")
-//                        setResult(RESULT_OK, returnIntent)
-//                        finish()
-//                    }else {
-//                        Toast.makeText(this, "data list is empty", Toast.LENGTH_SHORT).show()
-//                    }
-//                }
-//            } else {
-//                Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show()
-//            }
-//        }
-//
-//        viewModel.errorMessage.observe(this) {
-//            Toast.makeText(this, it, Toast.LENGTH_SHORT).show()
-//        }
-//
-//        viewModel.loading.observe(this) { isLoading ->
-//            if (isLoading) {
-//                loadingDialog.show(supportFragmentManager, "LoadingDialogUpdateResume")
-//            } else {
-//                loadingDialog.dismiss()
-//            }
-//
-//        }
-//
-//    }
-//    /**
-//     * function to remove view model callback listeners
-//     * */
-//    private fun removeViewModelListeners(){
-//        viewModel.updateResResponse.removeObservers(this)
-//        viewModel.errorMessage.removeObservers(this)
-//        viewModel.loading.removeObservers(this)
-//    }
+    /**
+     * function to call country api if the singleton country list is empty
+     * */
+    private fun callCountriesApi(){
+        if (Countries.countriesList!!.isEmpty()){ // call countries api
+            countriesAndState.callFor("country", sessionManager.getValue(SessionManager.tokenKey), null, null)
+        }else {
+            setCountrySpinner()
+        }
+    }
+
+    /**
+     * function to set country spinner after api call
+     * */
+    private fun setCountrySpinner(){
+        binding.spinnerCountry.adapter = MySpinnerAdapter(this@ExperienceForm, Constants.getSpinnerModel("country", null, Countries.countriesList))
+        selectedCountry = Countries.countriesList!![0].code
+        selectedCountryName = Countries.countriesList!![0].name
+        binding.spinnerCountry.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
+            override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
+
+                if(binding.spinnerCountry.selectedItemPosition >= 0){
+                    selectedCountry = Countries.countriesList!![p2].code
+                    selectedCountryName = Countries.countriesList!![p2].name
+                    callStatesApi()
+                }
+
+            }
+
+            override fun onNothingSelected(p0: AdapterView<*>?) {}
+        }
+        if (experience != null) { // set old data for update when coming from edit
+            experience?.let { experienceData ->
+                selectedCountry = experienceData.country.toString()
+                val selectedCountryIndex: Int = Countries.countriesList!!.indexOfFirst { it.code.lowercase() == experienceData.country.toString().lowercase() }
+                if (selectedCountryIndex > -1) {
+                    selectedCountryName = Countries.countriesList!![selectedCountryIndex].name
+                    binding.spinnerCountry.setSelection(selectedCountryIndex)
+                }
+            }
+        }else {
+            callStatesApi()
+        }
+    }
+
+    /**
+     * function to call states api
+     * */
+    private fun callStatesApi(){
+        countriesAndState.callFor("state", sessionManager.getValue(SessionManager.tokenKey), selectedCountry, null)
+    }
+
+    /**
+     * function to set states spinner after selecting country
+     * */
+    private fun setStatesSpinner(){
+        binding.spinnerState.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("states", null, Countries.statesList))
+        if (Countries.statesList!!.size > 0){
+            selectedState = Countries.statesList!![0].code
+            selectedStatesName = Countries.statesList!![0].name
+            binding.spinnerState.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
+                override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
+
+                    if(binding.spinnerState.selectedItemPosition >= 0){
+                        selectedState = Countries.statesList!![p2].code
+                        selectedStatesName = Countries.statesList!![p2].name
+                        callCityApi()
+
+                    }
+
+                }
+
+                override fun onNothingSelected(p0: AdapterView<*>?) {}
+            }
+        }
+        if (experience != null) { // set old data for update when coming from edit
+            experience?.let { experienceData ->
+                selectedState = experienceData.state.toString()
+                val selectedStateIndex: Int = Countries.statesList!!.indexOfFirst { it.code.lowercase() == experienceData.state.toString().lowercase() }
+                if (selectedStateIndex > -1) {
+                    selectedStatesName = Countries.statesList!![selectedStateIndex].name
+                    binding.spinnerState.setSelection(selectedStateIndex)
+                }
+            }
+        }else {
+            callCityApi()
+        }
+    }
+
+    /**
+     * function to call city api
+     * */
+    private fun callCityApi(){
+        countriesAndState.callFor("city", sessionManager.getValue(SessionManager.tokenKey), selectedCountry, selectedState)
+    }
+
+    /**
+     * function to set city spinner after selecting state
+     * */
+    private fun setCitySpinner(){
+        binding.spinnerCity.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("city", null, Countries.cityList))
+        if (Countries.cityList!!.size > 0){
+            selectedCity = Countries.cityList!![0].name
+            binding.spinnerCity.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
+                override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
+
+                    if(binding.spinnerCity.selectedItemPosition >= 0){
+                        selectedCity = Countries.cityList!![p2].name
+
+                    }
+
+                }
+
+                override fun onNothingSelected(p0: AdapterView<*>?) {}
+            }
+        }
+    }
+
+    /**
+     * function to initialize view model listeners
+     * */
+    private fun initViewModel(){
+        viewModel.updateResResponse.observe(this) {
+            if (it.status == 200) {
+                Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show()
+                it.data?.let {list ->
+                    if (list.isNotEmpty()){
+                        val returnIntent = Intent()
+                        returnIntent.putExtra("user", list[0])
+                        returnIntent.putExtra("type", "experience")
+                        setResult(RESULT_OK, returnIntent)
+                        finish()
+                    }else {
+                        Toast.makeText(this, "data list is empty", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } else {
+                Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        viewModel.errorMessage.observe(this) {
+            Toast.makeText(this, it, Toast.LENGTH_SHORT).show()
+        }
+
+        viewModel.loading.observe(this) { isLoading ->
+            if (isLoading) {
+                loadingDialog.show(supportFragmentManager, "LoadingDialogUpdateResume")
+            } else {
+                loadingDialog.dismiss()
+            }
+
+        }
+
+    }
+    /**
+     * function to remove view model callback listeners
+     * */
+    private fun removeViewModelListeners(){
+        viewModel.updateResResponse.removeObservers(this)
+        viewModel.errorMessage.removeObservers(this)
+        viewModel.loading.removeObservers(this)
+    }
 
     private fun updateExperience(){
 
@@ -157,28 +316,31 @@ class ExperienceForm : AppCompatActivity(), OnClickListener {
             return
         }
 
-//        val list = mutableListOf<EducationParam>()
-//
-//        val paramsMap: MutableMap<String, Any> = HashMap()
-//        val userMap: MutableMap<String, Any> = HashMap()
-//        list.add(
-//            EducationParam(if (education != null) education?.id.toString() else "",
-//            binding.editInstitution.text.toString(),
-//            binding.editDegree.text.toString(),
-//            selectedDegreeType,
-//            binding.studyFromText.text.toString(),
-//            binding.studyToText.text.toString(),
-//            binding.editMajor.text.toString(),
-//            "")
-//        )
-//
-//        userMap["work_experiences_attributes"] = list
-//        paramsMap["user"] = userMap
-//
-//        val json = Gson().toJson(paramsMap)
-//        val requestBody: RequestBody = json.toRequestBody("application/json".toMediaTypeOrNull())
-//        viewModel.updateResumeEducation(sessionManager.getValue(SessionManager.tokenKey),
-//            sessionManager.getIntValue(SessionManager.userIdKey),requestBody)
+        val list = mutableListOf<ExperienceParam>()
+
+        val paramsMap: MutableMap<String, Any> = HashMap()
+        val userMap: MutableMap<String, Any> = HashMap()
+        list.add(
+            ExperienceParam(if (experience != null) experience?.id.toString() else "",
+            binding.editCompanyName.text.toString(),
+            binding.editJobTitle.text.toString(),
+            selectedCountry,
+                selectedState,
+                selectedCity,
+                selectedJobType,
+                "",
+            binding.startDateText.text.toString(),
+            binding.endDateText.text.toString(),
+            "")
+        )
+
+        userMap["work_experiences_attributes"] = list
+        paramsMap["user"] = userMap
+
+        val json = Gson().toJson(paramsMap)
+        val requestBody: RequestBody = json.toRequestBody("application/json".toMediaTypeOrNull())
+        viewModel.updateResume(sessionManager.getValue(SessionManager.tokenKey),
+            sessionManager.getIntValue(SessionManager.userIdKey),requestBody)
     }
 
     override fun onClick(p0: View?) {
@@ -218,4 +380,34 @@ class ExperienceForm : AppCompatActivity(), OnClickListener {
             }
         }
     }
+
+    override fun onStatus(status: String) {
+        when(status){
+            "200 country" -> setCountrySpinner()
+            "200 state" -> setStatesSpinner()
+            "200 city" -> {
+                setCitySpinner()
+                if (experience != null) { // set old data for update when coming from edit
+                    experience?.let { experienceData ->
+                        selectedCity = experienceData.city.toString()
+                        val selectedCityIndex: Int = Countries.cityList!!.indexOfFirst { it.name.lowercase() == experienceData.city.toString().lowercase() }
+                        if (selectedCityIndex > -1) {
+                            selectedCity = Countries.cityList!![selectedCityIndex].name
+                            binding.spinnerCity.setSelection(selectedCityIndex)
+                        }
+                    }
+                }
+            }
+            else -> Toast.makeText(this@ExperienceForm, "$status", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    override fun onLoading(isLoading: Boolean) {
+        if (isLoading) {
+            csLoadingDialog.show(supportFragmentManager, "LoadingDialog")
+        } else {
+            csLoadingDialog.dismiss()
+        }
+    }
+
 }

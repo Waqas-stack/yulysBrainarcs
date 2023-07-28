@@ -6,9 +6,11 @@ object Countries {
 
     var countriesList: MutableList<CountryData>? = null
     var statesList: MutableList<CountryData>? = null
+    var cityList: MutableList<CountryData>? = null
 
     init {
         countriesList = mutableListOf()
         statesList = mutableListOf()
+        cityList = mutableListOf()
     }
 }

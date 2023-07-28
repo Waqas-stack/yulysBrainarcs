@@ -370,7 +370,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
      * */
     private fun callCountriesApi(){
         if (Countries.countriesList!!.isEmpty()){ // call countries api
-            countriesAndState.callFor(true, sessionManager.getValue(SessionManager.tokenKey), null)
+            countriesAndState.callFor("country", sessionManager.getValue(SessionManager.tokenKey), null, null)
         }else {
             setCountrySpinner()
         }
@@ -411,7 +411,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
      * function to call states api
      * */
     private fun callStatesApi(){
-        countriesAndState.callFor(false, sessionManager.getValue(SessionManager.tokenKey), selectedCountry)
+        countriesAndState.callFor("state", sessionManager.getValue(SessionManager.tokenKey), selectedCountry, null)
     }
 
     /**

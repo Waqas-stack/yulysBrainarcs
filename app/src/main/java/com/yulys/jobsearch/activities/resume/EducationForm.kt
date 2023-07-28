@@ -216,7 +216,7 @@ class EducationForm : AppCompatActivity(), OnClickListener {
 
         val json = Gson().toJson(paramsMap)
         val requestBody: RequestBody = json.toRequestBody("application/json".toMediaTypeOrNull())
-        viewModel.updateResumeEducation(sessionManager.getValue(SessionManager.tokenKey),
+        viewModel.updateResume(sessionManager.getValue(SessionManager.tokenKey),
             sessionManager.getIntValue(SessionManager.userIdKey),requestBody)
     }
 

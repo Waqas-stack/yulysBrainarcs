@@ -19,6 +19,7 @@ class CountryAndStateViewModel @Inject constructor(private val countryAndStateRe
     val errorMessage = MutableLiveData<String>()
     val countryResponse = MutableLiveData<CountryModel>()
     val statesResponse = MutableLiveData<CountryModel>()
+    val cityResponse = MutableLiveData<CountryModel>()
     val token = MutableLiveData<String>()
     var job: Job? = null
     val loading = MutableLiveData<Boolean>()
@@ -51,6 +52,26 @@ class CountryAndStateViewModel @Inject constructor(private val countryAndStateRe
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {
                         statesResponse.postValue(response.body())
+                        loading.value = false
+                    } else {
+                        onError(response.message().toString())
+                    }
+                }
+            }catch (e: Exception){
+                onError("Exception handled: ${e.message}")
+            }
+        }
+
+    }
+
+    fun getCity(token: String, countryCode: String, stateCode: String) {
+        loading.value = true
+        job = viewModelScope.launch {
+            try {
+                val response = countryAndStateRepository.getCity(token, countryCode, stateCode)
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful) {
+                        cityResponse.postValue(response.body())
                         loading.value = false
                     } else {
                         onError(response.message().toString())

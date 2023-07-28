@@ -11,15 +11,15 @@ import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.yulys.jobsearch.adapters.*
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.google.android.flexbox.AlignItems
 import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
 import com.yulys.jobsearch.R
-import com.yulys.jobsearch.adapters.*
 import com.yulys.jobsearch.databinding.ActivityBuildResumeBinding
-import com.yulys.jobsearch.importantFunctions.LoadingDialog
-import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.model.apiResponse.*
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.UserDetailViewModel
@@ -171,6 +171,7 @@ class BuildResume : AppCompatActivity(), OnClickListener {
     private fun setOnClick(){
         binding.toolbar.backBtn.setOnClickListener(this)
         binding.educationAddBtn.setOnClickListener(this)
+        binding.workExperienceAddBtn.setOnClickListener(this)
     }
 
     /**

@@ -22,10 +22,11 @@ class CountryAndStateClass {
         initViewModel()
     }
 
-    fun callFor(isCountry: Boolean, token: String, countryCode: String?){
-        when(isCountry){
-            true -> countryAndStateViewModel.getCountries(token)
-            false -> countryAndStateViewModel.getStates(token, countryCode!!)
+    fun callFor(type: String, token: String, countryCode: String?, stateCode: String?){
+        when(type){
+            "country" -> countryAndStateViewModel.getCountries(token)
+            "state" -> countryAndStateViewModel.getStates(token, countryCode!!)
+            "city" -> countryAndStateViewModel.getCity(token, countryCode!!, stateCode!!)
         }
     }
 
@@ -53,6 +54,16 @@ class CountryAndStateClass {
             }
         }
 
+        countryAndStateViewModel.cityResponse.observe(context as LifecycleOwner) {
+            if (it.status == 200){
+                Countries.cityList?.clear()
+                Countries.cityList?.addAll(it.data)
+                statusListener?.onStatus("${it.status} city")
+            }else {
+                statusListener?.onStatus(it.message)
+            }
+        }
+
         countryAndStateViewModel.errorMessage.observe(context as LifecycleOwner) {
             statusListener?.onStatus(it)
             Toast.makeText(context, "$it", Toast.LENGTH_SHORT).show()
@@ -70,6 +81,7 @@ class CountryAndStateClass {
     fun removeViewModelListener(){
         countryAndStateViewModel.countryResponse.removeObservers(context as LifecycleOwner)
         countryAndStateViewModel.statesResponse.removeObservers(context as LifecycleOwner)
+        countryAndStateViewModel.cityResponse.removeObservers(context as LifecycleOwner)
         countryAndStateViewModel.errorMessage.removeObservers(context as LifecycleOwner)
         countryAndStateViewModel.loading.removeObservers(context as LifecycleOwner)
     }

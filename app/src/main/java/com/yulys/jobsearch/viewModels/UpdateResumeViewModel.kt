@@ -21,11 +21,11 @@ class UpdateResumeViewModel @Inject constructor(private val updateResumeReposito
     var job: Job? = null
     val loading = MutableLiveData<Boolean>()
 
-    fun updateResumeEducation(token: String, userID: Int, educationParam: RequestBody) {
+    fun updateResume(token: String, userID: Int, param: RequestBody) {
         loading.value = true
         job = viewModelScope.launch {
             try {
-                val response = updateResumeRepository.updateResumeEducation(token, userID, educationParam)
+                val response = updateResumeRepository.updateResumeEducation(token, userID, param)
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {
                         updateResResponse.postValue(response.body())

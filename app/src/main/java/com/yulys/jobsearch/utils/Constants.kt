@@ -86,7 +86,7 @@ object Constants {
                     spinnerList.add(SpinnerModel(u.toString(), employmentTypes[u]))
                 }
             }
-            "country", "states" ->{
+            "country", "states", "city" ->{
                 spinnerList = countriesList?.map { SpinnerModel(it.code, it.name) } as MutableList<SpinnerModel>
             }
             "indus" ->{

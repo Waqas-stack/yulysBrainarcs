@@ -8,5 +8,5 @@ import javax.inject.Inject
 @ActivityRetainedScoped
 class UpdateResumeRepository @Inject constructor(private val apiInterface: ApiInterface) {
 
-    suspend fun updateResumeEducation(token: String, userID: Int, educationParam: RequestBody) = apiInterface.updateResumeEducation(token, userID, educationParam)
+    suspend fun updateResumeEducation(token: String, userID: Int, param: RequestBody) = apiInterface.updateResumeEducation(token, userID, param)
 }
