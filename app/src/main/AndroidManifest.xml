@@ -23,6 +23,15 @@
         android:theme="@style/Theme.Yulys"
         tools:targetApi="33">
         <activity
+            android:name=".activities.resume.SkillForm"
+            android:exported="false" />
+        <activity
+            android:name=".activities.resume.PublicationForm"
+            android:exported="false" />
+        <activity
+            android:name=".activities.resume.ProjectForm"
+            android:exported="false" />
+        <activity
             android:name=".activities.resume.CertificateForm"
             android:exported="false" />
         <activity

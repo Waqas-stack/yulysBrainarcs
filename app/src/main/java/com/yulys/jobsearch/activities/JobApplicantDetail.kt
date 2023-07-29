@@ -214,7 +214,7 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
         layoutManager.justifyContent = JustifyContent.FLEX_START
         layoutManager.alignItems = AlignItems.FLEX_START
         binding.skillRecycler.layoutManager = layoutManager
-        skillsAdapter = UserSkillsAdapter(skillList)
+        skillsAdapter = UserSkillsAdapter(skillList, false)
         binding.skillRecycler.adapter = skillsAdapter
 
         val layoutManager2 = FlexboxLayoutManager(this)

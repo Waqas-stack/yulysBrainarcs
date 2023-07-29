@@ -2,7 +2,7 @@ package com.yulys.jobsearch.activities.resume
 
 import android.app.Activity
 import android.content.Intent
-import androidx.appcompat.app.AppCompatActivity
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.view.View.OnClickListener
@@ -10,16 +10,18 @@ import android.widget.Toast
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.yulys.jobsearch.adapters.*
-import com.yulys.jobsearch.importantFunctions.LoadingDialog
-import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.google.android.flexbox.AlignItems
 import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.adapters.*
 import com.yulys.jobsearch.databinding.ActivityBuildResumeBinding
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.interfaces.ItemClickListener
+import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.apiResponse.*
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.UserDetailViewModel
@@ -53,7 +55,7 @@ class BuildResume : AppCompatActivity(), OnClickListener {
     lateinit var loadingDialog: LoadingDialog
     private val viewModel: UserDetailViewModel by viewModels()
 
-    val startForEditEducation = registerForActivityResult(
+    val startForEdit = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()) { result: ActivityResult ->
         if (result.resultCode == Activity.RESULT_OK) {
             //  you will get result here in result.data
@@ -71,6 +73,21 @@ class BuildResume : AppCompatActivity(), OnClickListener {
                             experienceList.clear()
                             experienceList = userData.work_experience as MutableList<Experience>
                             experienceAdapter.updateList(experienceList)
+                        }
+                        "certificate" -> {
+                            certificationList.clear()
+                            certificationList = userData.certification as MutableList<Certification>
+                            certificationAdapter.updateList(certificationList)
+                        }
+                        "project" -> {
+                            projectList.clear()
+                            projectList = userData.project as MutableList<Projects>
+                            projectsAdapter.updateList(projectList)
+                        }
+                        "publication" ->{
+                            awardsList.clear()
+                            awardsList = userData.publication as MutableList<Publications>
+                            awardsAndPublicationAdapter.updateList(awardsList)
                         }
                     }
                 }
@@ -112,7 +129,7 @@ class BuildResume : AppCompatActivity(), OnClickListener {
             override fun onClick(position: Int) {
                 val intent = Intent(this@BuildResume, EducationForm::class.java)
                 intent.putExtra("education", educationList[position])
-                startForEditEducation.launch(intent)
+                startForEdit.launch(intent)
             }
         }
 
@@ -123,28 +140,63 @@ class BuildResume : AppCompatActivity(), OnClickListener {
             override fun onClick(position: Int) {
                 val intent = Intent(this@BuildResume, ExperienceForm::class.java)
                 intent.putExtra("experience", experienceList[position])
-                startForEditEducation.launch(intent)
+                startForEdit.launch(intent)
             }
         }
 
         binding.certificateRecycler.layoutManager = LinearLayoutManager(this)
         certificationAdapter = CertificateAdapter(certificationList, true)
         binding.certificateRecycler.adapter = certificationAdapter
+        certificationAdapter.itemClickListener = object : ItemClickListener{
+            override fun onClick(position: Int) {
+                val intent = Intent(this@BuildResume, CertificateForm::class.java)
+                intent.putExtra("certificate", certificationList[position])
+                startForEdit.launch(intent)
+            }
+        }
 
         binding.projectRecycler.layoutManager = LinearLayoutManager(this)
         projectsAdapter = ProjectsAdapter(projectList, true)
         binding.projectRecycler.adapter = projectsAdapter
+        projectsAdapter.itemClickListener = object : StatusListener{
+            override fun onStatus(status: Pair<String, String>) {
+                when(status.second){
+                    "edit" -> {
+                        val intent = Intent(this@BuildResume, ProjectForm::class.java)
+                        intent.putExtra("project", projectList[status.first.toInt()])
+                        startForEdit.launch(intent)
+                    }
+                    "showProject" -> {
+                        val link = projectList[status.first.toInt()].project_url
+                        link?.let {
+                            if (it.contains("http")){
+                                val uri: Uri = Uri.parse(it) // missing 'http://' will cause crashed
+                                val intent = Intent(Intent.ACTION_VIEW, uri)
+                                startActivity(intent)
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         binding.awardAndPublicationRecycler.layoutManager = LinearLayoutManager(this)
         awardsAndPublicationAdapter = AwardsAndPublicationAdapter(awardsList, true)
         binding.awardAndPublicationRecycler.adapter = awardsAndPublicationAdapter
+        awardsAndPublicationAdapter.itemClickListener = object : ItemClickListener{
+            override fun onClick(position: Int) {
+                val intent = Intent(this@BuildResume, PublicationForm::class.java)
+                intent.putExtra("publication", awardsList[position])
+                startForEdit.launch(intent)
+            }
+        }
 
         val layoutManager = FlexboxLayoutManager(this)
         layoutManager.flexDirection = FlexDirection.ROW
         layoutManager.justifyContent = JustifyContent.FLEX_START
         layoutManager.alignItems = AlignItems.FLEX_START
         binding.skillRecycler.layoutManager = layoutManager
-        skillsAdapter = UserSkillsAdapter(skillList)
+        skillsAdapter = UserSkillsAdapter(skillList, false)
         binding.skillRecycler.adapter = skillsAdapter
 
         val layoutManager2 = FlexboxLayoutManager(this)
@@ -172,6 +224,9 @@ class BuildResume : AppCompatActivity(), OnClickListener {
         binding.toolbar.backBtn.setOnClickListener(this)
         binding.educationAddBtn.setOnClickListener(this)
         binding.workExperienceAddBtn.setOnClickListener(this)
+        binding.certificateAddBtn.setOnClickListener(this)
+        binding.projectAddBtn.setOnClickListener(this)
+        binding.awardAndPublicationAddBtn.setOnClickListener(this)
     }
 
     /**
@@ -243,11 +298,23 @@ class BuildResume : AppCompatActivity(), OnClickListener {
             R.id.backBtn -> finish()
             R.id.educationAddBtn -> {
                 val intent = Intent(this, EducationForm::class.java)
-                startForEditEducation.launch(intent)
+                startForEdit.launch(intent)
             }
             R.id.workExperienceAddBtn -> {
                 val intent = Intent(this, ExperienceForm::class.java)
-                startForEditEducation.launch(intent)
+                startForEdit.launch(intent)
+            }
+            R.id.certificateAddBtn -> {
+                val intent = Intent(this, CertificateForm::class.java)
+                startForEdit.launch(intent)
+            }
+            R.id.projectAddBtn -> {
+                val intent = Intent(this, ProjectForm::class.java)
+                startForEdit.launch(intent)
+            }
+            R.id.awardAndPublicationAddBtn -> {
+                val intent = Intent(this, PublicationForm::class.java)
+                startForEdit.launch(intent)
             }
         }
     }

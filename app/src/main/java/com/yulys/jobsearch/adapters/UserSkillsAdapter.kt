@@ -11,7 +11,7 @@ import com.yulys.jobsearch.databinding.CustomSkillsItemViewBinding
 import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.model.apiResponse.Skills
 
-class UserSkillsAdapter(private var list: MutableList<Skills>)
+class UserSkillsAdapter(private var list: MutableList<Skills>, private val showCrossIcon: Boolean)
     : RecyclerView.Adapter<UserSkillsAdapter.UserSkillsViewHolder>() {
 
     var itemListener: ItemClickListener? = null
@@ -36,7 +36,8 @@ class UserSkillsAdapter(private var list: MutableList<Skills>)
     override fun onBindViewHolder(holder: UserSkillsViewHolder, position: Int) {
         holder.name.text = list[position].title
 
-        holder.crossIcon.visibility = View.GONE
+
+        holder.crossIcon.visibility = if (showCrossIcon) View.VISIBLE else View.GONE
     }
 
     override fun getItemCount() = list.size

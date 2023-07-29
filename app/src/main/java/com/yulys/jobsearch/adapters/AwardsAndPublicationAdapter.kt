@@ -8,18 +8,25 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.databinding.CustomAwardsPublicationListViewBinding
+import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.model.apiResponse.Profile
 import com.yulys.jobsearch.model.apiResponse.Publications
 
 class AwardsAndPublicationAdapter(private var list: MutableList<Publications>, private val isEdit: Boolean):
     RecyclerView.Adapter<AwardsAndPublicationAdapter.AwardAndPublicationViewHolder>() {
 
+    var itemClickListener: ItemClickListener? = null
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AwardAndPublicationViewHolder {
         val view = CustomAwardsPublicationListViewBinding.inflate(
             LayoutInflater.from(parent.context),
             parent, false)
         val holder = AwardAndPublicationViewHolder(view)
-
+        holder.editIcon.setOnClickListener {
+            val position = holder.adapterPosition
+            if(position != RecyclerView.NO_POSITION) {
+                itemClickListener?.onClick(position)
+            }
+        }
         return holder
     }
 

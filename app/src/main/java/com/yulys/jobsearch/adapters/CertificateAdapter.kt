@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.databinding.CustomCertificateListViewBinding
 import com.yulys.jobsearch.databinding.CustomExperienceListViewBinding
+import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.model.apiResponse.Certification
 import com.yulys.jobsearch.model.apiResponse.Experience
 import com.yulys.jobsearch.model.apiResponse.Projects
@@ -16,12 +17,18 @@ import com.yulys.jobsearch.model.apiResponse.Projects
 class CertificateAdapter(private var list: MutableList<Certification>, private val isEdit: Boolean):
     RecyclerView.Adapter<CertificateAdapter.CertificateViewHolder>() {
 
+    var itemClickListener: ItemClickListener? = null
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CertificateViewHolder {
         val view = CustomCertificateListViewBinding.inflate(
             LayoutInflater.from(parent.context),
             parent, false)
         val holder = CertificateViewHolder(view)
-
+        holder.editIcon.setOnClickListener {
+            val position = holder.adapterPosition
+            if(position != RecyclerView.NO_POSITION) {
+                itemClickListener?.onClick(position)
+            }
+        }
         return holder
     }
 

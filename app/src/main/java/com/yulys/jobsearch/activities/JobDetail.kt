@@ -115,7 +115,7 @@ class JobDetail : AppCompatActivity(), OnClickListener {
         layoutManager.justifyContent = JustifyContent.FLEX_START
         layoutManager.alignItems = AlignItems.FLEX_START
         binding.skillsRecycler.layoutManager = layoutManager
-        skillsAdapter = UserSkillsAdapter(skillsList)
+        skillsAdapter = UserSkillsAdapter(skillsList, false)
         binding.skillsRecycler.adapter = skillsAdapter
     }
 

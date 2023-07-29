@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    style="@style/rootLayoutBg"
     tools:context=".activities.resume.CertificateForm">
 
     <include
@@ -96,7 +97,7 @@
                 app:layout_constraintStart_toStartOf="@id/editCertificateName" />
 
             <CheckBox
-                android:id="@+id/currentlyWorkingCheckBox"
+                android:id="@+id/noExpiryCheckBox"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:layout_constraintTop_toTopOf="@id/certificateHasNoExpiryTitle"
@@ -191,15 +192,14 @@
                 android:id="@+id/editBriefSummary"
                 android:layout_width="@dimen/_260sdp"
                 android:layout_height="@dimen/_100sdp"
-                android:layout_gravity="center"
+                android:gravity="start"
                 android:background="@drawable/edit_text_shadow"
                 android:imeOptions="actionNext"
                 style="@style/value"
                 android:fontFamily="@font/roboto_regular"
-                android:inputType="textEmailAddress"
+                android:inputType="textMultiLine"
                 android:layout_marginTop="@dimen/_5sdp"
-                android:paddingStart="@dimen/_10sdp"
-                android:paddingEnd="@dimen/_10sdp"
+                android:padding="@dimen/_10sdp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/briefSummaryTitle" />
@@ -222,10 +222,10 @@
                 android:layout_height="@dimen/_40sdp"
                 android:layout_gravity="center"
                 android:background="@drawable/edit_text_shadow"
-                android:imeOptions="actionNext"
+                android:imeOptions="actionDone"
                 style="@style/value"
                 android:fontFamily="@font/roboto_regular"
-                android:inputType="textEmailAddress"
+                android:inputType="text"
                 android:layout_marginTop="@dimen/_5sdp"
                 android:paddingStart="@dimen/_10sdp"
                 android:paddingEnd="@dimen/_10sdp"

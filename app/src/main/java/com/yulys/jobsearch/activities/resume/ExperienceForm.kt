@@ -13,8 +13,10 @@ import com.yulys.jobsearch.R
 import com.yulys.jobsearch.databinding.ActivityExperienceFormBinding
 import com.google.gson.Gson
 import com.yulys.jobsearch.adapters.MySpinnerAdapter
+import com.yulys.jobsearch.dialogs.MyAlertDialogs
 import com.yulys.jobsearch.importantFunctions.CountryAndStateClass
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.interfaces.AlertDialogListener
 import com.yulys.jobsearch.interfaces.CountryListener
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.apiParams.EducationParam
@@ -45,7 +47,7 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
     private lateinit var selectedStatesName: String
     private lateinit var selectedCity: String
     private lateinit var selectedJobType: String
-    private lateinit var isCurrentlyWorking: String
+    private var isCurrentlyWorking = "0"
     @Inject
     lateinit var sessionManager: SessionManager
     @Inject
@@ -66,6 +68,8 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
         if (experience != null){ // set old data for update
             binding.addBtn.text = "Update"
             setEditData()
+        }else{
+            binding.deleteBtn.visibility = View.GONE
         }
     }
 
@@ -392,8 +396,15 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
 
             }
             R.id.deleteBtn -> {
-                updateExperience(true)
-            }
+                MyAlertDialogs.showDialog(this,
+                    "Alert",
+                    "Are you sure you want to delete",
+                    "Yes", "Cancel", object : AlertDialogListener {
+                        override fun onNegativeClick() {}
+                        override fun onPositiveClick() {
+                            updateExperience(true)
+                        }
+                    }) }
             R.id.cancelBtn -> {
                 finish()
             }

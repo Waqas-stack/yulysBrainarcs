@@ -149,4 +149,11 @@
     <string name="certificateHasNoExpiry">This certificate has no expiry date</string>
     <string name="briefSummary">Breif Summary</string>
     <string name="linkToCertificate">Link to Certificate</string>
+    <string name="projectName">Project Name</string>
+    <string name="projectUrl">Project Url</string>
+    <string name="currentlyOnGoing">Currently Ongoing</string>
+    <string name="description">Description</string>
+    <string name="date">Date</string>
+    <string name="title">Title</string>
+    <string name="url">Url</string>
 </resources>

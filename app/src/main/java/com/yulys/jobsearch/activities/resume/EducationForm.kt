@@ -13,7 +13,9 @@ import com.google.gson.Gson
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.MySpinnerAdapter
 import com.yulys.jobsearch.databinding.ActivityAddEducationBinding
+import com.yulys.jobsearch.dialogs.MyAlertDialogs
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.interfaces.AlertDialogListener
 import com.yulys.jobsearch.model.apiParams.EducationParam
 import com.yulys.jobsearch.model.apiResponse.Education
 import com.yulys.jobsearch.model.apiResponse.User
@@ -53,6 +55,8 @@ class EducationForm : AppCompatActivity(), OnClickListener {
         if (education != null){ // set old data for update
             binding.addBtn.text = "Update"
             setEditData()
+        }else{
+            binding.deleteBtn.visibility = View.GONE
         }
     }
 
@@ -255,7 +259,15 @@ class EducationForm : AppCompatActivity(), OnClickListener {
 
             }
             R.id.deleteBtn -> {
-                updateEducation(true)
+                MyAlertDialogs.showDialog(this,
+                    "Alert",
+                    "Are you sure you want to delete",
+                    "Yes", "Cancel", object : AlertDialogListener {
+                        override fun onNegativeClick() {}
+                        override fun onPositiveClick() {
+                            updateEducation(true)
+                        }
+                    })
             }
             R.id.cancelBtn -> {
                 finish()

@@ -9,7 +9,7 @@ data class Projects(
     @SerializedName("id") var id: Int? = null,
     @SerializedName("project_name") var project_name: String? = null,
     @SerializedName("project_url") var project_url: String? = null,
-    @SerializedName("currently_ongoing") var currently_ongoing: String? = null,
+    @SerializedName("currently_ongoing") var currently_ongoing: Boolean? = false,
     @SerializedName("start_date") var start_date: String? = null,
     @SerializedName("end_date") var end_date: String? = null,
     @SerializedName("description") var description: String? = null,

@@ -9,7 +9,7 @@ data class Certification(
     @SerializedName("id") var id: Int? = null,
     @SerializedName("institute") var institute: String? = null,
     @SerializedName("certificate_name") var certificate_name: String? = null,
-    @SerializedName("continue") var continueP: String? = null,
+    @SerializedName("continue") var continueP: Boolean? = false,
     @SerializedName("start_date") var start_date: String? = null,
     @SerializedName("expiry_date") var expiry_date: String? = null,
     @SerializedName("description") var description: String? = null,
