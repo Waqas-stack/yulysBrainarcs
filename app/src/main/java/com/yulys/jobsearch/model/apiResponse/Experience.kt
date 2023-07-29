@@ -13,7 +13,7 @@ data class Experience(
     @SerializedName("state") var state: String? = null,
     @SerializedName("city") var city: String? = null,
     @SerializedName("job_type") var job_type: String? = null,
-    @SerializedName("current_work") var current_work: String? = null,
+    @SerializedName("current_work") var current_work: Boolean? = false,
     @SerializedName("starting") var starting: String? = null,
     @SerializedName("ending") var ending: String? = null,
     @SerializedName("_destroy") var _destroy: String? = null

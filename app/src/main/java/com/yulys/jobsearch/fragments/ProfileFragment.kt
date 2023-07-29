@@ -69,6 +69,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
     private lateinit var disablity: String
     private lateinit var selectedCountry: String
     private lateinit var selectedStates: String
+    private lateinit var selectedCity: String
     private var isLoadingDialogShowing = false
 
     companion object {
@@ -203,7 +204,6 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         binding.editLastName.setText(sessionManager.getValue(SessionManager.lastNameKey))
         binding.editEmail.setText(sessionManager.getValue(SessionManager.emailKey))
         binding.editPhone.setText(sessionManager.getValue(SessionManager.mobileKey))
-        binding.editCity.setText(sessionManager.getValue(SessionManager.cityKey))
         binding.editAddress.setText(sessionManager.getValue(SessionManager.addressKey))
         binding.editZipCode.setText(sessionManager.getValue(SessionManager.zipCodeKey))
 
@@ -426,6 +426,46 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
 
                     if(binding.spinnerState.selectedItemPosition >= 0){
                         selectedStates = Countries.statesList!![p2].code
+                        callCityApi()
+                    }
+
+                }
+
+                override fun onNothingSelected(p0: AdapterView<*>?) {}
+            }
+        }
+        if (sessionManager.getValue(SessionManager.stateKey) != "") { // set old data for update when coming from edit
+            sessionManager.getValue(SessionManager.stateKey).let { state ->
+                selectedStates = state
+                val selectedStateIndex: Int = Countries.statesList!!.indexOfFirst { it.code == state }
+                if (selectedStateIndex > -1) {
+                    binding.spinnerState.setSelection(selectedStateIndex)
+                }
+            }
+        }else {
+            callCityApi()
+        }
+    }
+
+    /**
+     * function to call city api
+     * */
+    private fun callCityApi(){
+        countriesAndState.callFor("city", sessionManager.getValue(SessionManager.tokenKey), selectedCountry, selectedStates)
+    }
+
+    /**
+     * function to set city spinner after selecting state
+     * */
+    private fun setCitySpinner(){
+        binding.spinnerCity.adapter = MySpinnerAdapter(requireContext(), Constants.getSpinnerModel("city", null, Countries.cityList))
+        if (Countries.cityList!!.size > 0){
+            selectedCity = Countries.cityList!![0].name
+            binding.spinnerCity.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
+                override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
+
+                    if(binding.spinnerCity.selectedItemPosition >= 0){
+                        selectedCity = Countries.cityList!![p2].name
 
                     }
 
@@ -488,7 +528,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         val genderR: RequestBody = gender.toRequestBody("text/plain".toMediaTypeOrNull())
         val country: RequestBody = selectedCountry.toRequestBody("text/plain".toMediaTypeOrNull())
         val state: RequestBody = selectedStates.toRequestBody("text/plain".toMediaTypeOrNull())
-        val city: RequestBody = binding.editCity.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+        val city: RequestBody = selectedCity.toRequestBody("text/plain".toMediaTypeOrNull())
         val address: RequestBody = binding.editAddress.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
         val zip: RequestBody = binding.editZipCode.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
         val raceR: RequestBody = race.toRequestBody("text/plain".toMediaTypeOrNull())
@@ -665,15 +705,15 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
     override fun onStatus(status: String) {
         when(status){
             "200 country" -> setCountrySpinner()
-            "200 state" -> {
-                setStatesSpinner()
-                if (sessionManager.getValue(SessionManager.stateKey) != "") { // set old data for update when coming from edit
-                    sessionManager.getValue(SessionManager.stateKey).let { state ->
-                        selectedStates = state
-                        val selectedStateIndex: Int = Countries.statesList!!.indexOfFirst { it.code == state }
-                        if (selectedStateIndex > -1) {
-                            binding.spinnerState.setSelection(selectedStateIndex)
-                        }
+            "200 state" -> setStatesSpinner()
+            "200 city" -> {
+                setCitySpinner()
+                sessionManager.getValue(SessionManager.cityKey).let { city ->
+                    selectedCity = city
+                    val selectedCityIndex: Int = Countries.cityList!!.indexOfFirst { it.name.lowercase() == city.lowercase() }
+                    if (selectedCityIndex > -1) {
+                        selectedCity = Countries.cityList!![selectedCityIndex].name
+                        binding.spinnerCity.setSelection(selectedCityIndex)
                     }
                 }
             }

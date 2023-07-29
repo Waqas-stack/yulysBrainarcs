@@ -45,6 +45,7 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
     private lateinit var selectedStatesName: String
     private lateinit var selectedCity: String
     private lateinit var selectedJobType: String
+    private lateinit var isCurrentlyWorking: String
     @Inject
     lateinit var sessionManager: SessionManager
     @Inject
@@ -97,6 +98,14 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
             override fun onNothingSelected(p0: AdapterView<*>?) {}
         }
 
+        binding.currentlyWorkingCheckBox.setOnCheckedChangeListener{ buttonView, isChecked ->
+            if (isChecked){
+                isCurrentlyWorking = "1"
+            }else {
+                isCurrentlyWorking = "0"
+            }
+        }
+
     }
 
     private fun setEditData(){
@@ -105,6 +114,12 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
             binding.editJobTitle.setText(it.job_title)
             binding.startDateText.text = it.starting
             binding.endDateText.text = it.ending
+
+            /** if currentWork = 0 set checkbox false else true*/
+            it.current_work?.let { currentWork ->
+                binding.currentlyWorkingCheckBox.isChecked = currentWork
+                isCurrentlyWorking = if (currentWork) "1" else "0"
+            }
 
             /** function to set already selected employment type*/
             when(it.job_type.toString()){
@@ -122,6 +137,7 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
         binding.toolbar.backBtn.setOnClickListener(this)
         binding.addBtn.setOnClickListener(this)
         binding.cancelBtn.setOnClickListener(this)
+        binding.deleteBtn.setOnClickListener(this)
         binding.startDateText.setOnClickListener(this)
         binding.endDateText.setOnClickListener(this)
     }
@@ -290,7 +306,7 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
         viewModel.loading.removeObservers(this)
     }
 
-    private fun updateExperience(){
+    private fun updateExperience(isDelete: Boolean){
 
         if (binding.editCompanyName.text.isEmpty()){
             binding.editCompanyName.error = "Please Enter Company Name"
@@ -322,16 +338,16 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
         val userMap: MutableMap<String, Any> = HashMap()
         list.add(
             ExperienceParam(if (experience != null) experience?.id.toString() else "",
-            binding.editCompanyName.text.toString(),
-            binding.editJobTitle.text.toString(),
-            selectedCountry,
+                binding.editCompanyName.text.toString(),
+                binding.editJobTitle.text.toString(),
+                selectedCountry,
                 selectedState,
                 selectedCity,
                 selectedJobType,
-                "",
-            binding.startDateText.text.toString(),
-            binding.endDateText.text.toString(),
-            "")
+                isCurrentlyWorking,
+                binding.startDateText.text.toString(),
+                binding.endDateText.text.toString(),
+                if (isDelete) "1" else "")
         )
 
         userMap["work_experiences_attributes"] = list
@@ -349,7 +365,7 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
                 finish()
             }
             R.id.addBtn -> {
-                updateExperience()
+                updateExperience(false)
             }
             R.id.startDateText -> {
                 val newCalendar: Calendar = Calendar.getInstance()
@@ -374,6 +390,9 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
                     newCalendar.get(Calendar.MONTH),
                     newCalendar.get(Calendar.DAY_OF_MONTH)).show()
 
+            }
+            R.id.deleteBtn -> {
+                updateExperience(true)
             }
             R.id.cancelBtn -> {
                 finish()

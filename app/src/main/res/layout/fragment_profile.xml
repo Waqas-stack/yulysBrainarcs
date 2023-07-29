@@ -238,24 +238,31 @@
                 android:alpha="0.7"
                 android:fontFamily="@font/roboto_medium"
                 app:layout_constraintTop_toBottomOf="@id/spinnerState"
-                app:layout_constraintStart_toStartOf="@id/editCity" />
+                app:layout_constraintStart_toStartOf="@id/spinnerCity" />
 
-            <EditText
-                android:id="@+id/editCity"
+            <com.yulys.jobsearch.utils.MySpinner
+                android:id="@+id/spinnerCity"
                 android:layout_width="@dimen/_260sdp"
                 android:layout_height="@dimen/_40sdp"
                 android:layout_gravity="center"
                 android:background="@drawable/edit_text_shadow"
-                android:imeOptions="actionNext"
                 style="@style/value"
                 android:fontFamily="@font/roboto_regular"
-                android:inputType="textEmailAddress"
                 android:layout_marginTop="@dimen/_5sdp"
                 android:paddingStart="@dimen/_10sdp"
                 android:paddingEnd="@dimen/_10sdp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/cityTitle" />
+
+            <ImageView
+                android:layout_width="@dimen/_12sdp"
+                android:layout_height="@dimen/_7sdp"
+                android:layout_marginEnd="@dimen/_14sdp"
+                android:src="@drawable/drop_down_icon_blue"
+                app:layout_constraintEnd_toEndOf="@id/spinnerCity"
+                app:layout_constraintBottom_toBottomOf="@id/spinnerCity"
+                app:layout_constraintTop_toTopOf="@id/spinnerCity"/>
 
             <TextView
                 android:id="@+id/addressTitle"
@@ -266,7 +273,7 @@
                 style="@style/value"
                 android:alpha="0.7"
                 android:fontFamily="@font/roboto_medium"
-                app:layout_constraintTop_toBottomOf="@id/editCity"
+                app:layout_constraintTop_toBottomOf="@id/spinnerCity"
                 app:layout_constraintStart_toStartOf="@id/editAddress" />
 
             <EditText

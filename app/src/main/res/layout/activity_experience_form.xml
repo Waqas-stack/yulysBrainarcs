@@ -164,7 +164,7 @@
                 android:id="@+id/cityTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/state"
+                android:text="@string/city"
                 android:layout_marginTop="@dimen/_15sdp"
                 style="@style/value"
                 android:alpha="0.7"
@@ -341,8 +341,8 @@
 
                 <TextView
                     android:id="@+id/addBtn"
-                    android:layout_width="@dimen/_135sdp"
-                    android:layout_height="@dimen/_45sdp"
+                    android:layout_width="@dimen/_80sdp"
+                    android:layout_height="@dimen/_40sdp"
                     android:gravity="center"
                     android:layout_marginVertical="@dimen/_15sdp"
                     android:background="@drawable/button_shadow"
@@ -356,8 +356,8 @@
 
                 <TextView
                     android:id="@+id/cancelBtn"
-                    android:layout_width="@dimen/_135sdp"
-                    android:layout_height="@dimen/_45sdp"
+                    android:layout_width="@dimen/_80sdp"
+                    android:layout_height="@dimen/_40sdp"
                     android:gravity="center"
                     android:layout_marginVertical="@dimen/_15sdp"
                     android:background="@drawable/blue_dim_bg"
@@ -366,6 +366,23 @@
                     style="@style/BtnText"
                     android:textColor="@color/blue_btn"
                     app:layout_constraintEnd_toStartOf="@id/addBtn"
+                    app:layout_constraintStart_toEndOf="@id/deleteBtn"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"/>
+
+                <TextView
+                    android:id="@+id/deleteBtn"
+                    android:layout_width="@dimen/_80sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:gravity="center"
+                    android:layout_marginVertical="@dimen/_15sdp"
+                    android:background="@drawable/blue_dim_bg"
+                    android:backgroundTint="@color/red"
+                    android:text="@string/delete"
+                    android:fontFamily="@font/roboto_medium"
+                    style="@style/BtnText"
+                    android:textColor="@color/white"
+                    app:layout_constraintEnd_toStartOf="@id/cancelBtn"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintBottom_toBottomOf="parent"/>

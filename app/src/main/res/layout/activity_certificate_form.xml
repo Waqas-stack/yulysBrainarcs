@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".activities.resume.CertificateForm">
+
+    <include
+        android:id="@+id/toolbar"
+        layout="@layout/toolbar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"/>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toBottomOf="@id/toolbar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:id="@+id/instituteTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/institution"
+                android:layout_marginTop="@dimen/_15sdp"
+                style="@style/value"
+                android:alpha="0.7"
+                android:fontFamily="@font/roboto_medium"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintStart_toStartOf="@id/editInstitution" />
+
+            <EditText
+                android:id="@+id/editInstitution"
+                android:layout_width="@dimen/_260sdp"
+                android:layout_height="@dimen/_40sdp"
+                android:layout_gravity="center"
+                android:background="@drawable/edit_text_shadow"
+                android:imeOptions="actionNext"
+                style="@style/value"
+                android:fontFamily="@font/roboto_regular"
+                android:inputType="textEmailAddress"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:paddingStart="@dimen/_10sdp"
+                android:paddingEnd="@dimen/_10sdp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/instituteTitle" />
+
+            <TextView
+                android:id="@+id/certificateNameTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/certificateName"
+                android:layout_marginTop="@dimen/_15sdp"
+                style="@style/value"
+                android:alpha="0.7"
+                android:fontFamily="@font/roboto_medium"
+                app:layout_constraintTop_toBottomOf="@id/editInstitution"
+                app:layout_constraintStart_toStartOf="@id/editCertificateName" />
+
+            <EditText
+                android:id="@+id/editCertificateName"
+                android:layout_width="@dimen/_260sdp"
+                android:layout_height="@dimen/_40sdp"
+                android:layout_gravity="center"
+                android:background="@drawable/edit_text_shadow"
+                android:imeOptions="actionNext"
+                style="@style/value"
+                android:fontFamily="@font/roboto_regular"
+                android:inputType="textEmailAddress"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:paddingStart="@dimen/_10sdp"
+                android:paddingEnd="@dimen/_10sdp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/certificateNameTitle" />
+
+            <TextView
+                android:id="@+id/certificateHasNoExpiryTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/certificateHasNoExpiry"
+                android:layout_marginTop="@dimen/_15sdp"
+                style="@style/value"
+                android:alpha="0.7"
+                android:fontFamily="@font/roboto_medium"
+                app:layout_constraintTop_toBottomOf="@id/editCertificateName"
+                app:layout_constraintStart_toStartOf="@id/editCertificateName" />
+
+            <CheckBox
+                android:id="@+id/currentlyWorkingCheckBox"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:layout_constraintTop_toTopOf="@id/certificateHasNoExpiryTitle"
+                app:layout_constraintBottom_toBottomOf="@id/certificateHasNoExpiryTitle"
+                app:layout_constraintEnd_toEndOf="@id/editCertificateName" />
+
+            <TextView
+                android:id="@+id/startDateTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/startDate"
+                android:layout_marginTop="@dimen/_15sdp"
+                style="@style/value"
+                android:alpha="0.7"
+                android:fontFamily="@font/roboto_medium"
+                app:layout_constraintTop_toBottomOf="@id/certificateHasNoExpiryTitle"
+                app:layout_constraintStart_toStartOf="@id/startDateText" />
+
+            <TextView
+                android:id="@+id/startDateText"
+                android:layout_width="@dimen/_260sdp"
+                android:layout_height="@dimen/_40sdp"
+                android:gravity="center_vertical"
+                android:background="@drawable/edit_text_shadow"
+                style="@style/value"
+                android:fontFamily="@font/roboto_regular"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:paddingStart="@dimen/_10sdp"
+                android:paddingEnd="@dimen/_10sdp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/startDateTitle" />
+
+            <ImageView
+                android:layout_width="@dimen/_18sdp"
+                android:layout_height="@dimen/_18sdp"
+                android:layout_marginEnd="@dimen/_14sdp"
+                android:src="@drawable/calendar_icon"
+                app:layout_constraintEnd_toEndOf="@id/startDateText"
+                app:layout_constraintBottom_toBottomOf="@id/startDateText"
+                app:layout_constraintTop_toTopOf="@id/startDateText"/>
+
+            <TextView
+                android:id="@+id/endDateTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/studyTo"
+                android:layout_marginTop="@dimen/_15sdp"
+                style="@style/value"
+                android:alpha="0.7"
+                android:fontFamily="@font/roboto_medium"
+                app:layout_constraintTop_toBottomOf="@id/startDateText"
+                app:layout_constraintStart_toStartOf="@id/endDateText" />
+
+            <TextView
+                android:id="@+id/endDateText"
+                android:layout_width="@dimen/_260sdp"
+                android:layout_height="@dimen/_40sdp"
+                android:gravity="center_vertical"
+                android:background="@drawable/edit_text_shadow"
+                style="@style/value"
+                android:fontFamily="@font/roboto_regular"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:paddingStart="@dimen/_10sdp"
+                android:paddingEnd="@dimen/_10sdp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/endDateTitle" />
+
+            <ImageView
+                android:layout_width="@dimen/_18sdp"
+                android:layout_height="@dimen/_18sdp"
+                android:layout_marginEnd="@dimen/_14sdp"
+                android:src="@drawable/calendar_icon"
+                app:layout_constraintEnd_toEndOf="@id/endDateText"
+                app:layout_constraintBottom_toBottomOf="@id/endDateText"
+                app:layout_constraintTop_toTopOf="@id/endDateText"/>
+
+            <TextView
+                android:id="@+id/briefSummaryTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/briefSummary"
+                android:layout_marginTop="@dimen/_15sdp"
+                style="@style/value"
+                android:alpha="0.7"
+                android:fontFamily="@font/roboto_medium"
+                app:layout_constraintTop_toBottomOf="@id/endDateText"
+                app:layout_constraintStart_toStartOf="@id/editInstitution" />
+
+            <EditText
+                android:id="@+id/editBriefSummary"
+                android:layout_width="@dimen/_260sdp"
+                android:layout_height="@dimen/_100sdp"
+                android:layout_gravity="center"
+                android:background="@drawable/edit_text_shadow"
+                android:imeOptions="actionNext"
+                style="@style/value"
+                android:fontFamily="@font/roboto_regular"
+                android:inputType="textEmailAddress"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:paddingStart="@dimen/_10sdp"
+                android:paddingEnd="@dimen/_10sdp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/briefSummaryTitle" />
+
+            <TextView
+                android:id="@+id/certificateLinkTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/linkToCertificate"
+                android:layout_marginTop="@dimen/_15sdp"
+                style="@style/value"
+                android:alpha="0.7"
+                android:fontFamily="@font/roboto_medium"
+                app:layout_constraintTop_toBottomOf="@id/editBriefSummary"
+                app:layout_constraintStart_toStartOf="@id/editInstitution" />
+
+            <EditText
+                android:id="@+id/editCertificateLink"
+                android:layout_width="@dimen/_260sdp"
+                android:layout_height="@dimen/_40sdp"
+                android:layout_gravity="center"
+                android:background="@drawable/edit_text_shadow"
+                android:imeOptions="actionNext"
+                style="@style/value"
+                android:fontFamily="@font/roboto_regular"
+                android:inputType="textEmailAddress"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:paddingStart="@dimen/_10sdp"
+                android:paddingEnd="@dimen/_10sdp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/certificateLinkTitle" />
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/bottomBtnLay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_20sdp"
+                app:layout_constraintTop_toBottomOf="@id/editCertificateLink"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent">
+
+                <TextView
+                    android:id="@+id/addBtn"
+                    android:layout_width="@dimen/_80sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:gravity="center"
+                    android:layout_marginVertical="@dimen/_15sdp"
+                    android:background="@drawable/button_shadow"
+                    android:text="@string/add"
+                    android:fontFamily="@font/roboto_medium"
+                    style="@style/BtnText"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/cancelBtn"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"/>
+
+                <TextView
+                    android:id="@+id/cancelBtn"
+                    android:layout_width="@dimen/_80sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:gravity="center"
+                    android:layout_marginVertical="@dimen/_15sdp"
+                    android:background="@drawable/blue_dim_bg"
+                    android:text="@string/cancel"
+                    android:fontFamily="@font/roboto_medium"
+                    style="@style/BtnText"
+                    android:textColor="@color/blue_btn"
+                    app:layout_constraintEnd_toStartOf="@id/addBtn"
+                    app:layout_constraintStart_toEndOf="@id/deleteBtn"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"/>
+
+                <TextView
+                    android:id="@+id/deleteBtn"
+                    android:layout_width="@dimen/_80sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:gravity="center"
+                    android:layout_marginVertical="@dimen/_15sdp"
+                    android:background="@drawable/blue_dim_bg"
+                    android:backgroundTint="@color/red"
+                    android:text="@string/delete"
+                    android:fontFamily="@font/roboto_medium"
+                    style="@style/BtnText"
+                    android:textColor="@color/white"
+                    app:layout_constraintEnd_toStartOf="@id/cancelBtn"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"/>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </androidx.core.widget.NestedScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -111,6 +111,7 @@ class EducationForm : AppCompatActivity(), OnClickListener {
         binding.toolbar.backBtn.setOnClickListener(this)
         binding.addBtn.setOnClickListener(this)
         binding.cancelBtn.setOnClickListener(this)
+        binding.deleteBtn.setOnClickListener(this)
         binding.studyFromText.setOnClickListener(this)
         binding.studyToText.setOnClickListener(this)
     }
@@ -161,7 +162,7 @@ class EducationForm : AppCompatActivity(), OnClickListener {
         viewModel.loading.removeObservers(this)
     }
 
-    private fun updateEducation(){
+    private fun updateEducation(isDelete: Boolean){
 
         if (binding.editInstitution.text.isEmpty()){
             binding.editInstitution.error = "Please Enter Institution"
@@ -209,7 +210,8 @@ class EducationForm : AppCompatActivity(), OnClickListener {
             binding.studyFromText.text.toString(),
             binding.studyToText.text.toString(),
             binding.editMajor.text.toString(),
-            ""))
+            if (isDelete) "1" else "")
+        )
 
         userMap["educations_attributes"] = list
         paramsMap["user"] = userMap
@@ -226,7 +228,7 @@ class EducationForm : AppCompatActivity(), OnClickListener {
                 finish()
             }
             R.id.addBtn -> {
-                updateEducation()
+                updateEducation(false)
             }
             R.id.studyFromText -> {
                 val newCalendar: Calendar = Calendar.getInstance()
@@ -251,6 +253,9 @@ class EducationForm : AppCompatActivity(), OnClickListener {
                     newCalendar.get(Calendar.MONTH),
                     newCalendar.get(Calendar.DAY_OF_MONTH)).show()
 
+            }
+            R.id.deleteBtn -> {
+                updateEducation(true)
             }
             R.id.cancelBtn -> {
                 finish()

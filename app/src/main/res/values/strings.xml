@@ -144,4 +144,9 @@
     <string name="jobType">Job Type</string>
     <string name="areYouCurrentlyWorkingHere">Are you currently working here?</string>
     <string name="startDate">Start Date</string>
+    <string name="delete">Delete</string>
+    <string name="certificateName">Certificate Name</string>
+    <string name="certificateHasNoExpiry">This certificate has no expiry date</string>
+    <string name="briefSummary">Breif Summary</string>
+    <string name="linkToCertificate">Link to Certificate</string>
 </resources>
