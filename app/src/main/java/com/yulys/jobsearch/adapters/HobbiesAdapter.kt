@@ -12,7 +12,7 @@ import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.model.apiResponse.Hobbies
 
 
-class HobbiesAdapter(private var list: MutableList<Hobbies>)
+class HobbiesAdapter(private var list: MutableList<Hobbies>, private val showCrossIcon: Boolean)
     : RecyclerView.Adapter<HobbiesAdapter.HobbiesViewHolder>() {
 
     var itemListener: ItemClickListener? = null
@@ -37,7 +37,7 @@ class HobbiesAdapter(private var list: MutableList<Hobbies>)
     override fun onBindViewHolder(holder: HobbiesViewHolder, position: Int) {
         holder.name.text = list[position].title
 
-        holder.crossIcon.visibility = View.GONE
+        holder.crossIcon.visibility = if (showCrossIcon) View.VISIBLE else View.GONE
     }
 
     override fun getItemCount() = list.size

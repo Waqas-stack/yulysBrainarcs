@@ -49,6 +49,7 @@ class BuildResume : AppCompatActivity(), OnClickListener {
     private lateinit var hobbiesList: MutableList<Hobbies>
     private lateinit var profileAdapter: SocialProfileAdapter
     private lateinit var socialProfileList: MutableList<Profile>
+    private lateinit var myUser: User
     @Inject
     lateinit var sessionManager: SessionManager
     @Inject
@@ -88,6 +89,30 @@ class BuildResume : AppCompatActivity(), OnClickListener {
                             awardsList.clear()
                             awardsList = userData.publication as MutableList<Publications>
                             awardsAndPublicationAdapter.updateList(awardsList)
+                        }
+                        "skills" ->{
+                            myUser = userData
+                            skillList.clear()
+                            skillList = userData.userskill as MutableList<Skills>
+                            skillsAdapter.updateList(skillList)
+                        }
+                        "language" ->{
+                            myUser = userData
+                            languageList.clear()
+                            languageList = userData.language as MutableList<Languages>
+                            languageAdapter.updateList(languageList)
+                        }
+                        "hobbies" ->{
+                            myUser = userData
+                            hobbiesList.clear()
+                            hobbiesList = userData.hobby as MutableList<Hobbies>
+                            hobbiesAdapter.updateList(hobbiesList)
+                        }
+                        "socialProfile" ->{
+                            myUser = userData
+                            socialProfileList.clear()
+                            socialProfileList = userData.profile as MutableList<Profile>
+                            profileAdapter.updateList(socialProfileList)
                         }
                     }
                 }
@@ -204,7 +229,7 @@ class BuildResume : AppCompatActivity(), OnClickListener {
         layoutManager2.justifyContent = JustifyContent.FLEX_START
         layoutManager2.alignItems = AlignItems.FLEX_START
         binding.languageRecycler.layoutManager = layoutManager2
-        languageAdapter = LanguageAdapter(languageList)
+        languageAdapter = LanguageAdapter(languageList, false)
         binding.languageRecycler.adapter = languageAdapter
 
         val layoutManager3 = FlexboxLayoutManager(this)
@@ -212,11 +237,11 @@ class BuildResume : AppCompatActivity(), OnClickListener {
         layoutManager3.justifyContent = JustifyContent.FLEX_START
         layoutManager3.alignItems = AlignItems.FLEX_START
         binding.hobbiesRecycler.layoutManager = layoutManager3
-        hobbiesAdapter = HobbiesAdapter(hobbiesList)
+        hobbiesAdapter = HobbiesAdapter(hobbiesList, false)
         binding.hobbiesRecycler.adapter = hobbiesAdapter
 
         binding.socialProfilesRecycler.layoutManager = LinearLayoutManager(this)
-        profileAdapter = SocialProfileAdapter(socialProfileList)
+        profileAdapter = SocialProfileAdapter(socialProfileList, false)
         binding.socialProfilesRecycler.adapter = profileAdapter
     }
 
@@ -227,6 +252,10 @@ class BuildResume : AppCompatActivity(), OnClickListener {
         binding.certificateAddBtn.setOnClickListener(this)
         binding.projectAddBtn.setOnClickListener(this)
         binding.awardAndPublicationAddBtn.setOnClickListener(this)
+        binding.skillAddBtn.setOnClickListener(this)
+        binding.languageAddBtn.setOnClickListener(this)
+        binding.hobbiesAddBtn.setOnClickListener(this)
+        binding.socialAddBtn.setOnClickListener(this)
     }
 
     /**
@@ -238,6 +267,7 @@ class BuildResume : AppCompatActivity(), OnClickListener {
                 it.data?.let { data ->
                     if (data.isNotEmpty()) {
                         data[0].let { user ->
+                            myUser = user
                             educationList = user.education as MutableList<Education>
                             experienceList = user.work_experience as MutableList<Experience>
                             certificationList = user.certification as MutableList<Certification>
@@ -314,6 +344,26 @@ class BuildResume : AppCompatActivity(), OnClickListener {
             }
             R.id.awardAndPublicationAddBtn -> {
                 val intent = Intent(this, PublicationForm::class.java)
+                startForEdit.launch(intent)
+            }
+            R.id.skillAddBtn -> {
+                val intent = Intent(this, SkillForm::class.java)
+                intent.putExtra("skills", myUser)
+                startForEdit.launch(intent)
+            }
+            R.id.languageAddBtn -> {
+                val intent = Intent(this, LanguageForm::class.java)
+                intent.putExtra("language", myUser)
+                startForEdit.launch(intent)
+            }
+            R.id.hobbiesAddBtn -> {
+                val intent = Intent(this, HobbiesForm::class.java)
+                intent.putExtra("hobbies", myUser)
+                startForEdit.launch(intent)
+            }
+            R.id.socialAddBtn -> {
+                val intent = Intent(this, SocialProfileForm::class.java)
+                intent.putExtra("socialProfile", myUser)
                 startForEdit.launch(intent)
             }
         }

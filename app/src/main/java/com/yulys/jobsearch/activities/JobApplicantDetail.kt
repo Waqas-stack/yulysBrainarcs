@@ -222,7 +222,7 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
         layoutManager2.justifyContent = JustifyContent.FLEX_START
         layoutManager2.alignItems = AlignItems.FLEX_START
         binding.languageRecycler.layoutManager = layoutManager2
-        languageAdapter = LanguageAdapter(languageList)
+        languageAdapter = LanguageAdapter(languageList, false)
         binding.languageRecycler.adapter = languageAdapter
 
         val layoutManager3 = FlexboxLayoutManager(this)
@@ -230,11 +230,11 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
         layoutManager3.justifyContent = JustifyContent.FLEX_START
         layoutManager3.alignItems = AlignItems.FLEX_START
         binding.hobbiesRecycler.layoutManager = layoutManager3
-        hobbiesAdapter = HobbiesAdapter(hobbiesList)
+        hobbiesAdapter = HobbiesAdapter(hobbiesList, false)
         binding.hobbiesRecycler.adapter = hobbiesAdapter
 
         binding.socialProfilesRecycler.layoutManager = LinearLayoutManager(this)
-        profileAdapter = SocialProfileAdapter(socialProfileList)
+        profileAdapter = SocialProfileAdapter(socialProfileList, false)
         binding.socialProfilesRecycler.adapter = profileAdapter
     }
 

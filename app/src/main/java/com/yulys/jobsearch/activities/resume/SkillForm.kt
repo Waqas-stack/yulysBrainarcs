@@ -7,6 +7,7 @@ import android.view.View
 import android.view.View.OnClickListener
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
+import androidx.activity.addCallback
 import androidx.activity.viewModels
 import com.google.android.flexbox.AlignItems
 import com.google.android.flexbox.FlexDirection
@@ -24,6 +25,7 @@ import com.yulys.jobsearch.model.apiParams.ProjectParam
 import com.yulys.jobsearch.model.apiParams.SkillParam
 import com.yulys.jobsearch.model.apiResponse.Projects
 import com.yulys.jobsearch.model.apiResponse.Skills
+import com.yulys.jobsearch.model.apiResponse.User
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.UpdateResumeViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -36,12 +38,14 @@ import javax.inject.Inject
 class SkillForm : AppCompatActivity(), OnClickListener {
     private lateinit var binding: ActivitySkillFormBinding
     private lateinit var skills: MutableList<Skills>
+    private var myUser: User? = null
     private val viewModel: UpdateResumeViewModel by viewModels()
     private lateinit var skillsAdapter: UserSkillsAdapter
     @Inject
     lateinit var sessionManager: SessionManager
     @Inject
     lateinit var loadingDialog: LoadingDialog
+    private var isUpdate = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,7 +53,8 @@ class SkillForm : AppCompatActivity(), OnClickListener {
         setContentView(binding.root)
 
         intent?.let {
-            skills = (it.getParcelableExtra("skills") as MutableList<Skills>?)!!
+            myUser = it.getParcelableExtra("skills") as User?
+            skills = myUser?.userskill as MutableList<Skills>
         }
         init()
         initViewModel()
@@ -82,35 +87,47 @@ class SkillForm : AppCompatActivity(), OnClickListener {
 
     private fun setOnClick(){
         binding.toolbar.backBtn.setOnClickListener(this)
+        binding.addSkillBtn.setOnClickListener(this)
 
         binding.editSkill.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
-                if (binding.editSkill.text.isNotEmpty()) {
-                    addSkillAndQuestionFunction()
-                }
+                addSkillFunction()
                 true
             }
             false
+        }
+
+        onBackPressedDispatcher.addCallback(this /* lifecycle owner */) {
+            if (isUpdate){
+                val returnIntent = Intent()
+                returnIntent.putExtra("user", myUser)
+                returnIntent.putExtra("type", "skills")
+                setResult(RESULT_OK, returnIntent)
+                finish()
+            }else {
+                finish()
+            }
         }
     }
 
     /**
      * function to add skill in list from edit texts
      * */
-    private fun addSkillAndQuestionFunction() {
-        if (binding.editSkill.text.isNotEmpty()) {
-            val searchPredicate: (String) -> Boolean =
-                { it.lowercase() == binding.editSkill.text.trim().toString().lowercase() }
-//            val found = skills.any(searchPredicate)
-//            if (!found) {
-                updateSkills("", binding.editSkill.text.toString(), false)
-//                skillsList.add(binding.editSkill.text.trim().toString())
-//                skillsAdapter.notifyItemInserted(skillsList.size)
-//                previewSkillsAdapter.notifyItemInserted(skillsList.size)
-//                binding.editSkill.setText("")
-//            } else {
-//                Toast.makeText(this, "already added", Toast.LENGTH_SHORT).show()
-//            }
+    private fun addSkillFunction() {
+
+        if (binding.editSkill.text.isEmpty()){
+            binding.editSkill.error = "please enter skills"
+            binding.editSkill.requestFocus()
+            return
+        }
+        val searchPredicate: (Skills) -> Boolean =
+            { it.title?.lowercase() == binding.editSkill.text.trim().toString().lowercase() }
+        val found = skills.any(searchPredicate)
+        if (!found) {
+            updateSkills("", binding.editSkill.text.toString(), false)
+        } else {
+            binding.editSkill.setText("")
+            Toast.makeText(this, "already added", Toast.LENGTH_SHORT).show()
         }
 
     }
@@ -138,17 +155,15 @@ class SkillForm : AppCompatActivity(), OnClickListener {
     private fun initViewModel(){
         viewModel.updateResResponse.observe(this) {
             if (it.status == 200) {
+                binding.editSkill.setText("")
                 Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show()
                 it.data?.let {list ->
                     if (list.isNotEmpty()){
+                        isUpdate = true
+                        myUser = list[0]
                         skills.clear()
                         skills = list[0].userskill as MutableList<Skills>
                         skillsAdapter.updateList(skills)
-//                        val returnIntent = Intent()
-//                        returnIntent.putExtra("user", list[0])
-//                        returnIntent.putExtra("type", "skills")
-//                        setResult(RESULT_OK, returnIntent)
-//                        finish()
                     }else {
                         Toast.makeText(this, "data list is empty", Toast.LENGTH_SHORT).show()
                     }
@@ -183,7 +198,20 @@ class SkillForm : AppCompatActivity(), OnClickListener {
 
     override fun onClick(p0: View?) {
         when(p0?.id){
-
+            R.id.backBtn -> {
+                if (isUpdate){
+                    val returnIntent = Intent()
+                    returnIntent.putExtra("user", myUser)
+                    returnIntent.putExtra("type", "skills")
+                    setResult(RESULT_OK, returnIntent)
+                    finish()
+                }else {
+                    finish()
+                }
+            }
+            R.id.addSkillBtn ->{
+                addSkillFunction()
+            }
         }
     }
 }

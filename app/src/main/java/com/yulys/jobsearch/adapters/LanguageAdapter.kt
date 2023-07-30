@@ -11,7 +11,7 @@ import com.yulys.jobsearch.databinding.CustomSkillsItemViewBinding
 import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.model.apiResponse.Languages
 
-class LanguageAdapter(private var list: MutableList<Languages>)
+class LanguageAdapter(private var list: MutableList<Languages>, private val showCrossIcon: Boolean)
     : RecyclerView.Adapter<LanguageAdapter.LanguageViewHolder>() {
 
     var itemListener: ItemClickListener? = null
@@ -36,7 +36,7 @@ class LanguageAdapter(private var list: MutableList<Languages>)
     override fun onBindViewHolder(holder: LanguageViewHolder, position: Int) {
         holder.name.text = list[position].name
 
-        holder.crossIcon.visibility = View.GONE
+        holder.crossIcon.visibility = if (showCrossIcon) View.VISIBLE else View.GONE
     }
 
     override fun getItemCount() = list.size

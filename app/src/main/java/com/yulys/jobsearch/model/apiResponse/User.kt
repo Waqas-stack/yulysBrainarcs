@@ -39,7 +39,7 @@ data class User(
     @SerializedName("zipcode") var zipcode: String? = null,
     @SerializedName("is_verified") var is_verified: Boolean? = false,
     @SerializedName("provider") var provider: String? = null,
-    @SerializedName("uid") var uid: Int? = null,
+    @SerializedName("uid") var uid: String? = null,
     @SerializedName("file_url") var file_url: String? = null,
     @SerializedName("document_url") var document_url: String? = null,
     @SerializedName("yulys_resume") var yulys_resume: String? = null
