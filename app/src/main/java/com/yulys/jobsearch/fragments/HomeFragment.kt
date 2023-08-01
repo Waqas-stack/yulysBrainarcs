@@ -129,6 +129,7 @@ class HomeFragment : Fragment(), OnClickListener {
                     }
                     JobItemClickType.ItemClick ->{
                         val intent = Intent(requireContext(), JobDetail::class.java)
+                        intent.putExtra("jobData", searchJobList[position])
                         startActivity(intent)
                     }
                     else ->{}
@@ -174,6 +175,7 @@ class HomeFragment : Fragment(), OnClickListener {
                     }
                     JobItemClickType.ItemClick ->{
                         val intent = Intent(requireContext(), JobDetail::class.java)
+                        intent.putExtra("jobData", searchJobList[position])
                         startActivity(intent)
                     }
                     else ->{}

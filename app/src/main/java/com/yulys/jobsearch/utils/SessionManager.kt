@@ -48,6 +48,7 @@ class SessionManager(context: Context) {
         const val disabilityKey = "disabilityKey"
         const val imageKey = "imageKey"
         const val documentKey = "documentKey"
+        const val fcmTokenKey = "fcmTokenKey"
     }
 
 
@@ -86,6 +87,14 @@ class SessionManager(context: Context) {
         editor!!.commit()
     }
 
+    /**
+     * function to save Firebase token
+     * @param fcmToken firebase token to be save in preference
+     * */
+    fun setFcmTokenSession(fcmToken: String?) {
+        editor!!.putString(fcmTokenKey, fcmToken)
+        editor!!.commit()
+    }
 
     /**
      * function to remove user session from preference

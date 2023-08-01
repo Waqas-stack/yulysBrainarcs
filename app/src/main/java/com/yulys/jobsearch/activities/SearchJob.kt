@@ -103,6 +103,7 @@ class SearchJob : AppCompatActivity(), OnClickListener {
                     }
                     JobItemClickType.ItemClick ->{
                         val intent = Intent(this@SearchJob, JobDetail::class.java)
+                        intent.putExtra("jobData", searchJobList[position])
                         startActivity(intent)
                     }
                     else ->{}

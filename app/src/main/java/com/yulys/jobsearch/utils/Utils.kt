@@ -20,6 +20,8 @@ import android.webkit.MimeTypeMap
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import com.google.android.gms.tasks.OnCompleteListener
+import com.google.firebase.messaging.FirebaseMessaging
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.yulys.jobsearch.R
@@ -112,6 +114,21 @@ object Utils {
     private fun getJsonFromAssets(context: Context): String {
         return context.resources.openRawResource(R.raw.country_code_flag)
             .bufferedReader().use { it.readText() }
+    }
+
+    /**
+     * function to get token from firebase
+     * @param sessionManager obj for session manager class
+     * */
+    fun getFcmToken(sessionManager: SessionManager){
+        FirebaseMessaging.getInstance().token.addOnCompleteListener(OnCompleteListener { task ->
+            if (!task.isSuccessful) {
+                Log.w("Utils", "Fetching FCM registration token failed", task.exception)
+                return@OnCompleteListener
+            }
+            // Get new FCM registration token
+            sessionManager.setFcmTokenSession(task.result)
+        })
     }
 
     fun storagePermissions(): Array<String> {

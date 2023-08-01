@@ -129,6 +129,8 @@ class JobDetail : AppCompatActivity(), OnClickListener {
             R.id.backBtn -> finish()
             R.id.btnApply -> {
                 val intent = Intent(this, ApplyJob::class.java)
+                intent.putExtra("jobId",jobData?.id)
+                intent.putExtra("jobSlug",jobData?.slug)
                 startActivity(intent)
             }
         }

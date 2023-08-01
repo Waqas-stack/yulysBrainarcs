@@ -16,9 +16,11 @@ import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.activities.Splash
+import com.yulys.jobsearch.utils.SessionManager
+import javax.inject.Inject
 
 
-class MyFirebasePushNotificationService: FirebaseMessagingService() {
+class MyFirebasePushNotificationService @Inject constructor(private val sessionManager: SessionManager): FirebaseMessagingService() {
     val TAG = "MyFirebasePushNotificationService"
     val NOTIFICATION_CHANNEL_ID = "10001"
     private var mNotificationManager: NotificationManager? = null
@@ -27,6 +29,7 @@ class MyFirebasePushNotificationService: FirebaseMessagingService() {
 
     override fun onNewToken(token: String) {
         Log.d(TAG, "Refreshed token: $token")
+        sessionManager.setFcmTokenSession(token)
     }
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
@@ -40,6 +43,12 @@ class MyFirebasePushNotificationService: FirebaseMessagingService() {
         }
     }
 
+    /**
+     * function to show notification
+     * @param title title of notification
+     * @param msg message to show in notification
+     * @param data custom data if received
+     * */
     private fun showNotification(title: String, msg: String, data: String) {
 
         // Create an Intent for the activity you want to start
@@ -54,7 +63,7 @@ class MyFirebasePushNotificationService: FirebaseMessagingService() {
         mBuilder?.let {
             it.setSmallIcon(R.drawable.yulys_icon)
             it.setLargeIcon(icon)
-            it.setContentTitle(resources.getString(R.string.app_name))
+            it.setContentTitle(title)
                 .setContentText(msg)
                 .setAutoCancel(true)
                 .setSound(Settings.System.DEFAULT_NOTIFICATION_URI)

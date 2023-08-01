@@ -164,6 +164,7 @@
         android:layout_marginEnd="@dimen/_8sdp"
         android:background="@drawable/button_shadow"
         android:text="@string/submit"
+        android:visibility="gone"
         android:fontFamily="@font/roboto_bold"
         style="@style/BtnText"
         app:layout_constraintEnd_toEndOf="parent"
