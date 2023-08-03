@@ -16,13 +16,21 @@ import androidx.navigation.ui.setupWithNavController
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
+import com.google.gson.Gson
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.databinding.ActivityEmployerMainBinding
 import com.yulys.jobsearch.dialogs.MyAlertDialogs
+import com.yulys.jobsearch.importantFunctions.CreateChatClass
+import com.yulys.jobsearch.importantFunctions.SendFcmTokenClass
 import com.yulys.jobsearch.interfaces.AlertDialogListener
+import com.yulys.jobsearch.interfaces.StatusListener
+import com.yulys.jobsearch.model.apiResponse.JobApplicantsData
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.utils.Utils
 import dagger.hilt.android.AndroidEntryPoint
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -38,6 +46,7 @@ class EmployerMain : AppCompatActivity() {
         if (isGranted) {
             // FCM SDK (and your app) can post notifications.
             Utils.getFcmToken(sessionManager)
+            callSendFcmApi()
             Log.d(tag,"Notification permission granted")
         } else {
             Log.d(tag,"Notification permission denied")
@@ -71,6 +80,7 @@ class EmployerMain : AppCompatActivity() {
                     Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
                 // FCM SDK (and your app) can post notifications.
                 Utils.getFcmToken(sessionManager)
+                callSendFcmApi()
             } else if (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
                 MyAlertDialogs.showDialog(this,
                     "Permission Needed",
@@ -86,6 +96,28 @@ class EmployerMain : AppCompatActivity() {
                 // Directly ask for the permission
                 requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
+        }
+    }
+
+    /**
+     * function to call send Fcm Api
+     * */
+    private fun callSendFcmApi() {
+        val token = sessionManager.getValue(SessionManager.fcmTokenKey)
+        if (token.isNotEmpty()){
+            val paramsMap: MutableMap<String, Any> = HashMap()
+            paramsMap["device_type"] = "Android"
+            paramsMap["token"] = token
+
+            val json = Gson().toJson(paramsMap)
+            val requestBody: RequestBody = json.toRequestBody("application/json".toMediaTypeOrNull())
+            SendFcmTokenClass(sessionManager.getValue(SessionManager.tokenKey),
+                requestBody,
+                object : StatusListener {
+                    override fun onStatus(status: Pair<String, String>) {
+                        Log.i(tag, status.second)
+                    }
+                }).show(supportFragmentManager, "sendingFcm")
         }
     }
 

@@ -7,23 +7,26 @@ import android.os.Bundle
 import android.text.Html
 import android.view.View
 import android.view.View.OnClickListener
+import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.flexbox.AlignItems
 import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
+import com.google.gson.Gson
 import com.yulys.jobsearch.R
-import com.yulys.jobsearch.adapters.EmploymentTypeAdapter
-import com.yulys.jobsearch.adapters.JobTypeAdapter
-import com.yulys.jobsearch.adapters.SkillsAdapter
 import com.yulys.jobsearch.adapters.UserSkillsAdapter
-import com.yulys.jobsearch.databinding.ActivityApplicationStatusBinding
 import com.yulys.jobsearch.databinding.ActivityJobDetailBinding
-import com.yulys.jobsearch.model.JobTypeModel
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.model.apiParams.LanguageParam
 import com.yulys.jobsearch.model.apiResponse.*
 import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.viewModels.MessengerViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -34,6 +37,8 @@ class JobDetail : AppCompatActivity(), OnClickListener {
     private var jobData: JobData? = null
     @Inject
     lateinit var sessionManager: SessionManager
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,7 +57,6 @@ class JobDetail : AppCompatActivity(), OnClickListener {
         binding.toolbar.rightBtn.visibility = View.VISIBLE
         binding.toolbar.rightBtn.setImageResource(R.drawable.saved_job_icon)
         binding.toolbar.rightBtn.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.black))
-        binding.toolbar.rightMostBtn.visibility = View.VISIBLE
 
         if (sessionManager.getValue(SessionManager.roleKey) == "employer"){
             binding.btnApply.visibility = View.GONE

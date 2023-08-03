@@ -4,13 +4,17 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
+import com.yulys.jobsearch.model.apiResponse.ConversationModel
+import com.yulys.jobsearch.model.apiResponse.CreateConversationResponse
 import com.yulys.jobsearch.model.apiResponse.JobApplicantsModel
+import com.yulys.jobsearch.model.apiResponse.MessageSendModel
 import com.yulys.jobsearch.model.apiResponse.MessengerChatModel
 import com.yulys.jobsearch.model.apiResponse.SavedJobsModel
 import com.yulys.jobsearch.repositories.JobApplicantsRepository
 import com.yulys.jobsearch.repositories.MessengerRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.*
+import okhttp3.RequestBody
 import javax.inject.Inject
 
 @HiltViewModel
@@ -18,6 +22,9 @@ class MessengerViewModel @Inject constructor(private val messengerRepository: Me
 
     val errorMessage = MutableLiveData<String>()
     val messengerResponse = MutableLiveData<MessengerChatModel>()
+    val createChatResponse = MutableLiveData<CreateConversationResponse>()
+    val conversationResponse = MutableLiveData<ConversationModel>()
+    val messageSendResponse = MutableLiveData<MessageSendModel>()
     val token = MutableLiveData<String>()
     var job: Job? = null
     val loading = MutableLiveData<Boolean>()
@@ -32,14 +39,7 @@ class MessengerViewModel @Inject constructor(private val messengerRepository: Me
                         messengerResponse.postValue(response.body())
                         loading.value = false
                     } else {
-                        when(response.code()){
-                            500 -> onError(response.message().toString())
-                            else -> {
-                                val gson = Gson()
-                                val message = gson.fromJson(response.errorBody()!!.charStream(), SavedJobsModel::class.java)
-                                onError(message.message.toString())
-                            }
-                        }
+                        onError(response.message().toString())
                     }
                 }
             }catch (e: Exception){
@@ -49,6 +49,65 @@ class MessengerViewModel @Inject constructor(private val messengerRepository: Me
 
     }
 
+    fun createConversation(token: String, param: RequestBody) {
+        loading.value = true
+        job = viewModelScope.launch {
+            try {
+                val response = messengerRepository.createConversation(token, param)
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful) {
+                        createChatResponse.postValue(response.body())
+                        loading.value = false
+                    } else {
+                        onError(response.message().toString())
+                    }
+                }
+            }catch (e: Exception){
+                onError("Exception handled: ${e.message}")
+            }
+        }
+
+    }
+
+    fun showConversation(token: String, conversationId: Int, page: Int) {
+        loading.value = true
+        job = viewModelScope.launch {
+            try {
+                val response = messengerRepository.showConversation(token, conversationId, page)
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful) {
+                        conversationResponse.postValue(response.body())
+                        loading.value = false
+                    } else {
+                        onError(response.message().toString())
+                    }
+                }
+            }catch (e: Exception){
+                onError("Exception handled: ${e.message}")
+            }
+        }
+
+    }
+
+    fun sendMessage(token: String, param: RequestBody) {
+        loading.value = true
+        job = viewModelScope.launch {
+            try {
+                val response = messengerRepository.sendMessage(token, param)
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful) {
+                        messageSendResponse.postValue(response.body())
+                        loading.value = false
+                    } else {
+                        onError(response.message().toString())
+                    }
+                }
+            }catch (e: Exception){
+                onError("Exception handled: ${e.message}")
+            }
+        }
+
+    }
     private fun onError(message: String) {
         errorMessage.value = message
         loading.value = false

@@ -101,11 +101,12 @@ class ChatFragment : Fragment() {
         binding.messengerRecycler.layoutManager = LinearLayoutManager(context)
         messengerList = mutableListOf()
         binding.messengerRecycler.adapter = messengerAdapter
-        messengerAdapter.submitList(messengerList)
+        binding.messengerRecycler.itemAnimator = null
         messengerAdapter.itemClickListener = object : ItemClickListener{
             override fun onClick(position: Int) {
                 val intent = Intent(requireContext(), ChatScreen::class.java)
                 intent.putExtra("title", messengerList[position].name)
+                intent.putExtra("conversationId", messengerList[position].id)
                 startActivity(intent)
             }
         }

@@ -14,13 +14,14 @@ import com.yulys.jobsearch.R
 import com.yulys.jobsearch.databinding.CustomApplicantListViewBinding
 import com.yulys.jobsearch.databinding.CustomJobApplicantListViewBinding
 import com.yulys.jobsearch.interfaces.ItemClickListener
+import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.RecommendedJobModel
 import com.yulys.jobsearch.model.apiResponse.JobApplicantsData
 import com.yulys.jobsearch.model.apiResponse.User
 
 class JobApplicantsAdapter : ListAdapter<JobApplicantsData, JobApplicantViewHolder>(DIFFUTIL_CALLBACK) {
 
-    var itemClickListener: ItemClickListener? = null
+    var itemClickListener: StatusListener? = null
 
     companion object {
         val DIFFUTIL_CALLBACK = object : DiffUtil.ItemCallback<JobApplicantsData>() {
@@ -46,7 +47,14 @@ class JobApplicantsAdapter : ListAdapter<JobApplicantsData, JobApplicantViewHold
             if (itemClickListener != null){
                 val position = holder.adapterPosition
                 if (position != RecyclerView.NO_POSITION)
-                    itemClickListener!!.onClick(position)
+                    itemClickListener!!.onStatus(Pair(position.toString(), "itemClick"))
+            }
+        }
+        holder.messageBtn.setOnClickListener {
+            if (itemClickListener != null){
+                val position = holder.adapterPosition
+                if (position != RecyclerView.NO_POSITION)
+                    itemClickListener!!.onStatus(Pair(position.toString(), "message"))
             }
         }
         return holder

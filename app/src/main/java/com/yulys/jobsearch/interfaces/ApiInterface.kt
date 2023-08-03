@@ -229,13 +229,34 @@ interface ApiInterface {
                                  @Body postBody: RequestBody): Response<JobApplicantsResponse>
 
     @Headers("Accept: application/json")
+    @PATCH("${Constants.apiV1}user/users/{userID}/update_resume")
+    suspend fun updateResumeEducation(@Header("Authorization") auth: String,
+                                      @Path("userID") userID: Int,
+                                      @Body param: RequestBody): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @POST("${Constants.apiV1}device_info")
+    suspend fun sendFcmToken(@Header("Authorization") auth: String,
+                             @Body param: RequestBody): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
     @GET("${Constants.apiV1}user/conversations")
     suspend fun messengerChat(@Header("Authorization") auth: String,
                                  @Query("page") id: Int): Response<MessengerChatModel>
 
     @Headers("Accept: application/json")
-    @PATCH("${Constants.apiV1}user/users/{userID}/update_resume")
-    suspend fun updateResumeEducation(@Header("Authorization") auth: String,
-                                      @Path("userID") userID: Int,
-                                      @Body param: RequestBody): Response<LoginResponse>
+    @POST("${Constants.apiV1}user/conversations")
+    suspend fun createConversation(@Header("Authorization") auth: String,
+                                   @Body param: RequestBody): Response<CreateConversationResponse>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}user/conversations/{conversationId}")
+    suspend fun showConversation(@Header("Authorization") auth: String,
+                                 @Path("conversationId") conversationId: Int,
+                                 @Query("page") page: Int): Response<ConversationModel>
+
+    @Headers("Accept: application/json")
+    @POST("${Constants.apiV1}user/messages")
+    suspend fun sendMessage(@Header("Authorization") auth: String,
+                            @Body param: RequestBody): Response<MessageSendModel>
 }

@@ -1,5 +1,6 @@
 package com.yulys.jobsearch.adapters
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
@@ -8,11 +9,12 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.model.ChatModel
+import com.yulys.jobsearch.model.apiResponse.ConversationData
 import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
 
 
-class ChatAdapter(private var list: MutableList<ChatModel>, val context: Context): RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+class ChatAdapter(private var list: MutableList<ConversationData>, val context: Context): RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private val sessionManager by lazy { SessionManager(context) }
 
@@ -29,11 +31,11 @@ class ChatAdapter(private var list: MutableList<ChatModel>, val context: Context
 //                }
 //        }
         when(model.messageType){
-            1 -> {
+            "" -> {
 
             }
             else -> { // for simple test message
-                return if(model.from == sessionManager.getIntValue(SessionManager.userIdKey)) {
+                return if(model.userId == sessionManager.getIntValue(SessionManager.userIdKey)) {
                     // If the current user is the sender of the message
                     Constants.VIEW_TYPE_MESSAGE_SENT
                 } else {
@@ -87,6 +89,12 @@ class ChatAdapter(private var list: MutableList<ChatModel>, val context: Context
                 receivedMessageHolder.receiveMessageText.text = model.message
             }
         }
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun updateList(newList: MutableList<ConversationData>){
+        this.list = newList
+        notifyDataSetChanged()
     }
 
 }

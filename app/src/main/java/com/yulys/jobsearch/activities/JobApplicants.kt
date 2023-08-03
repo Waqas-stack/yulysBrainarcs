@@ -14,17 +14,25 @@ import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.gson.Gson
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.JobApplicantsAdapter
 import com.yulys.jobsearch.databinding.ActivityJobApplicantsBinding
+import com.yulys.jobsearch.importantFunctions.ApplicantStatus
+import com.yulys.jobsearch.importantFunctions.CreateChatClass
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.ItemClickListener
+import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.apiResponse.JobApplicantsData
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.JobApplicantsViewModel
+import com.yulys.jobsearch.viewModels.MessengerViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -87,12 +95,19 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
         binding.applicantsJobRecycler.layoutManager = layoutManager
         jobApplicantList = mutableListOf()
         binding.applicantsJobRecycler.adapter = jobApplicantJobAdapter
-        jobApplicantJobAdapter.itemClickListener = object : ItemClickListener{
-            override fun onClick(position: Int) {
-                val intent = Intent(this@JobApplicants, JobApplicantDetail::class.java)
-                intent.putExtra("userModel", jobApplicantList[position])
-                intent.putExtra("applicantPosition", position)
-                startForEditResult.launch(intent)
+        jobApplicantJobAdapter.itemClickListener = object : StatusListener{
+            override fun onStatus(status: Pair<String, String>) {
+                when(status.second){
+                    "itemClick" ->{
+                        val intent = Intent(this@JobApplicants, JobApplicantDetail::class.java)
+                        intent.putExtra("userModel", jobApplicantList[status.first.toInt()])
+                        intent.putExtra("applicantPosition", status.first.toInt())
+                        startForEditResult.launch(intent)
+                    }
+                    "message" ->{
+                        callCreateConversationApi(jobApplicantList[status.first.toInt()])
+                    }
+                }
             }
         }
 
@@ -121,6 +136,30 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
                 }
             }
         })
+    }
+
+    /**
+     * function to call create conversation Api
+     * */
+    private fun callCreateConversationApi(jobApplicantsData: JobApplicantsData) {
+        val paramsMap: MutableMap<String, Any> = HashMap()
+        paramsMap["user_id"] = jobApplicantsData.users?.id.toString()
+        paramsMap["job_id"] = jobId.toString()
+        paramsMap["name"] = jobApplicantsData.users?.first_name.toString()
+
+        val json = Gson().toJson(paramsMap)
+        val requestBody: RequestBody = json.toRequestBody("application/json".toMediaTypeOrNull())
+        CreateChatClass(sessionManager.getValue(SessionManager.tokenKey),
+            requestBody,
+            object : StatusListener {
+                override fun onStatus(status: Pair<String, String>) {
+                    if (status.first == "200"){
+                        Toast.makeText(this@JobApplicants, "Chat created", Toast.LENGTH_SHORT).show()
+                    }else {
+                        Toast.makeText(this@JobApplicants, status.second, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }).show(supportFragmentManager, "ApplicantStatus")
     }
 
     private fun jobApplicantApiCall(page: Int){

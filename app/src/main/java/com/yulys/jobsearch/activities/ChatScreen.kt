@@ -2,28 +2,53 @@ package com.yulys.jobsearch.activities
 
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.view.View.OnClickListener
 import android.view.inputmethod.EditorInfo
+import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.gson.Gson
+import com.vinted.actioncable.client.kotlin.ActionCable
+import com.vinted.actioncable.client.kotlin.Channel
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.ChatAdapter
 import com.yulys.jobsearch.databinding.ActivityChatScreenBinding
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.model.ChatModel
+import com.yulys.jobsearch.model.apiResponse.ConversationData
+import com.yulys.jobsearch.model.apiResponse.ConversationModel
+import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.viewModels.JobApplicantsViewModel
+import com.yulys.jobsearch.viewModels.MessengerViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.net.URI
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class ChatScreen : AppCompatActivity(), OnClickListener {
     private lateinit var binding: ActivityChatScreenBinding
+    private val tag = "ChatScreen"
     private val layoutManager by lazy { LinearLayoutManager(this, RecyclerView.VERTICAL, true) }
+    private val consumer by lazy { ActionCable.createConsumer(URI(Constants.actionCableUrl)) }
     @Inject
     lateinit var sessionManager: SessionManager
-    private lateinit var chatList: MutableList<ChatModel>
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
+    private val viewModel: MessengerViewModel by viewModels()
+    private lateinit var chatList: MutableList<ConversationData>
     private lateinit var chatAdapter: ChatAdapter
     private var title = ""
+    private var conversationId = 0
+    private var isScrolling = false
+    var currentPage = 1
+    var lastPage = 0
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityChatScreenBinding.inflate(layoutInflater)
@@ -31,9 +56,19 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
 
         intent.extras?.let {
             title = it.getString("title", "")
+            conversationId = it.getInt("conversationId", 0)
         }
         init()
+        initViewModel()
         setOnClick()
+        initializeActionCable()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        removeViewModelListeners()
+        // Terminate connection
+        consumer.disconnect()
     }
 
     private fun init(){
@@ -45,7 +80,7 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
 
         binding.chatRecycler.layoutManager = layoutManager
         chatList = mutableListOf()
-        chatList = getDumyList()
+//        chatList = getDumyList()
         chatAdapter = ChatAdapter(chatList, this)
         binding.chatRecycler.adapter = chatAdapter
     }
@@ -71,51 +106,108 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
             return
         }
 
-        chatList.add(0, ChatModel(id = 4,
-            from = sessionManager.getIntValue(SessionManager.userIdKey),
-            message = message,
-            messageType = 0))
-        chatAdapter.notifyItemInserted(0)
+        val paramsMap: MutableMap<String, Any> = HashMap()
+        paramsMap["Message[message]"] = message
+        paramsMap["conversation_id"] = conversationId
 
-        binding.bottomBar.editMessage.setText("")
+        val json = Gson().toJson(paramsMap)
+        val requestBody: RequestBody = json.toRequestBody("application/json".toMediaTypeOrNull())
+        viewModel.sendMessage(sessionManager.getValue(SessionManager.tokenKey), requestBody)
     }
 
-    private fun getDumyList(): ArrayList<ChatModel>{
-        val list = ArrayList<ChatModel>()
-        for (u in 1 until 5){
-            when(u){
-                1 -> {
-                    val model = ChatModel(id = u,
-                        from = 12,
-                        message = "asdvadsva afvava asvasv av asdv a",
-                        messageType = 0)
-                    list.add(model)
+    /**
+     * function to initialize view model listeners
+     * */
+    private fun initViewModel(){
+        viewModel.conversationResponse.observe(this) {
+            if (it.status == 200){
+                it.pages?.let { pagination ->
+                    currentPage = pagination.currentPage!!
+                    lastPage = pagination.totalPages!!
                 }
-                2 -> {
-                    val model =  ChatModel(id = u,
-                        from = sessionManager.getIntValue(SessionManager.userIdKey),
-                        message = "asdvav asdv a",
-                        messageType = 0)
-                    list.add(model)
+                if (it.data.size > 0) {
+                    binding.NoDataFoundLay.visibility = View.GONE
+                    chatList.addAll(it.data)
+                }else {
+                    binding.NoDataFoundLay.visibility = View.VISIBLE
                 }
-                3 -> {
-                    val model = ChatModel(id = u,
-                        from = 12,
-                        message = "asdvav as123455 5467 dv a",
-                        messageType = 0)
-                    list.add(model)
-                }
-                4 -> {
-                    val model = ChatModel(id = u,
-                        from = sessionManager.getIntValue(SessionManager.userIdKey),
-                        message = " `213`23`23`2 asdvav as123455 5467 dv a",
-                        messageType = 0)
-                    list.add(model)
-                }
+                chatAdapter.updateList(chatList)
+            }else {
+                Toast.makeText(this@ChatScreen, it.message, Toast.LENGTH_SHORT).show()
             }
         }
 
-        return list
+        viewModel.messageSendResponse.observe(this) {
+            if (it.status == 200){
+                chatList.add(0,it.data)
+                chatAdapter.notifyItemInserted(0)
+                binding.bottomBar.editMessage.setText("")
+            }else {
+                Toast.makeText(this@ChatScreen, it.message, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        viewModel.errorMessage.observe(this) {
+            Toast.makeText(this, it, Toast.LENGTH_SHORT).show()
+        }
+
+        viewModel.loading.observe(this) {
+            if (it) {
+                loadingDialog.show(supportFragmentManager, "LoadingDialog")
+            } else {
+                loadingDialog.dismiss()
+            }
+        }
+
+        callConversationApi()
+    }
+
+    private fun callConversationApi(){
+        viewModel.showConversation(sessionManager.getValue(SessionManager.tokenKey), conversationId, currentPage)
+    }
+
+    /**
+     * function to remove view model callback listeners
+     * */
+    private fun removeViewModelListeners(){
+        viewModel.conversationResponse.removeObservers(this)
+        viewModel.messageSendResponse.removeObservers(this)
+        viewModel.errorMessage.removeObservers(this)
+        viewModel.loading.removeObservers(this)
+    }
+
+    /**
+     * function to initialize action cable to receive messages
+     * */
+    private fun initializeActionCable(){
+
+        val cableChannel = Channel("cable")
+        val subscription = consumer.subscriptions.create(cableChannel)
+
+        subscription.onConnected = {
+            // Called when the subscription has been successfully completed
+            Log.d(tag, "connected")
+        }
+
+        subscription.onRejected = {
+            // Called when the subscription is rejected by the server
+            Log.d(tag, "rejected")
+        }
+
+        subscription.onReceived = { data: Any? ->
+            Log.d(tag, "received $data")
+        }
+
+        subscription.onDisconnected = {
+            // Called when the subscription has been closed
+            Log.d(tag, "disconnected")
+        }
+
+        subscription.onFailed = { error ->
+            // Called when the subscription encounters any error
+            Log.e(tag, "failed with error: $error")
+        }
+        consumer.connect()
     }
 
     override fun onClick(p0: View?) {

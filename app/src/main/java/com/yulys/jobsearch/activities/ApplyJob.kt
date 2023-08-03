@@ -13,8 +13,6 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.databinding.ActivityApplyJobBinding
 import com.yulys.jobsearch.dialogs.MyAlertDialogs
@@ -144,7 +142,9 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
     fun initViewModel(){
         viewModel.applyJobResponse.observe(this) {
             Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show()
-            finish()
+            if (it.status == 200) {
+                finish()
+            }
         }
 
         viewModel.errorMessage.observe(this) {
