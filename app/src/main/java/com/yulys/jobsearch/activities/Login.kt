@@ -375,15 +375,14 @@ class Login : AppCompatActivity(), OnClickListener {
                 if (status.first == "user"){
                     val intent = Intent(this@Login, JobSeekerMain::class.java)
                     startActivity(intent)
-                    finish()
                 }else if (status.first == "employer") {
                     val intent = Intent(this@Login, EmployerMain::class.java)
                     startActivity(intent)
-                    finish()
                 }else {
                     val intent = Intent(this@Login, SignUpAs::class.java)
                     startActivity(intent)
                 }
+                finish()
             }
         })
         frags.show(supportFragmentManager, "SocialLogin")

@@ -53,7 +53,6 @@ class SendFcmTokenClass(private val token: String,
         viewModel.sendFcmResponse.observe(viewLifecycleOwner) {
             if (it.status == 200){
                 statusListener?.onStatus(Pair(it.status.toString(), it.message.toString()))
-                Toast.makeText(context, it.message, Toast.LENGTH_SHORT).show()
             }else {
                 statusListener?.onStatus(Pair(it.status.toString(), it.message.toString()))
             }

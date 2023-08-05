@@ -53,6 +53,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
     private lateinit var selectedCountryName: String
     private lateinit var selectedStates: String
     private lateinit var selectedStatesName: String
+    private lateinit var selectedCity: String
     private val viewModel: PostJobViewModel by viewModels()
     private val industryViewModel: IndustryAndQuestionViewModel by viewModels()
     @Inject
@@ -253,6 +254,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                         "Remote" -> selectedWorkPlace = "remote"
                         "Hybrid" -> selectedWorkPlace = "hybrid"
                     }
+                    handleUI(Constants.workPlaceTypes[p2])
                 }
 
             }
@@ -316,6 +318,12 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                 binding.hourPerWeekLay.visibility = View.GONE
                 binding.contractLay.visibility = View.VISIBLE
             }
+            "On Site", "Hybrid" -> {
+                binding.cityLay.visibility = View.VISIBLE
+            }
+            "Remote" -> {
+                binding.cityLay.visibility = View.GONE
+            }
         }
 
     }
@@ -375,6 +383,46 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                     if(binding.spinnerState.selectedItemPosition >= 0){
                         selectedStates = Countries.statesList!![p2].code
                         selectedStatesName = Countries.statesList!![p2].name
+                        callCityApi()
+                    }
+
+                }
+
+                override fun onNothingSelected(p0: AdapterView<*>?) {}
+            }
+        }
+        if (jobData != null) { // set old data for update when coming from edit
+            jobData?.let { jobData ->
+                selectedStates = jobData.state.toString()
+                val selectedStateIndex: Int = Countries.statesList!!.indexOfFirst { it.code.lowercase() == jobData.state.toString().lowercase() }
+                if (selectedStateIndex > -1) {
+                    binding.spinnerState.setSelection(selectedStateIndex)
+                }
+            }
+        }else {
+            callCityApi()
+        }
+    }
+
+    /**
+     * function to call city api
+     * */
+    private fun callCityApi(){
+        countriesAndState.callFor("city", sessionManager.getValue(SessionManager.tokenKey), selectedCountry, selectedStates)
+    }
+
+    /**
+     * function to set city spinner after selecting state
+     * */
+    private fun setCitySpinner(){
+        binding.spinnerCity.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("city", null, Countries.cityList))
+        if (Countries.cityList!!.size > 0){
+            selectedCity = Countries.cityList!![0].name
+            binding.spinnerCity.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
+                override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
+
+                    if(binding.spinnerCity.selectedItemPosition >= 0){
+                        selectedCity = Countries.cityList!![p2].name
 
                     }
 
@@ -501,7 +549,11 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         jobMap["job_company"] = binding.editCompanyName.text.trim().toString()
         jobMap["country"] = selectedCountry
         jobMap["state"] = selectedStates
-        jobMap["city"] = "Lahore"
+        if (selectedWorkPlace == "remote"){
+            jobMap["city"] = ""
+        }else {
+            jobMap["city"] = selectedCity
+        }
         jobMap["industry_id"] = selectedIndustryID
         jobMap["employment_type"] = selectedEmployment
         if (selectedEmployment == "part_time"){
@@ -713,16 +765,15 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
     override fun onStatus(status: String) {
         when(status){
             "200 country" -> setCountrySpinner()
-            "200 state" -> {
-                setStatesSpinner()
-                if (jobData != null) { // set old data for update when coming from edit
-                    jobData?.let { jobData ->
-                        selectedStates = jobData.state.toString()
-                        val selectedStateIndex: Int = Countries.statesList!!.indexOfFirst { it.code.lowercase() == jobData.state.toString().lowercase() }
-                        if (selectedStateIndex > -1) {
-                            selectedStatesName = Countries.statesList!![selectedStateIndex].name
-                            binding.spinnerState.setSelection(selectedStateIndex)
-                        }
+            "200 state" -> setStatesSpinner()
+            "200 city" -> {
+                setCitySpinner()
+                jobData?.let { jobData ->
+                    selectedCity = jobData.city.toString()
+                    val selectedCityIndex: Int = Countries.cityList!!.indexOfFirst { it.name.lowercase() == jobData.city.toString().lowercase() }
+                    if (selectedCityIndex > -1) {
+                        selectedCity = Countries.cityList!![selectedCityIndex].name
+                        binding.spinnerCity.setSelection(selectedCityIndex)
                     }
                 }
             }

@@ -19,6 +19,10 @@ interface ApiInterface {
     suspend fun login(@Body loginParams: RequestBody): Response<LoginResponse>
 
     @Headers("Accept: application/json")
+    @POST("${Constants.apiV1}role_select")
+    suspend fun selectRole(@Body loginParams: RequestBody): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
     @DELETE("users/sign_out")
     suspend fun logout(@Header("Authorization") auth: String): Response<LoginResponse>
 

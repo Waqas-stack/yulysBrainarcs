@@ -54,6 +54,31 @@ class LoginViewModel @Inject constructor(private val loginRepository: LoginRepos
 
     }
 
+    fun selectRole(loginParam: RequestBody) {
+        loading.value = true
+        job = viewModelScope.launch {
+            try {
+                val response = loginRepository.selectRole(loginParam)
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful) {
+                        loginResponse.postValue(response.body())
+                        loading.value = false
+                    } else {
+                        val gson = Gson()
+                        val message = gson.fromJson(response.errorBody()!!.charStream(), LoginResponse::class.java)
+                        when(message.status){
+                            500 -> onError(message.error.toString())
+                            else -> onError(message.message.toString())
+                        }
+                    }
+                }
+            }catch (e: Exception){
+                onError("Exception handled: ${e.message}")
+            }
+        }
+
+    }
+
     private fun onError(message: String) {
         errorMessage.value = message
         loading.value = false

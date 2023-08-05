@@ -97,6 +97,15 @@ class SessionManager(context: Context) {
     }
 
     /**
+     * function to save role
+     * @param role role to be save in preference
+     * */
+    fun setRoleSession(role: String?) {
+        editor!!.putString(roleKey, role)
+        editor!!.commit()
+    }
+
+    /**
      * function to remove user session from preference
      * */
     fun logoutUser() {

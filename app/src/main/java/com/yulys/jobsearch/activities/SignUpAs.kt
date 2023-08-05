@@ -6,16 +6,26 @@ import android.util.Log
 import android.view.View
 import android.widget.AdapterView
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import com.facebook.AccessToken
 import com.facebook.GraphRequest
 import com.facebook.login.LoginManager
+import com.google.gson.Gson
 import com.yulys.jobsearch.adapters.MySpinnerAdapter
 import com.yulys.jobsearch.databinding.ActivitySignUpAsBinding
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.utils.Constants
+import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.viewModels.LoginViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.RequestBody
 import org.json.JSONException
+import javax.inject.Inject
 
 
+@AndroidEntryPoint
 class SignUpAs : AppCompatActivity() {
     private lateinit var binding: ActivitySignUpAsBinding
     private lateinit var selectedRole: String
@@ -23,6 +33,11 @@ class SignUpAs : AppCompatActivity() {
     private lateinit var name: String
     private lateinit var type: String
     private lateinit var id: String
+    private val viewModel: LoginViewModel by viewModels()
+    @Inject
+    lateinit var sessionManager: SessionManager
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySignUpAsBinding.inflate(layoutInflater)
@@ -35,19 +50,13 @@ class SignUpAs : AppCompatActivity() {
             type = it.getString("type", "")
         }
         init()
-        binding.btnSignUp.setOnClickListener {
-            if (selectedRole == "user"){
-                val intent = Intent(this, JobSeekerMain::class.java)
-                intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                startActivity(intent)
-            }else {
-                val intent = Intent(this, EmployerMain::class.java)
-                intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                startActivity(intent)
-            }
-        }
+        initViewModel()
+        setOnClick()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        removeViewModelListeners()
     }
 
     private fun init(){
@@ -71,5 +80,70 @@ class SignUpAs : AppCompatActivity() {
 
             override fun onNothingSelected(p0: AdapterView<*>?) {}
         }
+    }
+
+    private fun setOnClick(){
+        binding.btnSignUp.setOnClickListener {
+            callRoleFunction()
+        }
+    }
+
+    private fun callRoleFunction(){
+        val map: HashMap<String, Any> = HashMap()
+        val user: HashMap<String, Any> = HashMap()
+        user["role"] = selectedRole
+
+        map["user"] = user
+
+        val json = Gson().toJson(map)
+        val requestBody: RequestBody = RequestBody.create("application/json".toMediaTypeOrNull(), json)
+
+        viewModel.selectRole(requestBody)
+    }
+
+    /**
+     * function to initialize view model listeners
+     * */
+    private fun initViewModel(){
+        viewModel.loginResponse.observe(this) {
+            if (it.status == 200){
+                sessionManager.setRoleSession(selectedRole)
+                if (selectedRole == "user"){
+                    val intent = Intent(this, JobSeekerMain::class.java)
+                    intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                    startActivity(intent)
+                }else {
+                    val intent = Intent(this, EmployerMain::class.java)
+                    intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                    startActivity(intent)
+                }
+                finish()
+            }else {
+                Toast.makeText(this@SignUpAs, it.message, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        viewModel.errorMessage.observe(this) {
+            Toast.makeText(this, "$it", Toast.LENGTH_SHORT).show()
+        }
+
+        viewModel.loading.observe(this) {
+            if (it) {
+                loadingDialog.show(supportFragmentManager, "LoadingDialog")
+            } else {
+                loadingDialog.dismiss()
+            }
+        }
+    }
+
+    /**
+     * function to remove view model callback listeners
+     * */
+    private fun removeViewModelListeners(){
+        viewModel.loginResponse.removeObservers(this)
+        viewModel.errorMessage.removeObservers(this)
+        viewModel.loading.removeObservers(this)
     }
 }
