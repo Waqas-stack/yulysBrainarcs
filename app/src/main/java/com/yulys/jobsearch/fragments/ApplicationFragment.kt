@@ -6,23 +6,47 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AbsListView
+import android.widget.Toast
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.activities.ApplicationStatus
+import com.yulys.jobsearch.adapters.ApplicationAdapter
 import com.yulys.jobsearch.adapters.ApplicationNotiAdapter
 import com.yulys.jobsearch.databinding.FragmentApplicationBinding
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.model.ApplicationNotificationModel
+import com.yulys.jobsearch.model.apiResponse.ApplicationData
+import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.viewModels.ApplicantStatusViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 private const val ARG_PARAM1 = "param1"
 private const val ARG_PARAM2 = "param2"
 
+@AndroidEntryPoint
 class ApplicationFragment : Fragment() {
     private lateinit var binding: FragmentApplicationBinding
     private var param1: String? = null
     private var param2: String? = null
-    private lateinit var applicationNotiList: ArrayList<ApplicationNotificationModel>
-    private val applicationNotiAdapter by lazy { ApplicationNotiAdapter() }
+    private lateinit var applicationList: MutableList<ApplicationData>
+    private val applicationAdapter by lazy { ApplicationAdapter() }
+    private val viewModel: ApplicantStatusViewModel by viewModels()
+    @Inject
+    lateinit var sessionManager: SessionManager
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
+    private val layoutManager by lazy { LinearLayoutManager(requireContext()) }
+    private var isScrolling = false
+    private var currentPage = 1
+    private var lastPage = 1
 
     companion object {
         /**
@@ -65,58 +89,105 @@ class ApplicationFragment : Fragment() {
         return view
     }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        initViewModel()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        removeViewModelListener()
+    }
+
     private fun init(){
         binding.toolbar.backBtn.setImageResource(R.drawable.yulys_icon)
         binding.toolbar.title.text = resources.getString(R.string.application)
 
-        binding.applicationsRecycler.layoutManager = LinearLayoutManager(context)
-        applicationNotiList = getDumyList()
-        binding.applicationsRecycler.adapter = applicationNotiAdapter
-        applicationNotiAdapter.submitList(applicationNotiList)
-        applicationNotiAdapter.itemClickListener = object : ItemClickListener {
+        binding.applicationsRecycler.layoutManager = layoutManager
+        applicationList = mutableListOf()
+        binding.applicationsRecycler.adapter = applicationAdapter
+        applicationAdapter.itemClickListener = object : ItemClickListener {
             override fun onClick(position: Int) {
                 val intent = Intent(requireContext(), ApplicationStatus::class.java)
-                intent.putExtras(Bundle().apply { this.putSerializable("ApplicationData",applicationNotiList[position]) })
+                intent.putExtra("ApplicationData",applicationList[position])
                 startActivity(intent)
             }
         }
+
+        binding.applicationsRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                super.onScrollStateChanged(recyclerView, newState)
+                if (newState == AbsListView.OnScrollListener.SCROLL_STATE_TOUCH_SCROLL) {
+                    isScrolling = true
+                }
+            }
+
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                super.onScrolled(recyclerView, dx, dy)
+                val currentItems: Int = layoutManager.childCount
+                val totalItems: Int = layoutManager.itemCount
+                val scrollOutItems: Int = layoutManager.findFirstVisibleItemPosition()
+                if (isScrolling && currentItems + scrollOutItems == totalItems) {
+                    isScrolling = false
+                    if (currentPage < lastPage) {
+                        currentPage++
+                        lifecycleScope.launch {
+                            delay(1000)
+                            viewModel.userApplications(sessionManager.getValue(SessionManager.tokenKey), currentPage)
+                        }
+                    }
+                }
+            }
+        })
     }
 
-    private fun getDumyList(): ArrayList<ApplicationNotificationModel>{
-        val list = ArrayList<ApplicationNotificationModel>()
-        for (u in 1 until 5){
-            when(u){
-                1 -> {
-                    val model = ApplicationNotificationModel(id = u,
-                        name = "Project Manager",
-                        companyName = "Dribble Inc",
-                        status = "Application Sent")
-                    list.add(model)
+    /**
+     * function to initialize view model listeners
+     * */
+    fun initViewModel(){
+        viewModel.userApplicationResponse.observe(viewLifecycleOwner) {
+            it.pages?.let { pagination ->
+                currentPage = pagination.currentPage!!
+                lastPage = pagination.totalPages!!
+            }
+
+            if (it.data.size > 0) {
+                if (binding.NoDataFoundLay.visibility == View.VISIBLE) {
+                    binding.applicationsRecycler.visibility = View.VISIBLE
+                    binding.NoDataFoundLay.visibility = View.GONE
                 }
-                2 -> {
-                    val model = ApplicationNotificationModel(id = u,
-                        name = "UI/UX Designer",
-                        companyName = "Dribble Inc",
-                        status = "Application Accepted")
-                    list.add(model)
-                }
-                3 -> {
-                    val model = ApplicationNotificationModel(id = u,
-                        name = "Quality Assurance",
-                        companyName = "Dribble Inc",
-                        status = "Application Rejected")
-                    list.add(model)
-                }
-                4 -> {
-                    val model = ApplicationNotificationModel(id = u,
-                        name = "Software Engineer",
-                        companyName = "Dribble Inc",
-                        status = "Application Pending")
-                    list.add(model)
-                }
+                if (currentPage == 1)
+                    applicationList.clear()
+                applicationList.addAll(it.data)
+                applicationAdapter.submitList(applicationList)
+            } else {
+                binding.NoDataFoundLay.visibility = View.VISIBLE
+                binding.applicationsRecycler.visibility = View.GONE
             }
         }
 
-        return list
+        viewModel.errorMessage.observe(viewLifecycleOwner) {
+            Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+        }
+
+        viewModel.loading.observe(viewLifecycleOwner) {
+            if (it) {
+                loadingDialog.show(childFragmentManager, "LoadingDialog")
+            } else {
+                loadingDialog.dismiss()
+            }
+        }
+
+        viewModel.userApplications(sessionManager.getValue(SessionManager.tokenKey), currentPage)
     }
+
+    /**
+     * function to remove view model listeners
+     * */
+    fun removeViewModelListener(){
+        viewModel.userApplicationResponse.removeObservers(viewLifecycleOwner)
+        viewModel.errorMessage.removeObservers(viewLifecycleOwner)
+        viewModel.loading.removeObservers(viewLifecycleOwner)
+    }
+
 }

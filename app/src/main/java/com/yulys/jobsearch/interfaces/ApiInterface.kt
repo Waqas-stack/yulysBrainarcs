@@ -233,6 +233,11 @@ interface ApiInterface {
                                  @Body postBody: RequestBody): Response<JobApplicantsResponse>
 
     @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}user/applied_job")
+    suspend fun userApplications(@Header("Authorization") auth: String,
+                                 @Query("page") id: Int): Response<ApplicationModel>
+
+    @Headers("Accept: application/json")
     @PATCH("${Constants.apiV1}user/users/{userID}/update_resume")
     suspend fun updateResumeEducation(@Header("Authorization") auth: String,
                                       @Path("userID") userID: Int,

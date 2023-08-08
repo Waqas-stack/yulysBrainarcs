@@ -9,4 +9,5 @@ import javax.inject.Inject
 class ApplicantsStatusRepository @Inject constructor(private val apiInterface: ApiInterface) {
 
     suspend fun applicantStatus(token: String, jobID: Int, requestBody: RequestBody) = apiInterface.applicantsStatus(token, jobID, requestBody)
+    suspend fun userApplications(token: String, page: Int) = apiInterface.userApplications(token, page)
 }

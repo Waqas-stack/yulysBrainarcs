@@ -3,6 +3,7 @@ package com.yulys.jobsearch.viewModels
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.yulys.jobsearch.model.apiResponse.ApplicationModel
 import com.yulys.jobsearch.model.apiResponse.JobApplicantsModel
 import com.yulys.jobsearch.model.apiResponse.JobApplicantsResponse
 import com.yulys.jobsearch.model.apiResponse.LoginResponse
@@ -21,6 +22,7 @@ class ApplicantStatusViewModel @Inject constructor(private val applicantsStatusR
 
     val errorMessage = MutableLiveData<String>()
     val applicantResponse = MutableLiveData<JobApplicantsResponse>()
+    val userApplicationResponse = MutableLiveData<ApplicationModel>()
     var job: Job? = null
     val loading = MutableLiveData<Boolean>()
 
@@ -32,6 +34,26 @@ class ApplicantStatusViewModel @Inject constructor(private val applicantsStatusR
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {
                         applicantResponse.postValue(response.body())
+                        loading.value = false
+                    } else {
+                        onError(response.message())
+                    }
+                }
+            }catch (e: Exception){
+                onError("Exception handled: ${e.message}")
+            }
+        }
+
+    }
+
+    fun userApplications(token: String, page: Int) {
+        loading.value = true
+        job = viewModelScope.launch {
+            try {
+                val response = applicantsStatusRepository.userApplications(token, page)
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful) {
+                        userApplicationResponse.postValue(response.body())
                         loading.value = false
                     } else {
                         onError(response.message())

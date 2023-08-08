@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
 import com.vinted.actioncable.client.kotlin.ActionCable
 import com.vinted.actioncable.client.kotlin.Channel
+import com.vinted.actioncable.client.kotlin.Consumer
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.ChatAdapter
 import com.yulys.jobsearch.databinding.ActivityChatScreenBinding
@@ -36,7 +37,12 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
     private lateinit var binding: ActivityChatScreenBinding
     private val tag = "ChatScreen"
     private val layoutManager by lazy { LinearLayoutManager(this, RecyclerView.VERTICAL, true) }
-    private val consumer by lazy { ActionCable.createConsumer(URI(Constants.actionCableUrl)) }
+    private val consumer by lazy {
+        val options = Consumer.Options()
+        options.connection.headers = mapOf("Sec-WebSocket-Protocol" to "soap")
+        options.connection.reconnection = true
+        ActionCable.createConsumer(URI(Constants.actionCableUrl), options)
+    }
     @Inject
     lateinit var sessionManager: SessionManager
     @Inject
@@ -181,7 +187,7 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
      * */
     private fun initializeActionCable(){
 
-        val cableChannel = Channel("cable")
+        val cableChannel = Channel("ChatConversationChannel")
         val subscription = consumer.subscriptions.create(cableChannel)
 
         subscription.onConnected = {
