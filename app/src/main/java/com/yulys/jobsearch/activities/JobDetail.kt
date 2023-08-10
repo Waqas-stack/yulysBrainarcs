@@ -1,0 +1,142 @@
+package com.yulys.jobsearch.activities
+
+import android.content.Intent
+import android.content.res.ColorStateList
+import androidx.appcompat.app.AppCompatActivity
+import android.os.Bundle
+import android.text.Html
+import android.view.View
+import android.view.View.OnClickListener
+import android.widget.Toast
+import androidx.activity.viewModels
+import androidx.core.content.ContextCompat
+import com.google.android.flexbox.AlignItems
+import com.google.android.flexbox.FlexDirection
+import com.google.android.flexbox.FlexboxLayoutManager
+import com.google.android.flexbox.JustifyContent
+import com.google.gson.Gson
+import com.yulys.jobsearch.R
+import com.yulys.jobsearch.adapters.UserSkillsAdapter
+import com.yulys.jobsearch.databinding.ActivityJobDetailBinding
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.model.apiParams.LanguageParam
+import com.yulys.jobsearch.model.apiResponse.*
+import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.viewModels.MessengerViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import javax.inject.Inject
+
+@AndroidEntryPoint
+class JobDetail : AppCompatActivity(), OnClickListener {
+    private lateinit var binding: ActivityJobDetailBinding
+    private lateinit var skillsAdapter: UserSkillsAdapter
+    private lateinit var skillsList: MutableList<Skills>
+    private var jobData: JobData? = null
+    @Inject
+    lateinit var sessionManager: SessionManager
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityJobDetailBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        intent?.let {
+            jobData = it.getParcelableExtra("jobData") as JobData?
+        }
+        init()
+        setOnClick()
+    }
+
+    private fun init(){
+        binding.toolbar.title.visibility = View.GONE
+        binding.toolbar.rightBtn.visibility = View.VISIBLE
+        binding.toolbar.rightBtn.setImageResource(R.drawable.saved_job_icon)
+        binding.toolbar.rightBtn.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.black))
+
+        if (sessionManager.getValue(SessionManager.roleKey) == "employer"){
+            binding.btnApply.visibility = View.GONE
+        }
+
+        skillsList = mutableListOf()
+        jobData?.let { jobData ->
+            binding.jobTitle.text = jobData.jobTitle
+            binding.companyName.text = jobData.jobCompany
+            binding.city.text = "${jobData.state} ${jobData.country}"
+            binding.salary.text = "${jobData.minSalary} - ${jobData.maxSalary} / month"
+
+            when(jobData.employmentType){
+                "full_time" -> {
+                    binding.employmentType.text = "Full Time"
+                    binding.employmentType2.text = "Full Time"
+                }
+                "part_time" -> {
+                    binding.employmentType.text = "Part Time"
+                    binding.employmentType2.text = "Part Time"
+                }
+                "contract" -> {
+                    binding.employmentType.text = "Contract"
+                    binding.employmentType2.text = "Contract"
+                }
+                "temporary" -> {
+                    binding.employmentType.text = "Temporary"
+                    binding.employmentType2.text = "Temporary"
+                }
+                "internship" -> {
+                    binding.employmentType.text = "Internship"
+                    binding.employmentType2.text = "Internship"
+                }
+                "fresher" -> {
+                    binding.employmentType.text = "Fresher"
+                    binding.employmentType2.text = "Fresher"
+                }
+                else -> {
+                    binding.employmentType.text = jobData.employmentType.toString()
+                    binding.employmentType2.text = jobData.employmentType.toString()
+                }
+            }
+            skillsList = jobData.skills
+            binding.jobDesc.text = jobData.jobDescription
+            binding.workPlace.text = jobData.workplaceType
+            binding.industry.text = jobData.industries.title
+        }
+
+//        binding.jobDesc.text = Html.fromHtml(
+//            "<p>This is the test of bulets</p>\r\n\r\n<ol>\r\n\t<li>first bullet</li>\r\n\t<li>second bullet</li>\r\n</ol>\r\n\r\n<p>this is second bullets</p>\r\n\r\n<ul>\r\n\t<li>first&nbsp;</li>\r\n\t<li>second&nbsp;</li>\r\n\t<li>third</li>\r\n</ul>\r\n",
+//            Html.FROM_HTML_MODE_COMPACT
+//        )
+        binding.miniQualification.text = Html.fromHtml(
+            "<p>This is the test of bulets</p>\r\n\r\n<ol>\r\n\t<li>first bullet</li>\r\n\t<li>second bullet</li>\r\n</ol>\r\n\r\n<p>this is second bullets</p>\r\n\r\n<ul>\r\n\t<li>first&nbsp;</li>\r\n\t<li>second&nbsp;</li>\r\n\t<li>third</li>\r\n</ul>\r\n",
+            Html.FROM_HTML_MODE_COMPACT
+        )
+
+        val layoutManager = FlexboxLayoutManager(this)
+        layoutManager.flexDirection = FlexDirection.ROW
+        layoutManager.justifyContent = JustifyContent.FLEX_START
+        layoutManager.alignItems = AlignItems.FLEX_START
+        binding.skillsRecycler.layoutManager = layoutManager
+        skillsAdapter = UserSkillsAdapter(skillsList, false)
+        binding.skillsRecycler.adapter = skillsAdapter
+    }
+
+    private fun setOnClick(){
+        binding.toolbar.backBtn.setOnClickListener(this)
+        binding.btnApply.setOnClickListener(this)
+    }
+
+    override fun onClick(p0: View?) {
+        when(p0?.id){
+            R.id.backBtn -> finish()
+            R.id.btnApply -> {
+                val intent = Intent(this, ApplyJob::class.java)
+                intent.putExtra("jobId",jobData?.id)
+                intent.putExtra("jobSlug",jobData?.slug)
+                startActivity(intent)
+            }
+        }
+    }
+}

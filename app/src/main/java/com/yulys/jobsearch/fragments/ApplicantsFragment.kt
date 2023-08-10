@@ -1,0 +1,219 @@
+package com.yulys.jobsearch.fragments
+
+import android.R.attr.button
+import android.content.Intent
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.MenuItem
+import android.view.View
+import android.view.View.OnClickListener
+import android.view.ViewGroup
+import android.widget.PopupMenu
+import android.widget.Toast
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.yulys.jobsearch.R
+import com.yulys.jobsearch.activities.*
+import com.yulys.jobsearch.adapters.ApplicantAdapter
+import com.yulys.jobsearch.adapters.RecentJobAdapter
+import com.yulys.jobsearch.databinding.FragmentApplicantsBinding
+import com.yulys.jobsearch.importantFunctions.BookMarkClass
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.importantFunctions.LogoutClass
+import com.yulys.jobsearch.interfaces.ItemClickListener
+import com.yulys.jobsearch.interfaces.JobItemListener
+import com.yulys.jobsearch.interfaces.StatusListener
+import com.yulys.jobsearch.model.RecommendedJobModel
+import com.yulys.jobsearch.model.apiResponse.JobData
+import com.yulys.jobsearch.utils.JobItemClickType
+import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.viewModels.SearchViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
+
+
+// TODO: Rename parameter arguments, choose names that match
+// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
+private const val ARG_PARAM1 = "param1"
+private const val ARG_PARAM2 = "param2"
+
+@AndroidEntryPoint
+class ApplicantsFragment : Fragment(), OnClickListener {
+    private lateinit var binding: FragmentApplicantsBinding
+    private var param1: String? = null
+    private var param2: String? = null
+    private val viewModel: SearchViewModel by viewModels()
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
+    private lateinit var applicantJobList: MutableList<JobData>
+    private val applicantJobAdapter by lazy { ApplicantAdapter() }
+    @Inject
+    lateinit var sessionManager: SessionManager
+
+    companion object {
+        /**
+         * Use this factory method to create a new instance of
+         * this fragment using the provided parameters.
+         *
+         * @param param1 Parameter 1.
+         * @param param2 Parameter 2.
+         * @return A new instance of fragment ApplicantsFragment.
+         */
+        // TODO: Rename and change types and number of parameters
+        @JvmStatic
+        fun newInstance(param1: String, param2: String) =
+            ApplicantsFragment().apply {
+                arguments = Bundle().apply {
+                    putString(ARG_PARAM1, param1)
+                    putString(ARG_PARAM2, param2)
+                }
+            }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        arguments?.let {
+            param1 = it.getString(ARG_PARAM1)
+            param2 = it.getString(ARG_PARAM2)
+        }
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+//        return inflater.inflate(R.layout.fragment_applicants, container, false)
+        binding = FragmentApplicantsBinding.inflate(inflater, container, false)
+        val view = binding.root
+
+        init()
+        initViewModel()
+        setOnCLick()
+        return view
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        removeViewModelListeners()
+    }
+
+    private fun init(){
+        binding.toolbar.homeTitle.text = sessionManager.pref?.let {
+            it.getString(SessionManager.firstNameKey, "") + " "+ it.getString(SessionManager.lastNameKey, "")
+        }
+
+        binding.applicantJobsRecycler.layoutManager = LinearLayoutManager(context)
+        applicantJobList = mutableListOf()
+        binding.applicantJobsRecycler.adapter = applicantJobAdapter
+        applicantJobAdapter.itemClickListener = object : ItemClickListener {
+            override fun onClick(position: Int) {
+                val intent = Intent(requireContext(), JobDetail::class.java)
+                intent.putExtra("jobData", applicantJobList[position])
+                startActivity(intent)
+            }
+        }
+    }
+
+    private fun setOnCLick(){
+        binding.toolbar.burgerMenuBtn.setOnClickListener(this)
+        binding.toolbar.bellBtn.setOnClickListener(this)
+        binding.searchLay.setOnClickListener(this)
+    }
+
+    /**
+     * function to call search api
+     * */
+    private fun callSearchApi(){
+        val paramsMap: MutableMap<String, Any> = HashMap()
+        paramsMap["q[job_title_or_skills_title_or_state_or_industry_title_or_job_company_cont]"] = ""
+        paramsMap["q[city_or_workplace_type_cont]"] = "on site"
+        paramsMap["job_type"] = 0
+        paramsMap["page"] = 1
+        val queryMap = paramsMap.mapValues { entry ->
+            entry.value.toString()
+        }
+        viewModel.search(sessionManager.getValue(SessionManager.tokenKey), queryMap)
+    }
+
+    /**
+     * function to initialize view model listeners
+     * */
+    private fun initViewModel(){
+        viewModel.searchResponse.observe(viewLifecycleOwner) {
+            if (it.status == 200){
+                if (it.data.size > 0) {
+                    applicantJobList.clear()
+                    applicantJobList.addAll(it.data)
+                }
+                submitList()
+            }else {
+                Toast.makeText(requireContext(), it.message, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        viewModel.errorMessage.observe(viewLifecycleOwner) {
+            Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+        }
+
+        viewModel.loading.observe(viewLifecycleOwner) {
+            if (it) {
+                loadingDialog.show(childFragmentManager, "LoadingDialog")
+            } else {
+                loadingDialog.dismiss()
+            }
+        }
+
+        callSearchApi()
+    }
+
+    /**
+     * function to remove view model callback listeners
+     * */
+    private fun removeViewModelListeners(){
+        viewModel.searchResponse.removeObservers(viewLifecycleOwner)
+        viewModel.errorMessage.removeObservers(viewLifecycleOwner)
+        viewModel.loading.removeObservers(viewLifecycleOwner)
+    }
+
+    fun submitList(){
+        val list = applicantJobList.map { it.copy() }
+        applicantJobAdapter.submitList(list)
+    }
+
+    override fun onClick(p0: View?) {
+        when(p0?.id){
+            R.id.burgerMenuBtn -> {
+                val popupMenu = PopupMenu(requireContext(), binding.toolbar.burgerMenuBtn)
+                popupMenu.menu.add(0, 1, 1, "Logout")
+                popupMenu.setOnMenuItemClickListener {
+                    when(it.title){
+                        "Logout" -> {
+                            val frags = LogoutClass(sessionManager.getValue(SessionManager.tokenKey), object : StatusListener {
+                                override fun onStatus(status: Pair<String, String>) {
+                                    if (status.first == "200" && status.second == "You are logged out."){
+                                        sessionManager.logoutUser()
+                                        sessionManager.logoutGoogle()
+                                    }else {
+                                        Toast.makeText(context, status.second, Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            })
+                            frags.show(childFragmentManager, "LogoutDialog")
+                        }
+                    }
+                    true
+                }
+                popupMenu.show()
+            }
+            R.id.bellBtn -> {
+                val intent = Intent(requireContext(), NotificationScreen::class.java)
+                startActivity(intent)
+            }
+            R.id.searchLay -> {
+                val intent = Intent(requireContext(), SearchJob::class.java)
+                startActivity(intent)
+            }
+        }
+    }
+}

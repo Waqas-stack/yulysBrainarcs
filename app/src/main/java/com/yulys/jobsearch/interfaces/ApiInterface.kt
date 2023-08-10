@@ -1,0 +1,273 @@
+package com.yulys.jobsearch.interfaces
+
+import com.yulys.jobsearch.model.apiParams.SignUpParams
+import com.yulys.jobsearch.model.apiResponse.*
+import com.yulys.jobsearch.utils.Constants
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
+import retrofit2.Response
+import retrofit2.http.*
+
+interface ApiInterface {
+
+    @Headers("Accept: application/json")
+    @POST("users")
+    suspend fun signUp(@Body signUpParams: SignUpParams): Response<SignUpResponse>
+
+    @Headers("Accept: application/json")
+    @POST("users/sign_in")
+    suspend fun login(@Body loginParams: RequestBody): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @POST("${Constants.apiV1}role_select")
+    suspend fun selectRole(@Body loginParams: RequestBody): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @DELETE("users/sign_out")
+    suspend fun logout(@Header("Authorization") auth: String): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @POST("${Constants.apiV1}user/verify_otp")
+    suspend fun verifyOtp(@Header("Authorization") auth: String,
+                          @Body otpParam: RequestBody): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}user/resend_otp")
+    suspend fun resendOtp(@Header("Authorization") auth: String): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @POST("social")
+    suspend fun socialLogin(@Body socialParam: RequestBody): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}user/users/details")
+    suspend fun userDetail(@Header("Authorization") auth: String): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}jobs")
+    suspend fun search(@Header("Authorization") auth: String,
+                       @QueryMap paramsMap: Map<String, String>): Response<SearchJobModel>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}user/saved_job")
+    suspend fun savedJobs(@Header("Authorization") auth: String, @Query("page") page: Int): Response<SavedJobsModel>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}user/saved_job/{slug}/create_save_job")
+    suspend fun bookMarkJob(@Header("Authorization") auth: String,
+                            @Path("slug") slug: String): Response<SavedJobsModel>
+
+    @Headers("Accept: application/json")
+    @Multipart
+    @POST("${Constants.apiV1}jobs/{jobSlug}/create_job_answer")
+    suspend fun applyToJobWithCV(@Header("Authorization") auth: String,
+                                 @Path("jobSlug") slug: String,
+                                 @Part("id") id: RequestBody,
+                                 @Part pdf: MultipartBody.Part?): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @Multipart
+    @POST("${Constants.apiV1}jobs/{jobSlug}/create_job_answer")
+    suspend fun applyToJobWithYulysResume(@Header("Authorization") auth: String,
+                                          @Path("jobSlug") slug: String,
+                                          @Part("id") id: RequestBody,
+                                          @Part("answer[resume]") resume: RequestBody): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @DELETE("${Constants.apiV1}user/saved_job/{id}")
+    suspend fun removeBookMarkJob(@Header("Authorization") auth: String,
+                            @Path("id") id: String): Response<SavedJobsModel>
+
+//    @Headers("Accept: application/json")
+//    @PUT("${Constants.apiV1}user/users/{userID}")
+//    suspend fun editProfile(@Header("Authorization") auth: String,
+//                            @Path("userID") id: String,
+//                            @Body profileBody: RequestBody): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @Multipart
+    @PUT("${Constants.apiV1}user/users/{userID}")
+    suspend fun editProfile(@Header("Authorization") auth: String,
+                            @Path("userID") id: String,
+                            @Part("user[email]") email: RequestBody ,
+                            @Part("user[first_name]") first_name: RequestBody ,
+                            @Part("user[last_name]") last_name: RequestBody ,
+                            @Part("user[gender]") gender: RequestBody ,
+                            @Part("user[country]") country: RequestBody ,
+                            @Part("user[state]") state: RequestBody ,
+                            @Part("user[city]") city: RequestBody ,
+                            @Part("user[address]") address: RequestBody ,
+                            @Part("user[zipcode]") zipcode: RequestBody ,
+                            @Part("user[race]") race: RequestBody ,
+                            @Part("user[vateran_status]") vateran_status: RequestBody ,
+                            @Part("user[disability]") disability: RequestBody ,
+                            @Part("user[mobile_code]") mobile_code: RequestBody ,
+                            @Part("user[mobile]") mobile: RequestBody ,
+                            @Part("user[current_password]") current_password: RequestBody ,
+                            @Part("user[password]") password: RequestBody ,
+                            @Part("user[password_confirmation]") password_confirmation: RequestBody
+    ): Response<LoginResponse>
+    @Headers("Accept: application/json")
+    @Multipart
+    @PUT("${Constants.apiV1}user/users/{userID}")
+    suspend fun editProfile(@Header("Authorization") auth: String,
+                            @Path("userID") id: String,
+                            @Part("user[email]") email: RequestBody ,
+                            @Part("user[first_name]") first_name: RequestBody ,
+                            @Part("user[last_name]") last_name: RequestBody ,
+                            @Part("user[gender]") gender: RequestBody ,
+                            @Part("user[country]") country: RequestBody ,
+                            @Part("user[state]") state: RequestBody ,
+                            @Part("user[city]") city: RequestBody ,
+                            @Part("user[address]") address: RequestBody ,
+                            @Part("user[zipcode]") zipcode: RequestBody ,
+                            @Part("user[race]") race: RequestBody ,
+                            @Part("user[vateran_status]") vateran_status: RequestBody ,
+                            @Part("user[disability]") disability: RequestBody ,
+                            @Part("user[mobile_code]") mobile_code: RequestBody ,
+                            @Part("user[mobile]") mobile: RequestBody ,
+                            @Part("user[current_password]") current_password: RequestBody ,
+                            @Part("user[password]") password: RequestBody ,
+                            @Part("user[password_confirmation]") password_confirmation: RequestBody ,
+                            @Part pdf: MultipartBody.Part
+    ): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @Multipart
+    @PUT("${Constants.apiV1}user/users/{userID}")
+    suspend fun editProfile(@Header("Authorization") auth: String,
+                            @Path("userID") id: String,
+                            @Part("user[email]") email: RequestBody ,
+                            @Part("user[first_name]") first_name: RequestBody ,
+                            @Part("user[last_name]") last_name: RequestBody ,
+                            @Part("user[gender]") gender: RequestBody ,
+                            @Part("user[country]") country: RequestBody ,
+                            @Part("user[state]") state: RequestBody ,
+                            @Part("user[city]") city: RequestBody ,
+                            @Part("user[address]") address: RequestBody ,
+                            @Part("user[zipcode]") zipcode: RequestBody ,
+                            @Part("user[race]") race: RequestBody ,
+                            @Part("user[vateran_status]") vateran_status: RequestBody ,
+                            @Part("user[disability]") disability: RequestBody ,
+                            @Part("user[mobile_code]") mobile_code: RequestBody ,
+                            @Part("user[mobile]") mobile: RequestBody ,
+                            @Part("user[current_password]") current_password: RequestBody ,
+                            @Part("user[password]") password: RequestBody ,
+                            @Part("user[password_confirmation]") password_confirmation: RequestBody ,
+                            @Part pdf: MultipartBody.Part,
+                            @Part image: MultipartBody.Part
+    ): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @Multipart
+    @PUT("${Constants.apiV1}user/users/{userID}")
+    suspend fun editProfile(@Header("Authorization") auth: String,
+                            @Path("userID") id: String,
+                            @Part("user[email]") email: RequestBody ,
+                            @Part("user[current_password]") current_password: RequestBody ,
+                            @Part("user[password]") password: RequestBody ,
+                            @Part("user[password_confirmation]") password_confirmation: RequestBody,
+                            @Part image: MultipartBody.Part
+    ): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @Multipart
+    @PUT("${Constants.apiV1}user/users/{userID}")
+    suspend fun editProfile(@Header("Authorization") auth: String,
+                            @Path("userID") id: String,
+                            @Part("user[email]") email: RequestBody ,
+                            @Part("user[current_password]") current_password: RequestBody ,
+                            @Part("user[password]") password: RequestBody ,
+                            @Part("user[password_confirmation]") password_confirmation: RequestBody
+    ): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @POST("${Constants.apiV1}employer/jobs")
+    suspend fun postJob(@Header("Authorization") auth: String,
+                        @Body postBody: RequestBody): Response<PostJobModel>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}employer/jobs")
+    suspend fun postedJobs(@Header("Authorization") auth: String, @Query("page") page: Int): Response<PostJobModel>
+
+    @Headers("Accept: application/json")
+    @PATCH("${Constants.apiV1}employer/jobs/{slug}")
+    suspend fun updateJob(@Header("Authorization") auth: String,
+                          @Body postBody: RequestBody,
+                          @Path("slug") id: String): Response<PostJobModel>
+
+    @Headers("Accept: application/json")
+    @DELETE("${Constants.apiV1}employer/jobs/{slug}")
+    suspend fun deletePostedJobs(@Header("Authorization") auth: String,
+                                 @Path("slug") id: String): Response<PostJobModel>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}employer/jobs/country")
+    suspend fun getCountries(@Header("Authorization") auth: String): Response<CountryModel>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}employer/jobs/state")
+    suspend fun getStates(@Header("Authorization") auth: String,
+                          @Query("country") countryCode: String): Response<CountryModel>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}employer/jobs/city")
+    suspend fun getCity(@Header("Authorization") auth: String,
+                          @Query("country") countryCode: String,
+                          @Query("state") stateCode: String): Response<CountryModel>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}employer/jobs/questions_industries")
+    suspend fun industryAndQuestion(@Header("Authorization") auth: String): Response<IndustryAndQuestion>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}employer/applied_job/{jobID}/user_applied_job")
+    suspend fun jobApplicants(@Header("Authorization") auth: String,
+                              @Path("jobID") id: Int,
+                              @Query("page") page: Int): Response<JobApplicantsModel>
+
+    @Headers("Accept: application/json")
+    @PATCH("${Constants.apiV1}employer/applied_job/{jobID}")
+    suspend fun applicantsStatus(@Header("Authorization") auth: String,
+                                 @Path("jobID") id: Int,
+                                 @Body postBody: RequestBody): Response<JobApplicantsResponse>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}user/applied_job")
+    suspend fun userApplications(@Header("Authorization") auth: String,
+                                 @Query("page") id: Int): Response<ApplicationModel>
+
+    @Headers("Accept: application/json")
+    @PATCH("${Constants.apiV1}user/users/{userID}/update_resume")
+    suspend fun updateResumeEducation(@Header("Authorization") auth: String,
+                                      @Path("userID") userID: Int,
+                                      @Body param: RequestBody): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @POST("${Constants.apiV1}device_info")
+    suspend fun sendFcmToken(@Header("Authorization") auth: String,
+                             @Body param: RequestBody): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}user/conversations")
+    suspend fun messengerChat(@Header("Authorization") auth: String,
+                                 @Query("page") id: Int): Response<MessengerChatModel>
+
+    @Headers("Accept: application/json")
+    @POST("${Constants.apiV1}user/conversations")
+    suspend fun createConversation(@Header("Authorization") auth: String,
+                                   @Body param: RequestBody): Response<CreateConversationResponse>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}user/conversations/{conversationId}")
+    suspend fun showConversation(@Header("Authorization") auth: String,
+                                 @Path("conversationId") conversationId: Int,
+                                 @Query("page") page: Int): Response<ConversationModel>
+
+    @Headers("Accept: application/json")
+    @Multipart
+    @POST("${Constants.apiV1}user/messages")
+    suspend fun sendMessage(@Header("Authorization") auth: String,
+                            @Part("message[message]") message: RequestBody,
+                            @Part("conversation_id") conversation_id: RequestBody): Response<MessageSendModel>
+}

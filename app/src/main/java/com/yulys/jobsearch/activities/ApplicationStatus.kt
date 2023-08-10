@@ -1,0 +1,101 @@
+package com.yulys.jobsearch.activities
+
+import android.content.res.ColorStateList
+import androidx.appcompat.app.AppCompatActivity
+import android.os.Bundle
+import android.view.View
+import android.view.View.OnClickListener
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.yulys.jobsearch.R
+import com.yulys.jobsearch.adapters.ApplicationNotiViewHolder
+import com.yulys.jobsearch.adapters.EmploymentTypeAdapter
+import com.yulys.jobsearch.adapters.JobApplicantViewHolder
+import com.yulys.jobsearch.databinding.ActivityApplicationStatusBinding
+import com.yulys.jobsearch.databinding.ActivitySearchJobBinding
+import com.yulys.jobsearch.model.ApplicationNotificationModel
+import com.yulys.jobsearch.model.apiResponse.ApplicationData
+
+class ApplicationStatus : AppCompatActivity(), OnClickListener {
+    private lateinit var binding: ActivityApplicationStatusBinding
+    private var applicationData: ApplicationData? = null
+    private var status: String? = null
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityApplicationStatusBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        intent?.let {
+            applicationData = it.getParcelableExtra("ApplicationData") as ApplicationData?
+        }
+
+        init()
+        setOnClick()
+    }
+
+    private fun init(){
+        binding.toolbar.title.text = resources.getString(R.string.applicationStages)
+
+        binding.employmentTypeRecycler.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+
+        applicationData?.jobs?.let {
+            binding.jobTitle.text = it.jobTitle
+            binding.companyName.text = it.jobCompany
+            binding.city.text = "${it.city}, ${it.country}"
+            binding.salary.text = "$ ${it.minSalary} - $ ${it.maxSalary} / month"
+
+            when(it.employmentType){
+                "full_time" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time"))
+                "part_time" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Part Time"))
+                "contract" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Contract"))
+                "temporary" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Temporary"))
+                "internship" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Internship"))
+                "fresher" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Fresher"))
+                else -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf(it.employmentType.toString()))
+            }
+        }
+        changeStatus(applicationData?.status)
+
+    }
+    private fun setOnClick(){
+        binding.toolbar.backBtn.setOnClickListener(this)
+    }
+
+    private fun changeStatus(status: String?){
+        when(status){
+            "selected" -> {
+                binding.statusTv.text = "Selected"
+                binding.statusTv.setTextColor(ContextCompat.getColor(this, R.color.green_application_accepted))
+                binding.statusTv.backgroundTintList = ColorStateList.valueOf(
+                    ContextCompat.getColor(this, R.color.green_application_accepted))
+            }
+            "pending_processing" -> {
+                binding.statusTv.text = "Pending Processing"
+                binding.statusTv.setTextColor(ContextCompat.getColor(this, R.color.green_application_pending))
+                binding.statusTv.backgroundTintList = ColorStateList.valueOf(
+                    ContextCompat.getColor(this, R.color.green_application_pending))
+            }
+            "not_selected" -> {
+                binding.statusTv.text = "Not Selected"
+                binding.statusTv.setTextColor(ContextCompat.getColor(this, R.color.green_application_rejected))
+                binding.statusTv.backgroundTintList = ColorStateList.valueOf(
+                    ContextCompat.getColor(this, R.color.green_application_rejected))
+            }
+            else -> {
+                binding.statusTv.setTextColor(ContextCompat.getColor(this, R.color.blue_btn))
+                binding.statusTv.backgroundTintList = ColorStateList.valueOf(
+                    ContextCompat.getColor(this, R.color.blue_btn))
+                when(status){
+                    "processing" -> binding.statusTv.text = "Processing"
+                    "completed" -> binding.statusTv.text = "Completed"
+                }
+            }
+        }
+    }
+
+    override fun onClick(p0: View?) {
+        when(p0?.id){
+            R.id.backBtn -> finish()
+        }
+    }
+}

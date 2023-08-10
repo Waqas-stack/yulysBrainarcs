@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/applicantsFragment"
+        android:icon="@drawable/home_icon"
+        android:title="Home"/>
+    <item
+        android:id="@+id/postedJobFragment"
+        android:icon="@drawable/application_bag_icon"
+        android:title="Posted Job"/>
+    <item
+        android:id="@+id/postJobFragment"
+        android:icon="@drawable/add_icon"
+        android:title="Post Job"/>
+    <item
+        android:id="@+id/chatFragment"
+        android:icon="@drawable/chat_icon"
+        android:title="Chat"/>
+
+    <item
+        android:id="@+id/employerProfileFragment"
+        android:icon="@drawable/profile_icon"
+        android:title="Profile"/>
+
+</menu>

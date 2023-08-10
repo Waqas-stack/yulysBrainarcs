@@ -7,30 +7,30 @@
 
     <fragment
         android:id="@+id/homeFragment"
-        android:name="com.example.yulys.fragments.HomeFragment"
+        android:name="com.yulys.jobsearch.fragments.HomeFragment"
         android:label="fragment_home"
         tools:layout="@layout/fragment_home" />
     <fragment
         android:id="@+id/savedJobFragment"
-        android:name="com.example.yulys.fragments.SavedJobFragment"
+        android:name="com.yulys.jobsearch.fragments.SavedJobFragment"
         android:label="fragment_saved_job"
         tools:layout="@layout/fragment_saved_job" />
 
     <fragment
         android:id="@+id/applicationFragment"
-        android:name="com.example.yulys.fragments.ApplicationFragment"
+        android:name="com.yulys.jobsearch.fragments.ApplicationFragment"
         android:label="fragment_application"
         tools:layout="@layout/fragment_application" />
 
     <fragment
         android:id="@+id/chatFragment"
-        android:name="com.example.yulys.fragments.ChatFragment"
+        android:name="com.yulys.jobsearch.fragments.ChatFragment"
         android:label="fragment_chat"
         tools:layout="@layout/fragment_chat" />
 
     <fragment
         android:id="@+id/profileFragment"
-        android:name="com.example.yulys.fragments.ProfileFragment"
+        android:name="com.yulys.jobsearch.fragments.ProfileFragment"
         android:label="fragment_profile"
         tools:layout="@layout/fragment_profile" />
 

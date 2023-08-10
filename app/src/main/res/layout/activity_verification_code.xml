@@ -7,6 +7,17 @@
     style="@style/rootLayoutBg"
     tools:context=".activities.VerificationCode">
 
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:elevation="5dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"/>
+
     <ImageView
         android:id="@+id/logo"
         android:layout_width="@dimen/_120sdp"
@@ -32,10 +43,8 @@
         android:id="@+id/otpView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:height="@dimen/_50sdp"
-        app:width="@dimen/_60sdp"
-        app:length="4"
-        app:otp="12"
+
+        app:length="6"
         app:otp_text_size="24dp"
         style="@style/Otp"
         android:layout_marginTop="@dimen/_30sdp"
@@ -44,6 +53,19 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/title"/>
+
+    <TextView
+        android:id="@+id/resendBtn"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/resend"
+        android:padding="@dimen/_10sdp"
+        style="@style/value"
+        android:fontFamily="@font/roboto_medium"
+        android:layout_marginTop="@dimen/_25sdp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/otpView"
+        app:layout_constraintEnd_toEndOf="parent"/>
 
     <TextView
         android:id="@+id/btnVerify"

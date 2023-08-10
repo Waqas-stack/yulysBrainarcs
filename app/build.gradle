@@ -3,14 +3,16 @@ plugins {
     id 'org.jetbrains.kotlin.android'
     id 'kotlin-kapt'
     id 'com.google.dagger.hilt.android'
+    id 'com.google.gms.google-services'
+    id 'kotlin-parcelize'
 }
 
 android {
-    namespace 'com.example.yulys'
+    namespace 'com.yulys.jobsearch'
     compileSdk 33
 
     defaultConfig {
-        applicationId "com.example.yulys"
+        applicationId "com.yulys.jobsearch"
         minSdk 24
         targetSdk 33
         versionCode 1
@@ -68,11 +70,12 @@ dependencies {
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.4.2"
     implementation 'com.google.code.gson:gson:2.8.6'
 
-    // Activity KTX for viewModels()
+    // Activity & fragment KTX for viewModels()
     implementation "androidx.activity:activity-ktx:1.7.1"
+    implementation 'androidx.fragment:fragment-ktx:1.5.7'
 
     // for viewModelScope
-    implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:2.1.0"
+    implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.1"
 
     // Hilt
     implementation "com.google.dagger:hilt-android:2.44"
@@ -84,4 +87,27 @@ dependencies {
     // navigation
     implementation 'androidx.navigation:navigation-fragment-ktx:2.4.2'
     implementation 'androidx.navigation:navigation-ui-ktx:2.4.2'
+
+    // Import the BoM for the Firebase platform
+    implementation platform('com.google.firebase:firebase-bom:32.0.0')
+    implementation 'com.google.firebase:firebase-analytics'
+    implementation 'com.google.firebase:firebase-messaging-ktx'
+    // Add the dependency for the Firebase Authentication library
+    // When using the BoM, you don't specify versions in Firebase library dependencies
+    implementation 'com.google.firebase:firebase-auth-ktx'
+    // Also add the dependency for the Google Play services library and specify its version
+    implementation 'com.google.android.gms:play-services-auth:20.5.0'
+
+    //facebook login
+    implementation 'com.facebook.android:facebook-login:16.0.0'
+    // circular ImageView
+    implementation 'de.hdodenhof:circleimageview:3.1.0'
+    // Lottie
+    implementation "com.airbnb.android:lottie:6.0.0"
+    // Flex Layout Library
+    implementation 'com.google.android.flexbox:flexbox:3.0.0'
+    // Glide for image
+    implementation 'com.github.bumptech.glide:glide:4.15.1'
+    // action cable
+    implementation 'com.vinted:actioncable-client-kotlin:0.5.4'
 }

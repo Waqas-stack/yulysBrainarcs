@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/employer_nav_graph"
+    app:startDestination="@id/applicantsFragment">
+
+    <fragment
+        android:id="@+id/applicantsFragment"
+        android:name="com.yulys.jobsearch.fragments.ApplicantsFragment"
+        android:label="fragment_applicants"
+        tools:layout="@layout/fragment_applicants" />
+
+    <fragment
+        android:id="@+id/postedJobFragment"
+        android:name="com.yulys.jobsearch.fragments.PostedJobs"
+        android:label="fragment_postedJobs"
+        tools:layout="@layout/fragment_posted_jobs" />
+<!--    <fragment-->
+<!--        android:id="@+id/postJobFragment"-->
+<!--        android:name="com.yulys.jobsearch.fragments.PostJobFragment"-->
+<!--        android:label="fragment_post_job"-->
+<!--        tools:layout="@layout/fragment_post_job" />-->
+    <fragment
+        android:id="@+id/chatFragment"
+        android:name="com.yulys.jobsearch.fragments.ChatFragment"
+        android:label="fragment_chat"
+        tools:layout="@layout/fragment_chat" />
+    <fragment
+        android:id="@+id/employerProfileFragment"
+        android:name="com.yulys.jobsearch.fragments.EmployerProfileFragment"
+        android:label="fragment_employer_profile"
+        tools:layout="@layout/fragment_employer_profile" />
+
+</navigation>

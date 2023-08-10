@@ -1,0 +1,789 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    style="@style/rootLayoutBg"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    tools:context=".activities.PostJob">
+
+    <include
+        android:id="@+id/toolbar"
+        layout="@layout/toolbar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toBottomOf="@id/toolbar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <include
+                android:id="@+id/jobPreviewLay"
+                layout="@layout/job_preview_layout" />
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/jobFormLay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    android:id="@+id/jobTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/jobTitleSteric"
+                    android:layout_marginTop="@dimen/_15sdp"
+                    style="@style/value"
+                    android:alpha="0.7"
+                    android:fontFamily="@font/roboto_medium"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toStartOf="@id/editJobTitle" />
+
+                <EditText
+                    android:id="@+id/editJobTitle"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/edit_text_shadow"
+                    android:imeOptions="actionNext"
+                    style="@style/value"
+                    android:fontFamily="@font/roboto_regular"
+                    android:inputType="text"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/jobTitle" />
+
+                <TextView
+                    android:id="@+id/companyNameTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/companyNameSteric"
+                    android:layout_marginTop="@dimen/_15sdp"
+                    style="@style/value"
+                    android:alpha="0.7"
+                    android:fontFamily="@font/roboto_medium"
+                    app:layout_constraintTop_toBottomOf="@id/editJobTitle"
+                    app:layout_constraintStart_toStartOf="@id/editCompanyName" />
+
+                <EditText
+                    android:id="@+id/editCompanyName"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/edit_text_shadow"
+                    android:imeOptions="actionNext"
+                    style="@style/value"
+                    android:fontFamily="@font/roboto_regular"
+                    android:inputType="text"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/companyNameTitle" />
+
+                <TextView
+                    android:id="@+id/workPlaceTypeTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/workPlaceTypeSteric"
+                    android:layout_marginTop="@dimen/_15sdp"
+                    style="@style/value"
+                    android:alpha="0.7"
+                    android:fontFamily="@font/roboto_medium"
+                    app:layout_constraintTop_toBottomOf="@id/editCompanyName"
+                    app:layout_constraintStart_toStartOf="@id/spinnerWorkPlace" />
+
+                <com.yulys.jobsearch.utils.MySpinner
+                    android:id="@+id/spinnerWorkPlace"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/edit_text_shadow"
+                    style="@style/value"
+                    android:fontFamily="@font/roboto_regular"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/workPlaceTypeTitle" />
+
+                <ImageView
+                    android:layout_width="@dimen/_12sdp"
+                    android:layout_height="@dimen/_7sdp"
+                    android:layout_marginEnd="@dimen/_14sdp"
+                    android:src="@drawable/drop_down_icon_blue"
+                    app:layout_constraintEnd_toEndOf="@id/spinnerWorkPlace"
+                    app:layout_constraintBottom_toBottomOf="@id/spinnerWorkPlace"
+                    app:layout_constraintTop_toTopOf="@id/spinnerWorkPlace"/>
+
+                <TextView
+                    android:id="@+id/employmentTypeTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/employmentTypeSteric"
+                    android:layout_marginTop="@dimen/_15sdp"
+                    style="@style/value"
+                    android:alpha="0.7"
+                    android:fontFamily="@font/roboto_medium"
+                    app:layout_constraintTop_toBottomOf="@id/spinnerWorkPlace"
+                    app:layout_constraintStart_toStartOf="@id/spinnerEmployment" />
+
+                <com.yulys.jobsearch.utils.MySpinner
+                    android:id="@+id/spinnerEmployment"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/edit_text_shadow"
+                    style="@style/value"
+                    android:fontFamily="@font/roboto_regular"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/employmentTypeTitle" />
+
+                <ImageView
+                    android:layout_width="@dimen/_12sdp"
+                    android:layout_height="@dimen/_7sdp"
+                    android:layout_marginEnd="@dimen/_14sdp"
+                    android:src="@drawable/drop_down_icon_blue"
+                    app:layout_constraintEnd_toEndOf="@id/spinnerEmployment"
+                    app:layout_constraintBottom_toBottomOf="@id/spinnerEmployment"
+                    app:layout_constraintTop_toTopOf="@id/spinnerEmployment"/>
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/hourPerWeekLay"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    app:layout_constraintTop_toBottomOf="@id/spinnerEmployment"
+                    app:layout_constraintStart_toStartOf="parent">
+
+                    <TextView
+                        android:id="@+id/hourPerWeekTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/hourPerWeek"
+                        android:layout_marginTop="@dimen/_15sdp"
+                        style="@style/value"
+                        android:alpha="0.7"
+                        android:fontFamily="@font/roboto_medium"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintStart_toStartOf="@id/editHourPerWeek" />
+
+                    <EditText
+                        android:id="@+id/editHourPerWeek"
+                        android:layout_width="@dimen/_260sdp"
+                        android:layout_height="@dimen/_40sdp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/edit_text_shadow"
+                        android:imeOptions="actionNext"
+                        style="@style/value"
+                        android:fontFamily="@font/roboto_regular"
+                        android:inputType="number"
+                        android:layout_marginTop="@dimen/_5sdp"
+                        android:paddingStart="@dimen/_10sdp"
+                        android:paddingEnd="@dimen/_10sdp"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/hourPerWeekTitle" />
+
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/contractLay"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    app:layout_constraintTop_toBottomOf="@id/hourPerWeekLay"
+                    app:layout_constraintStart_toStartOf="parent">
+
+                    <TextView
+                        android:id="@+id/contractLengthTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/contractLength"
+                        android:layout_marginTop="@dimen/_15sdp"
+                        style="@style/value"
+                        android:alpha="0.7"
+                        android:fontFamily="@font/roboto_medium"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintStart_toStartOf="@id/editContractLength" />
+
+                    <EditText
+                        android:id="@+id/editContractLength"
+                        android:layout_width="@dimen/_260sdp"
+                        android:layout_height="@dimen/_40sdp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/edit_text_shadow"
+                        android:imeOptions="actionNext"
+                        style="@style/value"
+                        android:fontFamily="@font/roboto_regular"
+                        android:inputType="number"
+                        android:layout_marginTop="@dimen/_5sdp"
+                        android:paddingStart="@dimen/_10sdp"
+                        android:paddingEnd="@dimen/_10sdp"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/contractLengthTitle" />
+
+                    <TextView
+                        android:id="@+id/contractPeriodTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/contractPeriod"
+                        android:layout_marginTop="@dimen/_15sdp"
+                        style="@style/value"
+                        android:alpha="0.7"
+                        android:fontFamily="@font/roboto_medium"
+                        app:layout_constraintTop_toBottomOf="@id/editContractLength"
+                        app:layout_constraintStart_toStartOf="@id/spinnerContractPeriod" />
+
+                    <com.yulys.jobsearch.utils.MySpinner
+                        android:id="@+id/spinnerContractPeriod"
+                        android:layout_width="@dimen/_260sdp"
+                        android:layout_height="@dimen/_40sdp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/edit_text_shadow"
+                        style="@style/value"
+                        android:fontFamily="@font/roboto_regular"
+                        android:layout_marginTop="@dimen/_5sdp"
+                        android:paddingStart="@dimen/_10sdp"
+                        android:paddingEnd="@dimen/_10sdp"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/contractPeriodTitle" />
+
+                    <ImageView
+                        android:layout_width="@dimen/_12sdp"
+                        android:layout_height="@dimen/_7sdp"
+                        android:layout_marginEnd="@dimen/_14sdp"
+                        android:src="@drawable/drop_down_icon_blue"
+                        app:layout_constraintEnd_toEndOf="@id/spinnerContractPeriod"
+                        app:layout_constraintBottom_toBottomOf="@id/spinnerContractPeriod"
+                        app:layout_constraintTop_toTopOf="@id/spinnerContractPeriod"/>
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <TextView
+                    android:id="@+id/industryTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/industry"
+                    android:layout_marginTop="@dimen/_15sdp"
+                    style="@style/value"
+                    android:alpha="0.7"
+                    android:fontFamily="@font/roboto_medium"
+                    app:layout_constraintTop_toBottomOf="@id/contractLay"
+                    app:layout_constraintStart_toStartOf="@id/spinnerIndustry" />
+
+                <com.yulys.jobsearch.utils.MySpinner
+                    android:id="@+id/spinnerIndustry"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/edit_text_shadow"
+                    style="@style/value"
+                    android:fontFamily="@font/roboto_regular"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/industryTitle" />
+
+                <ImageView
+                    android:layout_width="@dimen/_12sdp"
+                    android:layout_height="@dimen/_7sdp"
+                    android:layout_marginEnd="@dimen/_14sdp"
+                    android:src="@drawable/drop_down_icon_blue"
+                    app:layout_constraintEnd_toEndOf="@id/spinnerIndustry"
+                    app:layout_constraintBottom_toBottomOf="@id/spinnerIndustry"
+                    app:layout_constraintTop_toTopOf="@id/spinnerIndustry"/>
+
+                <TextView
+                    android:id="@+id/countryTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/countrySteric"
+                    android:layout_marginTop="@dimen/_15sdp"
+                    style="@style/value"
+                    android:alpha="0.7"
+                    android:fontFamily="@font/roboto_medium"
+                    app:layout_constraintTop_toBottomOf="@id/spinnerIndustry"
+                    app:layout_constraintStart_toStartOf="@id/spinnerCountry" />
+
+                <com.yulys.jobsearch.utils.MySpinner
+                    android:id="@+id/spinnerCountry"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/edit_text_shadow"
+                    style="@style/value"
+                    android:fontFamily="@font/roboto_regular"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/countryTitle" />
+
+                <ImageView
+                    android:layout_width="@dimen/_12sdp"
+                    android:layout_height="@dimen/_7sdp"
+                    android:layout_marginEnd="@dimen/_14sdp"
+                    android:src="@drawable/drop_down_icon_blue"
+                    app:layout_constraintEnd_toEndOf="@id/spinnerCountry"
+                    app:layout_constraintBottom_toBottomOf="@id/spinnerCountry"
+                    app:layout_constraintTop_toTopOf="@id/spinnerCountry"/>
+
+
+                <TextView
+                    android:id="@+id/stateTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/state"
+                    android:layout_marginTop="@dimen/_15sdp"
+                    style="@style/value"
+                    android:alpha="0.7"
+                    android:fontFamily="@font/roboto_medium"
+                    app:layout_constraintTop_toBottomOf="@id/spinnerCountry"
+                    app:layout_constraintStart_toStartOf="@id/spinnerState" />
+
+                <com.yulys.jobsearch.utils.MySpinner
+                    android:id="@+id/spinnerState"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/edit_text_shadow"
+                    style="@style/value"
+                    android:fontFamily="@font/roboto_regular"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/stateTitle" />
+
+                <ImageView
+                    android:layout_width="@dimen/_12sdp"
+                    android:layout_height="@dimen/_7sdp"
+                    android:layout_marginEnd="@dimen/_14sdp"
+                    android:src="@drawable/drop_down_icon_blue"
+                    app:layout_constraintEnd_toEndOf="@id/spinnerState"
+                    app:layout_constraintBottom_toBottomOf="@id/spinnerState"
+                    app:layout_constraintTop_toTopOf="@id/spinnerState"/>
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/cityLay"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintTop_toBottomOf="@id/spinnerState"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent">
+
+                    <TextView
+                        android:id="@+id/cityTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/city"
+                        android:layout_marginTop="@dimen/_15sdp"
+                        style="@style/value"
+                        android:alpha="0.7"
+                        android:fontFamily="@font/roboto_medium"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintStart_toStartOf="@id/spinnerCity" />
+
+                    <com.yulys.jobsearch.utils.MySpinner
+                        android:id="@+id/spinnerCity"
+                        android:layout_width="@dimen/_260sdp"
+                        android:layout_height="@dimen/_40sdp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/edit_text_shadow"
+                        style="@style/value"
+                        android:fontFamily="@font/roboto_regular"
+                        android:layout_marginTop="@dimen/_5sdp"
+                        android:paddingStart="@dimen/_10sdp"
+                        android:paddingEnd="@dimen/_10sdp"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/cityTitle" />
+
+                    <ImageView
+                        android:layout_width="@dimen/_12sdp"
+                        android:layout_height="@dimen/_7sdp"
+                        android:layout_marginEnd="@dimen/_14sdp"
+                        android:src="@drawable/drop_down_icon_blue"
+                        app:layout_constraintEnd_toEndOf="@id/spinnerCity"
+                        app:layout_constraintBottom_toBottomOf="@id/spinnerCity"
+                        app:layout_constraintTop_toTopOf="@id/spinnerCity"/>
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <TextView
+                    android:id="@+id/minSalaryTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/minSalary"
+                    android:layout_marginTop="@dimen/_15sdp"
+                    style="@style/value"
+                    android:alpha="0.7"
+                    android:fontFamily="@font/roboto_medium"
+                    app:layout_constraintTop_toBottomOf="@id/cityLay"
+                    app:layout_constraintStart_toStartOf="@id/editMinSalary" />
+
+                <EditText
+                    android:id="@+id/editMinSalary"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/edit_text_shadow"
+                    android:imeOptions="actionNext"
+                    style="@style/value"
+                    android:fontFamily="@font/roboto_regular"
+                    android:inputType="numberDecimal"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/minSalaryTitle" />
+
+                <TextView
+                    android:id="@+id/maxSalaryTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/maxSalary"
+                    android:layout_marginTop="@dimen/_15sdp"
+                    style="@style/value"
+                    android:alpha="0.7"
+                    android:fontFamily="@font/roboto_medium"
+                    app:layout_constraintTop_toBottomOf="@id/editMinSalary"
+                    app:layout_constraintStart_toStartOf="@id/editMaxSalary" />
+
+                <EditText
+                    android:id="@+id/editMaxSalary"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/edit_text_shadow"
+                    android:imeOptions="actionNext"
+                    style="@style/value"
+                    android:fontFamily="@font/roboto_regular"
+                    android:inputType="numberDecimal"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/maxSalaryTitle" />
+
+                <TextView
+                    android:id="@+id/motivationLetterTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/jobDescriptionSteric"
+                    android:layout_marginTop="@dimen/_15sdp"
+                    style="@style/value"
+                    android:alpha="0.7"
+                    android:fontFamily="@font/roboto_medium"
+                    app:layout_constraintTop_toBottomOf="@id/editMaxSalary"
+                    app:layout_constraintStart_toStartOf="@id/editMotiLetter" />
+
+                <EditText
+                    android:id="@+id/editMotiLetter"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="@dimen/_100sdp"
+                    android:gravity="start"
+                    android:background="@drawable/edit_text_shadow"
+                    android:imeOptions="actionNext"
+                    style="@style/value"
+                    android:fontFamily="@font/roboto_regular"
+                    android:inputType="textMultiLine"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:padding="@dimen/_10sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/motivationLetterTitle" />
+
+                <TextView
+                    android:id="@+id/addSkillsTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/addSkills"
+                    android:layout_marginTop="@dimen/_15sdp"
+                    style="@style/value"
+                    android:alpha="0.7"
+                    android:fontFamily="@font/roboto_medium"
+                    app:layout_constraintTop_toBottomOf="@id/editMotiLetter"
+                    app:layout_constraintStart_toStartOf="@id/skillsLay" />
+
+                <TextView
+                    android:id="@+id/addSkillsTitle2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Add Skill Keywords (To create new skill press Enter)"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    style="@style/value"
+                    android:textSize="@dimen/_10sdp"
+                    android:alpha="0.7"
+                    android:fontFamily="@font/roboto_regular"
+                    app:layout_constraintTop_toBottomOf="@id/addSkillsTitle"
+                    app:layout_constraintStart_toStartOf="@id/addSkillsTitle" />
+
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/skillLay"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:background="@drawable/edit_text_shadow"
+                    app:layout_constraintTop_toBottomOf="@id/addSkillsTitle2"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent">
+
+                    <EditText
+                        android:id="@+id/editSkill"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_gravity="center"
+                        android:background="@color/transparent"
+                        android:imeOptions="actionDone"
+                        style="@style/value"
+                        android:fontFamily="@font/roboto_regular"
+                        android:inputType="text"
+                        android:paddingStart="@dimen/_10sdp"
+                        android:paddingEnd="@dimen/_10sdp"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toStartOf="@id/addSkillBtn"/>
+
+
+                    <ImageView
+                        android:id="@+id/addSkillBtn"
+                        android:layout_width="@dimen/_30sdp"
+                        android:layout_height="@dimen/_30sdp"
+                        android:layout_marginEnd="@dimen/_5sdp"
+                        android:background="@drawable/edit_text_shadow"
+                        android:backgroundTint="@color/blue_btn"
+                        android:src="@drawable/add_icon"
+                        app:tint="@color/white"
+                        android:padding="@dimen/_3sdp"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"/>
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+                <LinearLayout
+                    android:id="@+id/skillsLay"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:background="@drawable/edit_text_shadow"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    android:orientation="vertical"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/skillLay">
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/skillsRecycler"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"/>
+
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/infoTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/jobInfoMenu"
+                    android:layout_marginTop="@dimen/_15sdp"
+                    style="@style/value"
+                    android:textSize="@dimen/_14sdp"
+                    android:alpha="0.7"
+                    android:fontFamily="@font/roboto_medium"
+                    app:layout_constraintTop_toBottomOf="@id/skillsLay"
+                    app:layout_constraintStart_toStartOf="@id/skillsLay"
+                    app:layout_constraintEnd_toEndOf="@id/skillsLay"/>
+
+                <TextView
+                    android:id="@+id/addScreeningTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/addScreenQuestion"
+                    android:layout_marginTop="@dimen/_15sdp"
+                    style="@style/value"
+                    android:alpha="0.7"
+                    android:fontFamily="@font/roboto_medium"
+                    app:layout_constraintTop_toBottomOf="@id/infoTitle"
+                    app:layout_constraintStart_toStartOf="@id/skillsLay" />
+
+                <TextView
+                    android:id="@+id/addPreDefinedQTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/addDefinedQuestion"
+                    android:background="@drawable/border_only"
+                    android:paddingVertical="@dimen/_2sdp"
+                    android:paddingHorizontal="@dimen/_5sdp"
+                    style="@style/value"
+                    android:visibility="gone"
+                    android:textSize="@dimen/_10sdp"
+                    android:fontFamily="@font/roboto_medium"
+                    app:layout_constraintTop_toTopOf="@id/addScreeningTitle"
+                    app:layout_constraintEnd_toEndOf="@id/infoTitle" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/preDefinedQRecycler"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    app:layout_constraintTop_toBottomOf="@id/addScreeningTitle"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"/>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/editQuestionLay"
+                android:layout_width="@dimen/_260sdp"
+                android:layout_height="@dimen/_40sdp"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:background="@drawable/edit_text_shadow"
+                app:layout_constraintTop_toBottomOf="@id/preDefinedQRecycler"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent">
+
+                <EditText
+                    android:id="@+id/editQuestion"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:layout_gravity="center"
+                    android:background="@color/transparent"
+                    android:imeOptions="actionDone"
+                    style="@style/value"
+                    android:fontFamily="@font/roboto_regular"
+                    android:inputType="text"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"/>
+
+                <ImageView
+                    android:id="@+id/addQuestionBtn"
+                    android:layout_width="@dimen/_30sdp"
+                    android:layout_height="@dimen/_30sdp"
+                    android:layout_marginEnd="@dimen/_5sdp"
+                    android:background="@drawable/edit_text_shadow"
+                    android:backgroundTint="@color/blue_btn"
+                    android:src="@drawable/add_icon"
+                    app:tint="@color/white"
+                    android:padding="@dimen/_3sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"/>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
+                <LinearLayout
+                    android:id="@+id/questionLay"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:orientation="vertical"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/editQuestionLay">
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/questionRecycler"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"/>
+
+                </LinearLayout>
+
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/bottomBtnLay"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_20sdp"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/questionLay"
+                    app:layout_constraintBottom_toBottomOf="parent">
+
+                    <TextView
+                        android:id="@+id/btnRight"
+                        android:layout_width="@dimen/_135sdp"
+                        android:layout_height="@dimen/_45sdp"
+                        android:gravity="center"
+                        android:layout_marginVertical="@dimen/_15sdp"
+                        android:background="@drawable/button_shadow"
+                        android:text="@string/postJob"
+                        android:fontFamily="@font/roboto_medium"
+                        style="@style/BtnText"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toEndOf="@id/btnLeft"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"/>
+
+                    <TextView
+                        android:id="@+id/btnLeft"
+                        android:layout_width="@dimen/_135sdp"
+                        android:layout_height="@dimen/_45sdp"
+                        android:gravity="center"
+                        android:layout_marginVertical="@dimen/_15sdp"
+                        android:background="@drawable/blue_dim_bg"
+                        android:text="@string/preview"
+                        android:fontFamily="@font/roboto_medium"
+                        style="@style/BtnText"
+                        android:textColor="@color/blue_btn"
+                        app:layout_constraintEnd_toStartOf="@id/btnRight"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"/>
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </LinearLayout>
+
+
+    </androidx.core.widget.NestedScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

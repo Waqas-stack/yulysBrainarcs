@@ -1,0 +1,315 @@
+package com.yulys.jobsearch.fragments
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.util.Log
+import androidx.fragment.app.Fragment
+import android.view.LayoutInflater
+import android.view.View
+import android.view.View.OnClickListener
+import android.view.ViewGroup
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
+import com.google.gson.Gson
+import com.yulys.jobsearch.BuildConfig
+import com.yulys.jobsearch.R
+import com.yulys.jobsearch.databinding.FragmentEmployerProfileBinding
+import com.yulys.jobsearch.databinding.FragmentProfileBinding
+import com.yulys.jobsearch.dialogs.MyAlertDialogs
+import com.yulys.jobsearch.importantFunctions.EditProfileClass
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.interfaces.AlertDialogListener
+import com.yulys.jobsearch.interfaces.CountryCodeListener
+import com.yulys.jobsearch.interfaces.StatusListener
+import com.yulys.jobsearch.model.CountryCodeModel
+import com.yulys.jobsearch.model.apiResponse.LoginResponse
+import com.yulys.jobsearch.utils.Constants
+import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.utils.Utils
+import dagger.hilt.android.AndroidEntryPoint
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.File
+import javax.inject.Inject
+
+// TODO: Rename parameter arguments, choose names that match
+// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
+private const val ARG_PARAM1 = "param1"
+private const val ARG_PARAM2 = "param2"
+
+@AndroidEntryPoint
+class EmployerProfileFragment : Fragment(), OnClickListener {
+    private lateinit var binding: FragmentEmployerProfileBinding
+    private var param1: String? = null
+    private var param2: String? = null
+    @Inject
+    lateinit var sessionManager: SessionManager
+    private var myImagePath: String = ""
+    private var cameraImageUri: Uri? = null
+
+    companion object {
+        /**
+         * Use this factory method to create a new instance of
+         * this fragment using the provided parameters.
+         *
+         * @param param1 Parameter 1.
+         * @param param2 Parameter 2.
+         * @return A new instance of fragment EmployerProfileFragment.
+         */
+        // TODO: Rename and change types and number of parameters
+        @JvmStatic
+        fun newInstance(param1: String, param2: String) =
+            EmployerProfileFragment().apply {
+                arguments = Bundle().apply {
+                    putString(ARG_PARAM1, param1)
+                    putString(ARG_PARAM2, param2)
+                }
+            }
+    }
+
+    private val requestCameraPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
+            if (isGranted) {
+                openCamera()
+            } else {
+                Toast.makeText(requireContext(), "Permission denied", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+    private val requestStoragePermissionLauncherForImage =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
+            if (isGranted) {
+                selectImage()
+            } else {
+                Toast.makeText(requireContext(), "Permission denied", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+    private val imageLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.let {
+                val imageUri: Uri? = it.data
+                imageUri?.let { uri ->
+                    myImagePath = Utils.getPathFromUri(requireContext(),uri,"image").toString()
+                    binding.userImg.setImageURI(uri)
+                }
+            }
+        }
+    }
+
+    private val takePictureLauncher = registerForActivityResult(ActivityResultContracts.TakePicture()) { isSuccess ->
+        if (isSuccess) {
+            cameraImageUri?.let { uri ->
+                myImagePath = Utils.getPathFromUri(requireContext(),uri,"image").toString()
+                binding.userImg.setImageURI(uri)
+            }
+        } else {
+            Log.d("ProfileFragment", "picture taken is cancelled or failed")
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        arguments?.let {
+            param1 = it.getString(ARG_PARAM1)
+            param2 = it.getString(ARG_PARAM2)
+        }
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        binding = FragmentEmployerProfileBinding.inflate(inflater, container, false)
+        val view = binding.root
+
+        init()
+        setOnClick()
+        return view
+    }
+
+    /**
+     * function to initialize items
+     * */
+    private fun init() {
+        binding.toolbar.backBtn.setImageResource(R.drawable.yulys_icon)
+        binding.toolbar.rightMostBtn.visibility = View.VISIBLE
+        binding.toolbar.rightMostBtn.setImageResource(R.drawable.setting_icon)
+        binding.toolbar.title.text = resources.getString(R.string.profile)
+
+        binding.editEmail.setText(sessionManager.getValue(SessionManager.emailKey))
+
+    }
+
+    /**
+     * function to set on Click Listeners
+     * */
+    private fun setOnClick(){
+        binding.btnUpdate.setOnClickListener(this)
+        binding.userImg.setOnClickListener(this)
+    }
+
+    private fun editProfile(){
+        if (binding.editEmail.text.isEmpty()){
+            binding.editEmail.error = "Please enter email"
+            binding.editEmail.requestFocus()
+            return
+        }
+        if (binding.editCurrentPassword.text.isEmpty()){
+            binding.editCurrentPassword.error = "Please enter password"
+            binding.editCurrentPassword.requestFocus()
+            return
+        }
+        val nPass: RequestBody
+        val conPass: RequestBody
+        if (binding.editNewPassword.text.isEmpty() && binding.editConfirmPassword.text.isEmpty()){
+
+            val reqBody = binding.editCurrentPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+            nPass = reqBody
+            conPass = reqBody
+
+        }else {
+            if (binding.editNewPassword.text.toString() != binding.editConfirmPassword.text.toString()){
+                binding.editConfirmPassword.error = "Password doesn't match with confirmation password"
+                binding.editConfirmPassword.requestFocus()
+                return
+            }
+            nPass = binding.editNewPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+            conPass = binding.editConfirmPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+
+        }
+
+        val email: RequestBody = binding.editEmail.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+        val cPass: RequestBody = binding.editCurrentPassword.text.toString().toRequestBody("text/plain".toMediaTypeOrNull())
+
+        var imagePart: MultipartBody.Part? = null
+        if (myImagePath != "") {
+            val imageRequestBody = File(myImagePath).asRequestBody("image/*".toMediaTypeOrNull())
+            imagePart = MultipartBody.Part.createFormData("user[file]", File(myImagePath).name, imageRequestBody)
+        }
+        EditProfileClass(sessionManager.getValue(SessionManager.tokenKey),
+            sessionManager.getIntValue(SessionManager.userIdKey).toString(),
+            email = email, current_password = cPass, password = nPass,
+            password_confirmation = conPass, isUserProfile = false , file_url = imagePart,
+            myStatusListener = object : EditProfileClass.EditProfileListener {
+                override fun status(loginResponse: LoginResponse) {
+                    if (loginResponse.status == 200) {
+                        Toast.makeText(requireContext(), loginResponse.message, Toast.LENGTH_SHORT).show()
+                        loginResponse.data!![0].let { user ->
+                            sessionManager.createUserSession(
+                                user.id,
+                                user.first_name,
+                                user.last_name,
+                                user.email,
+                                user.role,
+                                sessionManager.getValue(SessionManager.tokenKey),
+                                false,
+                                user.mobile_code,
+                                user.mobile,
+                                user.country,
+                                user.state,
+                                user.gender,
+                                user.city,
+                                user.address,
+                                user.zipcode,
+                                user.race,
+                                user.vateran_status,
+                                user.disability,
+                                user.file_url,
+                                user.document_url
+                            )
+                        }
+
+                    } else {
+                        Toast.makeText(requireContext(), loginResponse.message, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }).show(childFragmentManager, "EditProfile")
+
+    }
+
+    private fun selectImage() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+        intent.type = "image/*"
+        imageLauncher.launch(intent)
+    }
+
+    private fun openCamera(){
+        val imageFile = Utils.createTempImageFile(requireContext())
+        cameraImageUri = FileProvider.getUriForFile(requireContext(),  "${BuildConfig.APPLICATION_ID}.provider", imageFile)
+        takePictureLauncher.launch(cameraImageUri)
+    }
+
+    private fun requestStoragePermission() {
+        if (Utils.shouldShowRequestPermissionRational(requireActivity())) {
+            MyAlertDialogs.showDialog(requireContext(),
+                "Permission Needed",
+                "Storage Permission is needed to get pdf document from your phone",
+                "ok", "", object : AlertDialogListener {
+                    override fun onNegativeClick() {}
+                    override fun onPositiveClick() {
+                        requestStoragePermissionLauncherForImage.launch(Utils.storagePermissions()[0])
+                    }
+                })
+
+        } else {
+            requestStoragePermissionLauncherForImage.launch(Utils.storagePermissions()[0])
+        }
+    }
+
+    private fun requestCameraPermission() {
+        if (Utils.shouldShowRequestPermissionRationalForCamera(requireActivity())) {
+            MyAlertDialogs.showDialog(requireContext(),
+                "Permission Needed",
+                "Camera Permission is needed to get Picture from camera",
+                "ok", "", object : AlertDialogListener {
+                    override fun onNegativeClick() {}
+                    override fun onPositiveClick() {
+                        requestCameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                    }
+                })
+
+        } else {
+            requestCameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
+
+    override fun onClick(p0: View?) {
+        when(p0?.id){
+            R.id.btnUpdate -> {
+                editProfile()
+            }
+            R.id.userImg -> {
+                MyAlertDialogs.showOptionsPickerDialog(requireContext(),
+                    Constants.imageSelectOptionsList, object : StatusListener {
+                        override fun onStatus(status: Pair<String, String>) {
+                            when(status.first){
+                                Constants.imageSelectOptionsList[0] -> { // Camera
+                                    if (Utils.checkCameraPermissions(requireContext())) {
+                                        openCamera()
+                                    }else {
+                                        requestCameraPermission()
+                                    }
+                                }
+                                Constants.imageSelectOptionsList[1] -> { // gallery
+                                    if (Utils.checkStoragePermissions(requireContext())) {
+                                        selectImage()
+                                    }else {
+                                        requestStoragePermission()
+                                    }
+                                }
+                            }
+                        }
+                    })
+            }
+        }
+    }
+
+}
