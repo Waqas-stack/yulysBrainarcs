@@ -265,7 +265,9 @@ interface ApiInterface {
                                  @Query("page") page: Int): Response<ConversationModel>
 
     @Headers("Accept: application/json")
+    @Multipart
     @POST("${Constants.apiV1}user/messages")
     suspend fun sendMessage(@Header("Authorization") auth: String,
-                            @Body param: RequestBody): Response<MessageSendModel>
+                            @Part("message[message]") message: RequestBody,
+                            @Part("conversation_id") conversation_id: RequestBody): Response<MessageSendModel>
 }

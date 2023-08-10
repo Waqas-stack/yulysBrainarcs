@@ -89,11 +89,11 @@ class MessengerViewModel @Inject constructor(private val messengerRepository: Me
 
     }
 
-    fun sendMessage(token: String, param: RequestBody) {
+    fun sendMessage(token: String, message: RequestBody, conversationID: RequestBody) {
         loading.value = true
         job = viewModelScope.launch {
             try {
-                val response = messengerRepository.sendMessage(token, param)
+                val response = messengerRepository.sendMessage(token, message, conversationID)
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {
                         messageSendResponse.postValue(response.body())

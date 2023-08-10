@@ -14,6 +14,6 @@ class MessengerRepository @Inject constructor(private val apiInterface: ApiInter
 
     suspend fun showConversation(token: String, conversationID: Int, page: Int) = apiInterface.showConversation(token, conversationID, page)
 
-    suspend fun sendMessage(token: String, param: RequestBody) = apiInterface.sendMessage(token, param)
+    suspend fun sendMessage(token: String, message: RequestBody, conversationID: RequestBody) = apiInterface.sendMessage(token, message, conversationID)
 
 }

@@ -88,19 +88,14 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"/>
 
-        <TextView
-            android:id="@+id/fullTime"
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/employmentTypeRecycler"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Full Time"
-            style="@style/JobListItemCity"
-            android:background="@drawable/border_only"
-            android:paddingHorizontal="@dimen/_8sdp"
-            android:paddingVertical="@dimen/_3sdp"
-            android:textSize="@dimen/_10sdp"
-            android:layout_marginStart="@dimen/_15sdp"
             android:layout_marginTop="@dimen/_10sdp"
             android:layout_gravity="center"
+            android:paddingHorizontal="@dimen/_8sdp"
+            android:paddingVertical="@dimen/_3sdp"
             app:layout_constraintTop_toBottomOf="@id/salary"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"/>
@@ -116,7 +111,7 @@
             android:layout_margin="@dimen/_15sdp"
             android:layout_gravity="center"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/fullTime"
+            app:layout_constraintTop_toBottomOf="@id/employmentTypeRecycler"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"/>
 

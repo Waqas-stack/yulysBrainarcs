@@ -39,7 +39,8 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
     private val layoutManager by lazy { LinearLayoutManager(this, RecyclerView.VERTICAL, true) }
     private val consumer by lazy {
         val options = Consumer.Options()
-        options.connection.headers = mapOf("Sec-WebSocket-Protocol" to "soap")
+        options.connection.headers = mapOf("X-FOO" to "Bar",
+            "Origin" to "https://yulys-apis-mobile-apis-wh1fktf.herokuapp.com")
         options.connection.reconnection = true
         ActionCable.createConsumer(URI(Constants.actionCableUrl), options)
     }
@@ -86,7 +87,6 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
 
         binding.chatRecycler.layoutManager = layoutManager
         chatList = mutableListOf()
-//        chatList = getDumyList()
         chatAdapter = ChatAdapter(chatList, this)
         binding.chatRecycler.adapter = chatAdapter
     }
@@ -112,13 +112,14 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
             return
         }
 
-        val paramsMap: MutableMap<String, Any> = HashMap()
-        paramsMap["Message[message]"] = message
-        paramsMap["conversation_id"] = conversationId
-
-        val json = Gson().toJson(paramsMap)
-        val requestBody: RequestBody = json.toRequestBody("application/json".toMediaTypeOrNull())
-        viewModel.sendMessage(sessionManager.getValue(SessionManager.tokenKey), requestBody)
+//        val paramsMap: MutableMap<String, Any> = HashMap()
+//        paramsMap["Message[message]"] = message
+//        paramsMap["conversation_id"] = conversationId
+//
+//        val json = Gson().toJson(paramsMap)
+        val messageR: RequestBody = message.toRequestBody("text/plain".toMediaTypeOrNull())
+        val conversationId: RequestBody = conversationId.toString().toRequestBody("text/plain".toMediaTypeOrNull())
+        viewModel.sendMessage(sessionManager.getValue(SessionManager.tokenKey), messageR, conversationId)
     }
 
     /**
@@ -138,6 +139,7 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
                     binding.NoDataFoundLay.visibility = View.VISIBLE
                 }
                 chatAdapter.updateList(chatList)
+                binding.chatRecycler.scrollToPosition(0)
             }else {
                 Toast.makeText(this@ChatScreen, it.message, Toast.LENGTH_SHORT).show()
             }
@@ -148,6 +150,7 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
                 chatList.add(0,it.data)
                 chatAdapter.notifyItemInserted(0)
                 binding.bottomBar.editMessage.setText("")
+                binding.chatRecycler.scrollToPosition(0)
             }else {
                 Toast.makeText(this@ChatScreen, it.message, Toast.LENGTH_SHORT).show()
             }

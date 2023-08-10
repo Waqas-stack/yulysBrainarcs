@@ -20,12 +20,14 @@ import com.yulys.jobsearch.utils.SessionManager
 import javax.inject.Inject
 
 
-class MyFirebasePushNotificationService @Inject constructor(private val sessionManager: SessionManager): FirebaseMessagingService() {
+class MyFirebasePushNotificationService: FirebaseMessagingService() {
     val TAG = "MyFirebasePushNotificationService"
     val NOTIFICATION_CHANNEL_ID = "10001"
     private var mNotificationManager: NotificationManager? = null
     private var mBuilder: NotificationCompat.Builder? = null
     var resultPendingIntent: PendingIntent? = null
+    @Inject
+    lateinit var sessionManager: SessionManager
 
     override fun onNewToken(token: String) {
         Log.d(TAG, "Refreshed token: $token")

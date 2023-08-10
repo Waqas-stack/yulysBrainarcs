@@ -48,6 +48,7 @@
         android:layout_marginTop="@dimen/_20sdp"
         android:background="@drawable/border_button"
         android:gravity="center"
+        android:visibility="gone"
         android:padding="@dimen/_13sdp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

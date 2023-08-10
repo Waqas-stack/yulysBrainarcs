@@ -103,19 +103,21 @@ private fun bind(holder: ApplicationViewHolder, applicationData: ApplicationData
 }
 
 private fun changeStatus(status: String?, holder: ApplicationViewHolder){
-    holder.status.text = status
     when(status){
-        "Application Accepted" -> {
+        "selected" -> {
+            holder.status.text = "Selected"
             holder.status.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.green_application_accepted))
             holder.status.backgroundTintList = ColorStateList.valueOf(
                 ContextCompat.getColor(holder.itemView.context, R.color.green_application_accepted))
         }
-        "Application Pending" -> {
+        "pending_processing" -> {
+            holder.status.text = "Pending Processing"
             holder.status.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.green_application_pending))
             holder.status.backgroundTintList = ColorStateList.valueOf(
                 ContextCompat.getColor(holder.itemView.context, R.color.green_application_pending))
         }
-        "Application Rejected" -> {
+        "not_selected" -> {
+            holder.status.text = "Not Selected"
             holder.status.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.green_application_rejected))
             holder.status.backgroundTintList = ColorStateList.valueOf(
                 ContextCompat.getColor(holder.itemView.context, R.color.green_application_rejected))
@@ -124,6 +126,10 @@ private fun changeStatus(status: String?, holder: ApplicationViewHolder){
             holder.status.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.blue_btn))
             holder.status.backgroundTintList = ColorStateList.valueOf(
                 ContextCompat.getColor(holder.itemView.context, R.color.blue_btn))
+            when(status){
+                "processing" -> holder.status.text = "Processing"
+                "completed" -> holder.status.text = "Completed"
+            }
         }
     }
 }

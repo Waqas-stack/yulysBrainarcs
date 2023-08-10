@@ -16,5 +16,5 @@ data class ApplicationModel(
 data class ApplicationData(
     @SerializedName("id") var id:Int? = 0,
     @SerializedName("status") var status: String? = null,
-    @SerializedName("jobs") var jobs : JobData? = JobData()
+    @SerializedName("job") var jobs : JobData? = JobData()
 ): Parcelable
