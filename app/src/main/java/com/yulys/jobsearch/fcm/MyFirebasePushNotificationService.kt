@@ -17,9 +17,11 @@ import com.google.firebase.messaging.RemoteMessage
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.activities.Splash
 import com.yulys.jobsearch.utils.SessionManager
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 
+@AndroidEntryPoint
 class MyFirebasePushNotificationService: FirebaseMessagingService() {
     val TAG = "MyFirebasePushNotificationService"
     val NOTIFICATION_CHANNEL_ID = "10001"

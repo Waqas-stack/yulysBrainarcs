@@ -301,74 +301,74 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
         }
     }
 
-    private fun checkPermission(): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            ContextCompat.checkSelfPermission(this,
-                Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED
-        }else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            Environment.isExternalStorageManager()
-        } else {
-            val result = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
-            val result1 = ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
-            result == PackageManager.PERMISSION_GRANTED && result1 == PackageManager.PERMISSION_GRANTED
-        }
-    }
-
-    private fun requestStoragePermission() {
-        if (shouldShowRequestPermissionRational()) {
-            MyAlertDialogs.showDialog(this,
-                "Permission Needed",
-                "Storage Permission is needed to get download document in your phone",
-                "ok", "", object : AlertDialogListener {
-                    override fun onNegativeClick() {}
-                    override fun onPositiveClick() {
-                        val permission = storagePermissions()
-                        if (permission != null)
-                            requestStoragePermissionLauncher.launch(permission)
-                    }
-                })
-        } else {
-            val permission = storagePermissions()
-            if (permission != null)
-                requestStoragePermissionLauncher.launch(permission)
-        }
-    }
-
-    private fun shouldShowRequestPermissionRational(): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            ActivityCompat.shouldShowRequestPermissionRationale(this,
-                Manifest.permission.READ_MEDIA_IMAGES)
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            ActivityCompat.shouldShowRequestPermissionRationale(this,
-                Manifest.permission.MANAGE_EXTERNAL_STORAGE)
-        } else {
-            ActivityCompat.shouldShowRequestPermissionRationale(this,
-                Manifest.permission.READ_EXTERNAL_STORAGE)
-                    && ActivityCompat.shouldShowRequestPermissionRationale(this,
-                Manifest.permission.WRITE_EXTERNAL_STORAGE)
-        }
-    }
-
-    private fun storagePermissions(): Array<String>? {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            arrayOf(Manifest.permission.READ_MEDIA_IMAGES)
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            try {
-                val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)
-                intent.addCategory("android.intent.category.DEFAULT")
-                intent.data = Uri.parse(String.format("package:%s", applicationContext.packageName))
-                allFileManageResult.launch(intent)
-            } catch (e: Exception) {
-                val intent = Intent()
-                intent.action = Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION
-                allFileManageResult.launch(intent)
-            }
-            return null
-        } else {
-            //below android 11
-            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE)
-        }
-    }
+//    private fun checkPermission(): Boolean {
+//        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+//            ContextCompat.checkSelfPermission(this,
+//                Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED
+//        }else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+//            Environment.isExternalStorageManager()
+//        } else {
+//            val result = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
+//            val result1 = ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+//            result == PackageManager.PERMISSION_GRANTED && result1 == PackageManager.PERMISSION_GRANTED
+//        }
+//    }
+//
+//    private fun requestStoragePermission() {
+//        if (shouldShowRequestPermissionRational()) {
+//            MyAlertDialogs.showDialog(this,
+//                "Permission Needed",
+//                "Storage Permission is needed to get download document in your phone",
+//                "ok", "", object : AlertDialogListener {
+//                    override fun onNegativeClick() {}
+//                    override fun onPositiveClick() {
+//                        val permission = storagePermissions()
+//                        if (permission != null)
+//                            requestStoragePermissionLauncher.launch(permission)
+//                    }
+//                })
+//        } else {
+//            val permission = storagePermissions()
+//            if (permission != null)
+//                requestStoragePermissionLauncher.launch(permission)
+//        }
+//    }
+//
+//    private fun shouldShowRequestPermissionRational(): Boolean {
+//        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+//            ActivityCompat.shouldShowRequestPermissionRationale(this,
+//                Manifest.permission.READ_MEDIA_IMAGES)
+//        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+//            ActivityCompat.shouldShowRequestPermissionRationale(this,
+//                Manifest.permission.MANAGE_EXTERNAL_STORAGE)
+//        } else {
+//            ActivityCompat.shouldShowRequestPermissionRationale(this,
+//                Manifest.permission.READ_EXTERNAL_STORAGE)
+//                    && ActivityCompat.shouldShowRequestPermissionRationale(this,
+//                Manifest.permission.WRITE_EXTERNAL_STORAGE)
+//        }
+//    }
+//
+//    private fun storagePermissions(): Array<String>? {
+//        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+//            arrayOf(Manifest.permission.READ_MEDIA_IMAGES)
+//        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+//            try {
+//                val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)
+//                intent.addCategory("android.intent.category.DEFAULT")
+//                intent.data = Uri.parse(String.format("package:%s", applicationContext.packageName))
+//                allFileManageResult.launch(intent)
+//            } catch (e: Exception) {
+//                val intent = Intent()
+//                intent.action = Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION
+//                allFileManageResult.launch(intent)
+//            }
+//            return null
+//        } else {
+//            //below android 11
+//            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+//        }
+//    }
 
 
     override fun onClick(p0: View?) {
@@ -412,24 +412,6 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
                             resume?.let {
                                 Toast.makeText(this@JobApplicantDetail, "downloading started", Toast.LENGTH_SHORT).show()
                                 Utils.downloadFile(this, resume)
-//                                if (checkPermission()) {
-//                                    loadingDialog.show(supportFragmentManager, "DownLoadingDialog")
-//                                    downLoadedResume = Utils.createTempPdfFile(Utils.getFileExtension(resume))
-//                                    CoroutineScope(Dispatchers.IO).launch{
-//                                        downLoad.downloadFile(it,
-//                                            downLoadedResume,
-//                                            object : StatusListener{
-//                                                override fun onStatus(status: Pair<String, String>) {
-//                                                    if (status.first == "100"){
-//                                                        loadingDialog.dismiss()
-//                                                        Toast.makeText(this@JobApplicantDetail, "File Saved in downloads", Toast.LENGTH_SHORT).show()
-//                                                    }
-//                                                }
-//                                            })
-//                                    }
-//                                }else {
-//                                    requestStoragePermission()
-//                                }
                             }
                         }
                         else -> {
