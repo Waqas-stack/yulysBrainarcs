@@ -22,6 +22,7 @@ import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.model.apiParams.LanguageParam
 import com.yulys.jobsearch.model.apiResponse.*
 import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.utils.Utils
 import com.yulys.jobsearch.viewModels.MessengerViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -53,10 +54,7 @@ class JobDetail : AppCompatActivity(), OnClickListener {
     }
 
     private fun init(){
-        binding.toolbar.title.visibility = View.GONE
-        binding.toolbar.rightBtn.visibility = View.VISIBLE
-        binding.toolbar.rightBtn.setImageResource(R.drawable.saved_job_icon)
-        binding.toolbar.rightBtn.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.black))
+        binding.toolbar.title.text = "Detail"
 
         if (sessionManager.getValue(SessionManager.roleKey) == "employer"){
             binding.btnApply.visibility = View.GONE
@@ -68,6 +66,13 @@ class JobDetail : AppCompatActivity(), OnClickListener {
             binding.companyName.text = jobData.jobCompany
             binding.city.text = "${jobData.state} ${jobData.country}"
             binding.salary.text = "${jobData.minSalary} - ${jobData.maxSalary} / month"
+
+            val diffInDays = Utils.printDateDifference(jobData.createdAt.toString(), Utils.getCurrentDate().toString())
+            if (diffInDays.first > 0){
+                binding.postedDateText.text = "Posted ${diffInDays.first} days ago"
+            }else {
+                binding.postedDateText.text = "Posted ${diffInDays.second} hours ago"
+            }
 
             when(jobData.employmentType){
                 "full_time" -> {

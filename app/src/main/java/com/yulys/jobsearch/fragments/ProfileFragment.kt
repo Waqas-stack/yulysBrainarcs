@@ -4,7 +4,6 @@ import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -16,9 +15,11 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import com.bumptech.glide.Glide
 import com.yulys.jobsearch.BuildConfig
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.activities.LoginOption
 import com.yulys.jobsearch.adapters.MySpinnerAdapter
 import com.yulys.jobsearch.databinding.FragmentProfileBinding
 import com.yulys.jobsearch.dialogs.MyAlertDialogs
@@ -30,11 +31,21 @@ import com.yulys.jobsearch.interfaces.CountryCodeListener
 import com.yulys.jobsearch.interfaces.CountryListener
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.CountryCodeModel
+import com.yulys.jobsearch.model.apiResponse.Certification
+import com.yulys.jobsearch.model.apiResponse.Education
+import com.yulys.jobsearch.model.apiResponse.Experience
+import com.yulys.jobsearch.model.apiResponse.Hobbies
+import com.yulys.jobsearch.model.apiResponse.Languages
 import com.yulys.jobsearch.model.apiResponse.LoginResponse
+import com.yulys.jobsearch.model.apiResponse.Profile
+import com.yulys.jobsearch.model.apiResponse.Projects
+import com.yulys.jobsearch.model.apiResponse.Publications
+import com.yulys.jobsearch.model.apiResponse.Skills
 import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.Countries
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.utils.Utils
+import com.yulys.jobsearch.viewModels.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
@@ -53,6 +64,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
     private lateinit var binding: FragmentProfileBinding
     private var param1: String? = null
     private var param2: String? = null
+    private val userViewModel: UserViewModel by viewModels()
     @Inject
     lateinit var sessionManager: SessionManager
     @Inject
@@ -174,12 +186,14 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         setSpinners()
         setFromSession()
         callCountriesApi()
+        initUserViewModel()
         return view
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         countriesAndState.removeViewModelListener()
+        removeUserModelListeners()
     }
 
     /**
@@ -187,8 +201,6 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
      * */
     private fun init() {
         binding.toolbar.backBtn.setImageResource(R.drawable.yulys_icon)
-        binding.toolbar.rightMostBtn.visibility = View.VISIBLE
-        binding.toolbar.rightMostBtn.setImageResource(R.drawable.setting_icon)
         binding.toolbar.title.text = resources.getString(R.string.profile)
 
         countryCodeList = Utils.loadJSONFromAsset(requireContext()) as MutableList<CountryCodeModel>
@@ -279,6 +291,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
     private fun setOnClick(){
         binding.countryFlag.setOnClickListener(this)
         binding.btnUpdate.setOnClickListener(this)
+        binding.btnDelete.setOnClickListener(this)
         binding.resumeName.setOnClickListener(this)
         binding.userImg.setOnClickListener(this)
     }
@@ -593,6 +606,47 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
 
     }
 
+    /**
+     * function to initialize user detail view model listeners
+     * */
+    private fun initUserViewModel(){
+        userViewModel.userResponse.observe(viewLifecycleOwner) {
+            if (it.status == 200) {
+                Toast.makeText(requireContext(), it.message, Toast.LENGTH_SHORT).show()
+                val i = Intent(context, LoginOption::class.java)
+                // Closing all the Activities
+                i.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+                // Add new Flag to start new Activity
+                i.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                startActivity(i)
+            } else {
+                Toast.makeText(requireContext(), it.message, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        userViewModel.errorMessage.observe(viewLifecycleOwner) {
+            Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+        }
+
+        userViewModel.loading.observe(viewLifecycleOwner) { isLoading ->
+            if (isLoading) {
+                loadingDialog.show(childFragmentManager, "LoadingDialogChat")
+            } else {
+                loadingDialog.dismiss()
+            }
+
+        }
+    }
+
+    /**
+     * function to remove user detail view model callback listeners
+     * */
+    private fun removeUserModelListeners(){
+        userViewModel.userResponse.removeObservers(viewLifecycleOwner)
+        userViewModel.errorMessage.removeObservers(viewLifecycleOwner)
+        userViewModel.loading.removeObservers(viewLifecycleOwner)
+    }
+
     private fun selectPDF() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
         intent.type = "application/pdf"
@@ -663,6 +717,21 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
             }
             R.id.btnUpdate -> {
                 editProfile()
+            }
+            R.id.btnDelete -> {
+                MyAlertDialogs.showDialog(requireContext(),"Alert",
+                    "Are you sure you want to delete your account?",
+                    "Yes","No",object : AlertDialogListener{
+                        override fun onPositiveClick() {
+                            // call delete account api
+                            userViewModel.deleteUserAccount(sessionManager.getValue(SessionManager.tokenKey),
+                                sessionManager.getIntValue(SessionManager.userIdKey).toString())
+                        }
+
+                        override fun onNegativeClick() {
+
+                        }
+                    })
             }
             R.id.resumeName -> {
                 if (Utils.checkStoragePermissions(requireContext())) {

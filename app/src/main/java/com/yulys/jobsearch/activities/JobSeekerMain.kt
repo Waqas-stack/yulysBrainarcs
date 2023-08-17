@@ -11,7 +11,9 @@ import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
 import androidx.navigation.Navigation
 import androidx.navigation.ui.setupWithNavController
+import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.FirebaseApp
+import com.google.firebase.messaging.FirebaseMessaging
 import com.google.gson.Gson
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.databinding.ActivityJobSeekerMainBinding
@@ -41,8 +43,7 @@ class JobSeekerMain : AppCompatActivity() {
     ) { isGranted: Boolean ->
         if (isGranted) {
             // FCM SDK (and your app) can post notifications.
-            Utils.getFcmToken(sessionManager)
-            callSendFcmApi()
+            getFcmToken()
             Log.d("JobSeekerMain","Notification permission granted")
         } else {
             Log.d("JobSeekerMain","Notification permission denied")
@@ -71,8 +72,7 @@ class JobSeekerMain : AppCompatActivity() {
             if (ContextCompat.checkSelfPermission(this,
                     Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
                 // FCM SDK (and your app) can post notifications.
-                Utils.getFcmToken(sessionManager)
-                callSendFcmApi()
+                getFcmToken()
             } else if (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
                 MyAlertDialogs.showDialog(this,
                     "Permission Needed",
@@ -92,10 +92,25 @@ class JobSeekerMain : AppCompatActivity() {
     }
 
     /**
-     * function to call send Fcm Api
+     * function to get token from firebase
      * */
-    private fun callSendFcmApi() {
-        val token = sessionManager.getValue(SessionManager.fcmTokenKey)
+    fun getFcmToken(){
+        FirebaseMessaging.getInstance().token.addOnCompleteListener(OnCompleteListener { task ->
+            if (!task.isSuccessful) {
+                Log.w("Utils", "Fetching FCM registration token failed", task.exception)
+                return@OnCompleteListener
+            }
+            // Get new FCM registration token
+            sessionManager.setFcmTokenSession(task.result)
+            callSendFcmApi(task.result)
+        })
+    }
+
+    /**
+     * function to call send Fcm Api
+     * @param token from the firebase
+     * */
+    private fun callSendFcmApi(token: String) {
         if (token.isNotEmpty()){
             val paramsMap: MutableMap<String, Any> = HashMap()
             paramsMap["device_type"] = "Android"

@@ -30,10 +30,12 @@ import com.yulys.jobsearch.adapters.*
 import com.yulys.jobsearch.databinding.ActivityJobApplicantDetailBinding
 import com.yulys.jobsearch.dialogs.MyAlertDialogs
 import com.yulys.jobsearch.importantFunctions.ApplicantStatus
+import com.yulys.jobsearch.importantFunctions.CreateChatClass
 import com.yulys.jobsearch.importantFunctions.DownLoadFunction
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.AlertDialogListener
 import com.yulys.jobsearch.interfaces.StatusListener
+import com.yulys.jobsearch.interfaces.TripleStatusListener
 import com.yulys.jobsearch.model.apiResponse.*
 import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
@@ -289,6 +291,7 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
     private fun setOnClick(){
         binding.backBtn.setOnClickListener(this)
         binding.btnRight.setOnClickListener(this)
+        binding.btnLeft.setOnClickListener(this)
 
         onBackPressedDispatcher.addCallback(this /* lifecycle owner */) {
             if (applicantStatus.isNotEmpty()) {
@@ -370,6 +373,35 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
 //        }
 //    }
 
+    /**
+     * function to call create conversation Api
+     * */
+    private fun callCreateConversationApi(jobApplicantsData: JobApplicantsData?) {
+        jobApplicantsData?.let {
+            val paramsMap: MutableMap<String, Any> = HashMap()
+            paramsMap["user_id"] = jobApplicantsData.users?.id.toString()
+            paramsMap["job_id"] = jobID.toString()
+            paramsMap["name"] = jobApplicantsData.users?.first_name.toString()
+
+            val json = Gson().toJson(paramsMap)
+            val requestBody: RequestBody = json.toRequestBody("application/json".toMediaTypeOrNull())
+            CreateChatClass(sessionManager.getValue(SessionManager.tokenKey),
+                requestBody,
+                object : TripleStatusListener {
+                    override fun onStatus(status: Triple<String, String, String>) {
+                        if (status.first == "200"){
+                            val intent = Intent(this@JobApplicantDetail, ChatScreen::class.java)
+                            intent.putExtra("title", status.third)
+                            intent.putExtra("conversationId", status.second.toInt())
+                            startActivity(intent)
+                        }else {
+                            Toast.makeText(this@JobApplicantDetail, status.second, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }).show(supportFragmentManager, "ApplicantStatus")
+        }
+    }
+
 
     override fun onClick(p0: View?) {
         when(p0?.id){
@@ -421,6 +453,10 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
                 }else {
                     Toast.makeText(this@JobApplicantDetail, "empty resume", Toast.LENGTH_SHORT).show()
                 }
+            }
+
+            R.id.btnLeft -> {
+                callCreateConversationApi(jobData)
             }
         }
     }

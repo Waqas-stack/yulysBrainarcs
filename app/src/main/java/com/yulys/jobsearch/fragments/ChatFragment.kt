@@ -34,17 +34,17 @@ class ChatFragment : Fragment() {
     private lateinit var binding: FragmentChatBinding
     private var param1: String? = null
     private var param2: String? = null
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
+    @Inject
+    lateinit var sessionManager: SessionManager
     private lateinit var messengerList: MutableList<MessengerData>
-    private val messengerAdapter by lazy { MessengerAdapter() }
+    private val messengerAdapter by lazy { MessengerAdapter(sessionManager) }
     private val layoutManager by lazy { LinearLayoutManager(requireContext()) }
     private var isScrolling = false
     private var currentPage = 1
     private var lastPage = 1
     private val viewModel: MessengerViewModel by viewModels()
-    @Inject
-    lateinit var loadingDialog: LoadingDialog
-    @Inject
-    lateinit var sessionManager: SessionManager
     companion object {
         /**
          * Use this factory method to create a new instance of
@@ -105,7 +105,11 @@ class ChatFragment : Fragment() {
         messengerAdapter.itemClickListener = object : ItemClickListener{
             override fun onClick(position: Int) {
                 val intent = Intent(requireContext(), ChatScreen::class.java)
-                intent.putExtra("title", messengerList[position].name)
+                if (sessionManager.getValue(SessionManager.roleKey) == "employer"){
+                    intent.putExtra("title", messengerList[position].name)
+                }else {
+                    intent.putExtra("title", messengerList[position].employer_name)
+                }
                 intent.putExtra("conversationId", messengerList[position].id)
                 startActivity(intent)
             }

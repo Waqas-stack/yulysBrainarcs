@@ -23,6 +23,7 @@ import com.yulys.jobsearch.importantFunctions.CreateChatClass
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.interfaces.StatusListener
+import com.yulys.jobsearch.interfaces.TripleStatusListener
 import com.yulys.jobsearch.model.apiResponse.JobApplicantsData
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.JobApplicantsViewModel
@@ -151,10 +152,13 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
         val requestBody: RequestBody = json.toRequestBody("application/json".toMediaTypeOrNull())
         CreateChatClass(sessionManager.getValue(SessionManager.tokenKey),
             requestBody,
-            object : StatusListener {
-                override fun onStatus(status: Pair<String, String>) {
+            object : TripleStatusListener {
+                override fun onStatus(status: Triple<String, String, String>) {
                     if (status.first == "200"){
-                        Toast.makeText(this@JobApplicants, "Chat created", Toast.LENGTH_SHORT).show()
+                        val intent = Intent(this@JobApplicants, ChatScreen::class.java)
+                        intent.putExtra("title", status.third)
+                        intent.putExtra("conversationId", status.second.toInt())
+                        startActivity(intent)
                     }else {
                         Toast.makeText(this@JobApplicants, status.second, Toast.LENGTH_SHORT).show()
                     }

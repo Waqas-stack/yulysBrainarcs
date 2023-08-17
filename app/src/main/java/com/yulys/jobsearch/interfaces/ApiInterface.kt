@@ -44,6 +44,11 @@ interface ApiInterface {
     suspend fun userDetail(@Header("Authorization") auth: String): Response<LoginResponse>
 
     @Headers("Accept: application/json")
+    @DELETE("${Constants.apiV1}user/users/{userId}")
+    suspend fun deleteUserAccount(@Header("Authorization") auth: String,
+                                  @Path("userId") slug: String): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
     @GET("${Constants.apiV1}jobs")
     suspend fun search(@Header("Authorization") auth: String,
                        @QueryMap paramsMap: Map<String, String>): Response<SearchJobModel>

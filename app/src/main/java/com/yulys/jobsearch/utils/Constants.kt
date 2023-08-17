@@ -10,6 +10,7 @@ object Constants {
     const val baseUrl = "https://yulys-apis-mobile-apis-wh1fktf.herokuapp.com/"
     const val apiV1 = "api/v1/"
     const val actionCableUrl = "wss://yulys-apis-mobile-apis-wh1fktf.herokuapp.com/cable"
+    const val dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSX"
 
     // chat view types
     const val VIEW_TYPE_MESSAGE_SENT = 1

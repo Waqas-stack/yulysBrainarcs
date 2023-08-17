@@ -24,7 +24,7 @@ import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.apiResponse.*
 import com.yulys.jobsearch.utils.SessionManager
-import com.yulys.jobsearch.viewModels.UserDetailViewModel
+import com.yulys.jobsearch.viewModels.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -54,7 +54,7 @@ class BuildResume : AppCompatActivity(), OnClickListener {
     lateinit var sessionManager: SessionManager
     @Inject
     lateinit var loadingDialog: LoadingDialog
-    private val viewModel: UserDetailViewModel by viewModels()
+    private val viewModel: UserViewModel by viewModels()
 
     val startForEdit = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()) { result: ActivityResult ->

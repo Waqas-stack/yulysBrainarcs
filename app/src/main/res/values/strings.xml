@@ -157,4 +157,5 @@
     <string name="date">Date</string>
     <string name="title">Title</string>
     <string name="url">Url</string>
+    <string name="deleteAccount">Delete Account</string>
 </resources>

@@ -1,12 +1,9 @@
 package com.yulys.jobsearch.activities
 
-import android.Manifest
 import android.app.Activity
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import android.view.View.OnClickListener
 import android.widget.Toast
@@ -36,18 +33,15 @@ import com.yulys.jobsearch.model.apiResponse.Certification
 import com.yulys.jobsearch.model.apiResponse.Education
 import com.yulys.jobsearch.model.apiResponse.Experience
 import com.yulys.jobsearch.model.apiResponse.Hobbies
-import com.yulys.jobsearch.model.apiResponse.JobData
 import com.yulys.jobsearch.model.apiResponse.Languages
 import com.yulys.jobsearch.model.apiResponse.Profile
 import com.yulys.jobsearch.model.apiResponse.Projects
 import com.yulys.jobsearch.model.apiResponse.Publications
 import com.yulys.jobsearch.model.apiResponse.Skills
-import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.utils.Utils
 import com.yulys.jobsearch.viewModels.ApplyJobViewModel
-import com.yulys.jobsearch.viewModels.LoginViewModel
-import com.yulys.jobsearch.viewModels.UserDetailViewModel
+import com.yulys.jobsearch.viewModels.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
@@ -89,7 +83,7 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
     @Inject
     lateinit var loadingDialog: LoadingDialog
     private val viewModel: ApplyJobViewModel by viewModels()
-    private val userDetailViewModel: UserDetailViewModel by viewModels()
+    private val userViewModel: UserViewModel by viewModels()
 
     private val pdfLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
@@ -284,7 +278,7 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
      * function to initialize user detail view model listeners
      * */
     private fun initUserDetailViewModel(){
-        userDetailViewModel.userResponse.observe(this) {
+        userViewModel.userResponse.observe(this) {
             if (it.status == 200) {
                 it.data?.let { data ->
                     if (data.isNotEmpty()) {
@@ -324,11 +318,11 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
             }
         }
 
-        userDetailViewModel.errorMessage.observe(this) {
+        userViewModel.errorMessage.observe(this) {
             Toast.makeText(this, it, Toast.LENGTH_SHORT).show()
         }
 
-        userDetailViewModel.loading.observe(this) { isLoading ->
+        userViewModel.loading.observe(this) { isLoading ->
             if (isLoading) {
                 loadingDialog.show(supportFragmentManager, "LoadingDialogChat")
             } else {
@@ -337,16 +331,16 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
 
         }
 
-        userDetailViewModel.getUserDetail(sessionManager.getValue(SessionManager.tokenKey))
+        userViewModel.getUserDetail(sessionManager.getValue(SessionManager.tokenKey))
     }
 
     /**
      * function to remove user detail view model callback listeners
      * */
     private fun removeUserViewModelListeners(){
-        userDetailViewModel.userResponse.removeObservers(this)
-        userDetailViewModel.errorMessage.removeObservers(this)
-        userDetailViewModel.loading.removeObservers(this)
+        userViewModel.userResponse.removeObservers(this)
+        userViewModel.errorMessage.removeObservers(this)
+        userViewModel.loading.removeObservers(this)
     }
 
     /**

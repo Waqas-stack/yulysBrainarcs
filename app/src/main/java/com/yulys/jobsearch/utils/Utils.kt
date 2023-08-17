@@ -1,19 +1,15 @@
 package com.yulys.jobsearch.utils
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.DownloadManager
 import android.content.ContentResolver
-import android.content.ContentUris
 import android.content.Context
 import android.content.pm.PackageManager
 import android.database.Cursor
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
-import android.provider.DocumentsContract
-import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.util.Log
 import android.webkit.MimeTypeMap
@@ -30,10 +26,13 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
-import java.net.URISyntaxException
+import java.text.DateFormat
+import java.text.ParseException
 import java.text.SimpleDateFormat
-import java.util.*
-import kotlin.collections.ArrayList
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 
 object Utils {
@@ -116,21 +115,6 @@ object Utils {
             .bufferedReader().use { it.readText() }
     }
 
-    /**
-     * function to get token from firebase
-     * @param sessionManager obj for session manager class
-     * */
-    fun getFcmToken(sessionManager: SessionManager){
-        FirebaseMessaging.getInstance().token.addOnCompleteListener(OnCompleteListener { task ->
-            if (!task.isSuccessful) {
-                Log.w("Utils", "Fetching FCM registration token failed", task.exception)
-                return@OnCompleteListener
-            }
-            // Get new FCM registration token
-            sessionManager.setFcmTokenSession(task.result)
-        })
-    }
-
     fun storagePermissions(): Array<String> {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             arrayOf(Manifest.permission.READ_MEDIA_IMAGES)
@@ -202,5 +186,160 @@ object Utils {
     }
     private fun getFileNameFromUri(url: String): String {
         return url.substring( url.lastIndexOf('/')+1, url.length)
+    }
+
+    /**
+     * function to get current date
+     * */
+    fun getCurrentDate(): String? {
+        val c = Calendar.getInstance().time
+        val simpleDateFormat = SimpleDateFormat(Constants.dateFormat, Locale.getDefault())
+        simpleDateFormat.timeZone = TimeZone.getTimeZone("UTC")
+        return simpleDateFormat.format(c.time)
+    }
+
+    /**
+     * function to check dates (same or not)
+     * @param firstDate date to compare
+     * @param secondDate current date with whom it will be compared
+     * */
+    fun checkDateAreEqualOrNot(firstDate: String, secondDate: String): Boolean {
+        val df = SimpleDateFormat(Constants.dateFormat, Locale.getDefault())
+        df.timeZone = TimeZone.getTimeZone("UTC")
+        var date1: Date? = null
+        var date2: Date? = null
+        try {
+            date1 = df.parse(firstDate)
+            date2 = df.parse(secondDate)
+        } catch (e: ParseException) {
+            e.printStackTrace()
+        }
+
+        date1?.let {
+
+        }
+        val formattedDate = df.format(date1)
+        val formattedDate2 = df.format(date2)
+        val da = formattedDate.split("T".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+        val da2 = formattedDate2.split("T".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+        val sa = da[0]
+        val sa2 = da2[0]
+        val f1 = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        var date3: Date? = null
+        var date4: Date? = null
+        try {
+            date3 = f1.parse(sa)
+            date4 = f1.parse(sa2)
+        } catch (e: ParseException) {
+            e.printStackTrace()
+        }
+        val compare = date3!!.compareTo(date4)
+
+//        compare > 0, if date1 is greater than date2
+//        compare = 0, if date1 is equal to date2
+//        compare < 0, if date1 is smaller than date2
+        return compare == 0
+    }
+
+
+    /**
+     * function to get current time from date type 2
+     * */
+    fun convertUTCToLocal2(s: String): String? {
+        val df = SimpleDateFormat(Constants.dateFormat, Locale.getDefault())
+        df.timeZone = TimeZone.getTimeZone("UTC")
+        var date: Date? = null
+        try {
+            date = df.parse(s)
+        } catch (e: ParseException) {
+            e.printStackTrace()
+        }
+        df.timeZone = TimeZone.getDefault()
+        val formattedDate = df.format(date)
+        val da = formattedDate.split("T".toRegex()).toTypedArray()
+        val sa = da[1]
+        val f1: DateFormat = SimpleDateFormat("HH:mm:ss", Locale.getDefault()) //HH for hour of the day (0 - 23)
+        var d: Date? = null
+        try {
+            d = f1.parse(sa)
+        } catch (e: ParseException) {
+            e.printStackTrace()
+        }
+        val f2: DateFormat = SimpleDateFormat("h:mm a", Locale.getDefault())
+        f2.format(d).lowercase() // "12:18am"
+        return f2.format(d)
+    }
+
+    /**
+     * function for getting date difference
+     * @param firstDate date to be compare
+     * @param secondDate date to be compare
+     * */
+    fun printDateDifference(firstDate: String, secondDate: String): Triple<Long, Long, Long> {
+        val df = SimpleDateFormat(Constants.dateFormat, Locale.getDefault())
+        df.timeZone = TimeZone.getTimeZone("UTC")
+        var date1: Date? = null
+        var date2: Date? = null
+        try {
+            date1 = df.parse(firstDate)
+            date2 = df.parse(secondDate)
+        } catch (e: ParseException) {
+            e.printStackTrace()
+        }
+
+        //milliseconds
+        var different = date2!!.time - date1!!.time
+        println("startDate : $date1")
+        println("endDate : $date2")
+        println("different : $different")
+        val secondsInMilli: Long = 1000
+        val minutesInMilli = secondsInMilli * 60
+        val hoursInMilli = minutesInMilli * 60
+        val daysInMilli = hoursInMilli * 24
+        val elapsedDays = different / daysInMilli
+        different %= daysInMilli
+        val elapsedHours = different / hoursInMilli
+        different %= hoursInMilli
+        val elapsedMinutes = different / minutesInMilli
+        different %= minutesInMilli
+        val elapsedSeconds = different / secondsInMilli
+        Log.d("dte", "$elapsedDays days $elapsedHours Hours")
+
+//        String remainingTime = elapsedDays+" days "+elapsedHours+" Hours "+elapsedMinutes+" Mins";
+        return Triple(elapsedDays, elapsedHours, elapsedMinutes)
+    }
+
+    /**
+     * function to get day Name from date
+     * @param date from where get day name
+    */
+    fun getDayName(date: String?): String? {
+        val inFormat = SimpleDateFormat(Constants.dateFormat, Locale.getDefault())
+        var datee: Date? = null
+        try {
+            datee = inFormat.parse(date)
+        } catch (e: ParseException) {
+            e.printStackTrace()
+        }
+        val outFormat =
+            SimpleDateFormat("EEEE", Locale.getDefault())
+        return outFormat.format(datee)
+    }
+
+    /**
+     * function to get only date from full date param
+     * @param date from where to get only date
+     * */
+    fun getDateOnlyFromFullDate(date: String?): String? {
+        val inFormat = SimpleDateFormat(Constants.dateFormat, Locale.getDefault())
+        var datee: Date? = null
+        try {
+            datee = inFormat.parse(date)
+        } catch (e: ParseException) {
+            e.printStackTrace()
+        }
+        val outFormat =
+            SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        return outFormat.format(datee)
     }
 }

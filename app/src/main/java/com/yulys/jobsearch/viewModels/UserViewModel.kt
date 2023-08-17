@@ -3,12 +3,8 @@ package com.yulys.jobsearch.viewModels
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.gson.Gson
-import com.yulys.jobsearch.model.apiParams.SignUpParams
 import com.yulys.jobsearch.model.apiResponse.LoginResponse
-import com.yulys.jobsearch.model.apiResponse.SignUpResponse
-import com.yulys.jobsearch.repositories.SignUpRepository
-import com.yulys.jobsearch.repositories.UserDetailRepository
+import com.yulys.jobsearch.repositories.UserRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -17,7 +13,7 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
-class UserDetailViewModel @Inject constructor(private val userDetailRepository: UserDetailRepository) : ViewModel() {
+class UserViewModel @Inject constructor(private val userRepository: UserRepository) : ViewModel() {
 
     val errorMessage = MutableLiveData<String>()
     val userResponse = MutableLiveData<LoginResponse>()
@@ -29,7 +25,27 @@ class UserDetailViewModel @Inject constructor(private val userDetailRepository: 
         job = viewModelScope.launch {
             loading.value = true
             try {
-                val response = userDetailRepository.userDetail(token)
+                val response = userRepository.userDetail(token)
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful) {
+                        userResponse.postValue(response.body())
+                        loading.value = false
+                    } else {
+                        onError(response.message())
+                    }
+                }
+            }catch (e:Exception){
+                onError("${e.message}")
+            }
+        }
+
+    }
+
+    fun deleteUserAccount(token: String, userId: String) {
+        job = viewModelScope.launch {
+            loading.value = true
+            try {
+                val response = userRepository.deleteUser(token, userId)
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {
                         userResponse.postValue(response.body())
