@@ -167,14 +167,18 @@ class SearchJob : AppCompatActivity(), OnClickListener {
         val paramsMap: MutableMap<String, Any> = HashMap()
         paramsMap["q[job_title_or_skills_title_or_state_or_industry_title_or_job_company_cont]"] = searchName
         paramsMap["q[city_or_workplace_type_cont]"] = "on site"
-        val nature = mutableListOf<String>()
-        for (u in 0 until jobNature.size) {
-            if (jobNature[u].isSelected) {
-                nature.add(jobNature[u].name.toString())
-            }
-        }
-        if (nature.size > 0){
-            paramsMap["job_nature"] = nature.toTypedArray()
+//        val nature = ArrayList<String>()
+//        for (u in 0 until jobNature.size) {
+//            if (jobNature[u].isSelected) {
+//                nature.add(jobNature[u].name.toString())
+//            }
+//        }
+//        if (nature.size > 0){
+//            paramsMap["job_nature"] = nature.toTypedArray()
+//        }
+        if (jobNature.size > 0) {
+            val model = jobNature.filter { it.isSelected }
+            paramsMap["job_nature"] = model[0].name.toString()
         }
         paramsMap["job_type"] = jobType
         paramsMap["page"] = currentPage

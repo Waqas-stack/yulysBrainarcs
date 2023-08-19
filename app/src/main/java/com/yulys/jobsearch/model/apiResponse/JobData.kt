@@ -27,6 +27,8 @@ data class JobData (
     @SerializedName("contract_length") var contract_length: String? = null,
     @SerializedName("contract_period") var contract_period: String? = null,
     @SerializedName("applicants") var applicants: Int? = null,
+    @SerializedName("is_applied") var isApplied: Boolean? = false,
+    @SerializedName("is_saved") var isSaved: Boolean? = false,
     @SerializedName("industries") var industries: Industries = Industries(),
     @SerializedName("skills") var skills: ArrayList<Skills> = arrayListOf(),
     @SerializedName("questions") var questions: ArrayList<Questions> = arrayListOf()

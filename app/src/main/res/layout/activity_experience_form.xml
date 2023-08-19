@@ -297,7 +297,7 @@
                 android:id="@+id/endDateTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/studyTo"
+                android:text="@string/endDate"
                 android:layout_marginTop="@dimen/_15sdp"
                 style="@style/value"
                 android:alpha="0.7"

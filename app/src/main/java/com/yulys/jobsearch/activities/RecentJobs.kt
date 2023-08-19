@@ -17,19 +17,23 @@ class RecentJobs : AppCompatActivity() {
     private lateinit var jobTypeList: ArrayList<JobTypeModel>
     private val recentJobAdapter by lazy { RecentJobAdapter() }
     private lateinit var jobTypeAdapter: JobTypeAdapter
+    private var title = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityRecentJobsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        intent.extras?.let {
+            title = it.getString("title", "")
+        }
         init()
         setOnClick()
     }
 
     private fun init(){
 
-        binding.toolbar.title.text = resources.getString(R.string.recentJobs)
+        binding.toolbar.title.text = title
         binding.toolbar.rightBtn.visibility = View.VISIBLE
 
         binding.recentJobTypeRecycler.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)

@@ -1,5 +1,6 @@
 package com.yulys.jobsearch.fragments
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -13,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.activities.JobDetail
 import com.yulys.jobsearch.adapters.RecentJobAdapter
 import com.yulys.jobsearch.adapters.SavedJobsAdapter
 import com.yulys.jobsearch.databinding.FragmentSavedJobBinding
@@ -23,8 +25,10 @@ import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.interfaces.JobItemListener
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.RecommendedJobModel
+import com.yulys.jobsearch.model.apiResponse.JobData
 import com.yulys.jobsearch.model.apiResponse.SavedJobData
 import com.yulys.jobsearch.model.apiResponse.SavedJobsModel
+import com.yulys.jobsearch.utils.JobItemClickType
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.SavedJobsViewModel
 import com.yulys.jobsearch.viewModels.SearchViewModel
@@ -113,40 +117,50 @@ class SavedJobFragment : Fragment() {
         binding.savedJobRecycler.layoutManager = layoutManager
         binding.savedJobRecycler.adapter = savedJobAdapter
         binding.savedJobRecycler.itemAnimator = null
-        savedJobAdapter.itemListener = object : ItemClickListener {
-            override fun onClick(position: Int) {
-                MyAlertDialogs.removedFromSavedDialog(requireContext(), savedJobList[position], object : StatusListener{
-                    override fun onStatus(status: Pair<String, String>) {
-                        when(status.first){
-                            "remove" -> {
-                                BookMarkClass(sessionManager.getValue(SessionManager.tokenKey),
-                                    savedJobList[position].id.toString(),
-                                    true,
-                                    object : StatusListener{
-                                        override fun onStatus(status: Pair<String, String>) {
-                                            Toast.makeText(requireContext(), "${status.second}", Toast.LENGTH_SHORT).show()
-                                            when(status.second){
-                                                "Job Removed From Saved Jobs" ->{
-                                                    savedJobList.removeAt(position)
-                                                    if (savedJobList.size > 0){
-                                                        if (binding.NoDataFoundLay.visibility == View.VISIBLE) {
-                                                            binding.savedJobRecycler.visibility = View.VISIBLE
-                                                            binding.NoDataFoundLay.visibility = View.GONE
-                                                        }
-                                                        submitList()
-                                                    }else {
-                                                        binding.NoDataFoundLay.visibility = View.VISIBLE
-                                                        binding.savedJobRecycler.visibility = View.GONE
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }).show(childFragmentManager, "RemoveBookMark")
+        savedJobAdapter.jobItemListener = object : JobItemListener {
+            override fun onItemClick(position: Int, model: JobData, type: JobItemClickType) {
+               when(type){
+                   JobItemClickType.BookMark -> {
+                       MyAlertDialogs.removedFromSavedDialog(requireContext(), savedJobList[position], object : StatusListener{
+                           override fun onStatus(status: Pair<String, String>) {
+                               when(status.first){
+                                   "remove" -> {
+                                       BookMarkClass(sessionManager.getValue(SessionManager.tokenKey),
+                                           savedJobList[position].id.toString(),
+                                           true,
+                                           object : StatusListener{
+                                               override fun onStatus(status: Pair<String, String>) {
+                                                   Toast.makeText(requireContext(), "${status.second}", Toast.LENGTH_SHORT).show()
+                                                   when(status.second){
+                                                       "Job Removed From Saved Jobs" ->{
+                                                           savedJobList.removeAt(position)
+                                                           if (savedJobList.size > 0){
+                                                               if (binding.NoDataFoundLay.visibility == View.VISIBLE) {
+                                                                   binding.savedJobRecycler.visibility = View.VISIBLE
+                                                                   binding.NoDataFoundLay.visibility = View.GONE
+                                                               }
+                                                               submitList()
+                                                           }else {
+                                                               binding.NoDataFoundLay.visibility = View.VISIBLE
+                                                               binding.savedJobRecycler.visibility = View.GONE
+                                                           }
+                                                       }
+                                                   }
+                                               }
+                                           }).show(childFragmentManager, "RemoveBookMark")
 
-                            }
-                        }
-                    }
-                })
+                                   }
+                               }
+                           }
+                       })
+                   }
+                   JobItemClickType.ItemClick -> {
+                       val intent = Intent(requireContext(), JobDetail::class.java)
+                       intent.putExtra("jobData", savedJobList[position].jobs)
+                       startActivity(intent)
+                   }
+                   else -> {}
+               }
             }
         }
 

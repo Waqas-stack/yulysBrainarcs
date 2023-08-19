@@ -447,7 +447,7 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
                             }
                         }
                         else -> {
-                            Toast.makeText(this@JobApplicantDetail, "getting different resume type", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this@JobApplicantDetail, "getting different resume type or resume is null", Toast.LENGTH_SHORT).show()
                         }
                     }
                 }else {

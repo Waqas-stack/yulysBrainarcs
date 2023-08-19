@@ -18,7 +18,9 @@ import com.google.gson.Gson
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.UserSkillsAdapter
 import com.yulys.jobsearch.databinding.ActivityJobDetailBinding
+import com.yulys.jobsearch.importantFunctions.BookMarkClass
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.apiParams.LanguageParam
 import com.yulys.jobsearch.model.apiResponse.*
 import com.yulys.jobsearch.utils.SessionManager
@@ -66,6 +68,7 @@ class JobDetail : AppCompatActivity(), OnClickListener {
             binding.companyName.text = jobData.jobCompany
             binding.city.text = "${jobData.state} ${jobData.country}"
             binding.salary.text = "${jobData.minSalary} - ${jobData.maxSalary} / month"
+            binding.btnApply.text = if (jobData.isApplied!!) "Already applied" else "Apply"
 
             val diffInDays = Utils.printDateDifference(jobData.createdAt.toString(), Utils.getCurrentDate().toString())
             if (diffInDays.first > 0){
@@ -137,10 +140,15 @@ class JobDetail : AppCompatActivity(), OnClickListener {
         when(p0?.id){
             R.id.backBtn -> finish()
             R.id.btnApply -> {
+                if (jobData?.isApplied!!) {
+                    Toast.makeText(this, "Already applied to this job", Toast.LENGTH_SHORT).show()
+                    return
+                }
                 val intent = Intent(this, ApplyJob::class.java)
-                intent.putExtra("jobId",jobData?.id)
-                intent.putExtra("jobSlug",jobData?.slug)
+                intent.putExtra("jobId", jobData?.id)
+                intent.putExtra("jobSlug", jobData?.slug)
                 startActivity(intent)
+
             }
         }
     }

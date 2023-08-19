@@ -266,6 +266,7 @@ class HomeFragment : Fragment(), OnClickListener {
         binding.toolbar.bellBtn.setOnClickListener(this)
         binding.searchLay.setOnClickListener(this)
         binding.recentJobsSeeAll.setOnClickListener(this)
+        binding.recommendationSeeAll.setOnClickListener(this)
     }
 
     override fun onClick(p0: View?) {
@@ -304,6 +305,12 @@ class HomeFragment : Fragment(), OnClickListener {
             }
             R.id.recentJobsSeeAll -> {
                 val intent = Intent(requireContext(), RecentJobs::class.java)
+                intent.putExtra("title", resources.getString(R.string.recentJobs))
+                startActivity(intent)
+            }
+            R.id.recommendationSeeAll -> {
+                val intent = Intent(requireContext(), RecentJobs::class.java)
+                intent.putExtra("title", resources.getString(R.string.recommendation))
                 startActivity(intent)
             }
             R.id.searchLay -> {

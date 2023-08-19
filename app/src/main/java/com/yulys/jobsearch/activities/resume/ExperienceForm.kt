@@ -330,10 +330,12 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
             return
         }
 
-        if (binding.endDateText.text.isEmpty()){
-            binding.endDateText.error = "Please enter end Date"
-            binding.endDateText.requestFocus()
-            return
+        if (isCurrentlyWorking == "0") { // if currently working is not selected
+            if (binding.endDateText.text.isEmpty()) {
+                binding.endDateText.error = "Please enter end Date"
+                binding.endDateText.requestFocus()
+                return
+            }
         }
 
         val list = mutableListOf<ExperienceParam>()
