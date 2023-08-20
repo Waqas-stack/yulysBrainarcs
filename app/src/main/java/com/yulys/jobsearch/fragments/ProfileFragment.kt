@@ -613,12 +613,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         userViewModel.userResponse.observe(viewLifecycleOwner) {
             if (it.status == 200) {
                 Toast.makeText(requireContext(), it.message, Toast.LENGTH_SHORT).show()
-                val i = Intent(context, LoginOption::class.java)
-                // Closing all the Activities
-                i.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-                // Add new Flag to start new Activity
-                i.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                startActivity(i)
+                sessionManager.logoutUser()
             } else {
                 Toast.makeText(requireContext(), it.message, Toast.LENGTH_SHORT).show()
             }
