@@ -8,5 +8,5 @@ import javax.inject.Inject
 @ActivityRetainedScoped
 class LogoutRepository @Inject constructor(private val apiInterface: ApiInterface) {
 
-    suspend fun logoutUser(token: String) = apiInterface.logout(token)
+    suspend fun logoutUser(token: String, deviceID: RequestBody) = apiInterface.logout(token, deviceID)
 }

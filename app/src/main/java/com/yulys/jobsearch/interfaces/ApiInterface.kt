@@ -23,8 +23,9 @@ interface ApiInterface {
     suspend fun selectRole(@Body loginParams: RequestBody): Response<LoginResponse>
 
     @Headers("Accept: application/json")
-    @DELETE("users/sign_out")
-    suspend fun logout(@Header("Authorization") auth: String): Response<LoginResponse>
+    @HTTP(method = "DELETE", path = "users/sign_out", hasBody = true) // use this method because Body can't be send with delete method
+    suspend fun logout(@Header("Authorization") auth: String,
+                       @Body deviceID: RequestBody): Response<LoginResponse>
 
     @Headers("Accept: application/json")
     @POST("${Constants.apiV1}user/verify_otp")

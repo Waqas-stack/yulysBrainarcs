@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.OpenableColumns
+import android.provider.Settings
 import android.util.Log
 import android.webkit.MimeTypeMap
 import androidx.core.app.ActivityCompat
@@ -36,6 +37,10 @@ import java.util.TimeZone
 
 
 object Utils {
+
+    fun getDeviceID(context: Context): String{
+        return Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
+    }
 
     fun getPdfFileName(context: Context, uri: Uri): String {
         val returnCursor: Cursor = context.contentResolver.query(uri, null, null, null, null)!!

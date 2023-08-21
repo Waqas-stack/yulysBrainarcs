@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,6 +25,7 @@ import com.yulys.jobsearch.importantFunctions.SendFcmTokenClass
 import com.yulys.jobsearch.interfaces.AlertDialogListener
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.utils.Utils
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
@@ -35,6 +37,7 @@ class EmployerMain : AppCompatActivity() {
     private lateinit var binding: ActivityEmployerMainBinding
     private val tag = "EmployerMain"
     private lateinit var navController: NavController
+    private lateinit var deviceID: String
     @Inject
     lateinit var sessionManager: SessionManager
 
@@ -61,6 +64,9 @@ class EmployerMain : AppCompatActivity() {
     private fun init(){
         navController = Navigation.findNavController(this, R.id.employer_main_nav_host_fragment)
         binding.bottomNavigationView.setupWithNavController(navController)
+
+        deviceID = Utils.getDeviceID(this)
+
 
         binding.postJobBtn.setOnClickListener {
             val intent = Intent(this@EmployerMain, PostJob::class.java)
@@ -118,6 +124,7 @@ class EmployerMain : AppCompatActivity() {
             val paramsMap: MutableMap<String, Any> = HashMap()
             paramsMap["device_type"] = "Android"
             paramsMap["token"] = token
+            paramsMap["device_id"] = deviceID
 
             val json = Gson().toJson(paramsMap)
             val requestBody: RequestBody = json.toRequestBody("application/json".toMediaTypeOrNull())

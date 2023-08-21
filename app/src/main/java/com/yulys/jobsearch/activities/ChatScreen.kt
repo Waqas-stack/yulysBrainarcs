@@ -80,9 +80,9 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
 
     private fun init(){
         binding.toolbar.title.text = title
-        binding.toolbar.rightMostBtn.visibility = View.VISIBLE
+        binding.toolbar.rightMostBtn.visibility = View.GONE
         binding.toolbar.rightMostBtn.setImageResource(R.drawable.video_cam_icon)
-        binding.toolbar.rightBtn.visibility = View.VISIBLE
+        binding.toolbar.rightBtn.visibility = View.GONE
         binding.toolbar.rightBtn.setImageResource(R.drawable.phone_icon)
 
         binding.chatRecycler.layoutManager = layoutManager
@@ -92,6 +92,7 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
     }
 
     private fun setOnClick(){
+        binding.toolbar.backBtn.setOnClickListener(this)
         binding.bottomBar.sendBtn.setOnClickListener(this)
         binding.bottomBar.editMessage.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEND) {
@@ -221,6 +222,9 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
 
     override fun onClick(p0: View?) {
         when(p0?.id){
+            R.id.backBtn -> {
+                finish()
+            }
             R.id.sendBtn -> {
                 sendMessage()
             }

@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.util.Log
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -35,6 +36,7 @@ class JobSeekerMain : AppCompatActivity() {
     private lateinit var binding: ActivityJobSeekerMainBinding
     private val tag = "JobSeekerMain"
     private lateinit var navController: NavController
+    private lateinit var deviceID: String
     @Inject
     lateinit var sessionManager: SessionManager
 
@@ -61,6 +63,8 @@ class JobSeekerMain : AppCompatActivity() {
     }
 
     private fun init(){
+        deviceID = Utils.getDeviceID(this)
+
         navController = Navigation.findNavController(this, R.id.jo_seeker_main_nav_host_fragment)
         binding.bottomNavigationView.setupWithNavController(navController)
 
@@ -115,6 +119,7 @@ class JobSeekerMain : AppCompatActivity() {
             val paramsMap: MutableMap<String, Any> = HashMap()
             paramsMap["device_type"] = "Android"
             paramsMap["token"] = token
+            paramsMap["device_id"] = deviceID
 
             val json = Gson().toJson(paramsMap)
             val requestBody: RequestBody = json.toRequestBody("application/json".toMediaTypeOrNull())
