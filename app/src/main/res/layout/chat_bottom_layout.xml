@@ -9,7 +9,8 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="@dimen/_45sdp"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/_45sdp"
         android:layout_margin="@dimen/_5sdp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -17,13 +18,22 @@
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="0dp"
-            android:layout_height="@dimen/_40sdp"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/_40sdp"
             android:layout_marginHorizontal="@dimen/_10sdp"
             android:background="@drawable/edit_text_shadow"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toStartOf="@id/sendBtn">
+
+            <include
+                android:id="@+id/typeLay"
+                layout="@layout/custom_chat_type_lay"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintBottom_toTopOf="@id/editMessage"/>
+
 
             <ImageView
                 android:id="@+id/emojiImage"
@@ -32,24 +42,24 @@
                 android:src="@drawable/smile_icon"
                 android:visibility="gone"
                 android:layout_marginStart="@dimen/_7sdp"
-                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintTop_toTopOf="@id/editMessage"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"/>
 
             <EditText
                 android:id="@+id/editMessage"
                 android:layout_width="0dp"
-                android:layout_height="0dp"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/_40sdp"
                 android:background="@color/transparent"
-                android:hint="Text Message"
+                android:hint="@string/text_message"
                 android:textColorHint="@color/lightGrey"
                 android:imeOptions="actionSend"
                 style="@style/value"
                 android:fontFamily="@font/roboto_regular"
                 android:paddingHorizontal="@dimen/_5sdp"
                 android:layout_marginHorizontal="@dimen/_5sdp"
-                android:singleLine="true"
-                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/typeLay"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toEndOf="@id/emojiImage"
                 app:layout_constraintEnd_toStartOf="@id/attachmentImage"/>
@@ -61,9 +71,9 @@
                 android:layout_height="@dimen/_22sdp"
                 android:src="@drawable/attachment_icon"
                 android:layout_marginEnd="@dimen/_7sdp"
-                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintTop_toTopOf="@id/editMessage"
                 app:layout_constraintEnd_toStartOf="@id/cameraImage"
-                app:layout_constraintBottom_toBottomOf="parent"/>
+                app:layout_constraintBottom_toBottomOf="@id/editMessage"/>
 
             <ImageView
                 android:id="@+id/cameraImage"
@@ -72,9 +82,9 @@
                 android:src="@drawable/camera_icon"
                 android:visibility="gone"
                 android:layout_marginEnd="@dimen/_7sdp"
-                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintTop_toTopOf="@id/editMessage"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent"/>
+                app:layout_constraintBottom_toBottomOf="@id/editMessage"/>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

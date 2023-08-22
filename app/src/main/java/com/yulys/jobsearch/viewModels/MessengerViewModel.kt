@@ -14,6 +14,7 @@ import com.yulys.jobsearch.repositories.JobApplicantsRepository
 import com.yulys.jobsearch.repositories.MessengerRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.*
+import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import javax.inject.Inject
 
@@ -89,11 +90,15 @@ class MessengerViewModel @Inject constructor(private val messengerRepository: Me
 
     }
 
-    fun sendMessage(token: String, message: RequestBody, conversationID: RequestBody) {
+    fun sendMessage(token: String, message: RequestBody, conversationID: RequestBody, pdfUrl: MultipartBody.Part? = null) {
         loading.value = true
         job = viewModelScope.launch {
             try {
-                val response = messengerRepository.sendMessage(token, message, conversationID)
+                var response = if (pdfUrl != null){
+                    messengerRepository.sendMessageWithPdf(token, message, conversationID, pdfUrl)
+                }else {
+                    messengerRepository.sendMessage(token, message, conversationID)
+                }
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {
                         messageSendResponse.postValue(response.body())

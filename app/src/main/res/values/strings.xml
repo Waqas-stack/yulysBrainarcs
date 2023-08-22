@@ -159,4 +159,5 @@
     <string name="title">Title</string>
     <string name="url">Url</string>
     <string name="deleteAccount">Delete Account</string>
+    <string name="text_message">Text Message</string>
 </resources>

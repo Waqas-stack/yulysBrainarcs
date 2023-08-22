@@ -276,4 +276,13 @@ interface ApiInterface {
     suspend fun sendMessage(@Header("Authorization") auth: String,
                             @Part("message[message]") message: RequestBody,
                             @Part("conversation_id") conversation_id: RequestBody): Response<MessageSendModel>
+
+    @Headers("Accept: application/json")
+    @Multipart
+    @POST("${Constants.apiV1}user/messages")
+    suspend fun sendMessageWithPdf(@Header("Authorization") auth: String,
+                                   @Part("message[message]") message: RequestBody,
+                                   @Part("conversation_id") conversation_id: RequestBody,
+                                   @Part pdf: MultipartBody.Part?): Response<MessageSendModel>
+
 }

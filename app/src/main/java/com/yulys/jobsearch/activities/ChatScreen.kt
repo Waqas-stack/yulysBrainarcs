@@ -1,5 +1,8 @@
 package com.yulys.jobsearch.activities
 
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Log
@@ -7,6 +10,7 @@ import android.view.View
 import android.view.View.OnClickListener
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -17,18 +21,25 @@ import com.vinted.actioncable.client.kotlin.Consumer
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.ChatAdapter
 import com.yulys.jobsearch.databinding.ActivityChatScreenBinding
+import com.yulys.jobsearch.dialogs.MyAlertDialogs
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.interfaces.AlertDialogListener
 import com.yulys.jobsearch.model.ChatModel
 import com.yulys.jobsearch.model.apiResponse.ConversationData
 import com.yulys.jobsearch.model.apiResponse.ConversationModel
 import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.utils.Utils
 import com.yulys.jobsearch.viewModels.JobApplicantsViewModel
 import com.yulys.jobsearch.viewModels.MessengerViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
 import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONObject
+import java.io.File
 import java.net.URI
 import javax.inject.Inject
 
@@ -36,6 +47,7 @@ import javax.inject.Inject
 class ChatScreen : AppCompatActivity(), OnClickListener {
     private lateinit var binding: ActivityChatScreenBinding
     private val tag = "ChatScreen"
+    private var myPdfPath: String = ""
     private val layoutManager by lazy { LinearLayoutManager(this, RecyclerView.VERTICAL, true) }
     private val consumer by lazy {
         val options = Consumer.Options()
@@ -52,10 +64,34 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
     private lateinit var chatList: MutableList<ConversationData>
     private lateinit var chatAdapter: ChatAdapter
     private var title = ""
+    private var type = "message"
     private var conversationId = 0
     private var isScrolling = false
     var currentPage = 1
     var lastPage = 0
+
+    private val pdfLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.let {
+                val pdfUri: Uri? = it.data
+                pdfUri?.let { uri ->
+                    type = "pdf"
+                    binding.bottomBar.typeLay.mainLay.visibility = View.VISIBLE
+                    myPdfPath = Utils.getPathFromUri(this,uri, "pdf").toString()
+                    binding.bottomBar.typeLay.typeText.text = "${Utils.getPdfFileName(this, uri)}"
+                }
+            }
+        }
+    }
+
+    private val requestStoragePermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
+            if (isGranted) {
+                selectPDF()
+            } else {
+                Toast.makeText(this, "Permission denied", Toast.LENGTH_SHORT).show()
+            }
+        }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityChatScreenBinding.inflate(layoutInflater)
@@ -94,6 +130,8 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
     private fun setOnClick(){
         binding.toolbar.backBtn.setOnClickListener(this)
         binding.bottomBar.sendBtn.setOnClickListener(this)
+        binding.bottomBar.attachmentImage.setOnClickListener(this)
+        binding.bottomBar.typeLay.crossIcon.setOnClickListener(this)
         binding.bottomBar.editMessage.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEND) {
                 sendMessage()
@@ -107,20 +145,27 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
      * */
     private fun sendMessage(){
         val message = binding.bottomBar.editMessage.text.trim().toString()
-        if (message.isEmpty()){
-            binding.bottomBar.editMessage.error = "Enter message"
-            binding.bottomBar.editMessage.requestFocus()
-            return
-        }
-
-//        val paramsMap: MutableMap<String, Any> = HashMap()
-//        paramsMap["Message[message]"] = message
-//        paramsMap["conversation_id"] = conversationId
-//
-//        val json = Gson().toJson(paramsMap)
         val messageR: RequestBody = message.toRequestBody("text/plain".toMediaTypeOrNull())
         val conversationId: RequestBody = conversationId.toString().toRequestBody("text/plain".toMediaTypeOrNull())
-        viewModel.sendMessage(sessionManager.getValue(SessionManager.tokenKey), messageR, conversationId)
+        when(type){
+            "message" -> {
+                if (message.isEmpty()){
+                    binding.bottomBar.editMessage.error = "Enter message"
+                    binding.bottomBar.editMessage.requestFocus()
+                    return
+                }
+                viewModel.sendMessage(sessionManager.getValue(SessionManager.tokenKey), messageR, conversationId)
+            }
+            "pdf" -> {
+
+                var filePart: MultipartBody.Part? = null
+                if (myPdfPath != "") {
+                    val fileRequestBody = File(myPdfPath).asRequestBody("application/pdf".toMediaTypeOrNull())
+                    filePart = MultipartBody.Part.createFormData("message[file]", File(myPdfPath).name, fileRequestBody)
+                }
+                viewModel.sendMessage(sessionManager.getValue(SessionManager.tokenKey), messageR, conversationId, filePart)
+            }
+        }
     }
 
     /**
@@ -191,7 +236,7 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
      * */
     private fun initializeActionCable(){
 
-        val cableChannel = Channel("ChatConversationChannel")
+        val cableChannel = Channel("ConversationsChannel", mapOf("conversation_id" to conversationId))
         val subscription = consumer.subscriptions.create(cableChannel)
 
         subscription.onConnected = {
@@ -206,6 +251,9 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
 
         subscription.onReceived = { data: Any? ->
             Log.d(tag, "received $data")
+//            val jsobObj = JSONObject(data.toString())
+//            Log.d(tag, "message ${jsobObj.getString("message")}")
+
         }
 
         subscription.onDisconnected = {
@@ -220,13 +268,47 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
         consumer.connect()
     }
 
+    private fun selectPDF() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+        intent.type = "application/pdf"
+        pdfLauncher.launch(intent)
+    }
+
+    private fun requestStoragePermission() {
+        if (Utils.shouldShowRequestPermissionRational(this)) {
+            MyAlertDialogs.showDialog(this,
+                "Permission Needed",
+                "Storage Permission is needed to get pdf document from your phone",
+                "ok", "", object : AlertDialogListener {
+                    override fun onNegativeClick() {}
+                    override fun onPositiveClick() {
+                        requestStoragePermissionLauncher.launch(Utils.storagePermissions()[0])
+                    }
+                })
+
+        } else {
+            requestStoragePermissionLauncher.launch(Utils.storagePermissions()[0])
+        }
+    }
+
     override fun onClick(p0: View?) {
         when(p0?.id){
             R.id.backBtn -> {
                 finish()
             }
+            R.id.crossIcon -> {
+                type = "message"
+                binding.bottomBar.typeLay.mainLay.visibility = View.GONE
+            }
             R.id.sendBtn -> {
                 sendMessage()
+            }
+            R.id.attachmentImage -> {
+                if (Utils.checkStoragePermissions(this)) {
+                    selectPDF()
+                }else {
+                    requestStoragePermission()
+                }
             }
         }
     }

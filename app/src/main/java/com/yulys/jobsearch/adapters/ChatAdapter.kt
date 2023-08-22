@@ -31,8 +31,13 @@ class ChatAdapter(private var list: MutableList<ConversationData>, val context: 
 //                }
 //        }
         when(model.messageType){
-            "" -> {
-
+            "pdf" -> {
+                return if(model.userId == sessionManager.getIntValue(SessionManager.userIdKey)) {
+                    // If the current user is the sender of the message
+                    Constants.VIEW_TYPE_PDF_SENT
+                } else {
+                    Constants.VIEW_TYPE_PDF_RECEIVED
+                }
             }
             else -> { // for simple test message
                 return if(model.userId == sessionManager.getIntValue(SessionManager.userIdKey)) {
@@ -63,7 +68,24 @@ class ChatAdapter(private var list: MutableList<ConversationData>, val context: 
                 val holder = ReceivedMessageHolder(view)
 
                 return holder
-            }else ->{
+            }
+            Constants.VIEW_TYPE_PDF_SENT -> {
+            view = LayoutInflater.from(parent.context)
+                .inflate(R.layout.custom_pdf_send_chat_list_view, parent, false)
+            val holder = SentPdfHolder(view)
+
+            return holder
+
+            }
+            Constants.VIEW_TYPE_PDF_RECEIVED -> {
+                view = LayoutInflater.from(parent.context)
+                    .inflate(R.layout.custom_pdf_received_chat_list_view, parent, false)
+                val holder = ReceivedPdfHolder(view)
+
+                return holder
+
+            }
+            else ->{
             view = LayoutInflater.from(parent.context)
                 .inflate(R.layout.custom_text_send_chat_list_view, parent, false)
             val holder = SentMessageHolder(view)
@@ -88,6 +110,16 @@ class ChatAdapter(private var list: MutableList<ConversationData>, val context: 
                 val receivedMessageHolder = holder as ReceivedMessageHolder
                 receivedMessageHolder.receiveMessageText.text = model.message
             }
+
+            Constants.VIEW_TYPE_PDF_SENT ->{
+                val sentPdfHolder = holder as SentPdfHolder
+                sentPdfHolder.messageText.text = model.message
+
+            }
+            Constants.VIEW_TYPE_PDF_RECEIVED ->{
+                val receivedPdfHolder = holder as ReceivedPdfHolder
+                receivedPdfHolder.receiveMessageText.text = model.message
+            }
         }
     }
 
@@ -104,6 +136,15 @@ private class SentMessageHolder(itemView: View) : RecyclerView.ViewHolder(itemVi
 }
 
 private class ReceivedMessageHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    var receiveMessageText: TextView = itemView.findViewById(R.id.text_message_body)
+
+}
+
+private class SentPdfHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    var messageText: TextView = itemView.findViewById(R.id.text_message_body)
+}
+
+private class ReceivedPdfHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
     var receiveMessageText: TextView = itemView.findViewById(R.id.text_message_body)
 
 }

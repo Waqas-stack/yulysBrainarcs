@@ -15,6 +15,8 @@ object Constants {
     // chat view types
     const val VIEW_TYPE_MESSAGE_SENT = 1
     const val VIEW_TYPE_MESSAGE_RECEIVED = 2
+    const val VIEW_TYPE_PDF_SENT = 3
+    const val VIEW_TYPE_PDF_RECEIVED = 4
 
     val roleList by lazy { listOf("employer", "job seeker") }
     val genderList by lazy { listOf("Male", "Female","None Binary") }
