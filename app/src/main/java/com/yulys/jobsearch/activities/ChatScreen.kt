@@ -12,6 +12,7 @@ import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
@@ -33,6 +34,9 @@ import com.yulys.jobsearch.utils.Utils
 import com.yulys.jobsearch.viewModels.JobApplicantsViewModel
 import com.yulys.jobsearch.viewModels.MessengerViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
@@ -236,7 +240,7 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
      * */
     private fun initializeActionCable(){
 
-        val cableChannel = Channel("ConversationsChannel", mapOf("conversation_id" to conversationId))
+        val cableChannel = Channel("ConversationApiChannel", mapOf("conversation_id" to conversationId))
         val subscription = consumer.subscriptions.create(cableChannel)
 
         subscription.onConnected = {
@@ -251,8 +255,38 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
 
         subscription.onReceived = { data: Any? ->
             Log.d(tag, "received $data")
-//            val jsobObj = JSONObject(data.toString())
-//            Log.d(tag, "message ${jsobObj.getString("message")}")
+            data?.let {
+                val data: Map<String, Any> = it as Map<String, Any>
+                Log.d(tag, "received ${data["message"]}")
+
+                val id: Double = data["id"] as Double
+                val message = data["message"] as String
+                val conversation_id: Double = data["conversation_id"] as Double
+                val user_id: Double = data["user_id"] as Double
+                val read: Boolean = data["read"] as Boolean
+                val email_sent: Boolean = data["email_sent"] as Boolean
+                val message_type: String = data["message_type"] as String
+                val created_at: String = data["created_at"] as String
+                val updated_at: String = data["updated_at"] as String
+                val file_url: String = data["file_url"] as String
+                val message_kind: Double = data["message_kind"] as Double
+
+                if (user_id.toInt() != sessionManager.getIntValue(SessionManager.userIdKey)){ // put this check to prevent my own message to be shown
+                    val model = ConversationData(id.toInt(), message,
+                        conversation_id.toInt(), user_id.toInt(), read, email_sent, message_type,
+                        created_at, updated_at, file_url, message_kind.toInt())
+
+                    model.let {
+                        lifecycleScope.launch {
+                            withContext(Dispatchers.Main){
+                                chatList.add(0,it)
+                                chatAdapter.notifyItemInserted(0)
+                                binding.chatRecycler.scrollToPosition(0)
+                            }
+                        }
+                    }
+                }
+            }
 
         }
 

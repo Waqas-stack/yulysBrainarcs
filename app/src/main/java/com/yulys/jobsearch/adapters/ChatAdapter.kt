@@ -30,8 +30,8 @@ class ChatAdapter(private var list: MutableList<ConversationData>, val context: 
 //                   return Constants.VIEW_TYPE_MESSAGE_RECEIVED
 //                }
 //        }
-        when(model.messageType){
-            "pdf" -> {
+        when(model.message_kind){
+            1, 2 -> {
                 return if(model.userId == sessionManager.getIntValue(SessionManager.userIdKey)) {
                     // If the current user is the sender of the message
                     Constants.VIEW_TYPE_PDF_SENT
@@ -39,7 +39,7 @@ class ChatAdapter(private var list: MutableList<ConversationData>, val context: 
                     Constants.VIEW_TYPE_PDF_RECEIVED
                 }
             }
-            else -> { // for simple test message
+            0 -> { // for simple test message
                 return if(model.userId == sessionManager.getIntValue(SessionManager.userIdKey)) {
                     // If the current user is the sender of the message
                     Constants.VIEW_TYPE_MESSAGE_SENT
