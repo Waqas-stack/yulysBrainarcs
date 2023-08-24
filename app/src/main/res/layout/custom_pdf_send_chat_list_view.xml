@@ -36,7 +36,27 @@
                 android:src="@drawable/pdf_icon"
                 android:layout_margin="@dimen/_10sdp"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"/>
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toTopOf="@id/text_message_body"/>
+            />
+
+            <TextView
+                android:id="@+id/pdfName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/roboto_regular"
+                android:padding="@dimen/_10sdp"
+                android:text="pdf name"
+                android:maxWidth="@dimen/_100sdp"
+                android:textColor="@color/white"
+                android:textColorLink="@color/blue_btn"
+                android:textSize="@dimen/_11sdp"
+                app:layout_constraintBottom_toBottomOf="@id/pdfImage"
+                app:layout_constraintEnd_toStartOf="@id/pdfImage"
+                app:layout_constraintHorizontal_bias="1.0"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="@id/pdfImage" />
+
 
             <TextView
                 android:id="@+id/text_message_body"
@@ -47,15 +67,16 @@
                 android:elevation="@dimen/_2sdp"
                 android:fontFamily="@font/roboto_regular"
                 android:linksClickable="true"
-                android:maxWidth="@dimen/_200sdp"
                 android:padding="@dimen/_10sdp"
-                android:text="fazv zv zv zcv zafsbafbadfadfbadfbadfafbadfb"
+                android:maxWidth="@dimen/_200sdp"
+                android:text="testing message"
                 android:textAlignment="textEnd"
                 android:textColor="@color/white"
                 android:textColorLink="@color/blue_btn"
                 android:textSize="@dimen/_11sdp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_bias="1.0"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/pdfImage" />
 

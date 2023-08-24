@@ -201,6 +201,10 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
                 chatAdapter.notifyItemInserted(0)
                 binding.bottomBar.editMessage.setText("")
                 binding.chatRecycler.scrollToPosition(0)
+
+                when(type){
+                    "pdf" -> binding.bottomBar.typeLay.mainLay.visibility = View.GONE
+                }
             }else {
                 Toast.makeText(this@ChatScreen, it.message, Toast.LENGTH_SHORT).show()
             }

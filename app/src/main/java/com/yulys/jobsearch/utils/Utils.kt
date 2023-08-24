@@ -98,6 +98,10 @@ object Utils {
     fun getFileExtension(filename: String): String {
         return filename.substringAfterLast('.', "")
     }
+
+    fun getFileNameFromLink(filename: String): String {
+        return filename.substringAfterLast('/', "")
+    }
     fun createTempImageFile(context: Context): File {
         val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
         val imageFileName = "IMAGE_" + timeStamp + "_"

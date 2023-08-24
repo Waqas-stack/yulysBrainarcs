@@ -12,6 +12,7 @@ import com.yulys.jobsearch.model.ChatModel
 import com.yulys.jobsearch.model.apiResponse.ConversationData
 import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.utils.Utils
 
 
 class ChatAdapter(private var list: MutableList<ConversationData>, val context: Context): RecyclerView.Adapter<RecyclerView.ViewHolder>() {
@@ -113,12 +114,26 @@ class ChatAdapter(private var list: MutableList<ConversationData>, val context: 
 
             Constants.VIEW_TYPE_PDF_SENT ->{
                 val sentPdfHolder = holder as SentPdfHolder
-                sentPdfHolder.messageText.text = model.message
+                if (model.message!!.isEmpty()){
+                    sentPdfHolder.messageText.visibility = View.GONE
+                }else {
+                    sentPdfHolder.messageText.text = model.message
+                }
+                model.fileUrl?.let {
+                    sentPdfHolder.pdfName.text = Utils.getFileNameFromLink(it)
+                }
 
             }
             Constants.VIEW_TYPE_PDF_RECEIVED ->{
                 val receivedPdfHolder = holder as ReceivedPdfHolder
-                receivedPdfHolder.receiveMessageText.text = model.message
+                if (model.message!!.isEmpty()){
+                    receivedPdfHolder.receiveMessageText.visibility = View.GONE
+                }else {
+                    receivedPdfHolder.receiveMessageText.text = model.message
+                }
+                model.fileUrl?.let {
+                    receivedPdfHolder.pdfName.text = Utils.getFileNameFromLink(it)
+                }
             }
         }
     }
@@ -142,9 +157,11 @@ private class ReceivedMessageHolder(itemView: View) : RecyclerView.ViewHolder(it
 
 private class SentPdfHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
     var messageText: TextView = itemView.findViewById(R.id.text_message_body)
+    var pdfName: TextView = itemView.findViewById(R.id.pdfName)
 }
 
 private class ReceivedPdfHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
     var receiveMessageText: TextView = itemView.findViewById(R.id.text_message_body)
+    var pdfName: TextView = itemView.findViewById(R.id.pdfName)
 
 }

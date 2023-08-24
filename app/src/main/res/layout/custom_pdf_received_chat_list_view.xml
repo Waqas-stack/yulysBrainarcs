@@ -23,6 +23,7 @@
             android:id="@+id/lay"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/_30sdp"
             android:background="@drawable/chat_left_bg"
             app:layout_constraintBottom_toTopOf="@id/time"
             app:layout_constraintEnd_toEndOf="parent"
@@ -37,7 +38,25 @@
                 android:src="@drawable/pdf_icon"
                 android:layout_margin="@dimen/_10sdp"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"/>
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toTopOf="@id/text_message_body"/>
+
+            <TextView
+                android:id="@+id/pdfName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/roboto_regular"
+                android:padding="@dimen/_10sdp"
+                android:maxWidth="@dimen/_100sdp"
+                android:text="pdf name sdvsd sdsdv sdvsd sdsdv sdvsdvsd sdvsd"
+                android:textColor="@color/black"
+                android:textColorLink="@color/blue_btn"
+                android:textSize="@dimen/_11sdp"
+                app:layout_constraintBottom_toBottomOf="@id/pdfImage"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_bias="0.0"
+                app:layout_constraintStart_toEndOf="@id/pdfImage"
+                app:layout_constraintTop_toTopOf="@id/pdfImage" />
 
             <TextView
                 android:id="@+id/text_message_body"
@@ -51,12 +70,13 @@
                 android:linksClickable="true"
                 android:maxWidth="@dimen/_200sdp"
                 android:padding="@dimen/_10sdp"
-                android:text="afbafb avsadvasv"
+                android:text="testing message"
                 android:textColor="@color/black"
                 android:textColorLink="@color/blue_btn"
                 android:textSize="@dimen/_11sdp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_bias="0.0"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/pdfImage" />
 
