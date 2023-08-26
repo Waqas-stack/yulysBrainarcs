@@ -23,11 +23,11 @@ class ApplyJobViewModel @Inject constructor(private val applyJobRepository: Appl
     var job: Job? = null
     val loading = MutableLiveData<Boolean>()
 
-    fun applyToJobWithCV(token: String, slug: String, id: RequestBody, file_url: MultipartBody.Part?) {
+    fun applyToJobWithCV(token: String, slug: String, id: RequestBody, file_url: MultipartBody.Part?, updateResume: RequestBody) {
         loading.value = true
         job = viewModelScope.launch {
             try {
-               val response = applyJobRepository.applyToJobWithCV(token, slug, id, file_url)
+               val response = applyJobRepository.applyToJobWithCV(token, slug, id, file_url, updateResume)
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {
                         applyJobResponse.postValue(response.body())

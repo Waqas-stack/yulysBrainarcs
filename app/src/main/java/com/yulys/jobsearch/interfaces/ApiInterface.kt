@@ -69,7 +69,8 @@ interface ApiInterface {
     suspend fun applyToJobWithCV(@Header("Authorization") auth: String,
                                  @Path("jobSlug") slug: String,
                                  @Part("id") id: RequestBody,
-                                 @Part pdf: MultipartBody.Part?): Response<LoginResponse>
+                                 @Part pdf: MultipartBody.Part?,
+                                 @Part("answer[resume]") resume: RequestBody): Response<LoginResponse>
 
     @Headers("Accept: application/json")
     @Multipart

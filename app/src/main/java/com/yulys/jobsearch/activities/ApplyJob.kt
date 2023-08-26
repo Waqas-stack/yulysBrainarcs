@@ -228,12 +228,14 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
         val jobId: RequestBody = jobId.toString().toRequestBody("text/plain".toMediaTypeOrNull())
 
         if (isPdfResume) {
+            val updateResume: RequestBody = "update_resume".toRequestBody("text/plain".toMediaTypeOrNull())
+
             var filePart: MultipartBody.Part? = null
             if (myPdfPath != "") {
                 val fileRequestBody = File(myPdfPath).asRequestBody("application/pdf".toMediaTypeOrNull())
                 filePart = MultipartBody.Part.createFormData("answer[updated_cv]", File(myPdfPath).name, fileRequestBody)
             }
-            viewModel.applyToJobWithCV(sessionManager.getValue(SessionManager.tokenKey), jobSlug, jobId, filePart)
+            viewModel.applyToJobWithCV(sessionManager.getValue(SessionManager.tokenKey), jobSlug, jobId, filePart, updateResume)
         }else {
             val yulysResume: RequestBody = "yulys_resume".toRequestBody("text/plain".toMediaTypeOrNull())
             viewModel.applyToJobWithYulysResume(sessionManager.getValue(SessionManager.tokenKey), jobSlug, jobId, yulysResume)
