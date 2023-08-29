@@ -119,6 +119,7 @@ class ApplicantsFragment : Fragment(), OnClickListener {
         binding.toolbar.burgerMenuBtn.setOnClickListener(this)
         binding.toolbar.bellBtn.setOnClickListener(this)
         binding.searchLay.setOnClickListener(this)
+        binding.recentJobsSeeAll.setOnClickListener(this)
     }
 
     /**
@@ -212,6 +213,11 @@ class ApplicantsFragment : Fragment(), OnClickListener {
             }
             R.id.searchLay -> {
                 val intent = Intent(requireContext(), SearchJob::class.java)
+                startActivity(intent)
+            }
+            R.id.recentJobsSeeAll -> {
+                val intent = Intent(requireContext(), RecentJobs::class.java)
+                intent.putExtra("title", resources.getString(R.string.recentJobs))
                 startActivity(intent)
             }
         }
