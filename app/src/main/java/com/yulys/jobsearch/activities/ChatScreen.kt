@@ -25,6 +25,7 @@ import com.yulys.jobsearch.databinding.ActivityChatScreenBinding
 import com.yulys.jobsearch.dialogs.MyAlertDialogs
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.AlertDialogListener
+import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.model.ChatModel
 import com.yulys.jobsearch.model.apiResponse.ConversationData
 import com.yulys.jobsearch.model.apiResponse.ConversationModel
@@ -203,7 +204,10 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
                 binding.chatRecycler.scrollToPosition(0)
 
                 when(type){
-                    "pdf" -> binding.bottomBar.typeLay.mainLay.visibility = View.GONE
+                    "pdf" -> {
+                        type = "message"
+                        binding.bottomBar.typeLay.mainLay.visibility = View.GONE
+                    }
                 }
             }else {
                 Toast.makeText(this@ChatScreen, it.message, Toast.LENGTH_SHORT).show()
