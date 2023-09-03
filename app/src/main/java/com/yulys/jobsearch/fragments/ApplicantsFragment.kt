@@ -2,6 +2,7 @@ package com.yulys.jobsearch.fragments
 
 import android.R.attr.button
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.MenuItem
@@ -26,6 +27,7 @@ import com.yulys.jobsearch.interfaces.JobItemListener
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.RecommendedJobModel
 import com.yulys.jobsearch.model.apiResponse.JobData
+import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.JobItemClickType
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.SearchViewModel
@@ -128,7 +130,7 @@ class ApplicantsFragment : Fragment(), OnClickListener {
     private fun callSearchApi(){
         val paramsMap: MutableMap<String, Any> = HashMap()
         paramsMap["q[job_title_or_skills_title_or_state_or_industry_title_or_job_company_cont]"] = ""
-        paramsMap["q[city_or_workplace_type_cont]"] = "on site"
+        paramsMap["q[city_or_workplace_type_cont]"] = ""
         paramsMap["job_type"] = 0
         paramsMap["page"] = 1
         val queryMap = paramsMap.mapValues { entry ->
@@ -186,9 +188,23 @@ class ApplicantsFragment : Fragment(), OnClickListener {
         when(p0?.id){
             R.id.burgerMenuBtn -> {
                 val popupMenu = PopupMenu(requireContext(), binding.toolbar.burgerMenuBtn)
-                popupMenu.menu.add(0, 1, 1, "Logout")
+                popupMenu.menu.add(0, 1, 1, "Blog")
+                popupMenu.menu.add(1, 2, 2, "Logout")
                 popupMenu.setOnMenuItemClickListener {
                     when(it.title){
+                        "Blog" -> {
+                            val intent = Intent(Intent.ACTION_VIEW)
+                            intent.data = Uri.parse(Constants.blogUrl)
+                            intent.setPackage("com.android.chrome") // Explicitly set Chrome package
+                            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                            if (intent.resolveActivity(requireContext().packageManager) != null) {
+                                startActivity(intent)
+                            } else {
+                                // If Chrome is not installed, open the link in the default browser
+                                intent.setPackage(null)
+                                startActivity(intent)
+                            }
+                        }
                         "Logout" -> {
                             val frags = LogoutClass(sessionManager.getValue(SessionManager.tokenKey), object : StatusListener {
                                 override fun onStatus(status: Pair<String, String>) {

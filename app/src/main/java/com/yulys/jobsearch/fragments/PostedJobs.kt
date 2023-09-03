@@ -108,6 +108,7 @@ class PostedJobs : Fragment() {
         val view = binding.root
 
         init()
+        pullToRefresh()
         return view
     }
 
@@ -190,6 +191,17 @@ class PostedJobs : Fragment() {
                 }
             }
         })
+    }
+
+    /**
+     * function to set Listener for swipe to refresh
+     * */
+    private fun pullToRefresh() {
+        binding.swipeRefresh.setOnRefreshListener {
+            binding.swipeRefresh.isRefreshing = false
+            currentPage = 1
+            postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), currentPage)
+        }
     }
 
     /**

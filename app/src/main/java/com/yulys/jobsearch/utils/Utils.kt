@@ -1,6 +1,7 @@
 package com.yulys.jobsearch.utils
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.DownloadManager
 import android.content.ContentResolver
@@ -57,8 +58,8 @@ object Utils {
         // Create a temporary file to copy the content
         var tempFile: File? = null
         when(type){
-            "pdf" -> tempFile = createTempPdfFile(context)
-            "image" -> tempFile = createTempImageFile(context)
+            "doc", "docx", "pdf" -> tempFile = createTempPdfFile(context, getPdfFileName(context, uri))
+            "image" -> tempFile = createTempImageFile(context, getPdfFileName(context, uri))
         }
 
         try {
@@ -81,19 +82,20 @@ object Utils {
         return null
     }
 
-    fun createTempPdfFile(context: Context): File {
-        val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-        val imageFileName = "PDF_" + timeStamp + "_"
+    fun createTempPdfFile(context: Context, filename: String): File {
+//        val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+//        val imageFileName = "PDF_" + timeStamp + "_"
         val tempDir = context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS)
-        return File.createTempFile(imageFileName, ".pdf", tempDir)
+//        return File.createTempFile(filename, ".pdf", tempDir)
+        return File(tempDir, filename)
     }
 
-    fun createTempPdfFile(extension: String): File {
-        val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-        val imageFileName = "file_" + timeStamp + "_"
-        val tempDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        return File(tempDir, "$imageFileName.$extension")
-    }
+//    fun createTempPdfFile(extension: String): File {
+//        val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+//        val imageFileName = "file_" + timeStamp + "_"
+//        val tempDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+//        return File(tempDir, "$imageFileName.$extension")
+//    }
 
     fun getFileExtension(filename: String): String {
         return filename.substringAfterLast('.', "")
@@ -102,9 +104,14 @@ object Utils {
     fun getFileNameFromLink(filename: String): String {
         return filename.substringAfterLast('/', "")
     }
-    fun createTempImageFile(context: Context): File {
+    fun createTempImageFile(context: Context, filename: String? = null): File {
         val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-        val imageFileName = "IMAGE_" + timeStamp + "_"
+        var imageFileName = ""
+        if (filename == null) {
+            imageFileName = "IMAGE_" + timeStamp + "_"
+        }else {
+            imageFileName = filename
+        }
         val tempDir = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
         return File.createTempFile(imageFileName, ".png", tempDir)
     }

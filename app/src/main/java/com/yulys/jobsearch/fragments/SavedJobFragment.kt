@@ -2,40 +2,36 @@ package com.yulys.jobsearch.fragments
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AbsListView
 import android.widget.Toast
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout.OnRefreshListener
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.activities.JobDetail
-import com.yulys.jobsearch.adapters.RecentJobAdapter
 import com.yulys.jobsearch.adapters.SavedJobsAdapter
 import com.yulys.jobsearch.databinding.FragmentSavedJobBinding
 import com.yulys.jobsearch.dialogs.MyAlertDialogs
 import com.yulys.jobsearch.importantFunctions.BookMarkClass
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
-import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.interfaces.JobItemListener
 import com.yulys.jobsearch.interfaces.StatusListener
-import com.yulys.jobsearch.model.RecommendedJobModel
 import com.yulys.jobsearch.model.apiResponse.JobData
 import com.yulys.jobsearch.model.apiResponse.SavedJobData
-import com.yulys.jobsearch.model.apiResponse.SavedJobsModel
 import com.yulys.jobsearch.utils.JobItemClickType
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.SavedJobsViewModel
-import com.yulys.jobsearch.viewModels.SearchViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
 
 // TODO: Rename parameter arguments, choose names that match
 // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -96,6 +92,7 @@ class SavedJobFragment : Fragment() {
         val view = binding.root
 
         init()
+        pullToRefresh()
         return view
     }
 
@@ -189,6 +186,17 @@ class SavedJobFragment : Fragment() {
                 }
             }
         })
+    }
+
+    /**
+     * function to set Listener for swipe to refresh
+     * */
+    private fun pullToRefresh() {
+        binding.swipeRefresh.setOnRefreshListener {
+            binding.swipeRefresh.isRefreshing = false
+            currentPage = 1
+            viewModel.savedJobs(sessionManager.getValue(SessionManager.tokenKey), currentPage)
+        }
     }
 
     /**

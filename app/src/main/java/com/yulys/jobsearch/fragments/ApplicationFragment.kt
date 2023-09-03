@@ -86,6 +86,7 @@ class ApplicationFragment : Fragment() {
         val view = binding.root
 
         init()
+        pullToRefresh()
         return view
     }
 
@@ -139,6 +140,17 @@ class ApplicationFragment : Fragment() {
                 }
             }
         })
+    }
+
+    /**
+     * function to set Listener for swipe to refresh
+     * */
+    private fun pullToRefresh() {
+        binding.swipeRefresh.setOnRefreshListener {
+            binding.swipeRefresh.isRefreshing = false
+            currentPage = 1
+            viewModel.userApplications(sessionManager.getValue(SessionManager.tokenKey), currentPage)
+        }
     }
 
     /**

@@ -80,10 +80,16 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
             result.data?.let {
                 val pdfUri: Uri? = it.data
                 pdfUri?.let { uri ->
-                    type = "pdf"
-                    binding.bottomBar.typeLay.mainLay.visibility = View.VISIBLE
-                    myPdfPath = Utils.getPathFromUri(this,uri, "pdf").toString()
-                    binding.bottomBar.typeLay.typeText.text = "${Utils.getPdfFileName(this, uri)}"
+                    val fileName = Utils.getPdfFileName(this, uri)
+                    val fileExtension = Utils.getFileExtension(fileName)
+                    if (fileExtension == "doc" || fileExtension == "docx" || fileExtension == "pdf") {
+                        type = "pdf"
+                        binding.bottomBar.typeLay.mainLay.visibility = View.VISIBLE
+                        binding.bottomBar.typeLay.typeText.text = fileName
+                        myPdfPath = Utils.getPathFromUri(this, uri, fileExtension).toString()
+                    }else {
+                        Toast.makeText(this, "please select document only", Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         }
@@ -165,7 +171,7 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
 
                 var filePart: MultipartBody.Part? = null
                 if (myPdfPath != "") {
-                    val fileRequestBody = File(myPdfPath).asRequestBody("application/pdf".toMediaTypeOrNull())
+                    val fileRequestBody = File(myPdfPath).asRequestBody("application/*".toMediaTypeOrNull())
                     filePart = MultipartBody.Part.createFormData("message[file]", File(myPdfPath).name, fileRequestBody)
                 }
                 viewModel.sendMessage(sessionManager.getValue(SessionManager.tokenKey), messageR, conversationId, filePart)
@@ -312,7 +318,7 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
 
     private fun selectPDF() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
-        intent.type = "application/pdf"
+        intent.type = "application/*"
         pdfLauncher.launch(intent)
     }
 

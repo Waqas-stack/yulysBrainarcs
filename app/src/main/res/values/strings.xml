@@ -160,4 +160,5 @@
     <string name="url">Url</string>
     <string name="deleteAccount">Delete Account</string>
     <string name="text_message">Text Message</string>
+    <string name="jobLocation">Job Location</string>
 </resources>

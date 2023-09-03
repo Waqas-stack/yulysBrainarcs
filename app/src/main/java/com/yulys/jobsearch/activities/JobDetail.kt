@@ -67,6 +67,7 @@ class JobDetail : AppCompatActivity(), OnClickListener {
             binding.jobTitle.text = jobData.jobTitle
             binding.companyName.text = jobData.jobCompany
             binding.city.text = "${jobData.state} ${jobData.country}"
+            binding.jobCity.text = jobData.city
             binding.salary.text = "${jobData.minSalary} - ${jobData.maxSalary} / month"
             binding.btnApply.text = if (jobData.isApplied!!) "Already applied" else "Apply"
 
@@ -85,10 +86,15 @@ class JobDetail : AppCompatActivity(), OnClickListener {
                 "part_time" -> {
                     binding.employmentType.text = "Part Time"
                     binding.employmentType2.text = "Part Time"
+                    binding.hourPerWeekLay.visibility = View.VISIBLE
+                    binding.hoursPerWeek.text = "${jobData.hours} Hours"
                 }
                 "contract" -> {
                     binding.employmentType.text = "Contract"
                     binding.employmentType2.text = "Contract"
+
+                    binding.contractLay.visibility = View.VISIBLE
+                    binding.contractPeriod.text = "${jobData.contract_length} ${jobData.contract_period}"
                 }
                 "temporary" -> {
                     binding.employmentType.text = "Temporary"
@@ -108,7 +114,14 @@ class JobDetail : AppCompatActivity(), OnClickListener {
                 }
             }
             skillsList = jobData.skills
-            binding.jobDesc.text = jobData.jobDescription
+
+            jobData.jobDescription?.let {
+                if (it.isNotEmpty() && it.contains("<p>")){
+                    binding.jobDesc.text = Html.fromHtml(jobData.jobDescription, Html.FROM_HTML_MODE_COMPACT)
+                }else {
+                    binding.jobDesc.text = jobData.jobDescription
+                }
+            }
             binding.workPlace.text = jobData.workplaceType
             binding.industry.text = jobData.industries.title
         }

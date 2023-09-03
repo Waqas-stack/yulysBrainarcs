@@ -16,6 +16,7 @@ import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.activities.resume.BuildResume
 import com.yulys.jobsearch.adapters.AwardsAndPublicationAdapter
 import com.yulys.jobsearch.adapters.CertificateAdapter
 import com.yulys.jobsearch.adapters.EducationAdapter
@@ -58,6 +59,7 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
     private var myPdfPath: String = ""
     private var isPdfResume = false
     private var showUserDetailLay = false
+    private var isProfileCompleted = false
     private var jobId = 0
     private var jobSlug = ""
     private lateinit var educationAdapter: EducationAdapter
@@ -90,11 +92,17 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
             result.data?.let {
                 val pdfUri: Uri? = it.data
                 pdfUri?.let { uri ->
-                    binding.optionLay.visibility = View.GONE
-                    binding.pdfLay.visibility = View.VISIBLE
-                    binding.btnSubmit.visibility = View.VISIBLE
-                    myPdfPath = Utils.getPathFromUri(this,uri, "pdf").toString()
-                    binding.pdfName.text = "${Utils.getPdfFileName(this, uri)}"
+                    val fileName = Utils.getPdfFileName(this, uri)
+                    val fileExtension = Utils.getFileExtension(fileName)
+                    if (fileExtension == "doc" || fileExtension == "docx" || fileExtension == "pdf") {
+                        binding.optionLay.visibility = View.GONE
+                        binding.pdfLay.visibility = View.VISIBLE
+                        binding.btnSubmit.visibility = View.VISIBLE
+                        binding.pdfName.text = fileName
+                        myPdfPath = Utils.getPathFromUri(this, uri, fileExtension).toString()
+                    }else {
+                        Toast.makeText(this, "please select document only", Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         }
@@ -202,7 +210,7 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
 
     private fun selectPDF() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
-        intent.type = "application/pdf"
+        intent.type = "application/*"
         pdfLauncher.launch(intent)
     }
 
@@ -232,7 +240,7 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
 
             var filePart: MultipartBody.Part? = null
             if (myPdfPath != "") {
-                val fileRequestBody = File(myPdfPath).asRequestBody("application/pdf".toMediaTypeOrNull())
+                val fileRequestBody = File(myPdfPath).asRequestBody("application/*".toMediaTypeOrNull())
                 filePart = MultipartBody.Part.createFormData("answer[updated_cv]", File(myPdfPath).name, fileRequestBody)
             }
             viewModel.applyToJobWithCV(sessionManager.getValue(SessionManager.tokenKey), jobSlug, jobId, filePart, updateResume)
@@ -290,6 +298,7 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
                             binding.phone.text = "${user.mobile_code} ${user.mobile}"
                             binding.location.text = "${user.city} ${user.country}"
                             binding.gender.text = user.gender
+                            isProfileCompleted = user.is_completed!!
                             educationList = user.education as MutableList<Education>
                             experienceList = user.work_experience as MutableList<Experience>
                             certificationList = user.certification as MutableList<Certification>
@@ -385,8 +394,13 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
                 applyToJob()
             }
             R.id.buildCVImg -> {
-                isPdfResume = false
-                showNestedDetailLay()
+                if (isProfileCompleted) {
+                    isPdfResume = false
+                    showNestedDetailLay()
+                }else {
+                    val intent = Intent(this, BuildResume::class.java)
+                    startActivity(intent)
+                }
             }
             R.id.uploadCVImg -> {
                 if (Utils.checkStoragePermissions(this)) {

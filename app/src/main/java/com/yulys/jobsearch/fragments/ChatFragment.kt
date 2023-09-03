@@ -81,6 +81,7 @@ class ChatFragment : Fragment() {
         val view = binding.root
 
         init()
+        pullToRefresh()
         return view
     }
 
@@ -140,6 +141,17 @@ class ChatFragment : Fragment() {
                 }
             }
         })
+    }
+
+    /**
+     * function to set Listener for swipe to refresh
+     * */
+    private fun pullToRefresh() {
+        binding.swipeRefresh.setOnRefreshListener {
+            binding.swipeRefresh.isRefreshing = false
+            currentPage = 1
+            viewModel.getMessengerChat(sessionManager.getValue(SessionManager.tokenKey), currentPage)
+        }
     }
 
     /**

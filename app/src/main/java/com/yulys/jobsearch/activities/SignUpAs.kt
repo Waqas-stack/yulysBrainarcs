@@ -98,7 +98,7 @@ class SignUpAs : AppCompatActivity() {
         val json = Gson().toJson(map)
         val requestBody: RequestBody = RequestBody.create("application/json".toMediaTypeOrNull(), json)
 
-        viewModel.selectRole(requestBody)
+        viewModel.selectRole(sessionManager.getValue(SessionManager.tokenKey), requestBody)
     }
 
     /**
@@ -108,6 +108,7 @@ class SignUpAs : AppCompatActivity() {
         viewModel.loginResponse.observe(this) {
             if (it.status == 200){
                 sessionManager.setRoleSession(selectedRole)
+                sessionManager.setIsRoleSelectedSession(true)
                 if (selectedRole == "user"){
                     val intent = Intent(this, JobSeekerMain::class.java)
                     intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP

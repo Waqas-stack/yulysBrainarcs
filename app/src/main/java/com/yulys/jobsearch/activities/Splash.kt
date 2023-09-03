@@ -64,10 +64,11 @@ class Splash : AppCompatActivity() {
         val userId = sessionManager.pref?.getInt(SessionManager.userIdKey, 0)
         val email = sessionManager.pref?.getString(SessionManager.emailKey, null)
         val role = sessionManager.pref?.getString(SessionManager.roleKey, null)
+        val isRoleSelected = sessionManager.pref?.getBoolean(SessionManager.roleSelectedKey, false)
         val isSocialLogin = sessionManager.pref?.getBoolean(SessionManager.isSocialKey, false)
 
         if (userId != 0 && email != null){ // user is logged in
-            if (isSocialLogin!! && (role == "" || role == null)){
+            if (isSocialLogin!! && (isRoleSelected == false || isRoleSelected == null)){
                 val intent = Intent(this, SignUpAs::class.java)
                 startActivity(intent)
                 finish()

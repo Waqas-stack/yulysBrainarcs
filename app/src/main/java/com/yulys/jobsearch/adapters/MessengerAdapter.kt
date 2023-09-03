@@ -2,6 +2,7 @@ package com.yulys.jobsearch.adapters
 
 import android.annotation.SuppressLint
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
@@ -66,14 +67,13 @@ private fun bind(holder: MessengerViewHolder, messengerModel: MessengerData, rol
     }else {
         holder.name.text = messengerModel.employer_name
     }
-//    holder.lastMessage.text = messengerModel.lastMessage
-//    if (messengerModel.messageCount!! > 0){
-//        holder.messageCount.visibility = View.VISIBLE
-//        holder.messageCount.text = messengerModel.messageCount.toString()
-//    }else {
-//        holder.messageCount.visibility = View.INVISIBLE
-//    }
-//    holder.time.text = messengerModel.time
+    holder.lastMessage.text = messengerModel.last_message
+    if (messengerModel.count!! > 0){
+        holder.messageCount.visibility = View.VISIBLE
+        holder.messageCount.text = messengerModel.count.toString()
+    }else {
+        holder.messageCount.visibility = View.INVISIBLE
+    }
 
     try {
         val updatedDate = messengerModel.updated_at.toString()

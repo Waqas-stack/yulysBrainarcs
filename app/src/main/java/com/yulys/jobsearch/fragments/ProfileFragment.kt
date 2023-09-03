@@ -109,8 +109,14 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
             result.data?.let {
                 val pdfUri: Uri? = it.data
                 pdfUri?.let { uri ->
-                    myPdfPath = Utils.getPathFromUri(requireContext(),uri, "pdf").toString()
-                    binding.resumeName.text = "${Utils.getPdfFileName(requireContext(), uri)}"
+                    val fileName = Utils.getPdfFileName(requireContext(), uri)
+                    val fileExtension = Utils.getFileExtension(fileName)
+                    if (fileExtension == "doc" || fileExtension == "docx" || fileExtension == "pdf") {
+                        binding.resumeName.text = fileName
+                        myPdfPath = Utils.getPathFromUri(requireContext(), uri, fileExtension).toString()
+                    }else {
+                        Toast.makeText(requireContext(), "please select document only", Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         }
@@ -218,8 +224,9 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         binding.editPhone.setText(sessionManager.getValue(SessionManager.mobileKey))
         binding.editAddress.setText(sessionManager.getValue(SessionManager.addressKey))
         binding.editZipCode.setText(sessionManager.getValue(SessionManager.zipCodeKey))
+        binding.resumeName.text = Utils.getFileNameFromLink(sessionManager.getValue(SessionManager.documentKey))
 
-        if (sessionManager.getValue(SessionManager.imageKey) != ""){
+            if (sessionManager.getValue(SessionManager.imageKey) != ""){
             sessionManager.getValue(SessionManager.imageKey).let{
                 Glide.with(requireContext())
                     .load(it)
@@ -342,12 +349,13 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         }
 
         binding.spinnerVeteran.adapter = MySpinnerAdapter(requireContext(), Constants.getSpinnerModel("veteranStatusTypes", null, null))
-        veteranStatus = Constants.veteranStatusTypes[0]
+        veteranStatus = "no"
         binding.spinnerVeteran.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
 
                 if(binding.spinnerVeteran.selectedItemPosition >= 0){
                     when(Constants.veteranStatusTypes[p2]){
+                        "None" -> veteranStatus = "no"
                         "Yes" -> veteranStatus = "yes"
                         "No" -> veteranStatus = "no"
                         "I don't wish to answer" -> veteranStatus = "no_answer"
@@ -360,12 +368,13 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         }
 
         binding.spinnerDisability.adapter = MySpinnerAdapter(requireContext(), Constants.getSpinnerModel("disabilityTypes", null, null))
-        disablity = Constants.disabilityTypes[0]
+        disablity = "nothing"
         binding.spinnerDisability.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
 
                 if(binding.spinnerDisability.selectedItemPosition >= 0){
                     when(Constants.disabilityTypes[p2]){
+                        "None" -> disablity = "nothing"
                         "Yes" -> disablity = "Yes"
                         "No" -> disablity = "nothing"
                         "I don't wish to answer" -> disablity = "no_choice"
@@ -559,7 +568,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
 
         var filePart: MultipartBody.Part? = null
         if (myPdfPath != ""){
-            val fileRequestBody = File(myPdfPath).asRequestBody("application/pdf".toMediaTypeOrNull())
+            val fileRequestBody = File(myPdfPath).asRequestBody("application/*".toMediaTypeOrNull())
             filePart = MultipartBody.Part.createFormData("user[document]", File(myPdfPath).name, fileRequestBody)
         }
         EditProfileClass(sessionManager.getValue(SessionManager.tokenKey),
@@ -644,7 +653,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
 
     private fun selectPDF() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
-        intent.type = "application/pdf"
+        intent.type = "application/*"
         pdfLauncher.launch(intent)
     }
 

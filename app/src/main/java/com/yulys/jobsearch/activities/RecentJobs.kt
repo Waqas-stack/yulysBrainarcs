@@ -60,6 +60,7 @@ class RecentJobs : AppCompatActivity() {
         init()
         initViewModel()
         setOnClick()
+        pullToRefresh()
     }
 
     override fun onDestroy() {
@@ -145,6 +146,18 @@ class RecentJobs : AppCompatActivity() {
         })
     }
 
+
+    /**
+     * function to set Listener for swipe to refresh
+     * */
+    private fun pullToRefresh() {
+        binding.swipeRefresh.setOnRefreshListener {
+            binding.swipeRefresh.isRefreshing = false
+            currentPage = 1
+            callSearchApi()
+        }
+    }
+
     private fun setOnClick(){
         binding.toolbar.backBtn.setOnClickListener {
             finish()
@@ -157,7 +170,7 @@ class RecentJobs : AppCompatActivity() {
     private fun callSearchApi(){
         val paramsMap: MutableMap<String, Any> = HashMap()
         paramsMap["q[job_title_or_skills_title_or_state_or_industry_title_or_job_company_cont]"] = ""
-        paramsMap["q[city_or_workplace_type_cont]"] = "on site"
+        paramsMap["q[city_or_workplace_type_cont]"] = ""
         paramsMap["job_type"] = 0
         paramsMap["page"] = currentPage
         val queryMap = paramsMap.mapValues { entry ->
@@ -178,6 +191,9 @@ class RecentJobs : AppCompatActivity() {
                 }
                 if (it.data.size > 0) {
                     binding.NoDataFoundLay.visibility = View.GONE
+                    if (currentPage == 1)
+                        searchJobList.clear()
+
                     searchJobList.addAll(it.data)
                 }else {
                     binding.NoDataFoundLay.visibility = View.VISIBLE

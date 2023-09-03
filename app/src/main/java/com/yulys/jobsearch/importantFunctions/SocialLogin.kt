@@ -78,7 +78,8 @@ class SocialLogin(val requestBody: RequestBody, private val myStatusListener: St
                             user.file_url,
                             user.document_url
                         )
-                        statusListener?.onStatus(Pair(user.role.toString(),""))
+                        sessionManager.setIsRoleSelectedSession(user.role_selected!!)
+                        statusListener?.onStatus(Pair(user.role.toString(),user.role_selected.toString()))
 
                     }else {
                         Toast.makeText(context, "success with empty token", Toast.LENGTH_SHORT).show()

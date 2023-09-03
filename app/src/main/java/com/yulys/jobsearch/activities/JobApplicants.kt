@@ -83,6 +83,7 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
         initViewModel()
         jobApplicantApiCall(currentPage)
         setOnClick()
+        pullToRefresh()
     }
 
     override fun onDestroy() {
@@ -140,6 +141,17 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
     }
 
     /**
+     * function to set Listener for swipe to refresh
+     * */
+    private fun pullToRefresh() {
+        binding.swipeRefresh.setOnRefreshListener {
+            binding.swipeRefresh.isRefreshing = false
+            currentPage = 1
+            jobApplicantApiCall(currentPage)
+        }
+    }
+
+    /**
      * function to call create conversation Api
      * */
     private fun callCreateConversationApi(jobApplicantsData: JobApplicantsData) {
@@ -182,6 +194,8 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
                 }
                 if (it.data.size > 0) {
                     binding.NoDataFoundLay.visibility = View.GONE
+                    if (currentPage == 1)
+                        jobApplicantList.clear()
                     jobApplicantList.addAll(it.data)
                     binding.applicantCount.text = "Applicants: ${jobApplicantList.size}"
                 }else {

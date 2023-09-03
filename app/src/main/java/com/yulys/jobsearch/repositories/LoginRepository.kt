@@ -8,5 +8,5 @@ import javax.inject.Inject
 class LoginRepository @Inject constructor(private val apiInterface: ApiInterface) {
 
     suspend fun loginUser(loginParams: RequestBody) = apiInterface.login(loginParams)
-    suspend fun selectRole(loginParams: RequestBody) = apiInterface.selectRole(loginParams)
+    suspend fun selectRole(token: String, loginParams: RequestBody) = apiInterface.selectRole(token, loginParams)
 }

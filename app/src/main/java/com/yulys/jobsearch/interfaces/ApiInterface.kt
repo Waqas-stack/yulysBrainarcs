@@ -19,8 +19,10 @@ interface ApiInterface {
     suspend fun login(@Body loginParams: RequestBody): Response<LoginResponse>
 
     @Headers("Accept: application/json")
-    @POST("${Constants.apiV1}role_select")
-    suspend fun selectRole(@Body loginParams: RequestBody): Response<LoginResponse>
+    @PATCH("${Constants.apiV1}role_select")
+    suspend fun selectRole(
+        @Header("Authorization") auth: String,
+        @Body loginParams: RequestBody): Response<LoginResponse>
 
     @Headers("Accept: application/json")
     @HTTP(method = "DELETE", path = "users/sign_out", hasBody = true) // use this method because Body can't be send with delete method

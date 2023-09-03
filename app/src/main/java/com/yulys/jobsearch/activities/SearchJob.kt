@@ -70,6 +70,7 @@ class SearchJob : AppCompatActivity(), OnClickListener {
         init()
         initViewModel()
         setOnClick()
+        pullToRefresh()
     }
 
     override fun onDestroy() {
@@ -143,6 +144,17 @@ class SearchJob : AppCompatActivity(), OnClickListener {
     }
 
     /**
+     * function to set Listener for swipe to refresh
+     * */
+    private fun pullToRefresh() {
+        binding.swipeRefresh.setOnRefreshListener {
+            binding.swipeRefresh.isRefreshing = false
+            currentPage = 1
+            callSearchApi()
+        }
+    }
+
+    /**
      * function to set on click listener
      * */
     private fun setOnClick(){
@@ -166,7 +178,7 @@ class SearchJob : AppCompatActivity(), OnClickListener {
     private fun callSearchApi(){
         val paramsMap: MutableMap<String, Any> = HashMap()
         paramsMap["q[job_title_or_skills_title_or_state_or_industry_title_or_job_company_cont]"] = searchName
-        paramsMap["q[city_or_workplace_type_cont]"] = "on site"
+        paramsMap["q[city_or_workplace_type_cont]"] = ""
 //        val nature = ArrayList<String>()
 //        for (u in 0 until jobNature.size) {
 //            if (jobNature[u].isSelected) {
@@ -178,7 +190,8 @@ class SearchJob : AppCompatActivity(), OnClickListener {
 //        }
         if (jobNature.size > 0) {
             val model = jobNature.filter { it.isSelected }
-            paramsMap["job_nature"] = model[0].name.toString()
+            if (model.isNotEmpty())
+                paramsMap["job_nature"] = model[0].name.toString()
         }
         paramsMap["job_type"] = jobType
         paramsMap["page"] = currentPage
@@ -200,6 +213,9 @@ class SearchJob : AppCompatActivity(), OnClickListener {
                 }
                 if (it.data.size > 0) {
                     binding.NoDataFoundLay.visibility = View.GONE
+                    if (currentPage == 1)
+                        searchJobList.clear()
+
                     searchJobList.addAll(it.data)
                     binding.itemFoundText.text = "${searchJobList.size} Found"
                 }else {

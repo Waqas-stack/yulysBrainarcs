@@ -631,6 +631,21 @@
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 
+            <TextView
+                android:id="@+id/btnDownloadResume"
+                android:layout_width="@dimen/_260sdp"
+                android:layout_height="@dimen/_45sdp"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:layout_marginStart="@dimen/_8sdp"
+                android:layout_marginVertical="@dimen/_20sdp"
+                android:layout_marginEnd="@dimen/_8sdp"
+                android:background="@drawable/button_shadow"
+                android:text="@string/login"
+                android:fontFamily="@font/roboto_bold"
+                style="@style/BtnText" />
+
+
         </LinearLayout>
 
 

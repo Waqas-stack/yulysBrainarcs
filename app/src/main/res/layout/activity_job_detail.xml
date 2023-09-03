@@ -289,7 +289,7 @@
                     android:layout_marginTop="@dimen/_10sdp"
                     app:layout_constraintTop_toBottomOf="@id/employmentLay"
                     app:layout_constraintStart_toStartOf="@id/employmentLay"
-                    app:layout_constraintEnd_toStartOf="@id/experienceLay">
+                    app:layout_constraintEnd_toStartOf="@id/cityLay">
 
                     <TextView
                         android:id="@+id/industryTitle"
@@ -314,30 +314,29 @@
                 </LinearLayout>
 
                 <LinearLayout
-                    android:id="@+id/experienceLay"
+                    android:id="@+id/cityLay"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:visibility="gone"
                     app:layout_constraintTop_toTopOf="@id/industryLay"
                     app:layout_constraintStart_toEndOf="@id/industryLay"
                     app:layout_constraintEnd_toEndOf="parent">
 
                     <TextView
-                        android:id="@+id/experienceTitle"
+                        android:id="@+id/cityTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/experience"
+                        android:text="@string/jobLocation"
                         style="@style/homeTitleText"
                         android:textSize="@dimen/_15sdp"
                         android:fontFamily="@font/roboto_medium"
                         android:layout_gravity="start" />
 
                     <TextView
-                        android:id="@+id/experience"
+                        android:id="@+id/jobCity"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="1 - 3 years"
+                        android:text="city"
                         style="@style/jobTypeTextStyle"
                         android:textSize="@dimen/_12sdp"
                         android:fontFamily="@font/roboto_medium"
@@ -346,7 +345,7 @@
                 </LinearLayout>
 
                 <LinearLayout
-                    android:id="@+id/vacancyLay"
+                    android:id="@+id/hourPerWeekLay"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
@@ -354,23 +353,23 @@
                     android:layout_marginTop="@dimen/_10sdp"
                     app:layout_constraintTop_toBottomOf="@id/industryLay"
                     app:layout_constraintStart_toStartOf="@id/employmentLay"
-                    app:layout_constraintEnd_toStartOf="@id/websiteLay">
+                    app:layout_constraintEnd_toStartOf="@id/contractLay">
 
                     <TextView
-                        android:id="@+id/vacancyTitle"
+                        android:id="@+id/hourPerWeekTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/vacancy"
+                        android:text="@string/hourPerWeek"
                         style="@style/homeTitleText"
                         android:textSize="@dimen/_15sdp"
                         android:fontFamily="@font/roboto_medium"
                         android:layout_gravity="start" />
 
                     <TextView
-                        android:id="@+id/vacancy"
+                        android:id="@+id/hoursPerWeek"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="2 opening"
+                        android:text="0 Hours"
                         style="@style/jobTypeTextStyle"
                         android:textSize="@dimen/_12sdp"
                         android:fontFamily="@font/roboto_medium"
@@ -379,30 +378,30 @@
                 </LinearLayout>
 
                 <LinearLayout
-                    android:id="@+id/websiteLay"
+                    android:id="@+id/contractLay"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:visibility="gone"
-                    app:layout_constraintTop_toTopOf="@id/vacancyLay"
-                    app:layout_constraintStart_toEndOf="@id/vacancyLay"
+                    app:layout_constraintTop_toTopOf="@id/hourPerWeekLay"
+                    app:layout_constraintStart_toEndOf="@id/hourPerWeekLay"
                     app:layout_constraintEnd_toEndOf="parent">
 
                     <TextView
-                        android:id="@+id/websiteTitle"
+                        android:id="@+id/contractTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/website"
+                        android:text="@string/contractPeriod"
                         style="@style/homeTitleText"
                         android:textSize="@dimen/_15sdp"
                         android:fontFamily="@font/roboto_medium"
                         android:layout_gravity="start" />
 
                     <TextView
-                        android:id="@+id/website"
+                        android:id="@+id/contractPeriod"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="www.google.com"
+                        android:text="0 days"
                         style="@style/jobTypeTextStyle"
                         android:textSize="@dimen/_12sdp"
                         android:fontFamily="@font/roboto_medium"
