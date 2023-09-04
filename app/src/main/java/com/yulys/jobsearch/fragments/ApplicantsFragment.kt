@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.activities.*
 import com.yulys.jobsearch.adapters.ApplicantAdapter
+import com.yulys.jobsearch.adapters.JobTypeAdapter
 import com.yulys.jobsearch.adapters.RecentJobAdapter
 import com.yulys.jobsearch.databinding.FragmentApplicantsBinding
 import com.yulys.jobsearch.importantFunctions.BookMarkClass
@@ -25,6 +26,7 @@ import com.yulys.jobsearch.importantFunctions.LogoutClass
 import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.interfaces.JobItemListener
 import com.yulys.jobsearch.interfaces.StatusListener
+import com.yulys.jobsearch.model.JobTypeModel
 import com.yulys.jobsearch.model.RecommendedJobModel
 import com.yulys.jobsearch.model.apiResponse.JobData
 import com.yulys.jobsearch.utils.Constants
@@ -48,10 +50,13 @@ class ApplicantsFragment : Fragment(), OnClickListener {
     private val viewModel: SearchViewModel by viewModels()
     @Inject
     lateinit var loadingDialog: LoadingDialog
+    private lateinit var jobTypeList: ArrayList<JobTypeModel>
+    private lateinit var jobTypeAdapter: JobTypeAdapter
     private lateinit var applicantJobList: MutableList<JobData>
     private val applicantJobAdapter by lazy { ApplicantAdapter() }
     @Inject
     lateinit var sessionManager: SessionManager
+    private var workPlaceType = "on_site"
 
     companion object {
         /**
@@ -105,6 +110,29 @@ class ApplicantsFragment : Fragment(), OnClickListener {
             it.getString(SessionManager.firstNameKey, "") + " "+ it.getString(SessionManager.lastNameKey, "")
         }
 
+        binding.recentJobTypeRecycler.layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
+        jobTypeList = getTypeDumyList()
+        jobTypeAdapter = JobTypeAdapter(jobTypeList)
+        binding.recentJobTypeRecycler.adapter = jobTypeAdapter
+        jobTypeAdapter.itemListener = object : JobTypeAdapter.ItemClickListener{
+            override fun onClick(position: Int, jobTypeModel: JobTypeModel) {
+                jobTypeList.filter { it.isSelected }.forEach{it.isSelected = false}
+                jobTypeList[position].apply {
+                    this.id = jobTypeModel.id
+                    this.name = jobTypeModel.name
+                    this.isSelected = true
+                }
+
+                when(jobTypeList[position].name){
+                    "On Site" -> workPlaceType = "on_site"
+                    "Remote" -> workPlaceType = "remote"
+                    "Hybrid" -> workPlaceType = "hybrid"
+                }
+                jobTypeAdapter.updateList(jobTypeList)
+                callSearchApi()
+            }
+        }
+
         binding.applicantJobsRecycler.layoutManager = LinearLayoutManager(context)
         applicantJobList = mutableListOf()
         binding.applicantJobsRecycler.adapter = applicantJobAdapter
@@ -115,6 +143,19 @@ class ApplicantsFragment : Fragment(), OnClickListener {
                 startActivity(intent)
             }
         }
+    }
+
+    private fun getTypeDumyList(): ArrayList<JobTypeModel>{
+        val list = ArrayList<JobTypeModel>()
+        for (u in 1 until 4){
+            when(u){
+                1 -> list.add(JobTypeModel(u, "On Site", true))
+                2 -> list.add(JobTypeModel(u, "Remote", false))
+                3 -> list.add(JobTypeModel(u, "Hybrid", false))
+            }
+        }
+
+        return list
     }
 
     private fun setOnCLick(){
@@ -130,7 +171,7 @@ class ApplicantsFragment : Fragment(), OnClickListener {
     private fun callSearchApi(){
         val paramsMap: MutableMap<String, Any> = HashMap()
         paramsMap["q[job_title_or_skills_title_or_state_or_industry_title_or_job_company_cont]"] = ""
-        paramsMap["q[city_or_workplace_type_cont]"] = ""
+        paramsMap["q[city_or_workplace_type_cont]"] = workPlaceType
         paramsMap["job_type"] = 0
         paramsMap["page"] = 1
         val queryMap = paramsMap.mapValues { entry ->
@@ -145,9 +186,17 @@ class ApplicantsFragment : Fragment(), OnClickListener {
     private fun initViewModel(){
         viewModel.searchResponse.observe(viewLifecycleOwner) {
             if (it.status == 200){
+                applicantJobList.clear()
                 if (it.data.size > 0) {
-                    applicantJobList.clear()
+                    if (binding.applicantJobsRecycler.visibility == View.GONE)
+                        binding.applicantJobsRecycler.visibility = View.VISIBLE
+
+                    binding.NoDataFoundLay.visibility = View.GONE
+
                     applicantJobList.addAll(it.data)
+                }else {
+                    binding.applicantJobsRecycler.visibility = View.GONE
+                    binding.NoDataFoundLay.visibility = View.VISIBLE
                 }
                 submitList()
             }else {

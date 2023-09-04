@@ -78,7 +78,8 @@ class SocialLogin(val requestBody: RequestBody, private val myStatusListener: St
                             user.file_url,
                             user.document_url
                         )
-                        sessionManager.setIsRoleSelectedSession(user.role_selected!!)
+                        val roleSelected: Boolean = user.role_selected ?: false
+                        sessionManager.setIsRoleSelectedSession(roleSelected)
                         statusListener?.onStatus(Pair(user.role.toString(),user.role_selected.toString()))
 
                     }else {

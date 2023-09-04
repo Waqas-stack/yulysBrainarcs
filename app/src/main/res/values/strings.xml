@@ -44,6 +44,7 @@
     <string name="sorrySearchNotFound">Sorry, the keyword you entered cannot be\nfound, please check again or search with\nanother keyword.</string>
     <string name="sorryApplicantsNotFound">Sorry, applicants not found, try with another Job.</string>
     <string name="sorryChatNotFound">Sorry, chat not found, try with another Conversation.</string>
+    <string name="sorryDataNotFound">Sorry, data not found</string>
     <string name="notFound">Not Found</string>
     <string name="filterOptions">Filter Options</string>
     <string name="apply">Apply</string>

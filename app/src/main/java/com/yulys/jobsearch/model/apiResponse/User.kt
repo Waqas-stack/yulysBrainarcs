@@ -31,7 +31,7 @@ data class User(
     @SerializedName("race") var race: String? = null,
     @SerializedName("reference") var reference: String? = null,
     @SerializedName("role") var role: String? = null,
-    @SerializedName("role_selected") var role_selected: Boolean? = false,
+    @SerializedName("role_selected") var role_selected: Boolean? = null,
     @SerializedName("state") var state: String? = null,
     @SerializedName("updated_at") var updated_at: String? = null,
     @SerializedName("userskill") var userskill: List<Skills>? = mutableListOf(),

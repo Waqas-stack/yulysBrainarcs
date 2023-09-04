@@ -98,12 +98,14 @@ class VerificationCode : AppCompatActivity(), OnClickListener {
                     )
                     if (user.role == "user"){
                         val intent = Intent(this, JobSeekerMain::class.java)
+                        intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
                         startActivity(intent)
-                        finish()
                     }else {
                         val intent = Intent(this, EmployerMain::class.java)
+                        intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
                         startActivity(intent)
-                        finish()
                     }
                 }
             }else {

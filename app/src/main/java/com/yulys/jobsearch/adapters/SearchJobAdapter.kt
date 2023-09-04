@@ -113,7 +113,7 @@ private fun bind(holder: SearchJobViewHolder, jobData: JobData){
     holder.jobTitle.text = jobData.jobTitle
     holder.companyName.text = jobData.jobCompany
     holder.city.text = "${jobData.city}, ${jobData.country}"
-    holder.salary.text = "$"+ jobData.minSalary +" - $"+ jobData.maxSalary +" /month"
+    holder.salary.text = "$"+ jobData.minSalary +" - $"+ jobData.maxSalary
 
 //    if (recommendedJobModel.bookMark!!){
 //        holder.bookMarkImage.setImageResource(R.drawable.book_mark_icon)

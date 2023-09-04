@@ -53,6 +53,7 @@ class HomeFragment : Fragment(), OnClickListener {
     private val adapter by lazy { SearchJobAdapter() }
     private val recentJobAdapter by lazy { SearchJobAdapter() }
     private lateinit var jobTypeAdapter: JobTypeAdapter
+    private var workPlaceType = "on_site"
 
     companion object {
         /**
@@ -151,7 +152,14 @@ class HomeFragment : Fragment(), OnClickListener {
                     this.name = jobTypeModel.name
                     this.isSelected = true
                 }
+
+                when(jobTypeList[position].name){
+                    "On Site" -> workPlaceType = "on_site"
+                    "Remote" -> workPlaceType = "remote"
+                    "Hybrid" -> workPlaceType = "hybrid"
+                }
                 jobTypeAdapter.updateList(jobTypeList)
+                callSearchApi()
             }
         }
 
@@ -193,7 +201,7 @@ class HomeFragment : Fragment(), OnClickListener {
     private fun callSearchApi(){
         val paramsMap: MutableMap<String, Any> = HashMap()
         paramsMap["q[job_title_or_skills_title_or_state_or_industry_title_or_job_company_cont]"] = ""
-        paramsMap["q[city_or_workplace_type_cont]"] = ""
+        paramsMap["q[city_or_workplace_type_cont]"] = workPlaceType
         paramsMap["job_type"] = 0
         paramsMap["page"] = 1
         val queryMap = paramsMap.mapValues { entry ->
@@ -208,9 +216,16 @@ class HomeFragment : Fragment(), OnClickListener {
     private fun initViewModel(){
         viewModel.searchResponse.observe(viewLifecycleOwner) {
             if (it.status == 200){
+                searchJobList.clear()
                 if (it.data.size > 0) {
-                    searchJobList.clear()
+                    if (binding.recentJobsRecycler.visibility == View.GONE)
+                        binding.recentJobsRecycler.visibility = View.VISIBLE
+
+                    binding.NoDataFoundLay.visibility = View.GONE
                     searchJobList.addAll(it.data)
+                }else {
+                    binding.recentJobsRecycler.visibility = View.GONE
+                    binding.NoDataFoundLay.visibility = View.VISIBLE
                 }
                 submitList()
             }else {
@@ -250,13 +265,11 @@ class HomeFragment : Fragment(), OnClickListener {
 
     private fun getTypeDumyList(): ArrayList<JobTypeModel>{
         val list = ArrayList<JobTypeModel>()
-        for (u in 1 until 6){
+        for (u in 1 until 4){
             when(u){
-                1 -> list.add(JobTypeModel(u, "All", true))
-                2 -> list.add(JobTypeModel(u, "Trending", false))
-                3 -> list.add(JobTypeModel(u, "Design", false))
-                4 -> list.add(JobTypeModel(u, "Technology", false))
-                5 -> list.add(JobTypeModel(u, "Finance", false))
+                1 -> list.add(JobTypeModel(u, "On Site", true))
+                2 -> list.add(JobTypeModel(u, "Remote", false))
+                3 -> list.add(JobTypeModel(u, "Hybrid", false))
             }
         }
 

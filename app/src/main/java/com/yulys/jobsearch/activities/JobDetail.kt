@@ -68,7 +68,7 @@ class JobDetail : AppCompatActivity(), OnClickListener {
             binding.companyName.text = jobData.jobCompany
             binding.city.text = "${jobData.state} ${jobData.country}"
             binding.jobCity.text = jobData.city
-            binding.salary.text = "${jobData.minSalary} - ${jobData.maxSalary} / month"
+            binding.salary.text = "${jobData.minSalary} - ${jobData.maxSalary}"
             binding.btnApply.text = if (jobData.isApplied!!) "Already applied" else "Apply"
 
             val diffInDays = Utils.printDateDifference(jobData.createdAt.toString(), Utils.getCurrentDate().toString())

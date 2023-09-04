@@ -641,7 +641,7 @@
                 android:layout_marginVertical="@dimen/_20sdp"
                 android:layout_marginEnd="@dimen/_8sdp"
                 android:background="@drawable/button_shadow"
-                android:text="@string/login"
+                android:text="@string/downloadResume"
                 android:fontFamily="@font/roboto_bold"
                 style="@style/BtnText" />
 

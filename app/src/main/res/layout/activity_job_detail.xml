@@ -90,7 +90,7 @@
                     android:id="@+id/salary"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="$10,000 - $25000 / month"
+                    android:text="$10,000 - $25000"
                     android:textSize="@dimen/_16sdp"
                     android:fontFamily="@font/roboto_medium"
                     android:textColor="@color/blue_btn"
