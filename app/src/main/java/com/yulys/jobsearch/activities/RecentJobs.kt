@@ -72,6 +72,8 @@ class RecentJobs : AppCompatActivity() {
     private fun init(){
 
         binding.toolbar.title.text = title
+        binding.toolbar.rightMostBtn.visibility = View.VISIBLE
+        binding.toolbar.rightMostBtn.setImageResource(R.drawable.search_icon)
 
         binding.recentJobTypeRecycler.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         jobTypeList = getTypeDumyList()
@@ -169,6 +171,10 @@ class RecentJobs : AppCompatActivity() {
     private fun setOnClick(){
         binding.toolbar.backBtn.setOnClickListener {
             finish()
+        }
+        binding.toolbar.rightMostBtn.setOnClickListener {
+            val intent = Intent(this, SearchJob::class.java)
+            startActivity(intent)
         }
     }
 

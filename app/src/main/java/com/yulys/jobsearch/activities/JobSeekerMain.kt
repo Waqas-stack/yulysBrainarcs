@@ -68,6 +68,8 @@ class JobSeekerMain : AppCompatActivity() {
         navController = Navigation.findNavController(this, R.id.jo_seeker_main_nav_host_fragment)
         binding.bottomNavigationView.setupWithNavController(navController)
 
+//        binding.bottomNavigationView.getOrCreateBadge(R.id.chatFragment).isVisible = true
+
     }
 
     private fun askNotificationPermission() {

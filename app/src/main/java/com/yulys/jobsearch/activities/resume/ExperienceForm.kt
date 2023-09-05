@@ -204,7 +204,7 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
     private fun setStatesSpinner(){
         binding.spinnerState.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("states", null, Countries.statesList))
         if (Countries.statesList!!.size > 0){
-            selectedState = Countries.statesList!![0].code
+            selectedState = Countries.statesList!![1].code
             selectedStatesName = Countries.statesList!![0].name
             binding.spinnerState.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
                 override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
@@ -212,7 +212,10 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
                     if(binding.spinnerState.selectedItemPosition >= 0){
                         selectedState = Countries.statesList!![p2].code
                         selectedStatesName = Countries.statesList!![p2].name
-                        callCityApi()
+                        if (Countries.statesList!![p2].code != "00"
+                            && Countries.statesList!![p2].name != "Select State") {
+                            callCityApi()
+                        }
 
                     }
 
@@ -231,7 +234,9 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
                 }
             }
         }else {
+            selectedState = Countries.statesList!![1].code
             callCityApi()
+            selectedState = Countries.statesList!![0].code // set this method to handle first option of spinner as select state
         }
     }
 
@@ -336,6 +341,15 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
                 binding.endDateText.requestFocus()
                 return
             }
+        }
+
+        if (selectedState == "00"){
+            Toast.makeText(this, "please select state", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (selectedCity == "Select City"){
+            Toast.makeText(this, "please select city", Toast.LENGTH_SHORT).show()
+            return
         }
 
         val list = mutableListOf<ExperienceParam>()

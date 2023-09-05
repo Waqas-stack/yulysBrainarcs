@@ -137,6 +137,10 @@ class SessionManager(context: Context) {
         return pref?.getInt(key, 0)!!.toInt()
     }
 
+    fun getBooleanValue(key: String): Boolean{
+        return pref?.getBoolean(key, false)!!
+    }
+
     fun logoutGoogle(){
         val firebaseAuth = FirebaseAuth.getInstance()
         val firebaseUser: FirebaseUser? = firebaseAuth.currentUser

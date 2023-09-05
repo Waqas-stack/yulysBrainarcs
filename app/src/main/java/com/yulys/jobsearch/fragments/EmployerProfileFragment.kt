@@ -152,11 +152,13 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
      * */
     private fun init() {
         binding.toolbar.backBtn.setImageResource(R.drawable.yulys_icon)
-        binding.toolbar.rightMostBtn.visibility = View.VISIBLE
-        binding.toolbar.rightMostBtn.setImageResource(R.drawable.setting_icon)
         binding.toolbar.title.text = resources.getString(R.string.profile)
 
         binding.editEmail.setText(sessionManager.getValue(SessionManager.emailKey))
+
+        if (sessionManager.getBooleanValue(SessionManager.isSocialKey)){
+            binding.passwordLay.visibility = View.GONE
+        }
 
     }
 
@@ -180,23 +182,25 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
             binding.editCurrentPassword.requestFocus()
             return
         }
-        val nPass: RequestBody
-        val conPass: RequestBody
-        if (binding.editNewPassword.text.isEmpty() && binding.editConfirmPassword.text.isEmpty()){
+        var nPass: RequestBody = "".toRequestBody("text/plain".toMediaTypeOrNull())
+        var conPass: RequestBody = "".toRequestBody("text/plain".toMediaTypeOrNull())
+        if (!sessionManager.getBooleanValue(SessionManager.isSocialKey)) { // if not social login
+            if (binding.editNewPassword.text.isEmpty() && binding.editConfirmPassword.text.isEmpty()){
 
-            val reqBody = binding.editCurrentPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
-            nPass = reqBody
-            conPass = reqBody
+                val reqBody = binding.editCurrentPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+                nPass = reqBody
+                conPass = reqBody
 
-        }else {
-            if (binding.editNewPassword.text.toString() != binding.editConfirmPassword.text.toString()){
-                binding.editConfirmPassword.error = "Password doesn't match with confirmation password"
-                binding.editConfirmPassword.requestFocus()
-                return
+            }else {
+                if (binding.editNewPassword.text.toString() != binding.editConfirmPassword.text.toString()){
+                    binding.editConfirmPassword.error = "Password doesn't match with confirmation password"
+                    binding.editConfirmPassword.requestFocus()
+                    return
+                }
+                nPass = binding.editNewPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+                conPass = binding.editConfirmPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+
             }
-            nPass = binding.editNewPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
-            conPass = binding.editConfirmPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
-
         }
 
         val email: RequestBody = binding.editEmail.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
@@ -223,7 +227,7 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
                                 user.email,
                                 user.role,
                                 sessionManager.getValue(SessionManager.tokenKey),
-                                false,
+                                sessionManager.getBooleanValue(SessionManager.isSocialKey),
                                 user.mobile_code,
                                 user.mobile,
                                 user.country,

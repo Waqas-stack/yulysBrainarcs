@@ -58,7 +58,7 @@ class ApplicantAdapter : ListAdapter<JobData, ApplicantViewHolder>(DIFFUTIL_CALL
 private fun bind(holder: ApplicantViewHolder, jobData: JobData){
     holder.jobTitle.text = jobData.jobTitle
     holder.companyName.text = jobData.jobCompany
-    holder.city.text = "${jobData.city}, ${jobData.country}"
+    holder.city.text = "${jobData.state_name}, ${jobData.country_name}"
     holder.applicantCount.text = "${jobData.applicants}"
     holder.salary.text = "$"+ jobData.minSalary +" - $"+ jobData.maxSalary
 

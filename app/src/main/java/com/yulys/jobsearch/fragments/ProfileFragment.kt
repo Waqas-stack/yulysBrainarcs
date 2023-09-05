@@ -211,6 +211,10 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
 
         countryCodeList = Utils.loadJSONFromAsset(requireContext()) as MutableList<CountryCodeModel>
 
+        if (sessionManager.getBooleanValue(SessionManager.isSocialKey)){
+            binding.passwordLay.visibility = View.GONE
+        }
+
     }
 
     /**
@@ -448,7 +452,11 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
 
                     if(binding.spinnerState.selectedItemPosition >= 0){
                         selectedStates = Countries.statesList!![p2].code
-                        callCityApi()
+
+                        if (Countries.statesList!![p2].code != "00"
+                            && Countries.statesList!![p2].name != "Select State"){
+                            callCityApi()
+                        }
                     }
 
                 }
@@ -465,7 +473,9 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                 }
             }
         }else {
+            selectedStates = Countries.statesList!![1].code
             callCityApi()
+            selectedStates = Countries.statesList!![0].code // set this method to handle first option of spinner as select state
         }
     }
 
@@ -519,29 +529,42 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
             binding.editAddress.requestFocus()
             return
         }
-        if (binding.editCurrentPassword.text.isEmpty()){
-            binding.editCurrentPassword.error = "Please enter password"
-            binding.editCurrentPassword.requestFocus()
+        if (!sessionManager.getBooleanValue(SessionManager.isSocialKey)) {
+            if (binding.editCurrentPassword.text.isEmpty()) {
+                binding.editCurrentPassword.error = "Please enter password"
+                binding.editCurrentPassword.requestFocus()
+                return
+            }
+        }
+
+        if (selectedStates == "00"){
+            Toast.makeText(requireContext(), "please select state", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (selectedCity == "Select City"){
+            Toast.makeText(requireContext(), "please select city", Toast.LENGTH_SHORT).show()
             return
         }
 
-        val nPass: RequestBody
-        val conPass: RequestBody
-        if (binding.editNewPassword.text.isEmpty() && binding.editConfirmPassword.text.isEmpty()){
+        var nPass: RequestBody = "".toRequestBody("text/plain".toMediaTypeOrNull())
+        var conPass: RequestBody = "".toRequestBody("text/plain".toMediaTypeOrNull())
+        if (!sessionManager.getBooleanValue(SessionManager.isSocialKey)){ // if not social login
+            if (binding.editNewPassword.text.isEmpty() && binding.editConfirmPassword.text.isEmpty()){
 
-            val reqBody = binding.editCurrentPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
-            nPass = reqBody
-            conPass = reqBody
+                val reqBody = binding.editCurrentPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+                nPass = reqBody
+                conPass = reqBody
 
-        }else {
-            if (binding.editNewPassword.text.toString() != binding.editConfirmPassword.text.toString()){
-                binding.editConfirmPassword.error = "Password doesn't match with confirmation password"
-                binding.editConfirmPassword.requestFocus()
-                return
+            }else {
+                if (binding.editNewPassword.text.toString() != binding.editConfirmPassword.text.toString()){
+                    binding.editConfirmPassword.error = "Password doesn't match with confirmation password"
+                    binding.editConfirmPassword.requestFocus()
+                    return
+                }
+                nPass = binding.editNewPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+                conPass = binding.editConfirmPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+
             }
-            nPass = binding.editNewPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
-            conPass = binding.editConfirmPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
-
         }
 
         val email: RequestBody = binding.editEmail.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
@@ -590,7 +613,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                                 user.email,
                                 user.role,
                                 sessionManager.getValue(SessionManager.tokenKey),
-                                false,
+                                sessionManager.getBooleanValue(SessionManager.isSocialKey),
                                 user.mobile_code,
                                 user.mobile,
                                 user.country,

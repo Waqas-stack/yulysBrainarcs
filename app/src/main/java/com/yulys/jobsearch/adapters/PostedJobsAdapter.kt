@@ -60,15 +60,15 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
         holder.companyName.text = model.jobCompany
         model.city?.let {
             if (it.isEmpty()){
-                holder.city.text = "${model.state}, ${model.country}"
+                holder.city.text = "${model.state_name}, ${model.country_name}"
             }else {
                 holder.city.text = "${model.city}, ${model.country}"
             }
         }?: {
-            holder.city.text = "${model.state}, ${model.country}"
+            holder.city.text = "${model.state_name}, ${model.country_name}"
         }
 
-        holder.salary.text = "$"+ model.minSalary +" - $"+ model.maxSalary +" /month"
+        holder.salary.text = "$"+ model.minSalary +" - $"+ model.maxSalary
         holder.applicantCount.text = model.applicants.toString()
 
         when(model.employmentType){

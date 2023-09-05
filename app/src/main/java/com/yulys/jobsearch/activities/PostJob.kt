@@ -383,7 +383,10 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                     if(binding.spinnerState.selectedItemPosition >= 0){
                         selectedStates = Countries.statesList!![p2].code
                         selectedStatesName = Countries.statesList!![p2].name
-                        callCityApi()
+                        if (Countries.statesList!![p2].code != "00"
+                            && Countries.statesList!![p2].name != "Select State") {
+                            callCityApi()
+                        }
                     }
 
                 }
@@ -400,7 +403,9 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                 }
             }
         }else {
+            selectedStates = Countries.statesList!![1].code
             callCityApi()
+            selectedStates = Countries.statesList!![0].code // set this method to handle first option of spinner as select state
         }
     }
 
@@ -532,6 +537,15 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         if (binding.editMotiLetter.text.isEmpty()){
             binding.editMotiLetter.error = "Please Enter Job Description"
             binding.editMotiLetter.requestFocus()
+            return
+        }
+
+        if (selectedStates == "00"){
+            Toast.makeText(this, "please select state", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (selectedCity == "Select City"){
+            Toast.makeText(this, "please select city", Toast.LENGTH_SHORT).show()
             return
         }
 

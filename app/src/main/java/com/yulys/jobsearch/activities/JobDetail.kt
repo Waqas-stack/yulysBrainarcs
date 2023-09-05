@@ -66,7 +66,7 @@ class JobDetail : AppCompatActivity(), OnClickListener {
         jobData?.let { jobData ->
             binding.jobTitle.text = jobData.jobTitle
             binding.companyName.text = jobData.jobCompany
-            binding.city.text = "${jobData.state} ${jobData.country}"
+            binding.city.text = "${jobData.state_name} ${jobData.country_name}"
             binding.jobCity.text = jobData.city
             binding.salary.text = "${jobData.minSalary} - ${jobData.maxSalary}"
             binding.btnApply.text = if (jobData.isApplied!!) "Already applied" else "Apply"
