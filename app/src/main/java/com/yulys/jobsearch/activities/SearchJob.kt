@@ -73,6 +73,11 @@ class SearchJob : AppCompatActivity(), OnClickListener {
         pullToRefresh()
     }
 
+    override fun onResume() {
+        super.onResume()
+        callSearchApi()
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         removeViewModelListeners()
@@ -138,8 +143,6 @@ class SearchJob : AppCompatActivity(), OnClickListener {
                 }
             }
         })
-
-        callSearchApi()
 
     }
 

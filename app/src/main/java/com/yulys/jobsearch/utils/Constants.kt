@@ -12,6 +12,7 @@ object Constants {
     const val actionCableUrl = "wss://yulys-apis-mobile-apis-wh1fktf.herokuapp.com/cable"
     const val blogUrl = "https://yulys.com/blog"
     const val dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSX"
+    var appliedJobID = 0
 
     // chat view types
     const val VIEW_TYPE_MESSAGE_SENT = 1

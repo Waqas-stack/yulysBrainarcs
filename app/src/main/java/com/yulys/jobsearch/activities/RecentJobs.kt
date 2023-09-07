@@ -48,7 +48,7 @@ class RecentJobs : AppCompatActivity() {
     var currentPage = 1
     var lastPage = 0
     private var title = ""
-    private var workPlaceType = "on_site"
+    private var workPlaceType = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,6 +62,11 @@ class RecentJobs : AppCompatActivity() {
         initViewModel()
         setOnClick()
         pullToRefresh()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        callSearchApi()
     }
 
     override fun onDestroy() {
@@ -89,7 +94,8 @@ class RecentJobs : AppCompatActivity() {
                 }
 
                 when(jobTypeList[position].name){
-                    "On Site" -> workPlaceType = "on_site"
+                    "All" -> workPlaceType = ""
+                    "On Site" -> workPlaceType = "on site"
                     "Remote" -> workPlaceType = "remote"
                     "Hybrid" -> workPlaceType = "hybrid"
                 }
@@ -234,7 +240,6 @@ class RecentJobs : AppCompatActivity() {
             }
         }
 
-        callSearchApi()
     }
 
     /**
@@ -253,11 +258,12 @@ class RecentJobs : AppCompatActivity() {
 
     private fun getTypeDumyList(): ArrayList<JobTypeModel>{
         val list = ArrayList<JobTypeModel>()
-        for (u in 1 until 4){
+        for (u in 1 until 5){
             when(u){
-                1 -> list.add(JobTypeModel(u, "On Site", true))
-                2 -> list.add(JobTypeModel(u, "Remote", false))
-                3 -> list.add(JobTypeModel(u, "Hybrid", false))
+                1 -> list.add(JobTypeModel(u, "All", true))
+                2 -> list.add(JobTypeModel(u, "On Site", false))
+                3 -> list.add(JobTypeModel(u, "Remote", false))
+                4 -> list.add(JobTypeModel(u, "Hybrid", false))
             }
         }
 

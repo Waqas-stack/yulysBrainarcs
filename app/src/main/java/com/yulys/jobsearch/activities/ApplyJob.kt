@@ -39,6 +39,7 @@ import com.yulys.jobsearch.model.apiResponse.Profile
 import com.yulys.jobsearch.model.apiResponse.Projects
 import com.yulys.jobsearch.model.apiResponse.Publications
 import com.yulys.jobsearch.model.apiResponse.Skills
+import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.utils.Utils
 import com.yulys.jobsearch.viewModels.ApplyJobViewModel
@@ -233,6 +234,7 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
 
     private fun applyToJob(){
 
+        Constants.appliedJobID = jobId
         val jobId: RequestBody = jobId.toString().toRequestBody("text/plain".toMediaTypeOrNull())
 
         if (isPdfResume) {

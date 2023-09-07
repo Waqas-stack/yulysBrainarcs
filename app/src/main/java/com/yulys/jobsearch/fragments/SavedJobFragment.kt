@@ -101,6 +101,11 @@ class SavedJobFragment : Fragment() {
         initViewModel()
     }
 
+    override fun onResume() {
+        super.onResume()
+        callApi()
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         removeViewModelListeners()
@@ -180,12 +185,16 @@ class SavedJobFragment : Fragment() {
                         currentPage++
                         lifecycleScope.launch {
                             delay(1000)
-                            viewModel.savedJobs(sessionManager.getValue(SessionManager.tokenKey), currentPage)
+                            callApi()
                         }
                     }
                 }
             }
         })
+    }
+
+    private fun callApi(){
+        viewModel.savedJobs(sessionManager.getValue(SessionManager.tokenKey), currentPage)
     }
 
     /**
@@ -195,7 +204,7 @@ class SavedJobFragment : Fragment() {
         binding.swipeRefresh.setOnRefreshListener {
             binding.swipeRefresh.isRefreshing = false
             currentPage = 1
-            viewModel.savedJobs(sessionManager.getValue(SessionManager.tokenKey), currentPage)
+            callApi()
         }
     }
 
@@ -240,8 +249,6 @@ class SavedJobFragment : Fragment() {
                 loadingDialog.dismiss()
             }
         }
-
-        viewModel.savedJobs(sessionManager.getValue(SessionManager.tokenKey), currentPage)
     }
 
     /**

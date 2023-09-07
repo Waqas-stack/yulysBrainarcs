@@ -23,6 +23,7 @@ import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.apiParams.LanguageParam
 import com.yulys.jobsearch.model.apiResponse.*
+import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.utils.Utils
 import com.yulys.jobsearch.viewModels.MessengerViewModel
@@ -53,6 +54,17 @@ class JobDetail : AppCompatActivity(), OnClickListener {
         }
         init()
         setOnClick()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (Constants.appliedJobID == jobData?.id){
+            jobData?.apply {
+                this.isApplied = true
+            }
+            binding.btnApply.text = "Already applied"
+            Constants.appliedJobID = 0
+        }
     }
 
     private fun init(){

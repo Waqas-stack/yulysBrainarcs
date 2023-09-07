@@ -53,7 +53,7 @@ class HomeFragment : Fragment(), OnClickListener {
     private val adapter by lazy { SearchJobAdapter() }
     private val recentJobAdapter by lazy { SearchJobAdapter() }
     private lateinit var jobTypeAdapter: JobTypeAdapter
-    private var workPlaceType = "on_site"
+    private var workPlaceType = ""
 
     companion object {
         /**
@@ -96,6 +96,11 @@ class HomeFragment : Fragment(), OnClickListener {
         initViewModel()
         setOnCLick()
         return view
+    }
+
+    override fun onResume() {
+        super.onResume()
+        callSearchApi()
     }
 
     override fun onDestroyView() {
@@ -154,7 +159,8 @@ class HomeFragment : Fragment(), OnClickListener {
                 }
 
                 when(jobTypeList[position].name){
-                    "On Site" -> workPlaceType = "on_site"
+                    "All" -> workPlaceType = ""
+                    "On Site" -> workPlaceType = "on site"
                     "Remote" -> workPlaceType = "remote"
                     "Hybrid" -> workPlaceType = "hybrid"
                 }
@@ -245,7 +251,6 @@ class HomeFragment : Fragment(), OnClickListener {
             }
         }
 
-        callSearchApi()
     }
 
     /**
@@ -265,11 +270,12 @@ class HomeFragment : Fragment(), OnClickListener {
 
     private fun getTypeDumyList(): ArrayList<JobTypeModel>{
         val list = ArrayList<JobTypeModel>()
-        for (u in 1 until 4){
+        for (u in 1 until 5){
             when(u){
-                1 -> list.add(JobTypeModel(u, "On Site", true))
-                2 -> list.add(JobTypeModel(u, "Remote", false))
-                3 -> list.add(JobTypeModel(u, "Hybrid", false))
+                1 -> list.add(JobTypeModel(u, "All", true))
+                2 -> list.add(JobTypeModel(u, "On Site", false))
+                3 -> list.add(JobTypeModel(u, "Remote", false))
+                4 -> list.add(JobTypeModel(u, "Hybrid", false))
             }
         }
 

@@ -97,6 +97,8 @@ class EmployerMain : AppCompatActivity() {
                 // Directly ask for the permission
                 requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
+        }else {
+            getFcmToken()
         }
     }
 
