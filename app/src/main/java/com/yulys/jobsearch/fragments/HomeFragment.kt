@@ -229,9 +229,11 @@ class HomeFragment : Fragment(), OnClickListener {
 
                     binding.NoDataFoundLay.visibility = View.GONE
                     searchJobList.addAll(it.data)
+                    binding.itemFoundText.text = "${searchJobList.size} Found"
                 }else {
                     binding.recentJobsRecycler.visibility = View.GONE
                     binding.NoDataFoundLay.visibility = View.VISIBLE
+                    binding.itemFoundText.text = "${searchJobList.size} Found"
                 }
                 submitList()
             }else {

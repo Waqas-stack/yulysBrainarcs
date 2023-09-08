@@ -201,9 +201,11 @@ class ApplicantsFragment : Fragment(), OnClickListener {
                     binding.NoDataFoundLay.visibility = View.GONE
 
                     applicantJobList.addAll(it.data)
+                    binding.itemFoundText.text = "${applicantJobList.size} Found"
                 }else {
                     binding.applicantJobsRecycler.visibility = View.GONE
                     binding.NoDataFoundLay.visibility = View.VISIBLE
+                    binding.itemFoundText.text = "${applicantJobList.size} Found"
                 }
                 submitList()
             }else {

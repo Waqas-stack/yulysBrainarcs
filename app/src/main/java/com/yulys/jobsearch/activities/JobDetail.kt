@@ -169,9 +169,13 @@ class JobDetail : AppCompatActivity(), OnClickListener {
                     Toast.makeText(this, "Already applied to this job", Toast.LENGTH_SHORT).show()
                     return
                 }
+//                val intent = Intent(this, ApplyJob::class.java)
+//                intent.putExtra("jobId", jobData?.id)
+//                intent.putExtra("jobSlug", jobData?.slug)
+//                startActivity(intent)
+
                 val intent = Intent(this, ApplyJob::class.java)
-                intent.putExtra("jobId", jobData?.id)
-                intent.putExtra("jobSlug", jobData?.slug)
+                intent.putExtra("jobData", jobData)
                 startActivity(intent)
 
             }

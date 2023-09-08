@@ -473,8 +473,12 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                 }
             }
         }else {
-            selectedStates = Countries.statesList!![1].code
-            callCityApi()
+            if (Countries.statesList!!.size > 1) {
+                selectedStates = Countries.statesList!![1].code
+                callCityApi()
+            }else {
+                Toast.makeText(requireContext(), "states not found", Toast.LENGTH_SHORT).show()
+            }
             selectedStates = Countries.statesList!![0].code // set this method to handle first option of spinner as select state
         }
     }

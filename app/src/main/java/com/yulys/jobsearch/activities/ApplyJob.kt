@@ -4,8 +4,11 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.view.View.OnClickListener
+import android.widget.EditText
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -24,6 +27,7 @@ import com.yulys.jobsearch.adapters.ExperienceAdapter
 import com.yulys.jobsearch.adapters.HobbiesAdapter
 import com.yulys.jobsearch.adapters.LanguageAdapter
 import com.yulys.jobsearch.adapters.ProjectsAdapter
+import com.yulys.jobsearch.adapters.QuestionAnswerAdapter
 import com.yulys.jobsearch.adapters.SocialProfileAdapter
 import com.yulys.jobsearch.adapters.UserSkillsAdapter
 import com.yulys.jobsearch.databinding.ActivityApplyJobBinding
@@ -34,10 +38,12 @@ import com.yulys.jobsearch.model.apiResponse.Certification
 import com.yulys.jobsearch.model.apiResponse.Education
 import com.yulys.jobsearch.model.apiResponse.Experience
 import com.yulys.jobsearch.model.apiResponse.Hobbies
+import com.yulys.jobsearch.model.apiResponse.JobData
 import com.yulys.jobsearch.model.apiResponse.Languages
 import com.yulys.jobsearch.model.apiResponse.Profile
 import com.yulys.jobsearch.model.apiResponse.Projects
 import com.yulys.jobsearch.model.apiResponse.Publications
+import com.yulys.jobsearch.model.apiResponse.Questions
 import com.yulys.jobsearch.model.apiResponse.Skills
 import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
@@ -61,8 +67,9 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
     private var isPdfResume = false
     private var showUserDetailLay = false
     private var isProfileCompleted = false
-    private var jobId = 0
-    private var jobSlug = ""
+//    private var jobId = 0
+//    private var jobSlug = ""
+    private var jobData: JobData? = null
     private lateinit var educationAdapter: EducationAdapter
     private lateinit var educationList: MutableList<Education>
     private lateinit var experienceAdapter: ExperienceAdapter
@@ -81,6 +88,9 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
     private lateinit var hobbiesList: MutableList<Hobbies>
     private lateinit var profileAdapter: SocialProfileAdapter
     private lateinit var socialProfileList: MutableList<Profile>
+
+    private lateinit var questionList: MutableList<Questions>
+    private lateinit var questionAnswerAdapter: QuestionAnswerAdapter
     @Inject
     lateinit var sessionManager: SessionManager
     @Inject
@@ -123,9 +133,12 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
         binding = ActivityApplyJobBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        intent.extras?.let {
-            jobId = it.getInt("jobId")
-            jobSlug = it.getString("jobSlug", "")
+//        intent.extras?.let {
+//            jobId = it.getInt("jobId")
+//            jobSlug = it.getString("jobSlug", "")
+//        }
+        intent?.let {
+            jobData = it.getParcelableExtra("jobData") as JobData?
         }
         init()
         initViewModel()
@@ -151,6 +164,9 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
         languageList = mutableListOf()
         hobbiesList = mutableListOf()
         socialProfileList = mutableListOf()
+
+        questionList = mutableListOf()
+        questionList = jobData?.questions as MutableList<Questions>
 
         binding.educationRecycler.layoutManager = LinearLayoutManager(this)
         educationAdapter = EducationAdapter(educationList, false)
@@ -199,6 +215,15 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
         binding.socialProfilesRecycler.layoutManager = LinearLayoutManager(this)
         profileAdapter = SocialProfileAdapter(socialProfileList, false)
         binding.socialProfilesRecycler.adapter = profileAdapter
+
+        jobData?.let { job ->
+            if (job.questions.size > 0) {
+                binding.questionRecycler.visibility = View.VISIBLE
+                binding.questionRecycler.layoutManager = LinearLayoutManager(this)
+                questionAnswerAdapter = QuestionAnswerAdapter(job.questions)
+                binding.questionRecycler.adapter = questionAnswerAdapter
+            }
+        }
     }
 
     private fun setOnClick(){
@@ -234,8 +259,8 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
 
     private fun applyToJob(){
 
-        Constants.appliedJobID = jobId
-        val jobId: RequestBody = jobId.toString().toRequestBody("text/plain".toMediaTypeOrNull())
+        Constants.appliedJobID = jobData?.id!!
+        val jobId: RequestBody = jobData?.id.toString().toRequestBody("text/plain".toMediaTypeOrNull())
 
         if (isPdfResume) {
             val updateResume: RequestBody = "update_resume".toRequestBody("text/plain".toMediaTypeOrNull())
@@ -245,10 +270,10 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
                 val fileRequestBody = File(myPdfPath).asRequestBody("application/*".toMediaTypeOrNull())
                 filePart = MultipartBody.Part.createFormData("answer[updated_cv]", File(myPdfPath).name, fileRequestBody)
             }
-            viewModel.applyToJobWithCV(sessionManager.getValue(SessionManager.tokenKey), jobSlug, jobId, filePart, updateResume)
+            viewModel.applyToJobWithCV(sessionManager.getValue(SessionManager.tokenKey), jobData?.slug.toString(), jobId, filePart, updateResume)
         }else {
             val yulysResume: RequestBody = "yulys_resume".toRequestBody("text/plain".toMediaTypeOrNull())
-            viewModel.applyToJobWithYulysResume(sessionManager.getValue(SessionManager.tokenKey), jobSlug, jobId, yulysResume)
+            viewModel.applyToJobWithYulysResume(sessionManager.getValue(SessionManager.tokenKey), jobData?.slug.toString(), jobId, yulysResume)
         }
 
     }
@@ -378,6 +403,16 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
         binding.btnSubmit.visibility = View.GONE
     }
 
+    private fun getAnswerFromQuestionAdapter(){
+        for (i in 0 until questionList.size) {
+            val view: View = binding.questionRecycler.getChildAt(i)
+            val editAnswer = view.findViewById(R.id.editAnswer) as EditText
+            val answer = editAnswer.text.toString()
+            Log.d("afafvafvaf", "$i: $answer")
+        }
+
+    }
+
     override fun onClick(p0: View?) {
         when(p0?.id){
             R.id.backBtn -> {
@@ -405,6 +440,7 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
                 }
             }
             R.id.uploadCVImg -> {
+//                getAnswerFromQuestionAdapter()
                 if (Utils.checkStoragePermissions(this)) {
                     isPdfResume = true
                     selectPDF()

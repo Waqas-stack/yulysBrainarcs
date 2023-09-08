@@ -90,6 +90,12 @@ class ChatFragment : Fragment() {
         initViewModel()
     }
 
+    override fun onResume() {
+        super.onResume()
+        currentPage = 1
+        callMessengerApi()
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         removeViewModelListeners()
@@ -97,7 +103,7 @@ class ChatFragment : Fragment() {
 
     private fun init(){
             binding.toolbar.backBtn.setImageResource(R.drawable.yulys_icon)
-            binding.toolbar.title.text = resources.getString(R.string.message)
+            binding.toolbar.title.text = resources.getString(R.string.messages)
 
         binding.messengerRecycler.layoutManager = LinearLayoutManager(context)
         messengerList = mutableListOf()
@@ -135,7 +141,7 @@ class ChatFragment : Fragment() {
                         currentPage++
                         lifecycleScope.launch {
                             delay(1000)
-                            viewModel.getMessengerChat(sessionManager.getValue(SessionManager.tokenKey), currentPage)
+                            callMessengerApi()
                         }
                     }
                 }
@@ -150,8 +156,12 @@ class ChatFragment : Fragment() {
         binding.swipeRefresh.setOnRefreshListener {
             binding.swipeRefresh.isRefreshing = false
             currentPage = 1
-            viewModel.getMessengerChat(sessionManager.getValue(SessionManager.tokenKey), currentPage)
+            callMessengerApi()
         }
+    }
+
+    private fun callMessengerApi(){
+        viewModel.getMessengerChat(sessionManager.getValue(SessionManager.tokenKey), currentPage)
     }
 
     /**
@@ -169,14 +179,18 @@ class ChatFragment : Fragment() {
                         binding.messengerRecycler.visibility = View.VISIBLE
                         binding.NoDataFoundLay.visibility = View.GONE
                     }
-                    if (currentPage == 1)
+                    if (currentPage == 1) {
                         messengerList.clear()
+                    }
                     messengerList.addAll(it.data)
-                    messengerAdapter.submitList(messengerList)
+
                 } else {
+                    messengerList.clear()
                     binding.NoDataFoundLay.visibility = View.VISIBLE
                     binding.messengerRecycler.visibility = View.GONE
                 }
+
+                submitList()
 
             } else {
                 Toast.makeText(requireContext(), it.message, Toast.LENGTH_SHORT).show()
@@ -195,8 +209,6 @@ class ChatFragment : Fragment() {
             }
 
         }
-
-        viewModel.getMessengerChat(sessionManager.getValue(SessionManager.tokenKey), currentPage)
     }
 
     /**
@@ -206,5 +218,10 @@ class ChatFragment : Fragment() {
         viewModel.messengerResponse.removeObservers(viewLifecycleOwner)
         viewModel.errorMessage.removeObservers(viewLifecycleOwner)
         viewModel.loading.removeObservers(viewLifecycleOwner)
+    }
+
+    private fun submitList(){
+        val list = messengerList.map { it.copy() }
+        messengerAdapter.submitList(list)
     }
 }

@@ -85,7 +85,7 @@
     <string name="addSkills">Add Skills</string>
     <string name="postJob">Post Job</string>
     <string name="preview">Preview</string>
-    <string name="jobInfoMenu">You will receive applicants on your register email or also you can check them under Job Applicants Job Menu</string>
+    <string name="jobInfoMenu">You will receive applicants on your registered emails or you can view them Posted Jobs section on the app.</string>
     <string name="addScreenQuestion">Add Screening Questions</string>
     <string name="postedJobs">Posted Jobs</string>
     <string name="screenQuestion">Screening Question</string>
@@ -162,4 +162,10 @@
     <string name="deleteAccount">Delete Account</string>
     <string name="text_message">Text Message</string>
     <string name="jobLocation">Job Location</string>
+    <string name="startHiringNow">Start Hiring Now!</string>
+    <string name="postYoutFirstJob">Post your first job to find top talent near you.</string>
+    <string name="noChatsYet">No Chats Yet!</string>
+    <string name="postFirstFreeJobAndChat">Post your first free job and start scheduling interviews with instant chats.</string>
+    <string name="messages">Messages</string>
+    <string name="postAFreeJob">Post A Free Job</string>
 </resources>

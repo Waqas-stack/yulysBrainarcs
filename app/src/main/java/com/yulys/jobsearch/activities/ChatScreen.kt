@@ -209,6 +209,12 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
                 binding.bottomBar.editMessage.setText("")
                 binding.chatRecycler.scrollToPosition(0)
 
+                if (chatList.size > 0) {
+                    binding.NoDataFoundLay.visibility = View.GONE
+                }else {
+                    binding.NoDataFoundLay.visibility = View.VISIBLE
+                }
+
                 when(type){
                     "pdf" -> {
                         type = "message"

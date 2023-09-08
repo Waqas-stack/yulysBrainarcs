@@ -218,9 +218,11 @@ class RecentJobs : AppCompatActivity() {
                         searchJobList.clear()
 
                     searchJobList.addAll(it.data)
+                    binding.itemFoundText.text = "${searchJobList.size} Found"
                 }else {
                     binding.recentJobsRecycler.visibility = View.GONE
                     binding.NoDataFoundLay.visibility = View.VISIBLE
+                    binding.itemFoundText.text = "${searchJobList.size} Found"
                 }
                 submitList()
             }else {

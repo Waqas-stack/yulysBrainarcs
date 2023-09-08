@@ -204,7 +204,7 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
     private fun setStatesSpinner(){
         binding.spinnerState.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("states", null, Countries.statesList))
         if (Countries.statesList!!.size > 0){
-            selectedState = Countries.statesList!![1].code
+            selectedState = Countries.statesList!![0].code
             selectedStatesName = Countries.statesList!![0].name
             binding.spinnerState.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
                 override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
@@ -234,8 +234,12 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
                 }
             }
         }else {
-            selectedState = Countries.statesList!![1].code
-            callCityApi()
+            if (Countries.statesList!!.size > 1){
+                selectedState = Countries.statesList!![1].code
+                callCityApi()
+            }else {
+                Toast.makeText(this, "states not found", Toast.LENGTH_SHORT).show()
+            }
             selectedState = Countries.statesList!![0].code // set this method to handle first option of spinner as select state
         }
     }
