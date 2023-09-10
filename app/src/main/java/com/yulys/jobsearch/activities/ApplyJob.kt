@@ -1,5 +1,6 @@
 package com.yulys.jobsearch.activities
 
+import android.R.attr.description
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -8,7 +9,6 @@ import android.util.Log
 import android.view.View
 import android.view.View.OnClickListener
 import android.widget.EditText
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -18,6 +18,7 @@ import com.google.android.flexbox.AlignItems
 import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
+import com.google.gson.Gson
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.activities.resume.BuildResume
 import com.yulys.jobsearch.adapters.AwardsAndPublicationAdapter
@@ -265,15 +266,41 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
         if (isPdfResume) {
             val updateResume: RequestBody = "update_resume".toRequestBody("text/plain".toMediaTypeOrNull())
 
+            val params: HashMap<String, RequestBody> = HashMap()
+            params["answer[resume]"] = updateResume
+            params["id"] = jobId
+            if (questionList.size > 0){
+                for (i in 0 until questionList.size) {
+                    val view: View = binding.questionRecycler.getChildAt(i)
+                    val editAnswer = view.findViewById(R.id.editAnswer) as EditText
+                    val answer = editAnswer.text.toString()
+                    Log.d("afafvafvaf", "$i: $answer")
+
+                    val id = questionList[i].id
+
+                    params["job_questions[{$id}}][question_id]"] = id.toString().toRequestBody("text/plain".toMediaTypeOrNull())
+                    params["job_questions[{$id}}][body]"] = answer.toRequestBody("text/plain".toMediaTypeOrNull())
+                }
+            }
+
             var filePart: MultipartBody.Part? = null
             if (myPdfPath != "") {
                 val fileRequestBody = File(myPdfPath).asRequestBody("application/*".toMediaTypeOrNull())
                 filePart = MultipartBody.Part.createFormData("answer[updated_cv]", File(myPdfPath).name, fileRequestBody)
             }
-            viewModel.applyToJobWithCV(sessionManager.getValue(SessionManager.tokenKey), jobData?.slug.toString(), jobId, filePart, updateResume)
+            viewModel.applyToJobWithCV(sessionManager.getValue(SessionManager.tokenKey), jobData?.slug.toString(), filePart, params)
         }else {
-            val yulysResume: RequestBody = "yulys_resume".toRequestBody("text/plain".toMediaTypeOrNull())
-            viewModel.applyToJobWithYulysResume(sessionManager.getValue(SessionManager.tokenKey), jobData?.slug.toString(), jobId, yulysResume)
+            val paramsMap: MutableMap<String, Any> = HashMap()
+            val answer: MutableMap<String, Any> = HashMap()
+            answer["resume"] = "yulys_resume"
+
+            paramsMap["answer"] = answer
+            paramsMap["id"] = jobData?.id.toString()
+            paramsMap["job_questions"] = getAnswerFromQuestionAdapter()
+
+            val json = Gson().toJson(paramsMap)
+            val request: RequestBody = RequestBody.create("application/json".toMediaTypeOrNull(), json)
+            viewModel.applyToJobWithYulysResume(sessionManager.getValue(SessionManager.tokenKey), jobData?.slug.toString(), request)
         }
 
     }
@@ -403,13 +430,22 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
         binding.btnSubmit.visibility = View.GONE
     }
 
-    private fun getAnswerFromQuestionAdapter(){
-        for (i in 0 until questionList.size) {
-            val view: View = binding.questionRecycler.getChildAt(i)
-            val editAnswer = view.findViewById(R.id.editAnswer) as EditText
-            val answer = editAnswer.text.toString()
-            Log.d("afafvafvaf", "$i: $answer")
+    private fun getAnswerFromQuestionAdapter(): MutableMap<String, Any>{
+        val newQuestionsMap: MutableMap<String, Any> = HashMap()
+        if (questionList.size > 0){
+            for (i in 0 until questionList.size) {
+                val view: View = binding.questionRecycler.getChildAt(i)
+                val editAnswer = view.findViewById(R.id.editAnswer) as EditText
+                val answer = editAnswer.text.toString()
+                Log.d("afafvafvaf", "$i: $answer")
+
+                val questionsInnerMap: MutableMap<String, Any> = HashMap()
+                questionsInnerMap["question_id"] = questionList[i].id.toString()
+                questionsInnerMap["body"] = answer
+                newQuestionsMap["{${questionList[i].id}}"] = questionsInnerMap
+            }
         }
+        return newQuestionsMap
 
     }
 
@@ -440,7 +476,6 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
                 }
             }
             R.id.uploadCVImg -> {
-//                getAnswerFromQuestionAdapter()
                 if (Utils.checkStoragePermissions(this)) {
                     isPdfResume = true
                     selectPDF()

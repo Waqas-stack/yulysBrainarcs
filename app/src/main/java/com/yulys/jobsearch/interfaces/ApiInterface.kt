@@ -65,22 +65,37 @@ interface ApiInterface {
     suspend fun bookMarkJob(@Header("Authorization") auth: String,
                             @Path("slug") slug: String): Response<SavedJobsModel>
 
-    @Headers("Accept: application/json")
-    @Multipart
-    @POST("${Constants.apiV1}jobs/{jobSlug}/create_job_answer")
-    suspend fun applyToJobWithCV(@Header("Authorization") auth: String,
-                                 @Path("jobSlug") slug: String,
-                                 @Part("id") id: RequestBody,
-                                 @Part pdf: MultipartBody.Part?,
-                                 @Part("answer[resume]") resume: RequestBody): Response<LoginResponse>
+//    @Headers("Accept: application/json")
+//    @Multipart
+//    @POST("${Constants.apiV1}jobs/{jobSlug}/create_job_answer")
+//    suspend fun applyToJobWithCV(@Header("Authorization") auth: String,
+//                                 @Path("jobSlug") slug: String,
+//                                 @Part("id") id: RequestBody,
+//                                 @Part pdf: MultipartBody.Part?,
+//                                 @Part("answer[resume]") resume: RequestBody): Response<LoginResponse>
 
     @Headers("Accept: application/json")
     @Multipart
     @POST("${Constants.apiV1}jobs/{jobSlug}/create_job_answer")
+    @JvmSuppressWildcards
+    suspend fun applyToJobWithCV(@Header("Authorization") auth: String,
+                                 @Path("jobSlug") slug: String,
+                                 @Part pdf: MultipartBody.Part?,
+                                 @PartMap params: Map<String, RequestBody>): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @POST("${Constants.apiV1}jobs/{jobSlug}/create_job_answer")
     suspend fun applyToJobWithYulysResume(@Header("Authorization") auth: String,
                                           @Path("jobSlug") slug: String,
-                                          @Part("id") id: RequestBody,
-                                          @Part("answer[resume]") resume: RequestBody): Response<LoginResponse>
+                                          @Body postBody: RequestBody): Response<LoginResponse>
+
+//    @Headers("Accept: application/json")
+//    @Multipart
+//    @POST("${Constants.apiV1}jobs/{jobSlug}/create_job_answer")
+//    suspend fun applyToJobWithYulysResume(@Header("Authorization") auth: String,
+//                                          @Path("jobSlug") slug: String,
+//                                          @Part("id") id: RequestBody,
+//                                          @Part("answer[resume]") resume: RequestBody): Response<LoginResponse>
 
     @Headers("Accept: application/json")
     @DELETE("${Constants.apiV1}user/saved_job/{id}")

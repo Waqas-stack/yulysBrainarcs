@@ -23,11 +23,11 @@ class ApplyJobViewModel @Inject constructor(private val applyJobRepository: Appl
     var job: Job? = null
     val loading = MutableLiveData<Boolean>()
 
-    fun applyToJobWithCV(token: String, slug: String, id: RequestBody, file_url: MultipartBody.Part?, updateResume: RequestBody) {
+    fun applyToJobWithCV(token: String, slug: String, file_url: MultipartBody.Part?, params: Map<String, RequestBody>) {
         loading.value = true
         job = viewModelScope.launch {
             try {
-               val response = applyJobRepository.applyToJobWithCV(token, slug, id, file_url, updateResume)
+               val response = applyJobRepository.applyToJobWithCV(token, slug, file_url, params)
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {
                         applyJobResponse.postValue(response.body())
@@ -43,11 +43,11 @@ class ApplyJobViewModel @Inject constructor(private val applyJobRepository: Appl
 
     }
 
-    fun applyToJobWithYulysResume(token: String, slug: String, id: RequestBody, yulysResume: RequestBody) {
+    fun applyToJobWithYulysResume(token: String, slug: String, request: RequestBody) {
         loading.value = true
         job = viewModelScope.launch {
             try {
-                val response = applyJobRepository.applyToJobWithYulysResume(token, slug, id, yulysResume)
+                val response = applyJobRepository.applyToJobWithYulysResume(token, slug, request)
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {
                         applyJobResponse.postValue(response.body())
