@@ -59,7 +59,11 @@ class LoginViewModel @Inject constructor(private val loginRepository: LoginRepos
                     } else {
                         val gson = Gson()
                         val message = gson.fromJson(response.errorBody()!!.charStream(), LoginResponse::class.java)
-                        onError(message.error.toString())
+                        if (message.status == 400){
+                            onError(message.message.toString())
+                        }else {
+                            onError(message.error.toString())
+                        }
                     }
                 }
             }catch (e: Exception){
