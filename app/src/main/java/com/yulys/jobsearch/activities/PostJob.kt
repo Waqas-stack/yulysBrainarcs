@@ -25,6 +25,7 @@ import com.yulys.jobsearch.importantFunctions.CountryAndStateClass
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.CountryListener
 import com.yulys.jobsearch.interfaces.ItemClickListener
+import com.yulys.jobsearch.model.apiResponse.CountryData
 import com.yulys.jobsearch.model.apiResponse.IndustriesFull
 import com.yulys.jobsearch.model.apiResponse.JobData
 import com.yulys.jobsearch.model.apiResponse.Questions
@@ -394,6 +395,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                 override fun onNothingSelected(p0: AdapterView<*>?) {}
             }
         }
+
         if (jobData != null) { // set old data for update when coming from edit
             jobData?.let { jobData ->
                 selectedStates = jobData.state.toString()
@@ -402,12 +404,20 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                     binding.spinnerState.setSelection(selectedStateIndex)
                 }
             }
+            if (selectedStates == "N/A"){
+                Countries.cityList?.clear()
+                Countries.cityList?.add(0, CountryData("00","Select City"))
+                setCitySpinner()
+            }
         }else {
             if (Countries.statesList!!.size > 1) {
                 selectedStates = Countries.statesList!![1].code
                 callCityApi()
             }else {
                 Toast.makeText(this, "states not found", Toast.LENGTH_SHORT).show()
+                Countries.cityList?.clear()
+                Countries.cityList?.add(0, CountryData("00","Select City"))
+                setCitySpinner()
             }
             selectedStates = Countries.statesList!![0].code // set this method to handle first option of spinner as select state
         }
@@ -545,12 +555,10 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         }
 
         if (selectedStates == "00"){
-            Toast.makeText(this, "please select state", Toast.LENGTH_SHORT).show()
-            return
+            selectedStates = "N/A"
         }
         if (selectedCity == "Select City"){
-            Toast.makeText(this, "please select city", Toast.LENGTH_SHORT).show()
-            return
+            selectedCity = "N/A"
         }
 
 
@@ -792,6 +800,9 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                     if (selectedCityIndex > -1) {
                         selectedCity = Countries.cityList!![selectedCityIndex].name
                         binding.spinnerCity.setSelection(selectedCityIndex)
+                    }
+                    if (selectedStates == "N/A"){
+                        binding.spinnerState.setSelection(0)
                     }
                 }
             }

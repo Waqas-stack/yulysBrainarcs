@@ -57,7 +57,7 @@ class SearchJob : AppCompatActivity(), OnClickListener {
                 jobNature = it.getSerializableExtra("employmentType") as ArrayList<FilterOptionModel>
                 currentPage = 1
                 searchJobList.clear()
-                callSearchApi()
+//                callSearchApi()
             }
         }
     }
@@ -265,7 +265,10 @@ class SearchJob : AppCompatActivity(), OnClickListener {
             }
             R.id.editFilter -> {
                 val intent = Intent(this, FilterOptions::class.java)
-                intent.putExtras(Bundle().apply { this.putSerializable("employmentType",jobNature) })
+                intent.putExtras(Bundle().apply {
+                    this.putSerializable("employmentType",jobNature)
+                    this.putInt("postingDate", jobType)
+                })
                 filterLauncher.launch(intent)
             }
         }

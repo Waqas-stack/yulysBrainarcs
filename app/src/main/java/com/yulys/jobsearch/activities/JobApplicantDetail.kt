@@ -154,7 +154,7 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
             job.users?.let { user ->
                 binding.applicantName.text = "${user.first_name} ${user.last_name}"
                 binding.email.text = user.email
-                binding.phone.text = "${user.mobile_code} ${user.mobile}"
+                binding.phone.text = if (user.mobile_code != null && user.mobile != null) "${user.mobile_code} ${user.mobile}" else "N/A"
                 binding.location.text = "${user.city} ${user.country}"
                 binding.gender.text = user.gender
                 educationList = user.education as MutableList<Education>

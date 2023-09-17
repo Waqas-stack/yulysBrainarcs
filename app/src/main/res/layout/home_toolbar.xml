@@ -17,7 +17,7 @@
             android:id="@+id/morningStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Good Morning"
+            android:text="@string/greetings"
             style="@style/value"
             android:textColor="@color/titleColor"
             android:layout_gravity="center"

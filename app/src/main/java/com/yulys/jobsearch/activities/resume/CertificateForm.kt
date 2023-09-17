@@ -66,8 +66,10 @@ class CertificateForm : AppCompatActivity(), OnClickListener {
         binding.noExpiryCheckBox.setOnCheckedChangeListener{ buttonView, isChecked ->
             if (isChecked){
                 hasNoExpiry = "true"
+                binding.endDateLay.visibility = View.GONE
             }else {
                 hasNoExpiry = "false"
+                binding.endDateLay.visibility = View.VISIBLE
             }
         }
     }
@@ -84,7 +86,13 @@ class CertificateForm : AppCompatActivity(), OnClickListener {
             /** if hasNoExpiry = false set checkbox false else true*/
             it.continueP?.let { currentWork ->
                 binding.noExpiryCheckBox.isChecked = currentWork
-                hasNoExpiry = if (currentWork) "true" else "false"
+                if (currentWork){
+                    hasNoExpiry = "true"
+                    binding.endDateLay.visibility = View.GONE
+                }else {
+                    hasNoExpiry = "false"
+                    binding.endDateLay.visibility = View.VISIBLE
+                }
             }
         }
     }
@@ -164,10 +172,12 @@ class CertificateForm : AppCompatActivity(), OnClickListener {
             return
         }
 
-        if (binding.endDateText.text.isEmpty()){
-            binding.endDateText.error = "Please enter end Date"
-            binding.endDateText.requestFocus()
-            return
+        if (hasNoExpiry == "false") {
+            if (binding.endDateText.text.isEmpty()) {
+                binding.endDateText.error = "Please enter end Date"
+                binding.endDateText.requestFocus()
+                return
+            }
         }
 
         if (binding.editBriefSummary.text.isEmpty()){

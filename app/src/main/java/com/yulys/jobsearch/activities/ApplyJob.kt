@@ -110,6 +110,7 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
                         binding.optionLay.visibility = View.GONE
                         binding.pdfLay.visibility = View.VISIBLE
                         binding.btnSubmit.visibility = View.VISIBLE
+                        binding.toolbar.title.text = resources.getText(R.string.continueApplyForThisJob)
                         binding.pdfName.text = fileName
                         myPdfPath = Utils.getPathFromUri(this, uri, fileExtension).toString()
                     }else {
@@ -154,7 +155,7 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
     }
 
     private fun init(){
-        binding.toolbar.title.text = resources.getText(R.string.applyJob)
+        binding.toolbar.title.text = resources.getText(R.string.howWouldYouLikeToApply)
 
         educationList = mutableListOf()
         experienceList = mutableListOf()
@@ -413,6 +414,7 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
      * */
     private fun showNestedDetailLay(){
         showUserDetailLay = true
+        binding.toolbar.title.text = resources.getText(R.string.reviewYourApplication)
         binding.optionLay.visibility = View.GONE
         binding.pdfLay.visibility = View.GONE
         binding.nestedDetailLay.visibility = View.VISIBLE
@@ -424,6 +426,7 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
      * */
     private fun hideNestedDetailLay(){
         showUserDetailLay = false
+        binding.toolbar.title.text = resources.getText(R.string.howWouldYouLikeToApply)
         binding.optionLay.visibility = View.VISIBLE
         binding.pdfLay.visibility = View.GONE
         binding.nestedDetailLay.visibility = View.GONE
@@ -459,6 +462,7 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
                 }
             }
             R.id.crossIcon -> {
+                binding.toolbar.title.text = resources.getText(R.string.howWouldYouLikeToApply)
                 binding.optionLay.visibility = View.VISIBLE
                 binding.pdfLay.visibility = View.GONE
                 binding.btnSubmit.visibility = View.GONE

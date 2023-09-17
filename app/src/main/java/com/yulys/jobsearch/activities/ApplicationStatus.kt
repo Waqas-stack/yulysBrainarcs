@@ -35,7 +35,7 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
     }
 
     private fun init(){
-        binding.toolbar.title.text = resources.getString(R.string.applicationStages)
+        binding.toolbar.title.text = resources.getString(R.string.applicationDetail)
 
         binding.employmentTypeRecycler.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
 

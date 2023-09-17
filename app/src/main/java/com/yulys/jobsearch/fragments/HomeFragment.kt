@@ -18,6 +18,7 @@ import com.yulys.jobsearch.activities.resume.BuildResume
 import com.yulys.jobsearch.adapters.JobTypeAdapter
 import com.yulys.jobsearch.adapters.SearchJobAdapter
 import com.yulys.jobsearch.databinding.FragmentHomeBinding
+import com.yulys.jobsearch.activities.ProfileCompletionGuide
 import com.yulys.jobsearch.importantFunctions.BookMarkClass
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.JobItemListener
@@ -110,7 +111,7 @@ class HomeFragment : Fragment(), OnClickListener {
 
     private fun init(){
         binding.toolbar.homeTitle.text = sessionManager.pref?.let {
-            it.getString(SessionManager.firstNameKey, "") + " "+ it.getString(SessionManager.lastNameKey, "")
+            it.getString(SessionManager.firstNameKey, "")
         }
 
         searchJobList = mutableListOf()
@@ -298,7 +299,8 @@ class HomeFragment : Fragment(), OnClickListener {
                 val popupMenu = PopupMenu(requireContext(), binding.toolbar.burgerMenuBtn)
                 popupMenu.menu.add(0, 1, 1, "Build Resume")
                 popupMenu.menu.add(1, 2, 2, "Blog")
-                popupMenu.menu.add(2, 3, 3, "Logout")
+                popupMenu.menu.add(2, 3, 3, "Profile Completion Guide")
+                popupMenu.menu.add(3, 4, 4, "Logout")
                 popupMenu.setOnMenuItemClickListener {
                     when(it.title){
                         "Build Resume" -> {
@@ -317,6 +319,10 @@ class HomeFragment : Fragment(), OnClickListener {
                                 intent.setPackage(null)
                                 startActivity(intent)
                             }
+                        }
+                        "Profile Completion Guide" -> {
+                            val intent = Intent(requireContext(), ProfileCompletionGuide::class.java)
+                            startActivity(intent)
                         }
                         "Logout" -> {
                             val frags = LogoutClass(sessionManager.getValue(SessionManager.tokenKey), object : StatusListener{

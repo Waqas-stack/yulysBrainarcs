@@ -32,6 +32,7 @@ import com.yulys.jobsearch.interfaces.CountryListener
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.CountryCodeModel
 import com.yulys.jobsearch.model.apiResponse.Certification
+import com.yulys.jobsearch.model.apiResponse.CountryData
 import com.yulys.jobsearch.model.apiResponse.Education
 import com.yulys.jobsearch.model.apiResponse.Experience
 import com.yulys.jobsearch.model.apiResponse.Hobbies
@@ -464,12 +465,19 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                 override fun onNothingSelected(p0: AdapterView<*>?) {}
             }
         }
+
         if (sessionManager.getValue(SessionManager.stateKey) != "") { // set old data for update when coming from edit
             sessionManager.getValue(SessionManager.stateKey).let { state ->
                 selectedStates = state
                 val selectedStateIndex: Int = Countries.statesList!!.indexOfFirst { it.code == state }
                 if (selectedStateIndex > -1) {
                     binding.spinnerState.setSelection(selectedStateIndex)
+                }
+
+                if (selectedStates == "N/A"){
+                    Countries.cityList?.clear()
+                    Countries.cityList?.add(0, CountryData("00","Select City"))
+                    setCitySpinner()
                 }
             }
         }else {
@@ -478,6 +486,9 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                 callCityApi()
             }else {
                 Toast.makeText(requireContext(), "states not found", Toast.LENGTH_SHORT).show()
+                Countries.cityList?.clear()
+                Countries.cityList?.add(0, CountryData("00","Select City"))
+                setCitySpinner()
             }
             selectedStates = Countries.statesList!![0].code // set this method to handle first option of spinner as select state
         }
@@ -542,12 +553,10 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         }
 
         if (selectedStates == "00"){
-            Toast.makeText(requireContext(), "please select state", Toast.LENGTH_SHORT).show()
-            return
+            selectedStates = "N/A"
         }
         if (selectedCity == "Select City"){
-            Toast.makeText(requireContext(), "please select city", Toast.LENGTH_SHORT).show()
-            return
+            selectedCity = "N/A"
         }
 
         var nPass: RequestBody = "".toRequestBody("text/plain".toMediaTypeOrNull())
@@ -814,6 +823,9 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                     if (selectedCityIndex > -1) {
                         selectedCity = Countries.cityList!![selectedCityIndex].name
                         binding.spinnerCity.setSelection(selectedCityIndex)
+                    }
+                    if (selectedStates == "N/A"){
+                        binding.spinnerState.setSelection(0)
                     }
                 }
             }

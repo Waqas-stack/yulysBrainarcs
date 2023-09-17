@@ -100,6 +100,7 @@ class RecentJobs : AppCompatActivity() {
                     "Hybrid" -> workPlaceType = "hybrid"
                 }
                 jobTypeAdapter.updateList(jobTypeList)
+                currentPage = 1
                 callSearchApi()
             }
         }

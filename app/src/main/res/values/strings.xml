@@ -44,7 +44,7 @@
     <string name="dontHaveNotification">You don\'t have a notification at this time</string>
     <string name="recentJobsApplicants">Recent Jobs Applicants</string>
     <string name="searchJobs">Search Jobs</string>
-    <string name="sorrySearchNotFound">Sorry, the keyword you entered cannot be\nfound, please check again or search with\nanother keyword.</string>
+    <string name="sorrySearchNotFound">Oops!, Nothing found against the keyword you entered.</string>
     <string name="sorryApplicantsNotFound">Sorry, applicants not found, try with another Job.</string>
     <string name="sorryChatNotFound">Sorry, chat not found, try with another Conversation.</string>
     <string name="sorryDataNotFound">Sorry, data not found</string>
@@ -55,7 +55,7 @@
     <string name="savedJobs">Saved Jobs</string>
     <string name="cancel">Cancel</string>
     <string name="yesRemove">Yes, Remove</string>
-    <string name="applicationStages">Application Stages</string>
+    <string name="applicationDetail">Application Detail</string>
     <string name="message">Message</string>
     <string name="dontHaveSavedJobs">You don\'t have a Saved Jobs at this time</string>
     <string name="dontHaveMessages">You don\'t have a Messages at this time</string>
@@ -72,8 +72,8 @@
     <string name="website">Website</string>
     <string name="applyJob">Apply Job</string>
     <string name="submit">Submit</string>
-    <string name="uploadYourCV">Upload your CV</string>
-    <string name="buildYourCV">Build your CV</string>
+    <string name="uploadYourResume">Upload your Resume</string>
+    <string name="buildYourResume">Build your Resume</string>
     <string name="postYulysJob">Post Yulys Job</string>
     <string name="jobTitleSteric">Job Title *</string>
     <string name="companyNameSteric">Company Name *</string>
@@ -171,4 +171,12 @@
     <string name="postFirstFreeJobAndChat">Post your first free job and start scheduling interviews with instant chats.</string>
     <string name="messages">Messages</string>
     <string name="postAFreeJob">Post A Free Job</string>
+    <string name="greetings">Greetings!</string>
+    <string name="recommendations">Recommendations</string>
+    <string name="nothingFound">Nothing Found!</string>
+    <string name="howWouldYouLikeToApply">How would you like to apply?</string>
+    <string name="continueApplyForThisJob">Continue applying for this job</string>
+    <string name="reviewYourApplication">Review your application</string>
+    <string name="upload">Upload</string>
+    <string name="createANewCV">Create A New CV</string>
 </resources>

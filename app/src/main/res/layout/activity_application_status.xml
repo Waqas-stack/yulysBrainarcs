@@ -66,6 +66,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="California, United States"
+            android:gravity="center"
             android:fontFamily="@font/roboto_regular"
             style="@style/JobListItemCity"
             android:layout_margin="@dimen/_15sdp"

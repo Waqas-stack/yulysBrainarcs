@@ -66,8 +66,10 @@ class ProjectForm : AppCompatActivity(), OnClickListener {
         binding.noGoingCheckBox.setOnCheckedChangeListener{ buttonView, isChecked ->
             if (isChecked){
                 curentlyOnGoing = "true"
+                binding.endDateLay.visibility = View.GONE
             }else {
                 curentlyOnGoing = "false"
+                binding.endDateLay.visibility = View.VISIBLE
             }
         }
     }
@@ -83,7 +85,13 @@ class ProjectForm : AppCompatActivity(), OnClickListener {
             /** if hasNoExpiry = false set checkbox false else true*/
             it.currently_ongoing?.let { currentWork ->
                 binding.noGoingCheckBox.isChecked = currentWork
-                curentlyOnGoing = if (currentWork) "true" else "false"
+                if (currentWork){
+                    curentlyOnGoing = "true"
+                    binding.endDateLay.visibility = View.GONE
+                }else {
+                    curentlyOnGoing = "false"
+                    binding.endDateLay.visibility = View.VISIBLE
+                }
             }
         }
     }
@@ -163,10 +171,12 @@ class ProjectForm : AppCompatActivity(), OnClickListener {
             return
         }
 
-        if (binding.endDateText.text.isEmpty()){
-            binding.endDateText.error = "Please enter end Date"
-            binding.endDateText.requestFocus()
-            return
+        if (curentlyOnGoing == "false") {
+            if (binding.endDateText.text.isEmpty()) {
+                binding.endDateText.error = "Please enter end Date"
+                binding.endDateText.requestFocus()
+                return
+            }
         }
 
         if (binding.editDescription.text.isEmpty()){

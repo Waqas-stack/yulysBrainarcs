@@ -112,7 +112,7 @@ class ApplicantsFragment : Fragment(), OnClickListener {
 
     private fun init(){
         binding.toolbar.homeTitle.text = sessionManager.pref?.let {
-            it.getString(SessionManager.firstNameKey, "") + " "+ it.getString(SessionManager.lastNameKey, "")
+            it.getString(SessionManager.firstNameKey, "")
         }
 
         binding.recentJobTypeRecycler.layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
