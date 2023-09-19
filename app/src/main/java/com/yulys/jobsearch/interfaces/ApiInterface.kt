@@ -257,6 +257,11 @@ interface ApiInterface {
                                  @Body postBody: RequestBody): Response<JobApplicantsResponse>
 
     @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}employer/applied_job/{jobID}")
+    suspend fun applicantDetail(@Header("Authorization") auth: String,
+                                 @Path("jobID") id: Int): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
     @GET("${Constants.apiV1}user/applied_job")
     suspend fun userApplications(@Header("Authorization") auth: String,
                                  @Query("page") id: Int): Response<ApplicationModel>

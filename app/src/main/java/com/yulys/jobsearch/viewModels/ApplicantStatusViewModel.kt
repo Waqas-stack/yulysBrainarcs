@@ -22,6 +22,7 @@ class ApplicantStatusViewModel @Inject constructor(private val applicantsStatusR
 
     val errorMessage = MutableLiveData<String>()
     val applicantResponse = MutableLiveData<JobApplicantsResponse>()
+    val applicantDetailResponse = MutableLiveData<LoginResponse>()
     val userApplicationResponse = MutableLiveData<ApplicationModel>()
     var job: Job? = null
     val loading = MutableLiveData<Boolean>()
@@ -34,6 +35,26 @@ class ApplicantStatusViewModel @Inject constructor(private val applicantsStatusR
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {
                         applicantResponse.postValue(response.body())
+                        loading.value = false
+                    } else {
+                        onError(response.message())
+                    }
+                }
+            }catch (e: Exception){
+                onError("Exception handled: ${e.message}")
+            }
+        }
+
+    }
+
+    fun applicantDetail(token: String, jobID: Int) {
+        loading.value = true
+        job = viewModelScope.launch {
+            try {
+                val response = applicantsStatusRepository.applicantDetail(token, jobID)
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful) {
+                        applicantDetailResponse.postValue(response.body())
                         loading.value = false
                     } else {
                         onError(response.message())

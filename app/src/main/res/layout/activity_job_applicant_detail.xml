@@ -104,6 +104,16 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/answerRecycler"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/optionLay"/>
+
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/contactInfoLay"
             android:layout_width="match_parent"

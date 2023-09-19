@@ -300,16 +300,18 @@ class HomeFragment : Fragment(), OnClickListener {
                 popupMenu.menu.add(0, 1, 1, "Build Resume")
                 popupMenu.menu.add(1, 2, 2, "Blog")
                 popupMenu.menu.add(2, 3, 3, "Profile Completion Guide")
-                popupMenu.menu.add(3, 4, 4, "Logout")
+                popupMenu.menu.add(3, 4, 4, "Contact Us")
+                popupMenu.menu.add(4, 5, 5, "Logout")
                 popupMenu.setOnMenuItemClickListener {
                     when(it.title){
                         "Build Resume" -> {
                             val intent = Intent(requireContext(), BuildResume::class.java)
                             startActivity(intent)
                         }
-                        "Blog" -> {
+                        "Blog", "Contact Us" -> {
                             val intent = Intent(Intent.ACTION_VIEW)
-                            intent.data = Uri.parse(Constants.blogUrl)
+                            val url = if (it.title == "Blog") Constants.blogUrl else Constants.contactUsUrl
+                            intent.data = Uri.parse(url)
                             intent.setPackage("com.android.chrome") // Explicitly set Chrome package
                             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
                             if (intent.resolveActivity(requireContext().packageManager) != null) {

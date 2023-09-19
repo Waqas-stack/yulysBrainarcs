@@ -37,6 +37,7 @@ data class User(
     @SerializedName("userskill") var userskill: List<Skills>? = mutableListOf(),
     @SerializedName("vateran_status") var vateran_status: String? = null,
     @SerializedName("work_experience") var work_experience: List<Experience>? = mutableListOf(),
+    @SerializedName("answers") var answers: List<Answers>? = mutableListOf(),
     @SerializedName("zipcode") var zipcode: String? = null,
     @SerializedName("is_verified") var is_verified: Boolean? = false,
     @SerializedName("is_completed") var is_completed: Boolean? = false,

@@ -16,6 +16,7 @@ import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -40,6 +41,8 @@ import com.yulys.jobsearch.model.apiResponse.*
 import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.utils.Utils
+import com.yulys.jobsearch.viewModels.ApplicantStatusViewModel
+import com.yulys.jobsearch.viewModels.JobApplicantsViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
@@ -72,6 +75,9 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
     private lateinit var hobbiesList: MutableList<Hobbies>
     private lateinit var profileAdapter: SocialProfileAdapter
     private lateinit var socialProfileList: MutableList<Profile>
+    private lateinit var answerList: MutableList<Answers>
+    private lateinit var answerAdapter: AnswersAdapter
+    private val viewModel: ApplicantStatusViewModel by viewModels()
     @Inject
     lateinit var sessionManager: SessionManager
     @Inject
@@ -134,7 +140,13 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
             jobID = jobData?.let { jobData -> jobData.id }!!
         }
         init()
+        initViewModel()
         setOnClick()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        removeViewModelListeners()
     }
 
     private fun init(){
@@ -148,6 +160,8 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
         languageList = mutableListOf()
         hobbiesList = mutableListOf()
         socialProfileList = mutableListOf()
+
+        answerList = mutableListOf()
         setStatusSpinner()
         jobData?.let { job ->
             resume = job.resume?.let { it }.toString()
@@ -238,6 +252,10 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
         binding.socialProfilesRecycler.layoutManager = LinearLayoutManager(this)
         profileAdapter = SocialProfileAdapter(socialProfileList, false)
         binding.socialProfilesRecycler.adapter = profileAdapter
+
+        binding.answerRecycler.layoutManager = LinearLayoutManager(this)
+        answerAdapter = AnswersAdapter(answerList)
+        binding.answerRecycler.adapter = answerAdapter
     }
 
     private fun setStatusSpinner(){
@@ -372,6 +390,55 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
 //            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE)
 //        }
 //    }
+
+    /**
+     * function to initialize view model listeners
+     * */
+    private fun initViewModel(){
+        viewModel.applicantDetailResponse.observe(this) {
+            if (it.status == 200) {
+
+                it.data?.let { data ->
+                    if (data.isNotEmpty() && data[0].answers != null) {
+                        if (data[0].answers!!.isNotEmpty()){
+
+                            binding.answerRecycler.visibility = View.VISIBLE
+                            answerAdapter.updateList(data[0].answers as MutableList<Answers>)
+                        }else {
+                            binding.answerRecycler.visibility = View.GONE
+                        }
+                    }else {
+                        Toast.makeText(this, "data is empty or answer is null", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }else {
+                Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        viewModel.errorMessage.observe(this) {
+            Toast.makeText(this, it, Toast.LENGTH_SHORT).show()
+        }
+
+        viewModel.loading.observe(this) {
+            if (it) {
+                loadingDialog.show(supportFragmentManager, "LoadingDialog")
+            } else {
+                loadingDialog.dismiss()
+            }
+        }
+
+        viewModel.applicantDetail(sessionManager.getValue(SessionManager.tokenKey), jobID)
+    }
+
+    /**
+     * function to remove view model callback listeners
+     * */
+    private fun removeViewModelListeners(){
+        viewModel.applicantDetailResponse.removeObservers(this)
+        viewModel.errorMessage.removeObservers(this)
+        viewModel.loading.removeObservers(this)
+    }
 
     /**
      * function to call create conversation Api

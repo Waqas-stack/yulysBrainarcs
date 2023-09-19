@@ -272,12 +272,14 @@ class PostedJobs : Fragment(), OnClickListener {
             R.id.rightMostBtn -> {
                 val popupMenu = PopupMenu(requireContext(), binding.toolbar.rightMostBtn)
                 popupMenu.menu.add(0, 1, 1, "Blog")
+                popupMenu.menu.add(1, 2, 2, "Contact Us")
                 popupMenu.menu.add(1, 2, 2, "Logout")
                 popupMenu.setOnMenuItemClickListener {
                     when(it.title){
-                        "Blog" -> {
+                        "Blog", "Contact Us" -> {
                             val intent = Intent(Intent.ACTION_VIEW)
-                            intent.data = Uri.parse(Constants.blogUrl)
+                            val url = if (it.title == "Blog") Constants.blogUrl else Constants.contactUsUrl
+                            intent.data = Uri.parse(url)
                             intent.setPackage("com.android.chrome") // Explicitly set Chrome package
                             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
                             if (intent.resolveActivity(requireContext().packageManager) != null) {
