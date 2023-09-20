@@ -291,6 +291,7 @@ class HomeFragment : Fragment(), OnClickListener {
         binding.searchLay.setOnClickListener(this)
         binding.recentJobsSeeAll.setOnClickListener(this)
         binding.recommendationSeeAll.setOnClickListener(this)
+        binding.homeIntroPic.setOnClickListener(this)
     }
 
     override fun onClick(p0: View?) {
@@ -343,6 +344,19 @@ class HomeFragment : Fragment(), OnClickListener {
                     true
                 }
                 popupMenu.show()
+            }
+            R.id.homeIntroPic -> {
+                val intent = Intent(Intent.ACTION_VIEW)
+                intent.data = Uri.parse(Constants.blogUrl)
+                intent.setPackage("com.android.chrome") // Explicitly set Chrome package
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                if (intent.resolveActivity(requireContext().packageManager) != null) {
+                    startActivity(intent)
+                } else {
+                    // If Chrome is not installed, open the link in the default browser
+                    intent.setPackage(null)
+                    startActivity(intent)
+                }
             }
             R.id.bellBtn -> {
                 val intent = Intent(requireContext(), NotificationScreen::class.java)

@@ -60,7 +60,7 @@ private fun bind(holder: ApplicantViewHolder, jobData: JobData){
     holder.companyName.text = jobData.jobCompany
     holder.city.text = "${jobData.state_name}, ${jobData.country_name}"
     holder.applicantCount.text = "${jobData.applicants}"
-    holder.salary.text = "$"+ jobData.minSalary +" - $"+ jobData.maxSalary
+    holder.salary.text = "$"+ jobData.minSalary +" - $"+ jobData.maxSalary + "/hr"
 
 
     when(jobData.employmentType){

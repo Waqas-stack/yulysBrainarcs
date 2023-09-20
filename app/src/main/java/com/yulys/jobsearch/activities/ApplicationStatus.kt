@@ -43,7 +43,7 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
             binding.jobTitle.text = it.jobTitle
             binding.companyName.text = it.jobCompany
             binding.city.text = "${it.state_name}, ${it.country_name}"
-            binding.salary.text = "$ ${it.minSalary} - $ ${it.maxSalary}"
+            binding.salary.text = "$ ${it.minSalary} - $ ${it.maxSalary}/hr"
 
             val diffInDays = Utils.printDateDifference(it.createdAt.toString(), Utils.getCurrentDate().toString())
             if (diffInDays.first > 0){

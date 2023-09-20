@@ -68,7 +68,7 @@ private fun bind(holder: SavedJobsViewHolder, savedJobData: SavedJobData){
     holder.jobTitle.text = savedJobData.jobs.jobTitle
     holder.companyName.text = savedJobData.jobs.jobCompany
     holder.city.text = "${savedJobData.jobs.state_name}, ${savedJobData.jobs.country_name}"
-    holder.salary.text = "$"+ savedJobData.jobs.minSalary +" - $"+ savedJobData.jobs.maxSalary +" /month"
+    holder.salary.text = "$"+ savedJobData.jobs.minSalary +" - $"+ savedJobData.jobs.maxSalary +" /hr"
 
     holder.bookMarkImage.setImageResource(R.drawable.book_mark_icon)
 
