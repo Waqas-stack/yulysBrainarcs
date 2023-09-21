@@ -57,6 +57,7 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
     private lateinit var selectedStatus: String
     private var jobData: JobApplicantsData? = null
     private var jobID = 0
+    private var jobApplicantID = 0
     private lateinit var educationAdapter: EducationAdapter
     private lateinit var educationList: MutableList<Education>
     private lateinit var experienceAdapter: ExperienceAdapter
@@ -137,7 +138,8 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
         intent?.let {
             jobData = it.getParcelableExtra("userModel") as JobApplicantsData?
             applicantPosition = it.getIntExtra("applicantPosition", 0)
-            jobID = jobData?.let { jobData -> jobData.id }!!
+            jobID = it.getIntExtra("jobId", 0)
+            jobApplicantID = jobData?.let { jobData -> jobData.id }!!
         }
         init()
         initViewModel()
@@ -292,7 +294,7 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
             val requestBody: RequestBody = json.toRequestBody("application/json".toMediaTypeOrNull())
 
             ApplicantStatus(sessionManager.getValue(SessionManager.tokenKey),
-                jobID,
+                jobApplicantID,
                 requestBody,
                 object : StatusListener {
                     override fun onStatus(status: Pair<String, String>) {
@@ -428,7 +430,7 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
             }
         }
 
-        viewModel.applicantDetail(sessionManager.getValue(SessionManager.tokenKey), jobID)
+        viewModel.applicantDetail(sessionManager.getValue(SessionManager.tokenKey), jobApplicantID)
     }
 
     /**

@@ -103,6 +103,7 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
                     "itemClick" ->{
                         val intent = Intent(this@JobApplicants, JobApplicantDetail::class.java)
                         intent.putExtra("userModel", jobApplicantList[status.first.toInt()])
+                        intent.putExtra("jobId", jobId)
                         intent.putExtra("applicantPosition", status.first.toInt())
                         startForEditResult.launch(intent)
                     }
