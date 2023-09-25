@@ -1,15 +1,16 @@
 package com.yulys.jobsearch.activities
 
 import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
-import android.provider.Settings
 import android.util.Log
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
@@ -25,13 +26,16 @@ import com.yulys.jobsearch.dialogs.MyAlertDialogs
 import com.yulys.jobsearch.importantFunctions.SendFcmTokenClass
 import com.yulys.jobsearch.interfaces.AlertDialogListener
 import com.yulys.jobsearch.interfaces.StatusListener
+import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.utils.Utils
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import javax.annotation.Nullable
 import javax.inject.Inject
+
 
 @AndroidEntryPoint
 class EmployerMain : AppCompatActivity() {
@@ -41,6 +45,8 @@ class EmployerMain : AppCompatActivity() {
     private lateinit var deviceID: String
     @Inject
     lateinit var sessionManager: SessionManager
+    private var notificationMessageConversationId = ""
+    private var notificationMessageSenderName = ""
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
@@ -52,22 +58,68 @@ class EmployerMain : AppCompatActivity() {
             Log.d(tag,"Notification permission denied")
         }
     }
+
+    private val notificationReceiver: BroadcastReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            // Handle the broadcast message here
+            intent.action?.let {
+                when(it){
+                    Constants.NotificationAction -> {
+                        binding.bottomNavigationView.getOrCreateBadge(R.id.chatFragment).isVisible = true
+                    }
+                }
+            }
+        }
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityEmployerMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        intent.extras?.let {
+            notificationMessageConversationId = it.getString("conversationId", "")
+            notificationMessageSenderName = it.getString("title", "")
+        }
 
         FirebaseApp.initializeApp(this)
         init()
         askNotificationPermission()
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        unregisterReceiver(notificationReceiver)
+    }
+
     private fun init(){
+        val filter = IntentFilter()
+        filter.addAction(Constants.NotificationAction)
+        registerReceiver(notificationReceiver, filter)
+
         navController = Navigation.findNavController(this, R.id.employer_main_nav_host_fragment)
         binding.bottomNavigationView.setupWithNavController(navController)
+        navController.addOnDestinationChangedListener { controller, destination, arguments ->
+            when (destination.id) {
+                R.id.chatFragment -> {
+                    binding.bottomNavigationView.getOrCreateBadge(R.id.chatFragment).isVisible =
+                        false
+                }
+            }
+        }
 
         deviceID = Utils.getDeviceID(this)
 
+        if (Constants.notificationCount > 0){ // to check if notification count is > 0 then show dot icon on chat fragment icon on bottomNavigationView
+            Constants.notificationCount = 0
+            binding.bottomNavigationView.getOrCreateBadge(R.id.chatFragment).isVisible = true
+        }
+
+        if (notificationMessageConversationId != ""){
+            val intent = Intent(this, ChatScreen::class.java)
+            intent.putExtra("title", notificationMessageSenderName)
+            intent.putExtra("conversationId", notificationMessageConversationId.toInt())
+            startActivity(intent)
+        }
 
         binding.postJobBtn.setOnClickListener {
             val intent = Intent(this@EmployerMain, PostJob::class.java)

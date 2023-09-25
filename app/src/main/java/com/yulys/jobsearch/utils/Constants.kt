@@ -14,6 +14,8 @@ object Constants {
     const val contactUsUrl = "https://yulys.com/contact-us"
     const val dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSX"
     var appliedJobID = 0
+    var notificationCount = 0
+    var NotificationAction = "notificationAction"
 
     // chat view types
     const val VIEW_TYPE_MESSAGE_SENT = 1

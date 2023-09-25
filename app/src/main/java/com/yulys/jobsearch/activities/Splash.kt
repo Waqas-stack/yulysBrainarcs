@@ -15,10 +15,19 @@ class Splash : AppCompatActivity() {
     private lateinit var binding: ActivitySplashBinding
     @Inject
     lateinit var sessionManager: SessionManager
+    private var notificationMessageType = ""
+    private var notificationMessageConversationId = ""
+    private var notificationMessageSenderName = ""
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        intent.extras?.let {
+            notificationMessageType = it.getString("type", "")
+            notificationMessageConversationId = it.getString("conversationId", "")
+            notificationMessageSenderName = it.getString("sender_name", "")
+        }
 
         init()
     }
@@ -74,11 +83,13 @@ class Splash : AppCompatActivity() {
                 finish()
             }else {
                 if (role == "user") {
-                    val intent = Intent(this, JobSeekerMain::class.java)
+                    var intent = Intent(this, JobSeekerMain::class.java)
+                    intent = handleNotificationIntent(intent)
                     startActivity(intent)
                     finish()
                 } else {
-                    val intent = Intent(this, EmployerMain::class.java)
+                    var intent = Intent(this, EmployerMain::class.java)
+                    intent = handleNotificationIntent(intent)
                     startActivity(intent)
                     finish()
                 }
@@ -88,5 +99,18 @@ class Splash : AppCompatActivity() {
             startActivity(intent)
             finish()
         }
+    }
+
+    /**
+     * function to handle notification intent
+     * @param intent intent value
+     * @return returning intent after adding values
+     * */
+    private fun handleNotificationIntent(intent: Intent): Intent{
+        if (notificationMessageType == "message"){
+            intent.putExtra("title", notificationMessageSenderName)
+            intent.putExtra("conversationId", notificationMessageConversationId)
+        }
+        return intent
     }
 }
