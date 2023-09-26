@@ -2,6 +2,7 @@ package com.yulys.jobsearch.fragments
 
 import android.R.attr.button
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.MenuItem
@@ -16,6 +17,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.activities.*
 import com.yulys.jobsearch.adapters.ApplicantAdapter
+import com.yulys.jobsearch.adapters.JobTypeAdapter
 import com.yulys.jobsearch.adapters.RecentJobAdapter
 import com.yulys.jobsearch.databinding.FragmentApplicantsBinding
 import com.yulys.jobsearch.importantFunctions.BookMarkClass
@@ -24,8 +26,10 @@ import com.yulys.jobsearch.importantFunctions.LogoutClass
 import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.interfaces.JobItemListener
 import com.yulys.jobsearch.interfaces.StatusListener
+import com.yulys.jobsearch.model.JobTypeModel
 import com.yulys.jobsearch.model.RecommendedJobModel
 import com.yulys.jobsearch.model.apiResponse.JobData
+import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.JobItemClickType
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.SearchViewModel
@@ -46,10 +50,13 @@ class ApplicantsFragment : Fragment(), OnClickListener {
     private val viewModel: SearchViewModel by viewModels()
     @Inject
     lateinit var loadingDialog: LoadingDialog
+    private lateinit var jobTypeList: ArrayList<JobTypeModel>
+    private lateinit var jobTypeAdapter: JobTypeAdapter
     private lateinit var applicantJobList: MutableList<JobData>
     private val applicantJobAdapter by lazy { ApplicantAdapter() }
     @Inject
     lateinit var sessionManager: SessionManager
+    private var workPlaceType = ""
 
     companion object {
         /**
@@ -93,6 +100,11 @@ class ApplicantsFragment : Fragment(), OnClickListener {
         return view
     }
 
+    override fun onResume() {
+        super.onResume()
+        callSearchApi()
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         removeViewModelListeners()
@@ -100,7 +112,31 @@ class ApplicantsFragment : Fragment(), OnClickListener {
 
     private fun init(){
         binding.toolbar.homeTitle.text = sessionManager.pref?.let {
-            it.getString(SessionManager.firstNameKey, "") + " "+ it.getString(SessionManager.lastNameKey, "")
+            it.getString(SessionManager.firstNameKey, "")
+        }
+
+        binding.recentJobTypeRecycler.layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
+        jobTypeList = getTypeDumyList()
+        jobTypeAdapter = JobTypeAdapter(jobTypeList)
+        binding.recentJobTypeRecycler.adapter = jobTypeAdapter
+        jobTypeAdapter.itemListener = object : JobTypeAdapter.ItemClickListener{
+            override fun onClick(position: Int, jobTypeModel: JobTypeModel) {
+                jobTypeList.filter { it.isSelected }.forEach{it.isSelected = false}
+                jobTypeList[position].apply {
+                    this.id = jobTypeModel.id
+                    this.name = jobTypeModel.name
+                    this.isSelected = true
+                }
+
+                when(jobTypeList[position].name){
+                    "All" -> workPlaceType = ""
+                    "On Site" -> workPlaceType = "on site"
+                    "Remote" -> workPlaceType = "remote"
+                    "Hybrid" -> workPlaceType = "hybrid"
+                }
+                jobTypeAdapter.updateList(jobTypeList)
+                callSearchApi()
+            }
         }
 
         binding.applicantJobsRecycler.layoutManager = LinearLayoutManager(context)
@@ -115,10 +151,25 @@ class ApplicantsFragment : Fragment(), OnClickListener {
         }
     }
 
+    private fun getTypeDumyList(): ArrayList<JobTypeModel>{
+        val list = ArrayList<JobTypeModel>()
+        for (u in 1 until 5){
+            when(u){
+                1 -> list.add(JobTypeModel(u, "All", true))
+                2 -> list.add(JobTypeModel(u, "On Site", false))
+                3 -> list.add(JobTypeModel(u, "Remote", false))
+                4 -> list.add(JobTypeModel(u, "Hybrid", false))
+            }
+        }
+
+        return list
+    }
+
     private fun setOnCLick(){
         binding.toolbar.burgerMenuBtn.setOnClickListener(this)
         binding.toolbar.bellBtn.setOnClickListener(this)
         binding.searchLay.setOnClickListener(this)
+        binding.recentJobsSeeAll.setOnClickListener(this)
     }
 
     /**
@@ -127,7 +178,7 @@ class ApplicantsFragment : Fragment(), OnClickListener {
     private fun callSearchApi(){
         val paramsMap: MutableMap<String, Any> = HashMap()
         paramsMap["q[job_title_or_skills_title_or_state_or_industry_title_or_job_company_cont]"] = ""
-        paramsMap["q[city_or_workplace_type_cont]"] = "on site"
+        paramsMap["q[city_or_workplace_type_cont]"] = workPlaceType
         paramsMap["job_type"] = 0
         paramsMap["page"] = 1
         val queryMap = paramsMap.mapValues { entry ->
@@ -142,9 +193,19 @@ class ApplicantsFragment : Fragment(), OnClickListener {
     private fun initViewModel(){
         viewModel.searchResponse.observe(viewLifecycleOwner) {
             if (it.status == 200){
+                applicantJobList.clear()
                 if (it.data.size > 0) {
-                    applicantJobList.clear()
+                    if (binding.applicantJobsRecycler.visibility == View.GONE)
+                        binding.applicantJobsRecycler.visibility = View.VISIBLE
+
+                    binding.NoDataFoundLay.visibility = View.GONE
+
                     applicantJobList.addAll(it.data)
+                    binding.itemFoundText.text = "${applicantJobList.size} Found"
+                }else {
+                    binding.applicantJobsRecycler.visibility = View.GONE
+                    binding.NoDataFoundLay.visibility = View.VISIBLE
+                    binding.itemFoundText.text = "${applicantJobList.size} Found"
                 }
                 submitList()
             }else {
@@ -164,7 +225,6 @@ class ApplicantsFragment : Fragment(), OnClickListener {
             }
         }
 
-        callSearchApi()
     }
 
     /**
@@ -185,9 +245,23 @@ class ApplicantsFragment : Fragment(), OnClickListener {
         when(p0?.id){
             R.id.burgerMenuBtn -> {
                 val popupMenu = PopupMenu(requireContext(), binding.toolbar.burgerMenuBtn)
-                popupMenu.menu.add(0, 1, 1, "Logout")
+                popupMenu.menu.add(0, 1, 1, "Blog")
+                popupMenu.menu.add(1, 2, 2, "Logout")
                 popupMenu.setOnMenuItemClickListener {
                     when(it.title){
+                        "Blog" -> {
+                            val intent = Intent(Intent.ACTION_VIEW)
+                            intent.data = Uri.parse(Constants.blogUrl)
+                            intent.setPackage("com.android.chrome") // Explicitly set Chrome package
+                            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                            if (intent.resolveActivity(requireContext().packageManager) != null) {
+                                startActivity(intent)
+                            } else {
+                                // If Chrome is not installed, open the link in the default browser
+                                intent.setPackage(null)
+                                startActivity(intent)
+                            }
+                        }
                         "Logout" -> {
                             val frags = LogoutClass(sessionManager.getValue(SessionManager.tokenKey), object : StatusListener {
                                 override fun onStatus(status: Pair<String, String>) {
@@ -212,6 +286,11 @@ class ApplicantsFragment : Fragment(), OnClickListener {
             }
             R.id.searchLay -> {
                 val intent = Intent(requireContext(), SearchJob::class.java)
+                startActivity(intent)
+            }
+            R.id.recentJobsSeeAll -> {
+                val intent = Intent(requireContext(), RecentJobs::class.java)
+                intent.putExtra("title", resources.getString(R.string.recentJobs))
                 startActivity(intent)
             }
         }

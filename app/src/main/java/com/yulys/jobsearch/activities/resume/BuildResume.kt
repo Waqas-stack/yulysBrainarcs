@@ -23,8 +23,9 @@ import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.apiResponse.*
+import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
-import com.yulys.jobsearch.viewModels.UserDetailViewModel
+import com.yulys.jobsearch.viewModels.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -54,7 +55,7 @@ class BuildResume : AppCompatActivity(), OnClickListener {
     lateinit var sessionManager: SessionManager
     @Inject
     lateinit var loadingDialog: LoadingDialog
-    private val viewModel: UserDetailViewModel by viewModels()
+    private val viewModel: UserViewModel by viewModels()
 
     val startForEdit = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()) { result: ActivityResult ->
@@ -256,6 +257,7 @@ class BuildResume : AppCompatActivity(), OnClickListener {
         binding.languageAddBtn.setOnClickListener(this)
         binding.hobbiesAddBtn.setOnClickListener(this)
         binding.socialAddBtn.setOnClickListener(this)
+        binding.btnDownloadResume.setOnClickListener(this)
     }
 
     /**
@@ -365,6 +367,19 @@ class BuildResume : AppCompatActivity(), OnClickListener {
                 val intent = Intent(this, SocialProfileForm::class.java)
                 intent.putExtra("socialProfile", myUser)
                 startForEdit.launch(intent)
+            }
+            R.id.btnDownloadResume -> {
+                val intent = Intent(Intent.ACTION_VIEW)
+                intent.data = Uri.parse("${Constants.baseUrl}/yulys_resume/${myUser.id}")
+                intent.setPackage("com.android.chrome") // Explicitly set Chrome package
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                if (intent.resolveActivity(packageManager) != null) {
+                    startActivity(intent)
+                } else {
+                    // If Chrome is not installed, open the link in the default browser
+                    intent.setPackage(null)
+                    startActivity(intent)
+                }
             }
         }
     }

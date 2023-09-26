@@ -512,9 +512,10 @@
                 android:id="@+id/resumeName"
                 android:layout_width="@dimen/_260sdp"
                 android:layout_height="@dimen/_40sdp"
-                android:layout_gravity="center"
                 android:background="@drawable/edit_text_shadow"
                 style="@style/value"
+                android:text="Select Resume"
+                android:gravity="center_vertical"
                 android:fontFamily="@font/roboto_regular"
                 android:layout_marginTop="@dimen/_5sdp"
                 android:paddingStart="@dimen/_10sdp"
@@ -523,92 +524,103 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/resumeTitle" />
 
-            <TextView
-                android:id="@+id/currentPassTitle"
-                android:layout_width="wrap_content"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/passwordLay"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/currentPassWord"
-                android:layout_marginTop="@dimen/_15sdp"
-                style="@style/value"
-                android:alpha="0.7"
-                android:fontFamily="@font/roboto_medium"
-                app:layout_constraintTop_toBottomOf="@id/resumeName"
-                app:layout_constraintStart_toStartOf="@id/editCurrentPassword" />
-
-            <EditText
-                android:id="@+id/editCurrentPassword"
-                android:layout_width="@dimen/_260sdp"
-                android:layout_height="@dimen/_40sdp"
-                android:layout_gravity="center"
-                android:background="@drawable/edit_text_shadow"
-                android:imeOptions="actionNext"
-                style="@style/value"
-                android:fontFamily="@font/roboto_regular"
-                android:inputType="textPassword"
-                android:layout_marginTop="@dimen/_5sdp"
-                android:paddingStart="@dimen/_10sdp"
-                android:paddingEnd="@dimen/_10sdp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/currentPassTitle" />
+                app:layout_constraintTop_toBottomOf="@id/resumeName" >
 
-            <TextView
-                android:id="@+id/newPassTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/newPassWord"
-                android:layout_marginTop="@dimen/_15sdp"
-                style="@style/value"
-                android:alpha="0.7"
-                android:fontFamily="@font/roboto_medium"
-                app:layout_constraintTop_toBottomOf="@id/editCurrentPassword"
-                app:layout_constraintStart_toStartOf="@id/editNewPassword" />
+                <TextView
+                    android:id="@+id/currentPassTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/currentPassWord"
+                    android:layout_marginTop="@dimen/_15sdp"
+                    style="@style/value"
+                    android:alpha="0.7"
+                    android:fontFamily="@font/roboto_medium"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toStartOf="@id/editCurrentPassword" />
 
-            <EditText
-                android:id="@+id/editNewPassword"
-                android:layout_width="@dimen/_260sdp"
-                android:layout_height="@dimen/_40sdp"
-                android:layout_gravity="center"
-                android:background="@drawable/edit_text_shadow"
-                android:imeOptions="actionNext"
-                style="@style/value"
-                android:fontFamily="@font/roboto_regular"
-                android:inputType="textPassword"
-                android:layout_marginTop="@dimen/_5sdp"
-                android:paddingStart="@dimen/_10sdp"
-                android:paddingEnd="@dimen/_10sdp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/newPassTitle" />
+                <EditText
+                    android:id="@+id/editCurrentPassword"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/edit_text_shadow"
+                    android:imeOptions="actionNext"
+                    style="@style/value"
+                    android:fontFamily="@font/roboto_regular"
+                    android:inputType="textPassword"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/currentPassTitle" />
 
-            <TextView
-                android:id="@+id/confirmPassTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/confirmpassword"
-                android:layout_marginTop="@dimen/_15sdp"
-                style="@style/value"
-                android:alpha="0.7"
-                android:fontFamily="@font/roboto_medium"
-                app:layout_constraintTop_toBottomOf="@id/editNewPassword"
-                app:layout_constraintStart_toStartOf="@id/editConfirmPassword" />
+                <TextView
+                    android:id="@+id/newPassTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/newPassWord"
+                    android:layout_marginTop="@dimen/_15sdp"
+                    style="@style/value"
+                    android:alpha="0.7"
+                    android:fontFamily="@font/roboto_medium"
+                    app:layout_constraintTop_toBottomOf="@id/editCurrentPassword"
+                    app:layout_constraintStart_toStartOf="@id/editNewPassword" />
 
-            <EditText
-                android:id="@+id/editConfirmPassword"
-                android:layout_width="@dimen/_260sdp"
-                android:layout_height="@dimen/_40sdp"
-                android:layout_gravity="center"
-                android:background="@drawable/edit_text_shadow"
-                android:imeOptions="actionNext"
-                style="@style/value"
-                android:fontFamily="@font/roboto_regular"
-                android:inputType="textPassword"
-                android:layout_marginTop="@dimen/_5sdp"
-                android:paddingStart="@dimen/_10sdp"
-                android:paddingEnd="@dimen/_10sdp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/confirmPassTitle" />
+                <EditText
+                    android:id="@+id/editNewPassword"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/edit_text_shadow"
+                    android:imeOptions="actionNext"
+                    style="@style/value"
+                    android:fontFamily="@font/roboto_regular"
+                    android:inputType="textPassword"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/newPassTitle" />
+
+                <TextView
+                    android:id="@+id/confirmPassTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/confirmpassword"
+                    android:layout_marginTop="@dimen/_15sdp"
+                    style="@style/value"
+                    android:alpha="0.7"
+                    android:fontFamily="@font/roboto_medium"
+                    app:layout_constraintTop_toBottomOf="@id/editNewPassword"
+                    app:layout_constraintStart_toStartOf="@id/editConfirmPassword" />
+
+                <EditText
+                    android:id="@+id/editConfirmPassword"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/edit_text_shadow"
+                    android:imeOptions="actionNext"
+                    style="@style/value"
+                    android:fontFamily="@font/roboto_regular"
+                    android:inputType="textPassword"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/confirmPassTitle" />
+
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <TextView
                 android:id="@+id/btnUpdate"
@@ -624,8 +636,26 @@
                 style="@style/BtnText"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/editConfirmPassword"
+                app:layout_constraintTop_toBottomOf="@+id/passwordLay" />
+
+            <TextView
+                android:id="@+id/btnDelete"
+                android:layout_width="@dimen/_260sdp"
+                android:layout_height="@dimen/_45sdp"
+                android:gravity="center"
+                android:layout_marginStart="@dimen/_8sdp"
+                android:layout_marginVertical="@dimen/_25sdp"
+                android:layout_marginEnd="@dimen/_8sdp"
+                android:background="@drawable/button_shadow"
+                android:backgroundTint="@color/red"
+                android:text="@string/deleteAccount"
+                android:fontFamily="@font/roboto_bold"
+                style="@style/BtnText"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/btnUpdate"
                 app:layout_constraintBottom_toBottomOf="parent"/>
+
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

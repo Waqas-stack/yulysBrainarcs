@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModelProvider
 import com.yulys.jobsearch.interfaces.CountryListener
+import com.yulys.jobsearch.model.apiResponse.CountryData
 import com.yulys.jobsearch.utils.Countries
 import com.yulys.jobsearch.viewModels.CountryAndStateViewModel
 
@@ -47,6 +48,7 @@ class CountryAndStateClass {
         countryAndStateViewModel.statesResponse.observe(context as LifecycleOwner) {
             if (it.status == 200){
                 Countries.statesList?.clear()
+                Countries.statesList?.add(0, CountryData("00","Select State"))
                 Countries.statesList?.addAll(it.data)
                 statusListener?.onStatus("${it.status} state")
             }else {
@@ -57,6 +59,7 @@ class CountryAndStateClass {
         countryAndStateViewModel.cityResponse.observe(context as LifecycleOwner) {
             if (it.status == 200){
                 Countries.cityList?.clear()
+                Countries.cityList?.add(0, CountryData("00","Select City"))
                 Countries.cityList?.addAll(it.data)
                 statusListener?.onStatus("${it.status} city")
             }else {

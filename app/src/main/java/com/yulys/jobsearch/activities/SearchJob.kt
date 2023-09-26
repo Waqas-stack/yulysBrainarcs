@@ -57,7 +57,7 @@ class SearchJob : AppCompatActivity(), OnClickListener {
                 jobNature = it.getSerializableExtra("employmentType") as ArrayList<FilterOptionModel>
                 currentPage = 1
                 searchJobList.clear()
-                callSearchApi()
+//                callSearchApi()
             }
         }
     }
@@ -70,6 +70,12 @@ class SearchJob : AppCompatActivity(), OnClickListener {
         init()
         initViewModel()
         setOnClick()
+        pullToRefresh()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        callSearchApi()
     }
 
     override fun onDestroy() {
@@ -138,8 +144,17 @@ class SearchJob : AppCompatActivity(), OnClickListener {
             }
         })
 
-        callSearchApi()
+    }
 
+    /**
+     * function to set Listener for swipe to refresh
+     * */
+    private fun pullToRefresh() {
+        binding.swipeRefresh.setOnRefreshListener {
+            binding.swipeRefresh.isRefreshing = false
+            currentPage = 1
+            callSearchApi()
+        }
     }
 
     /**
@@ -166,15 +181,20 @@ class SearchJob : AppCompatActivity(), OnClickListener {
     private fun callSearchApi(){
         val paramsMap: MutableMap<String, Any> = HashMap()
         paramsMap["q[job_title_or_skills_title_or_state_or_industry_title_or_job_company_cont]"] = searchName
-        paramsMap["q[city_or_workplace_type_cont]"] = "on site"
-        val nature = mutableListOf<String>()
-        for (u in 0 until jobNature.size) {
-            if (jobNature[u].isSelected) {
-                nature.add(jobNature[u].name.toString())
-            }
-        }
-        if (nature.size > 0){
-            paramsMap["job_nature"] = nature.toTypedArray()
+        paramsMap["q[city_or_workplace_type_cont]"] = ""
+//        val nature = ArrayList<String>()
+//        for (u in 0 until jobNature.size) {
+//            if (jobNature[u].isSelected) {
+//                nature.add(jobNature[u].name.toString())
+//            }
+//        }
+//        if (nature.size > 0){
+//            paramsMap["job_nature"] = nature.toTypedArray()
+//        }
+        if (jobNature.size > 0) {
+            val model = jobNature.filter { it.isSelected }
+            if (model.isNotEmpty())
+                paramsMap["job_nature"] = model[0].name.toString()
         }
         paramsMap["job_type"] = jobType
         paramsMap["page"] = currentPage
@@ -196,6 +216,9 @@ class SearchJob : AppCompatActivity(), OnClickListener {
                 }
                 if (it.data.size > 0) {
                     binding.NoDataFoundLay.visibility = View.GONE
+                    if (currentPage == 1)
+                        searchJobList.clear()
+
                     searchJobList.addAll(it.data)
                     binding.itemFoundText.text = "${searchJobList.size} Found"
                 }else {
@@ -242,7 +265,10 @@ class SearchJob : AppCompatActivity(), OnClickListener {
             }
             R.id.editFilter -> {
                 val intent = Intent(this, FilterOptions::class.java)
-                intent.putExtras(Bundle().apply { this.putSerializable("employmentType",jobNature) })
+                intent.putExtras(Bundle().apply {
+                    this.putSerializable("employmentType",jobNature)
+                    this.putInt("postingDate", jobType)
+                })
                 filterLauncher.launch(intent)
             }
         }

@@ -147,12 +147,14 @@ class Login : AppCompatActivity(), OnClickListener {
                             )
                             if (user.role == "user"){
                                 val intent = Intent(this, JobSeekerMain::class.java)
+                                intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
                                 startActivity(intent)
-                                finish()
                             }else {
                                 val intent = Intent(this, EmployerMain::class.java)
+                                intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
                                 startActivity(intent)
-                                finish()
                             }
                         }else {
                             val intent = Intent(this, VerificationCode::class.java)
@@ -372,13 +374,20 @@ class Login : AppCompatActivity(), OnClickListener {
 
         val frags = SocialLogin(requestBody, object : StatusListener {
             override fun onStatus(status: Pair<String, String>) {
-                if (status.first == "user"){
-                    val intent = Intent(this@Login, JobSeekerMain::class.java)
-                    startActivity(intent)
-                }else if (status.first == "employer") {
-                    val intent = Intent(this@Login, EmployerMain::class.java)
-                    startActivity(intent)
-                }else {
+                if (status.second == "true"){ // role selected
+                    if (status.first == "user"){
+                        val intent = Intent(this@Login, JobSeekerMain::class.java)
+                        intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                        startActivity(intent)
+                    }else if (status.first == "employer") {
+                        val intent = Intent(this@Login, EmployerMain::class.java)
+                        intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                        startActivity(intent)
+                    }
+
+                }else { // role not selected
                     val intent = Intent(this@Login, SignUpAs::class.java)
                     startActivity(intent)
                 }

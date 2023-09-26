@@ -18,10 +18,14 @@ import com.google.gson.Gson
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.UserSkillsAdapter
 import com.yulys.jobsearch.databinding.ActivityJobDetailBinding
+import com.yulys.jobsearch.importantFunctions.BookMarkClass
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.apiParams.LanguageParam
 import com.yulys.jobsearch.model.apiResponse.*
+import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.utils.Utils
 import com.yulys.jobsearch.viewModels.MessengerViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -52,11 +56,19 @@ class JobDetail : AppCompatActivity(), OnClickListener {
         setOnClick()
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (Constants.appliedJobID == jobData?.id){
+            jobData?.apply {
+                this.isApplied = true
+            }
+            binding.btnApply.text = "Already applied"
+            Constants.appliedJobID = 0
+        }
+    }
+
     private fun init(){
-        binding.toolbar.title.visibility = View.GONE
-        binding.toolbar.rightBtn.visibility = View.VISIBLE
-        binding.toolbar.rightBtn.setImageResource(R.drawable.saved_job_icon)
-        binding.toolbar.rightBtn.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.black))
+        binding.toolbar.title.text = "Detail"
 
         if (sessionManager.getValue(SessionManager.roleKey) == "employer"){
             binding.btnApply.visibility = View.GONE
@@ -66,8 +78,17 @@ class JobDetail : AppCompatActivity(), OnClickListener {
         jobData?.let { jobData ->
             binding.jobTitle.text = jobData.jobTitle
             binding.companyName.text = jobData.jobCompany
-            binding.city.text = "${jobData.state} ${jobData.country}"
-            binding.salary.text = "${jobData.minSalary} - ${jobData.maxSalary} / month"
+            binding.city.text = "${jobData.state_name} ${jobData.country_name}"
+            binding.jobCity.text = jobData.city
+            binding.salary.text = "$ ${jobData.minSalary} - $ ${jobData.maxSalary}/hr"
+            binding.btnApply.text = if (jobData.isApplied!!) "Already applied" else "Apply"
+
+            val diffInDays = Utils.printDateDifference(jobData.createdAt.toString(), Utils.getCurrentDate().toString())
+            if (diffInDays.first > 0){
+                binding.postedDateText.text = "Posted ${diffInDays.first} days ago"
+            }else {
+                binding.postedDateText.text = "Posted ${diffInDays.second} hours ago"
+            }
 
             when(jobData.employmentType){
                 "full_time" -> {
@@ -77,10 +98,15 @@ class JobDetail : AppCompatActivity(), OnClickListener {
                 "part_time" -> {
                     binding.employmentType.text = "Part Time"
                     binding.employmentType2.text = "Part Time"
+                    binding.hourPerWeekLay.visibility = View.VISIBLE
+                    binding.hoursPerWeek.text = "${jobData.hours} Hours"
                 }
                 "contract" -> {
                     binding.employmentType.text = "Contract"
                     binding.employmentType2.text = "Contract"
+
+                    binding.contractLay.visibility = View.VISIBLE
+                    binding.contractPeriod.text = "${jobData.contract_length} ${jobData.contract_period}"
                 }
                 "temporary" -> {
                     binding.employmentType.text = "Temporary"
@@ -100,7 +126,14 @@ class JobDetail : AppCompatActivity(), OnClickListener {
                 }
             }
             skillsList = jobData.skills
-            binding.jobDesc.text = jobData.jobDescription
+
+            jobData.jobDescription?.let {
+                if (it.isNotEmpty() && it.contains("<p>")){
+                    binding.jobDesc.text = Html.fromHtml(jobData.jobDescription, Html.FROM_HTML_MODE_COMPACT)
+                }else {
+                    binding.jobDesc.text = jobData.jobDescription
+                }
+            }
             binding.workPlace.text = jobData.workplaceType
             binding.industry.text = jobData.industries.title
         }
@@ -132,10 +165,19 @@ class JobDetail : AppCompatActivity(), OnClickListener {
         when(p0?.id){
             R.id.backBtn -> finish()
             R.id.btnApply -> {
+                if (jobData?.isApplied!!) {
+                    Toast.makeText(this, "Already applied to this job", Toast.LENGTH_SHORT).show()
+                    return
+                }
+//                val intent = Intent(this, ApplyJob::class.java)
+//                intent.putExtra("jobId", jobData?.id)
+//                intent.putExtra("jobSlug", jobData?.slug)
+//                startActivity(intent)
+
                 val intent = Intent(this, ApplyJob::class.java)
-                intent.putExtra("jobId",jobData?.id)
-                intent.putExtra("jobSlug",jobData?.slug)
+                intent.putExtra("jobData", jobData)
                 startActivity(intent)
+
             }
         }
     }

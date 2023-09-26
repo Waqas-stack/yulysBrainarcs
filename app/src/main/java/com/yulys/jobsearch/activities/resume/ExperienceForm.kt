@@ -21,6 +21,7 @@ import com.yulys.jobsearch.interfaces.CountryListener
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.apiParams.EducationParam
 import com.yulys.jobsearch.model.apiParams.ExperienceParam
+import com.yulys.jobsearch.model.apiResponse.CountryData
 import com.yulys.jobsearch.model.apiResponse.Education
 import com.yulys.jobsearch.model.apiResponse.Experience
 import com.yulys.jobsearch.utils.Constants
@@ -105,8 +106,10 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
         binding.currentlyWorkingCheckBox.setOnCheckedChangeListener{ buttonView, isChecked ->
             if (isChecked){
                 isCurrentlyWorking = "1"
+                binding.endDateLay.visibility = View.GONE
             }else {
                 isCurrentlyWorking = "0"
+                binding.endDateLay.visibility = View.VISIBLE
             }
         }
 
@@ -122,7 +125,13 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
             /** if currentWork = 0 set checkbox false else true*/
             it.current_work?.let { currentWork ->
                 binding.currentlyWorkingCheckBox.isChecked = currentWork
-                isCurrentlyWorking = if (currentWork) "1" else "0"
+                if (currentWork){
+                    isCurrentlyWorking = "1"
+                    binding.endDateLay.visibility = View.GONE
+                }else {
+                    isCurrentlyWorking = "0"
+                    binding.endDateLay.visibility = View.VISIBLE
+                }
             }
 
             /** function to set already selected employment type*/
@@ -212,7 +221,10 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
                     if(binding.spinnerState.selectedItemPosition >= 0){
                         selectedState = Countries.statesList!![p2].code
                         selectedStatesName = Countries.statesList!![p2].name
-                        callCityApi()
+                        if (Countries.statesList!![p2].code != "00"
+                            && Countries.statesList!![p2].name != "Select State") {
+                            callCityApi()
+                        }
 
                     }
 
@@ -229,9 +241,24 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
                     selectedStatesName = Countries.statesList!![selectedStateIndex].name
                     binding.spinnerState.setSelection(selectedStateIndex)
                 }
+
+                if (selectedState == "N/A"){
+                    Countries.cityList?.clear()
+                    Countries.cityList?.add(0, CountryData("00","Select City"))
+                    setCitySpinner()
+                }
             }
         }else {
-            callCityApi()
+            if (Countries.statesList!!.size > 1){
+                selectedState = Countries.statesList!![1].code
+                callCityApi()
+            }else {
+                Toast.makeText(this, "states not found", Toast.LENGTH_SHORT).show()
+                Countries.cityList?.clear()
+                Countries.cityList?.add(0, CountryData("00","Select City"))
+                setCitySpinner()
+            }
+            selectedState = Countries.statesList!![0].code // set this method to handle first option of spinner as select state
         }
     }
 
@@ -330,10 +357,19 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
             return
         }
 
-        if (binding.endDateText.text.isEmpty()){
-            binding.endDateText.error = "Please enter end Date"
-            binding.endDateText.requestFocus()
-            return
+        if (isCurrentlyWorking == "0") { // if currently working is not selected
+            if (binding.endDateText.text.isEmpty()) {
+                binding.endDateText.error = "Please enter end Date"
+                binding.endDateText.requestFocus()
+                return
+            }
+        }
+
+        if (selectedState == "00"){
+            selectedState = "N/A"
+        }
+        if (selectedCity == "Select City"){
+            selectedCity = "N/A"
         }
 
         val list = mutableListOf<ExperienceParam>()

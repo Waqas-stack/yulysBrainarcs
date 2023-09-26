@@ -1,5 +1,8 @@
 package com.yulys.jobsearch.activities
 
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Log
@@ -7,7 +10,9 @@ import android.view.View
 import android.view.View.OnClickListener
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
@@ -17,18 +22,29 @@ import com.vinted.actioncable.client.kotlin.Consumer
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.ChatAdapter
 import com.yulys.jobsearch.databinding.ActivityChatScreenBinding
+import com.yulys.jobsearch.dialogs.MyAlertDialogs
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.interfaces.AlertDialogListener
+import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.model.ChatModel
 import com.yulys.jobsearch.model.apiResponse.ConversationData
 import com.yulys.jobsearch.model.apiResponse.ConversationModel
 import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.utils.Utils
 import com.yulys.jobsearch.viewModels.JobApplicantsViewModel
 import com.yulys.jobsearch.viewModels.MessengerViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
 import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONObject
+import java.io.File
 import java.net.URI
 import javax.inject.Inject
 
@@ -36,6 +52,7 @@ import javax.inject.Inject
 class ChatScreen : AppCompatActivity(), OnClickListener {
     private lateinit var binding: ActivityChatScreenBinding
     private val tag = "ChatScreen"
+    private var myPdfPath: String = ""
     private val layoutManager by lazy { LinearLayoutManager(this, RecyclerView.VERTICAL, true) }
     private val consumer by lazy {
         val options = Consumer.Options()
@@ -52,10 +69,40 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
     private lateinit var chatList: MutableList<ConversationData>
     private lateinit var chatAdapter: ChatAdapter
     private var title = ""
+    private var type = "message"
     private var conversationId = 0
     private var isScrolling = false
     var currentPage = 1
     var lastPage = 0
+
+    private val pdfLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.let {
+                val pdfUri: Uri? = it.data
+                pdfUri?.let { uri ->
+                    val fileName = Utils.getPdfFileName(this, uri)
+                    val fileExtension = Utils.getFileExtension(fileName)
+                    if (fileExtension == "doc" || fileExtension == "docx" || fileExtension == "pdf") {
+                        type = "pdf"
+                        binding.bottomBar.typeLay.mainLay.visibility = View.VISIBLE
+                        binding.bottomBar.typeLay.typeText.text = fileName
+                        myPdfPath = Utils.getPathFromUri(this, uri, fileExtension).toString()
+                    }else {
+                        Toast.makeText(this, "please select document only", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+    }
+
+    private val requestStoragePermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
+            if (isGranted) {
+                selectPDF()
+            } else {
+                Toast.makeText(this, "Permission denied", Toast.LENGTH_SHORT).show()
+            }
+        }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityChatScreenBinding.inflate(layoutInflater)
@@ -80,9 +127,9 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
 
     private fun init(){
         binding.toolbar.title.text = title
-        binding.toolbar.rightMostBtn.visibility = View.VISIBLE
+        binding.toolbar.rightMostBtn.visibility = View.GONE
         binding.toolbar.rightMostBtn.setImageResource(R.drawable.video_cam_icon)
-        binding.toolbar.rightBtn.visibility = View.VISIBLE
+        binding.toolbar.rightBtn.visibility = View.GONE
         binding.toolbar.rightBtn.setImageResource(R.drawable.phone_icon)
 
         binding.chatRecycler.layoutManager = layoutManager
@@ -92,7 +139,10 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
     }
 
     private fun setOnClick(){
+        binding.toolbar.backBtn.setOnClickListener(this)
         binding.bottomBar.sendBtn.setOnClickListener(this)
+        binding.bottomBar.attachmentImage.setOnClickListener(this)
+        binding.bottomBar.typeLay.crossIcon.setOnClickListener(this)
         binding.bottomBar.editMessage.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEND) {
                 sendMessage()
@@ -106,20 +156,27 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
      * */
     private fun sendMessage(){
         val message = binding.bottomBar.editMessage.text.trim().toString()
-        if (message.isEmpty()){
-            binding.bottomBar.editMessage.error = "Enter message"
-            binding.bottomBar.editMessage.requestFocus()
-            return
-        }
-
-//        val paramsMap: MutableMap<String, Any> = HashMap()
-//        paramsMap["Message[message]"] = message
-//        paramsMap["conversation_id"] = conversationId
-//
-//        val json = Gson().toJson(paramsMap)
         val messageR: RequestBody = message.toRequestBody("text/plain".toMediaTypeOrNull())
         val conversationId: RequestBody = conversationId.toString().toRequestBody("text/plain".toMediaTypeOrNull())
-        viewModel.sendMessage(sessionManager.getValue(SessionManager.tokenKey), messageR, conversationId)
+        when(type){
+            "message" -> {
+                if (message.isEmpty()){
+                    binding.bottomBar.editMessage.error = "Enter message"
+                    binding.bottomBar.editMessage.requestFocus()
+                    return
+                }
+                viewModel.sendMessage(sessionManager.getValue(SessionManager.tokenKey), messageR, conversationId)
+            }
+            "pdf" -> {
+
+                var filePart: MultipartBody.Part? = null
+                if (myPdfPath != "") {
+                    val fileRequestBody = File(myPdfPath).asRequestBody("application/*".toMediaTypeOrNull())
+                    filePart = MultipartBody.Part.createFormData("message[file]", File(myPdfPath).name, fileRequestBody)
+                }
+                viewModel.sendMessage(sessionManager.getValue(SessionManager.tokenKey), messageR, conversationId, filePart)
+            }
+        }
     }
 
     /**
@@ -151,6 +208,19 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
                 chatAdapter.notifyItemInserted(0)
                 binding.bottomBar.editMessage.setText("")
                 binding.chatRecycler.scrollToPosition(0)
+
+                if (chatList.size > 0) {
+                    binding.NoDataFoundLay.visibility = View.GONE
+                }else {
+                    binding.NoDataFoundLay.visibility = View.VISIBLE
+                }
+
+                when(type){
+                    "pdf" -> {
+                        type = "message"
+                        binding.bottomBar.typeLay.mainLay.visibility = View.GONE
+                    }
+                }
             }else {
                 Toast.makeText(this@ChatScreen, it.message, Toast.LENGTH_SHORT).show()
             }
@@ -190,7 +260,7 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
      * */
     private fun initializeActionCable(){
 
-        val cableChannel = Channel("ChatConversationChannel")
+        val cableChannel = Channel("ConversationApiChannel", mapOf("conversation_id" to conversationId))
         val subscription = consumer.subscriptions.create(cableChannel)
 
         subscription.onConnected = {
@@ -205,6 +275,39 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
 
         subscription.onReceived = { data: Any? ->
             Log.d(tag, "received $data")
+            data?.let {
+                val data: Map<String, Any> = it as Map<String, Any>
+                Log.d(tag, "received ${data["message"]}")
+
+                val id: Double = data["id"] as Double
+                val message = data["message"] as String
+                val conversation_id: Double = data["conversation_id"] as Double
+                val user_id: Double = data["user_id"] as Double
+                val read: Boolean = data["read"] as Boolean
+                val email_sent: Boolean = data["email_sent"] as Boolean
+                val message_type: String = data["message_type"] as String
+                val created_at: String = data["created_at"] as String
+                val updated_at: String = data["updated_at"] as String
+                val file_url: String = data["file_url"] as String
+                val message_kind: Double = data["message_kind"] as Double
+
+                if (user_id.toInt() != sessionManager.getIntValue(SessionManager.userIdKey)){ // put this check to prevent my own message to be shown
+                    val model = ConversationData(id.toInt(), message,
+                        conversation_id.toInt(), user_id.toInt(), read, email_sent, message_type,
+                        created_at, updated_at, file_url, message_kind.toInt())
+
+                    model.let {
+                        lifecycleScope.launch {
+                            withContext(Dispatchers.Main){
+                                chatList.add(0,it)
+                                chatAdapter.notifyItemInserted(0)
+                                binding.chatRecycler.scrollToPosition(0)
+                            }
+                        }
+                    }
+                }
+            }
+
         }
 
         subscription.onDisconnected = {
@@ -219,10 +322,47 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
         consumer.connect()
     }
 
+    private fun selectPDF() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+        intent.type = "application/*"
+        pdfLauncher.launch(intent)
+    }
+
+    private fun requestStoragePermission() {
+        if (Utils.shouldShowRequestPermissionRational(this)) {
+            MyAlertDialogs.showDialog(this,
+                "Permission Needed",
+                "Storage Permission is needed to get pdf document from your phone",
+                "ok", "", object : AlertDialogListener {
+                    override fun onNegativeClick() {}
+                    override fun onPositiveClick() {
+                        requestStoragePermissionLauncher.launch(Utils.storagePermissions()[0])
+                    }
+                })
+
+        } else {
+            requestStoragePermissionLauncher.launch(Utils.storagePermissions()[0])
+        }
+    }
+
     override fun onClick(p0: View?) {
         when(p0?.id){
+            R.id.backBtn -> {
+                finish()
+            }
+            R.id.crossIcon -> {
+                type = "message"
+                binding.bottomBar.typeLay.mainLay.visibility = View.GONE
+            }
             R.id.sendBtn -> {
                 sendMessage()
+            }
+            R.id.attachmentImage -> {
+                if (Utils.checkStoragePermissions(this)) {
+                    selectPDF()
+                }else {
+                    requestStoragePermission()
+                }
             }
         }
     }

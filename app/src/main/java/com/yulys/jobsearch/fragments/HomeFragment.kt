@@ -1,6 +1,7 @@
 package com.yulys.jobsearch.fragments
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -17,6 +18,7 @@ import com.yulys.jobsearch.activities.resume.BuildResume
 import com.yulys.jobsearch.adapters.JobTypeAdapter
 import com.yulys.jobsearch.adapters.SearchJobAdapter
 import com.yulys.jobsearch.databinding.FragmentHomeBinding
+import com.yulys.jobsearch.activities.ProfileCompletionGuide
 import com.yulys.jobsearch.importantFunctions.BookMarkClass
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.JobItemListener
@@ -25,6 +27,7 @@ import com.yulys.jobsearch.model.JobTypeModel
 import com.yulys.jobsearch.model.RecommendedJobModel
 import com.yulys.jobsearch.importantFunctions.LogoutClass
 import com.yulys.jobsearch.model.apiResponse.JobData
+import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.JobItemClickType
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.SearchViewModel
@@ -51,6 +54,7 @@ class HomeFragment : Fragment(), OnClickListener {
     private val adapter by lazy { SearchJobAdapter() }
     private val recentJobAdapter by lazy { SearchJobAdapter() }
     private lateinit var jobTypeAdapter: JobTypeAdapter
+    private var workPlaceType = ""
 
     companion object {
         /**
@@ -95,6 +99,11 @@ class HomeFragment : Fragment(), OnClickListener {
         return view
     }
 
+    override fun onResume() {
+        super.onResume()
+        callSearchApi()
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         removeViewModelListeners()
@@ -102,7 +111,7 @@ class HomeFragment : Fragment(), OnClickListener {
 
     private fun init(){
         binding.toolbar.homeTitle.text = sessionManager.pref?.let {
-            it.getString(SessionManager.firstNameKey, "") + " "+ it.getString(SessionManager.lastNameKey, "")
+            it.getString(SessionManager.firstNameKey, "")
         }
 
         searchJobList = mutableListOf()
@@ -149,7 +158,15 @@ class HomeFragment : Fragment(), OnClickListener {
                     this.name = jobTypeModel.name
                     this.isSelected = true
                 }
+
+                when(jobTypeList[position].name){
+                    "All" -> workPlaceType = ""
+                    "On Site" -> workPlaceType = "on site"
+                    "Remote" -> workPlaceType = "remote"
+                    "Hybrid" -> workPlaceType = "hybrid"
+                }
                 jobTypeAdapter.updateList(jobTypeList)
+                callSearchApi()
             }
         }
 
@@ -191,7 +208,7 @@ class HomeFragment : Fragment(), OnClickListener {
     private fun callSearchApi(){
         val paramsMap: MutableMap<String, Any> = HashMap()
         paramsMap["q[job_title_or_skills_title_or_state_or_industry_title_or_job_company_cont]"] = ""
-        paramsMap["q[city_or_workplace_type_cont]"] = "on site"
+        paramsMap["q[city_or_workplace_type_cont]"] = workPlaceType
         paramsMap["job_type"] = 0
         paramsMap["page"] = 1
         val queryMap = paramsMap.mapValues { entry ->
@@ -206,9 +223,18 @@ class HomeFragment : Fragment(), OnClickListener {
     private fun initViewModel(){
         viewModel.searchResponse.observe(viewLifecycleOwner) {
             if (it.status == 200){
+                searchJobList.clear()
                 if (it.data.size > 0) {
-                    searchJobList.clear()
+                    if (binding.recentJobsRecycler.visibility == View.GONE)
+                        binding.recentJobsRecycler.visibility = View.VISIBLE
+
+                    binding.NoDataFoundLay.visibility = View.GONE
                     searchJobList.addAll(it.data)
+                    binding.itemFoundText.text = "${searchJobList.size} Found"
+                }else {
+                    binding.recentJobsRecycler.visibility = View.GONE
+                    binding.NoDataFoundLay.visibility = View.VISIBLE
+                    binding.itemFoundText.text = "${searchJobList.size} Found"
                 }
                 submitList()
             }else {
@@ -228,7 +254,6 @@ class HomeFragment : Fragment(), OnClickListener {
             }
         }
 
-        callSearchApi()
     }
 
     /**
@@ -248,13 +273,12 @@ class HomeFragment : Fragment(), OnClickListener {
 
     private fun getTypeDumyList(): ArrayList<JobTypeModel>{
         val list = ArrayList<JobTypeModel>()
-        for (u in 1 until 6){
+        for (u in 1 until 5){
             when(u){
                 1 -> list.add(JobTypeModel(u, "All", true))
-                2 -> list.add(JobTypeModel(u, "Trending", false))
-                3 -> list.add(JobTypeModel(u, "Design", false))
-                4 -> list.add(JobTypeModel(u, "Technology", false))
-                5 -> list.add(JobTypeModel(u, "Finance", false))
+                2 -> list.add(JobTypeModel(u, "On Site", false))
+                3 -> list.add(JobTypeModel(u, "Remote", false))
+                4 -> list.add(JobTypeModel(u, "Hybrid", false))
             }
         }
 
@@ -266,6 +290,8 @@ class HomeFragment : Fragment(), OnClickListener {
         binding.toolbar.bellBtn.setOnClickListener(this)
         binding.searchLay.setOnClickListener(this)
         binding.recentJobsSeeAll.setOnClickListener(this)
+        binding.recommendationSeeAll.setOnClickListener(this)
+        binding.homeIntroPic.setOnClickListener(this)
     }
 
     override fun onClick(p0: View?) {
@@ -273,11 +299,32 @@ class HomeFragment : Fragment(), OnClickListener {
             R.id.burgerMenuBtn -> {
                 val popupMenu = PopupMenu(requireContext(), binding.toolbar.burgerMenuBtn)
                 popupMenu.menu.add(0, 1, 1, "Build Resume")
-                popupMenu.menu.add(1, 2, 2, "Logout")
+                popupMenu.menu.add(1, 2, 2, "Blog")
+                popupMenu.menu.add(2, 3, 3, "Profile Completion Guide")
+                popupMenu.menu.add(3, 4, 4, "Contact Us")
+                popupMenu.menu.add(4, 5, 5, "Logout")
                 popupMenu.setOnMenuItemClickListener {
                     when(it.title){
                         "Build Resume" -> {
                             val intent = Intent(requireContext(), BuildResume::class.java)
+                            startActivity(intent)
+                        }
+                        "Blog", "Contact Us" -> {
+                            val intent = Intent(Intent.ACTION_VIEW)
+                            val url = if (it.title == "Blog") Constants.blogUrl else Constants.contactUsUrl
+                            intent.data = Uri.parse(url)
+                            intent.setPackage("com.android.chrome") // Explicitly set Chrome package
+                            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                            if (intent.resolveActivity(requireContext().packageManager) != null) {
+                                startActivity(intent)
+                            } else {
+                                // If Chrome is not installed, open the link in the default browser
+                                intent.setPackage(null)
+                                startActivity(intent)
+                            }
+                        }
+                        "Profile Completion Guide" -> {
+                            val intent = Intent(requireContext(), ProfileCompletionGuide::class.java)
                             startActivity(intent)
                         }
                         "Logout" -> {
@@ -298,12 +345,31 @@ class HomeFragment : Fragment(), OnClickListener {
                 }
                 popupMenu.show()
             }
+            R.id.homeIntroPic -> {
+                val intent = Intent(Intent.ACTION_VIEW)
+                intent.data = Uri.parse(Constants.blogUrl)
+                intent.setPackage("com.android.chrome") // Explicitly set Chrome package
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                if (intent.resolveActivity(requireContext().packageManager) != null) {
+                    startActivity(intent)
+                } else {
+                    // If Chrome is not installed, open the link in the default browser
+                    intent.setPackage(null)
+                    startActivity(intent)
+                }
+            }
             R.id.bellBtn -> {
                 val intent = Intent(requireContext(), NotificationScreen::class.java)
                 startActivity(intent)
             }
             R.id.recentJobsSeeAll -> {
                 val intent = Intent(requireContext(), RecentJobs::class.java)
+                intent.putExtra("title", resources.getString(R.string.recentJobs))
+                startActivity(intent)
+            }
+            R.id.recommendationSeeAll -> {
+                val intent = Intent(requireContext(), RecentJobs::class.java)
+                intent.putExtra("title", resources.getString(R.string.recommendation))
                 startActivity(intent)
             }
             R.id.searchLay -> {

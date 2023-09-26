@@ -48,7 +48,7 @@
                     android:drawableStart="@drawable/search_icon"
                     android:drawablePadding="@dimen/_10sdp"
                     android:maxLines="1"
-                    android:hint="@string/search"
+                    android:hint="job title, keywords or company"
                     style="@style/value"
                     android:fontFamily="@font/roboto_regular"
                     android:paddingHorizontal="@dimen/_10sdp"
@@ -152,6 +152,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/recommendation"
                 style="@style/homeTitleText"
+                android:visibility="gone"
                 android:layout_gravity="center"
                 app:layout_constraintTop_toBottomOf="@id/homeIntroPic"
                 app:layout_constraintStart_toStartOf="@id/searchLay" />
@@ -162,6 +163,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/seeAll"
                 style="@style/value"
+                android:visibility="gone"
                 android:textColor="@color/blue_btn"
                 android:fontFamily="@font/roboto_bold"
                 android:layout_gravity="center"
@@ -173,6 +175,7 @@
                 android:id="@+id/recommendationRecycler"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:visibility="gone"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/recommendationTitle"/>
@@ -181,11 +184,22 @@
                 android:id="@+id/recentJobsTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/recentJobs"
+                android:text="@string/recommendations"
                 style="@style/homeTitleText"
                 android:layout_gravity="center"
                 app:layout_constraintTop_toBottomOf="@id/recommendationRecycler"
                 app:layout_constraintStart_toStartOf="@id/searchLay" />
+
+            <TextView
+                android:id="@+id/itemFoundText"
+                android:layout_height="wrap_content"
+                android:layout_width="wrap_content"
+                android:layout_gravity="center"
+                android:text="0 Found"
+                style="@style/value"
+                app:layout_constraintTop_toBottomOf="@id/recentJobsTitle"
+                app:layout_constraintStart_toStartOf="@id/searchLay" />
+
 
             <TextView
                 android:id="@+id/recentJobsSeeAll"
@@ -207,7 +221,7 @@
                 android:layout_marginStart="@dimen/_15sdp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/recentJobsTitle"/>
+                app:layout_constraintTop_toBottomOf="@id/itemFoundText"/>
 
 
             <androidx.recyclerview.widget.RecyclerView
@@ -218,6 +232,41 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/recentJobTypeRecycler"/>
 
+            <LinearLayout
+                android:id="@+id/NoDataFoundLay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:layout_marginTop="@dimen/_15sdp"
+                android:visibility="gone"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/recentJobTypeRecycler">
+
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    android:src="@drawable/empty_search_placeholder" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/notFound"
+                    android:layout_marginTop="@dimen/_20sdp"
+                    style="@style/homeTitleText"
+                    android:textSize="@dimen/_22sdp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/sorryDataNotFound"
+                    android:textAlignment="center"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    style="@style/value" />
+
+            </LinearLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

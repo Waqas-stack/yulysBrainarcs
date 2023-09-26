@@ -11,19 +11,23 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.ViewModelProvider
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.interfaces.StatusListener
+import com.yulys.jobsearch.interfaces.TripleStatusListener
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.ApplicantStatusViewModel
 import com.yulys.jobsearch.viewModels.MessengerViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.RequestBody
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class CreateChatClass(private val token: String,
                       private val requestBody: RequestBody,
-                      private val myStatusListener: StatusListener
+                      private val myStatusListener: TripleStatusListener
 ): DialogFragment() {
     private lateinit var viewModel: MessengerViewModel
-    private var statusListener: StatusListener? = null
+    private var statusListener: TripleStatusListener? = null
+    @Inject
+    lateinit var sessionManager: SessionManager
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -54,15 +58,21 @@ class CreateChatClass(private val token: String,
     fun initViewModel(){
         viewModel.createChatResponse.observe(viewLifecycleOwner) {
             if (it.status == 200){
-                statusListener?.onStatus(Pair(it.status.toString(), it.message.toString()))
                 Toast.makeText(context, it.message, Toast.LENGTH_SHORT).show()
+                var name = ""
+                if (sessionManager.getValue(SessionManager.roleKey) == "employer"){
+                    name = it.data?.name.toString()
+                }else {
+                    name = it.data?.employerName.toString()
+                }
+                statusListener?.onStatus(Triple(it.status.toString(), it.data?.id.toString(), name))
             }else {
-                statusListener?.onStatus(Pair(it.status.toString(), it.message.toString()))
+                statusListener?.onStatus(Triple(it.status.toString(), it.message.toString(),""))
             }
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) {
-            statusListener?.onStatus(Pair("", it))
+            statusListener?.onStatus(Triple("", it,""))
         }
 
         viewModel.loading.observe(viewLifecycleOwner) {

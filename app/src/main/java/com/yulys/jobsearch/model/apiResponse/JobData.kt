@@ -14,7 +14,9 @@ data class JobData (
     @SerializedName("job_description") var jobDescription: String? = null,
     @SerializedName("job_company") var jobCompany: String? = null,
     @SerializedName("country") var country: String? = null,
+    @SerializedName("country_name") var country_name: String? = null,
     @SerializedName("state") var state: String? = null,
+    @SerializedName("state_name") var state_name: String? = null,
     @SerializedName("city") var city: String? = null,
     @SerializedName("job_location") var jobLocation: String? = null,
     @SerializedName("company_email") var companyEmail: String? = null,
@@ -27,6 +29,8 @@ data class JobData (
     @SerializedName("contract_length") var contract_length: String? = null,
     @SerializedName("contract_period") var contract_period: String? = null,
     @SerializedName("applicants") var applicants: Int? = null,
+    @SerializedName("is_applied") var isApplied: Boolean? = false,
+    @SerializedName("is_saved") var isSaved: Boolean? = false,
     @SerializedName("industries") var industries: Industries = Industries(),
     @SerializedName("skills") var skills: ArrayList<Skills> = arrayListOf(),
     @SerializedName("questions") var questions: ArrayList<Questions> = arrayListOf()

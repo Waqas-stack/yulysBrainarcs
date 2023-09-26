@@ -15,6 +15,7 @@ import com.yulys.jobsearch.databinding.ActivityApplicationStatusBinding
 import com.yulys.jobsearch.databinding.ActivitySearchJobBinding
 import com.yulys.jobsearch.model.ApplicationNotificationModel
 import com.yulys.jobsearch.model.apiResponse.ApplicationData
+import com.yulys.jobsearch.utils.Utils
 
 class ApplicationStatus : AppCompatActivity(), OnClickListener {
     private lateinit var binding: ActivityApplicationStatusBinding
@@ -34,15 +35,22 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
     }
 
     private fun init(){
-        binding.toolbar.title.text = resources.getString(R.string.applicationStages)
+        binding.toolbar.title.text = resources.getString(R.string.applicationDetail)
 
         binding.employmentTypeRecycler.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
 
         applicationData?.jobs?.let {
             binding.jobTitle.text = it.jobTitle
             binding.companyName.text = it.jobCompany
-            binding.city.text = "${it.city}, ${it.country}"
-            binding.salary.text = "$ ${it.minSalary} - $ ${it.maxSalary} / month"
+            binding.city.text = "${it.state_name}, ${it.country_name}"
+            binding.salary.text = "$ ${it.minSalary} - $ ${it.maxSalary}/hr"
+
+            val diffInDays = Utils.printDateDifference(it.createdAt.toString(), Utils.getCurrentDate().toString())
+            if (diffInDays.first > 0){
+                binding.postedDateText.text = "Posted ${diffInDays.first} days ago"
+            }else {
+                binding.postedDateText.text = "Posted ${diffInDays.second} hours ago"
+            }
 
             when(it.employmentType){
                 "full_time" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time"))

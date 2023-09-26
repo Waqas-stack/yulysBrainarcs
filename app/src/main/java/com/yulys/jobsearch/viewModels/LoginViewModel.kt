@@ -20,10 +20,6 @@ class LoginViewModel @Inject constructor(private val loginRepository: LoginRepos
     var job: Job? = null
     val loading = MutableLiveData<Boolean>()
 
-    private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
-        onError("Exception handled: ${throwable.localizedMessage}")
-    }
-
     fun loginUser(loginParam: RequestBody) {
         loading.value = true
         job = viewModelScope.launch {
@@ -41,10 +37,7 @@ class LoginViewModel @Inject constructor(private val loginRepository: LoginRepos
                     } else {
                         val gson = Gson()
                         val message = gson.fromJson(response.errorBody()!!.charStream(), LoginResponse::class.java)
-                        when(message.status){
-                            500 -> onError(message.error.toString())
-                            else -> onError(message.message.toString())
-                        }
+                        onError(message.error.toString())
                     }
                 }
             }catch (e: Exception){
@@ -54,11 +47,11 @@ class LoginViewModel @Inject constructor(private val loginRepository: LoginRepos
 
     }
 
-    fun selectRole(loginParam: RequestBody) {
+    fun selectRole(token: String, loginParam: RequestBody) {
         loading.value = true
         job = viewModelScope.launch {
             try {
-                val response = loginRepository.selectRole(loginParam)
+                val response = loginRepository.selectRole(token, loginParam)
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {
                         loginResponse.postValue(response.body())
@@ -66,9 +59,10 @@ class LoginViewModel @Inject constructor(private val loginRepository: LoginRepos
                     } else {
                         val gson = Gson()
                         val message = gson.fromJson(response.errorBody()!!.charStream(), LoginResponse::class.java)
-                        when(message.status){
-                            500 -> onError(message.error.toString())
-                            else -> onError(message.message.toString())
+                        if (message.status == 400){
+                            onError(message.message.toString())
+                        }else {
+                            onError(message.error.toString())
                         }
                     }
                 }

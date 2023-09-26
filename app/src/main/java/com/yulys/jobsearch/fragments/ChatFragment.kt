@@ -34,17 +34,17 @@ class ChatFragment : Fragment() {
     private lateinit var binding: FragmentChatBinding
     private var param1: String? = null
     private var param2: String? = null
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
+    @Inject
+    lateinit var sessionManager: SessionManager
     private lateinit var messengerList: MutableList<MessengerData>
-    private val messengerAdapter by lazy { MessengerAdapter() }
+    private val messengerAdapter by lazy { MessengerAdapter(sessionManager) }
     private val layoutManager by lazy { LinearLayoutManager(requireContext()) }
     private var isScrolling = false
     private var currentPage = 1
     private var lastPage = 1
     private val viewModel: MessengerViewModel by viewModels()
-    @Inject
-    lateinit var loadingDialog: LoadingDialog
-    @Inject
-    lateinit var sessionManager: SessionManager
     companion object {
         /**
          * Use this factory method to create a new instance of
@@ -81,12 +81,19 @@ class ChatFragment : Fragment() {
         val view = binding.root
 
         init()
+        pullToRefresh()
         return view
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         initViewModel()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        currentPage = 1
+        callMessengerApi()
     }
 
     override fun onDestroyView() {
@@ -96,7 +103,7 @@ class ChatFragment : Fragment() {
 
     private fun init(){
             binding.toolbar.backBtn.setImageResource(R.drawable.yulys_icon)
-            binding.toolbar.title.text = resources.getString(R.string.message)
+            binding.toolbar.title.text = resources.getString(R.string.messages)
 
         binding.messengerRecycler.layoutManager = LinearLayoutManager(context)
         messengerList = mutableListOf()
@@ -105,7 +112,11 @@ class ChatFragment : Fragment() {
         messengerAdapter.itemClickListener = object : ItemClickListener{
             override fun onClick(position: Int) {
                 val intent = Intent(requireContext(), ChatScreen::class.java)
-                intent.putExtra("title", messengerList[position].name)
+                if (sessionManager.getValue(SessionManager.roleKey) == "employer"){
+                    intent.putExtra("title", messengerList[position].name)
+                }else {
+                    intent.putExtra("title", messengerList[position].employer_name)
+                }
                 intent.putExtra("conversationId", messengerList[position].id)
                 startActivity(intent)
             }
@@ -130,12 +141,27 @@ class ChatFragment : Fragment() {
                         currentPage++
                         lifecycleScope.launch {
                             delay(1000)
-                            viewModel.getMessengerChat(sessionManager.getValue(SessionManager.tokenKey), currentPage)
+                            callMessengerApi()
                         }
                     }
                 }
             }
         })
+    }
+
+    /**
+     * function to set Listener for swipe to refresh
+     * */
+    private fun pullToRefresh() {
+        binding.swipeRefresh.setOnRefreshListener {
+            binding.swipeRefresh.isRefreshing = false
+            currentPage = 1
+            callMessengerApi()
+        }
+    }
+
+    private fun callMessengerApi(){
+        viewModel.getMessengerChat(sessionManager.getValue(SessionManager.tokenKey), currentPage)
     }
 
     /**
@@ -153,14 +179,18 @@ class ChatFragment : Fragment() {
                         binding.messengerRecycler.visibility = View.VISIBLE
                         binding.NoDataFoundLay.visibility = View.GONE
                     }
-                    if (currentPage == 1)
+                    if (currentPage == 1) {
                         messengerList.clear()
+                    }
                     messengerList.addAll(it.data)
-                    messengerAdapter.submitList(messengerList)
+
                 } else {
+                    messengerList.clear()
                     binding.NoDataFoundLay.visibility = View.VISIBLE
                     binding.messengerRecycler.visibility = View.GONE
                 }
+
+                submitList()
 
             } else {
                 Toast.makeText(requireContext(), it.message, Toast.LENGTH_SHORT).show()
@@ -179,8 +209,6 @@ class ChatFragment : Fragment() {
             }
 
         }
-
-        viewModel.getMessengerChat(sessionManager.getValue(SessionManager.tokenKey), currentPage)
     }
 
     /**
@@ -190,5 +218,10 @@ class ChatFragment : Fragment() {
         viewModel.messengerResponse.removeObservers(viewLifecycleOwner)
         viewModel.errorMessage.removeObservers(viewLifecycleOwner)
         viewModel.loading.removeObservers(viewLifecycleOwner)
+    }
+
+    private fun submitList(){
+        val list = messengerList.map { it.copy() }
+        messengerAdapter.submitList(list)
     }
 }

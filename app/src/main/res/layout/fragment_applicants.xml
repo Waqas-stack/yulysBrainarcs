@@ -82,56 +82,6 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/searchText" />
 
-
-                <!--                <EditText-->
-                <!--                    android:id="@+id/editSearch"-->
-                <!--                    android:layout_width="match_parent"-->
-                <!--                    android:layout_height="@dimen/_40sdp"-->
-                <!--                    android:layout_gravity="center"-->
-                <!--                    android:background="@color/transparent"-->
-                <!--                    android:drawableStart="@drawable/search_icon"-->
-                <!--                    android:drawablePadding="@dimen/_10sdp"-->
-                <!--                    android:imeOptions="actionNext"-->
-                <!--                    android:maxLines="1"-->
-                <!--                    android:hint="@string/search"-->
-                <!--                    style="@style/value"-->
-                <!--                    android:fontFamily="@font/roboto_regular"-->
-                <!--                    android:inputType="text"-->
-                <!--                    android:paddingStart="@dimen/_10sdp"-->
-                <!--                    android:paddingEnd="@dimen/_10sdp"-->
-                <!--                    app:layout_constraintEnd_toEndOf="parent"-->
-                <!--                    app:layout_constraintStart_toStartOf="parent"-->
-                <!--                    app:layout_constraintTop_toTopOf="parent" />-->
-
-                <!--                <View-->
-                <!--                    android:layout_width="match_parent"-->
-                <!--                    android:layout_height="1dp"-->
-                <!--                    android:background="@color/blue_btn"-->
-                <!--                    app:layout_constraintEnd_toEndOf="parent"-->
-                <!--                    app:layout_constraintStart_toStartOf="parent"-->
-                <!--                    app:layout_constraintTop_toBottomOf="@id/editSearch"/>-->
-
-                <!--                <EditText-->
-                <!--                    android:id="@+id/editFilter"-->
-                <!--                    android:layout_width="match_parent"-->
-                <!--                    android:layout_height="@dimen/_40sdp"-->
-                <!--                    android:layout_gravity="center"-->
-                <!--                    android:maxLines="1"-->
-                <!--                    android:background="@color/transparent"-->
-                <!--                    android:drawableStart="@drawable/filter_icon"-->
-                <!--                    android:drawablePadding="@dimen/_10sdp"-->
-                <!--                    android:hint="@string/filter"-->
-                <!--                    android:imeOptions="actionNext"-->
-                <!--                    style="@style/value"-->
-                <!--                    android:fontFamily="@font/roboto_regular"-->
-                <!--                    android:inputType="text"-->
-                <!--                    android:paddingStart="@dimen/_10sdp"-->
-                <!--                    android:paddingEnd="@dimen/_10sdp"-->
-                <!--                    app:layout_constraintEnd_toEndOf="parent"-->
-                <!--                    app:layout_constraintStart_toStartOf="parent"-->
-                <!--                    app:layout_constraintTop_toBottomOf="@id/editSearch" />-->
-
-
             </androidx.constraintlayout.widget.ConstraintLayout>
 
             <TextView
@@ -144,6 +94,17 @@
                 android:layout_gravity="center"
                 app:layout_constraintTop_toBottomOf="@id/searchLay"
                 app:layout_constraintStart_toStartOf="@id/searchLay" />
+
+            <TextView
+                android:id="@+id/itemFoundText"
+                android:layout_height="wrap_content"
+                android:layout_width="wrap_content"
+                android:layout_gravity="center"
+                android:text="0 Found"
+                style="@style/value"
+                app:layout_constraintTop_toBottomOf="@id/recentJobsTitle"
+                app:layout_constraintStart_toStartOf="@id/searchLay" />
+
 
             <TextView
                 android:id="@+id/recentJobsSeeAll"
@@ -159,6 +120,16 @@
                 app:layout_constraintBottom_toBottomOf="@id/recentJobsTitle"/>
 
             <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recentJobTypeRecycler"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_15sdp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/itemFoundText"/>
+
+
+            <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/applicantJobsRecycler"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -166,8 +137,44 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/recentJobsTitle"/>
+                app:layout_constraintTop_toBottomOf="@id/recentJobTypeRecycler"/>
 
+            <LinearLayout
+                android:id="@+id/NoDataFoundLay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:layout_marginTop="@dimen/_15sdp"
+                android:visibility="gone"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/recentJobTypeRecycler">
+
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    android:src="@drawable/empty_search_placeholder" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/notFound"
+                    android:layout_marginTop="@dimen/_20sdp"
+                    style="@style/homeTitleText"
+                    android:textSize="@dimen/_22sdp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/sorryDataNotFound"
+                    android:textAlignment="center"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    style="@style/value" />
+
+            </LinearLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

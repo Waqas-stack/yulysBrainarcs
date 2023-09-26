@@ -2,6 +2,7 @@ package com.yulys.jobsearch.repositories
 
 import com.yulys.jobsearch.interfaces.ApiInterface
 import dagger.hilt.android.scopes.ActivityRetainedScoped
+import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import javax.inject.Inject
 
@@ -15,5 +16,6 @@ class MessengerRepository @Inject constructor(private val apiInterface: ApiInter
     suspend fun showConversation(token: String, conversationID: Int, page: Int) = apiInterface.showConversation(token, conversationID, page)
 
     suspend fun sendMessage(token: String, message: RequestBody, conversationID: RequestBody) = apiInterface.sendMessage(token, message, conversationID)
+    suspend fun sendMessageWithPdf(token: String, message: RequestBody, conversationID: RequestBody, pdfUrl: MultipartBody.Part) = apiInterface.sendMessageWithPdf(token, message, conversationID, pdfUrl)
 
 }

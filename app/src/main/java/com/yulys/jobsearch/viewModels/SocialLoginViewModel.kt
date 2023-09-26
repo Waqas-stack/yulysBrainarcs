@@ -47,7 +47,7 @@ class SocialLoginViewModel @Inject constructor(private val socialLoginRepository
                             val message = gson.fromJson(response.errorBody()!!.charStream(), LoginResponse::class.java)
                             when(message.status){
                                 500 -> onError(message.error.toString())
-                                else -> onError(message.message.toString())
+                                else -> onError(message.error.toString())
                             }
                         }
                     }

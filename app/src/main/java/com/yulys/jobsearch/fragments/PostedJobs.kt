@@ -2,11 +2,14 @@ package com.yulys.jobsearch.fragments
 
 import android.app.Activity
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import android.view.View.OnClickListener
 import android.view.ViewGroup
 import android.widget.AbsListView
+import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,9 +25,11 @@ import com.yulys.jobsearch.adapters.PostedJobsAdapter
 import com.yulys.jobsearch.databinding.FragmentPostedJobsBinding
 import com.yulys.jobsearch.importantFunctions.DeletePostedJob
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.importantFunctions.LogoutClass
 import com.yulys.jobsearch.interfaces.JobItemListener
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.apiResponse.JobData
+import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.JobItemClickType
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.PostJobViewModel
@@ -37,7 +42,7 @@ private const val ARG_PARAM1 = "param1"
 private const val ARG_PARAM2 = "param2"
 
 @AndroidEntryPoint
-class PostedJobs : Fragment() {
+class PostedJobs : Fragment(), OnClickListener {
     private lateinit var binding: FragmentPostedJobsBinding
     private var param1: String? = null
     private var param2: String? = null
@@ -48,7 +53,7 @@ class PostedJobs : Fragment() {
     lateinit var loadingDialog: LoadingDialog
     private lateinit var postedJobList: MutableList<JobData>
     private val postedJobsAdapter by lazy { PostedJobsAdapter() }
-    private val layoutManager by lazy { LinearLayoutManager(requireContext()) }
+    private lateinit var layoutManager: LinearLayoutManager
     private var isScrolling = false
     private var currentPage = 1
     private var lastPage = 1
@@ -108,6 +113,8 @@ class PostedJobs : Fragment() {
         val view = binding.root
 
         init()
+        setOnClick()
+        pullToRefresh()
         return view
     }
 
@@ -124,8 +131,11 @@ class PostedJobs : Fragment() {
     private fun init(){
         binding.toolbar.backBtn.setImageResource(R.drawable.yulys_icon)
         binding.toolbar.title.text = resources.getString(R.string.postedJobs)
+        binding.toolbar.rightMostBtn.visibility = View.VISIBLE
+        binding.toolbar.rightMostBtn.setImageResource(R.drawable.burger_menu_icon)
 
         postedJobList = mutableListOf()
+        layoutManager = LinearLayoutManager(requireContext())
         binding.postedJobRecycler.layoutManager = layoutManager
         binding.postedJobRecycler.adapter = postedJobsAdapter
         binding.postedJobRecycler.itemAnimator = null
@@ -192,6 +202,21 @@ class PostedJobs : Fragment() {
         })
     }
 
+    private fun setOnClick(){
+        binding.toolbar.rightMostBtn.setOnClickListener(this)
+    }
+
+    /**
+     * function to set Listener for swipe to refresh
+     * */
+    private fun pullToRefresh() {
+        binding.swipeRefresh.setOnRefreshListener {
+            binding.swipeRefresh.isRefreshing = false
+            currentPage = 1
+            postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), currentPage)
+        }
+    }
+
     /**
      * function to initialize view model listeners
      * */
@@ -240,5 +265,49 @@ class PostedJobs : Fragment() {
         postedViewModel.postJobResponse.removeObservers(viewLifecycleOwner)
         postedViewModel.errorMessage.removeObservers(viewLifecycleOwner)
         postedViewModel.loading.removeObservers(viewLifecycleOwner)
+    }
+
+    override fun onClick(p0: View?) {
+        when(p0?.id){
+            R.id.rightMostBtn -> {
+                val popupMenu = PopupMenu(requireContext(), binding.toolbar.rightMostBtn)
+                popupMenu.menu.add(0, 1, 1, "Blog")
+                popupMenu.menu.add(1, 2, 2, "Contact Us")
+                popupMenu.menu.add(1, 2, 2, "Logout")
+                popupMenu.setOnMenuItemClickListener {
+                    when(it.title){
+                        "Blog", "Contact Us" -> {
+                            val intent = Intent(Intent.ACTION_VIEW)
+                            val url = if (it.title == "Blog") Constants.blogUrl else Constants.contactUsUrl
+                            intent.data = Uri.parse(url)
+                            intent.setPackage("com.android.chrome") // Explicitly set Chrome package
+                            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                            if (intent.resolveActivity(requireContext().packageManager) != null) {
+                                startActivity(intent)
+                            } else {
+                                // If Chrome is not installed, open the link in the default browser
+                                intent.setPackage(null)
+                                startActivity(intent)
+                            }
+                        }
+                        "Logout" -> {
+                            val frags = LogoutClass(sessionManager.getValue(SessionManager.tokenKey), object : StatusListener {
+                                override fun onStatus(status: Pair<String, String>) {
+                                    if (status.first == "200" && status.second == "You are logged out."){
+                                        sessionManager.logoutUser()
+                                        sessionManager.logoutGoogle()
+                                    }else {
+                                        Toast.makeText(context, status.second, Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            })
+                            frags.show(childFragmentManager, "LogoutDialog")
+                        }
+                    }
+                    true
+                }
+                popupMenu.show()
+            }
+        }
     }
 }

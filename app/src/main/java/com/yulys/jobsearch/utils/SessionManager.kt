@@ -33,6 +33,7 @@ class SessionManager(context: Context) {
         const val lastNameKey = "lastName"
         const val emailKey = "email"
         const val roleKey = "roleKey"
+        const val roleSelectedKey = "roleSelectedKey"
         const val tokenKey = "tokenKey"
         const val mobileCodeKey = "mobileCodeKey"
         const val mobileKey = "mobileKey"
@@ -106,6 +107,15 @@ class SessionManager(context: Context) {
     }
 
     /**
+     * function to save isRoleSelected
+     * @param role is role selected to be save in preference
+     * */
+    fun setIsRoleSelectedSession(role: Boolean) {
+        editor!!.putBoolean(roleSelectedKey, role)
+        editor!!.commit()
+    }
+
+    /**
      * function to remove user session from preference
      * */
     fun logoutUser() {
@@ -125,6 +135,10 @@ class SessionManager(context: Context) {
 
     fun getIntValue(key: String): Int{
         return pref?.getInt(key, 0)!!.toInt()
+    }
+
+    fun getBooleanValue(key: String): Boolean{
+        return pref?.getBoolean(key, false)!!
     }
 
     fun logoutGoogle(){

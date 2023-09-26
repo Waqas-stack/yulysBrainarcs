@@ -25,6 +25,7 @@ import com.yulys.jobsearch.importantFunctions.CountryAndStateClass
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.CountryListener
 import com.yulys.jobsearch.interfaces.ItemClickListener
+import com.yulys.jobsearch.model.apiResponse.CountryData
 import com.yulys.jobsearch.model.apiResponse.IndustriesFull
 import com.yulys.jobsearch.model.apiResponse.JobData
 import com.yulys.jobsearch.model.apiResponse.Questions
@@ -100,7 +101,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
     }
 
     private fun init(){
-        binding.toolbar.title.text = resources.getString(R.string.postYulysJob)
+        binding.toolbar.title.text = resources.getString(R.string.postAFreeJob)
 
         skillsList = mutableListOf()
         val layoutManager = FlexboxLayoutManager(this)
@@ -383,7 +384,10 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                     if(binding.spinnerState.selectedItemPosition >= 0){
                         selectedStates = Countries.statesList!![p2].code
                         selectedStatesName = Countries.statesList!![p2].name
-                        callCityApi()
+                        if (Countries.statesList!![p2].code != "00"
+                            && Countries.statesList!![p2].name != "Select State") {
+                            callCityApi()
+                        }
                     }
 
                 }
@@ -391,6 +395,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                 override fun onNothingSelected(p0: AdapterView<*>?) {}
             }
         }
+
         if (jobData != null) { // set old data for update when coming from edit
             jobData?.let { jobData ->
                 selectedStates = jobData.state.toString()
@@ -399,8 +404,22 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                     binding.spinnerState.setSelection(selectedStateIndex)
                 }
             }
+            if (selectedStates == "N/A"){
+                Countries.cityList?.clear()
+                Countries.cityList?.add(0, CountryData("00","Select City"))
+                setCitySpinner()
+            }
         }else {
-            callCityApi()
+            if (Countries.statesList!!.size > 1) {
+                selectedStates = Countries.statesList!![1].code
+                callCityApi()
+            }else {
+                Toast.makeText(this, "states not found", Toast.LENGTH_SHORT).show()
+                Countries.cityList?.clear()
+                Countries.cityList?.add(0, CountryData("00","Select City"))
+                setCitySpinner()
+            }
+            selectedStates = Countries.statesList!![0].code // set this method to handle first option of spinner as select state
         }
     }
 
@@ -533,6 +552,13 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
             binding.editMotiLetter.error = "Please Enter Job Description"
             binding.editMotiLetter.requestFocus()
             return
+        }
+
+        if (selectedStates == "00"){
+            selectedStates = "N/A"
+        }
+        if (selectedCity == "Select City"){
+            selectedCity = "N/A"
         }
 
 
@@ -774,6 +800,9 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                     if (selectedCityIndex > -1) {
                         selectedCity = Countries.cityList!![selectedCityIndex].name
                         binding.spinnerCity.setSelection(selectedCityIndex)
+                    }
+                    if (selectedStates == "N/A"){
+                        binding.spinnerState.setSelection(0)
                     }
                 }
             }

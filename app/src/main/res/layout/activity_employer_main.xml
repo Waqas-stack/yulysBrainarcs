@@ -25,7 +25,6 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         app:elevation="@dimen/_4sdp"
-        app:itemIconSize="@dimen/_18sdp"
         app:labelVisibilityMode="labeled"
         app:itemIconTint="@drawable/bottom_navigation_selector"
         app:itemTextColor="@drawable/bottom_navigation_selector"
@@ -38,10 +37,11 @@
         android:id="@+id/postJobBtn"
         android:layout_width="@dimen/_40sdp"
         android:layout_height="0dp"
-        android:elevation="6dp"
-        app:layout_constraintEnd_toEndOf="@id/bottomNavigationView"
-        app:layout_constraintStart_toStartOf="@id/bottomNavigationView"
+        android:elevation="@dimen/_6sdp"
         app:layout_constraintBottom_toBottomOf="@id/bottomNavigationView"
-        app:layout_constraintTop_toTopOf="@id/bottomNavigationView"/>
+        app:layout_constraintEnd_toEndOf="@id/bottomNavigationView"
+        app:layout_constraintHorizontal_bias="0.36"
+        app:layout_constraintStart_toStartOf="@id/bottomNavigationView"
+        app:layout_constraintTop_toTopOf="@id/bottomNavigationView" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -14,9 +14,11 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
+import androidx.fragment.app.viewModels
 import com.google.gson.Gson
 import com.yulys.jobsearch.BuildConfig
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.activities.LoginOption
 import com.yulys.jobsearch.databinding.FragmentEmployerProfileBinding
 import com.yulys.jobsearch.databinding.FragmentProfileBinding
 import com.yulys.jobsearch.dialogs.MyAlertDialogs
@@ -30,6 +32,7 @@ import com.yulys.jobsearch.model.apiResponse.LoginResponse
 import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.utils.Utils
+import com.yulys.jobsearch.viewModels.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
@@ -49,8 +52,11 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
     private lateinit var binding: FragmentEmployerProfileBinding
     private var param1: String? = null
     private var param2: String? = null
+    private val userViewModel: UserViewModel by viewModels()
     @Inject
     lateinit var sessionManager: SessionManager
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
     private var myImagePath: String = ""
     private var cameraImageUri: Uri? = null
 
@@ -132,7 +138,13 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
 
         init()
         setOnClick()
+        initUserViewModel()
         return view
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        removeUserModelListeners()
     }
 
     /**
@@ -140,11 +152,13 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
      * */
     private fun init() {
         binding.toolbar.backBtn.setImageResource(R.drawable.yulys_icon)
-        binding.toolbar.rightMostBtn.visibility = View.VISIBLE
-        binding.toolbar.rightMostBtn.setImageResource(R.drawable.setting_icon)
         binding.toolbar.title.text = resources.getString(R.string.profile)
 
         binding.editEmail.setText(sessionManager.getValue(SessionManager.emailKey))
+
+        if (sessionManager.getBooleanValue(SessionManager.isSocialKey)){
+            binding.passwordLay.visibility = View.GONE
+        }
 
     }
 
@@ -153,6 +167,7 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
      * */
     private fun setOnClick(){
         binding.btnUpdate.setOnClickListener(this)
+        binding.btnDelete.setOnClickListener(this)
         binding.userImg.setOnClickListener(this)
     }
 
@@ -167,23 +182,25 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
             binding.editCurrentPassword.requestFocus()
             return
         }
-        val nPass: RequestBody
-        val conPass: RequestBody
-        if (binding.editNewPassword.text.isEmpty() && binding.editConfirmPassword.text.isEmpty()){
+        var nPass: RequestBody = "".toRequestBody("text/plain".toMediaTypeOrNull())
+        var conPass: RequestBody = "".toRequestBody("text/plain".toMediaTypeOrNull())
+        if (!sessionManager.getBooleanValue(SessionManager.isSocialKey)) { // if not social login
+            if (binding.editNewPassword.text.isEmpty() && binding.editConfirmPassword.text.isEmpty()){
 
-            val reqBody = binding.editCurrentPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
-            nPass = reqBody
-            conPass = reqBody
+                val reqBody = binding.editCurrentPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+                nPass = reqBody
+                conPass = reqBody
 
-        }else {
-            if (binding.editNewPassword.text.toString() != binding.editConfirmPassword.text.toString()){
-                binding.editConfirmPassword.error = "Password doesn't match with confirmation password"
-                binding.editConfirmPassword.requestFocus()
-                return
+            }else {
+                if (binding.editNewPassword.text.toString() != binding.editConfirmPassword.text.toString()){
+                    binding.editConfirmPassword.error = "Password doesn't match with confirmation password"
+                    binding.editConfirmPassword.requestFocus()
+                    return
+                }
+                nPass = binding.editNewPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+                conPass = binding.editConfirmPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+
             }
-            nPass = binding.editNewPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
-            conPass = binding.editConfirmPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
-
         }
 
         val email: RequestBody = binding.editEmail.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
@@ -210,7 +227,7 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
                                 user.email,
                                 user.role,
                                 sessionManager.getValue(SessionManager.tokenKey),
-                                false,
+                                sessionManager.getBooleanValue(SessionManager.isSocialKey),
                                 user.mobile_code,
                                 user.mobile,
                                 user.country,
@@ -233,6 +250,42 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
                 }
             }).show(childFragmentManager, "EditProfile")
 
+    }
+
+    /**
+     * function to initialize user detail view model listeners
+     * */
+    private fun initUserViewModel(){
+        userViewModel.userResponse.observe(viewLifecycleOwner) {
+            if (it.status == 200) {
+                Toast.makeText(requireContext(), it.message, Toast.LENGTH_SHORT).show()
+                sessionManager.logoutUser()
+            } else {
+                Toast.makeText(requireContext(), it.message, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        userViewModel.errorMessage.observe(viewLifecycleOwner) {
+            Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+        }
+
+        userViewModel.loading.observe(viewLifecycleOwner) { isLoading ->
+            if (isLoading) {
+                loadingDialog.show(childFragmentManager, "LoadingDialogChat")
+            } else {
+                loadingDialog.dismiss()
+            }
+
+        }
+    }
+
+    /**
+     * function to remove user detail view model callback listeners
+     * */
+    private fun removeUserModelListeners(){
+        userViewModel.userResponse.removeObservers(viewLifecycleOwner)
+        userViewModel.errorMessage.removeObservers(viewLifecycleOwner)
+        userViewModel.loading.removeObservers(viewLifecycleOwner)
     }
 
     private fun selectImage() {
@@ -285,6 +338,21 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
         when(p0?.id){
             R.id.btnUpdate -> {
                 editProfile()
+            }
+            R.id.btnDelete -> {
+                MyAlertDialogs.showDialog(requireContext(),"Alert",
+                    "Are you sure you want to delete your account?",
+                    "Yes","No",object : AlertDialogListener{
+                        override fun onPositiveClick() {
+                            // call delete account api
+                            userViewModel.deleteUserAccount(sessionManager.getValue(SessionManager.tokenKey),
+                                sessionManager.getIntValue(SessionManager.userIdKey).toString())
+                        }
+
+                        override fun onNegativeClick() {
+
+                        }
+                    })
             }
             R.id.userImg -> {
                 MyAlertDialogs.showOptionsPickerDialog(requireContext(),

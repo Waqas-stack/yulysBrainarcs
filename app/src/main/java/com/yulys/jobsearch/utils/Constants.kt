@@ -10,17 +10,25 @@ object Constants {
     const val baseUrl = "https://yulys-apis-mobile-apis-wh1fktf.herokuapp.com/"
     const val apiV1 = "api/v1/"
     const val actionCableUrl = "wss://yulys-apis-mobile-apis-wh1fktf.herokuapp.com/cable"
+    const val blogUrl = "https://yulys.com/blog"
+    const val contactUsUrl = "https://yulys.com/contact-us"
+    const val dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSX"
+    var appliedJobID = 0
+    var notificationCount = 0
+    var NotificationAction = "notificationAction"
 
     // chat view types
     const val VIEW_TYPE_MESSAGE_SENT = 1
     const val VIEW_TYPE_MESSAGE_RECEIVED = 2
+    const val VIEW_TYPE_PDF_SENT = 3
+    const val VIEW_TYPE_PDF_RECEIVED = 4
 
     val roleList by lazy { listOf("employer", "job seeker") }
     val genderList by lazy { listOf("Male", "Female","None Binary") }
     val workPlaceTypes by lazy { listOf("On Site", "Remote","Hybrid") }
     val raceTypes by lazy { listOf("Asian", "American","African American","African","European","Other","I don't wish to answer") }
-    val veteranStatusTypes by lazy { listOf("Yes", "No","I don't wish to answer") }
-    val disabilityTypes by lazy { listOf("Yes", "No","I don't wish to answer") }
+    val veteranStatusTypes by lazy { listOf("None", "Yes", "No","I don't wish to answer") }
+    val disabilityTypes by lazy { listOf("None", "Yes", "No","I don't wish to answer") }
     val employmentTypes by lazy { listOf("Full Time","Part Time", "Contract", "Temporary", "Internship", "Fresher") }
     val industryTypes by lazy { listOf("IT") }
     val contractPeriod by lazy { listOf("Select Period","Days", "Weeks", "Months") }

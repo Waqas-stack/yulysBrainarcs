@@ -25,5 +25,6 @@ data class ConversationData(
     @SerializedName("message_type") var messageType: String? = null,
     @SerializedName("created_at") var createdAt: String? = null,
     @SerializedName("updated_at") var updatedAt: String? = null,
-    @SerializedName("file_url") var fileUrl: String? = null
+    @SerializedName("file_url") var fileUrl: String? = null,
+    @SerializedName("message_kind") var message_kind: Int? = null
 )

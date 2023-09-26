@@ -23,6 +23,7 @@ import com.yulys.jobsearch.importantFunctions.CreateChatClass
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.interfaces.StatusListener
+import com.yulys.jobsearch.interfaces.TripleStatusListener
 import com.yulys.jobsearch.model.apiResponse.JobApplicantsData
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.JobApplicantsViewModel
@@ -82,6 +83,7 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
         initViewModel()
         jobApplicantApiCall(currentPage)
         setOnClick()
+        pullToRefresh()
     }
 
     override fun onDestroy() {
@@ -101,6 +103,7 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
                     "itemClick" ->{
                         val intent = Intent(this@JobApplicants, JobApplicantDetail::class.java)
                         intent.putExtra("userModel", jobApplicantList[status.first.toInt()])
+                        intent.putExtra("jobId", jobId)
                         intent.putExtra("applicantPosition", status.first.toInt())
                         startForEditResult.launch(intent)
                     }
@@ -139,6 +142,17 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
     }
 
     /**
+     * function to set Listener for swipe to refresh
+     * */
+    private fun pullToRefresh() {
+        binding.swipeRefresh.setOnRefreshListener {
+            binding.swipeRefresh.isRefreshing = false
+            currentPage = 1
+            jobApplicantApiCall(currentPage)
+        }
+    }
+
+    /**
      * function to call create conversation Api
      * */
     private fun callCreateConversationApi(jobApplicantsData: JobApplicantsData) {
@@ -151,10 +165,13 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
         val requestBody: RequestBody = json.toRequestBody("application/json".toMediaTypeOrNull())
         CreateChatClass(sessionManager.getValue(SessionManager.tokenKey),
             requestBody,
-            object : StatusListener {
-                override fun onStatus(status: Pair<String, String>) {
+            object : TripleStatusListener {
+                override fun onStatus(status: Triple<String, String, String>) {
                     if (status.first == "200"){
-                        Toast.makeText(this@JobApplicants, "Chat created", Toast.LENGTH_SHORT).show()
+                        val intent = Intent(this@JobApplicants, ChatScreen::class.java)
+                        intent.putExtra("title", status.third)
+                        intent.putExtra("conversationId", status.second.toInt())
+                        startActivity(intent)
                     }else {
                         Toast.makeText(this@JobApplicants, status.second, Toast.LENGTH_SHORT).show()
                     }
@@ -178,6 +195,8 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
                 }
                 if (it.data.size > 0) {
                     binding.NoDataFoundLay.visibility = View.GONE
+                    if (currentPage == 1)
+                        jobApplicantList.clear()
                     jobApplicantList.addAll(it.data)
                     binding.applicantCount.text = "Applicants: ${jobApplicantList.size}"
                 }else {

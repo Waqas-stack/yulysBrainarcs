@@ -293,48 +293,59 @@
                 app:layout_constraintBottom_toBottomOf="@id/startDateText"
                 app:layout_constraintTop_toTopOf="@id/startDateText"/>
 
-            <TextView
-                android:id="@+id/endDateTitle"
-                android:layout_width="wrap_content"
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/endDateLay"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/studyTo"
-                android:layout_marginTop="@dimen/_15sdp"
-                style="@style/value"
-                android:alpha="0.7"
-                android:fontFamily="@font/roboto_medium"
                 app:layout_constraintTop_toBottomOf="@id/startDateText"
-                app:layout_constraintStart_toStartOf="@id/endDateText" />
+                app:layout_constraintStart_toStartOf="parent">
 
-            <TextView
-                android:id="@+id/endDateText"
-                android:layout_width="@dimen/_260sdp"
-                android:layout_height="@dimen/_40sdp"
-                android:gravity="center_vertical"
-                android:background="@drawable/edit_text_shadow"
-                style="@style/value"
-                android:fontFamily="@font/roboto_regular"
-                android:layout_marginTop="@dimen/_5sdp"
-                android:paddingStart="@dimen/_10sdp"
-                android:paddingEnd="@dimen/_10sdp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/endDateTitle" />
+                <TextView
+                    android:id="@+id/endDateTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/endDate"
+                    android:layout_marginTop="@dimen/_15sdp"
+                    style="@style/value"
+                    android:alpha="0.7"
+                    android:fontFamily="@font/roboto_medium"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toStartOf="@id/endDateText" />
 
-            <ImageView
-                android:layout_width="@dimen/_18sdp"
-                android:layout_height="@dimen/_18sdp"
-                android:layout_marginEnd="@dimen/_14sdp"
-                android:src="@drawable/calendar_icon"
-                app:layout_constraintEnd_toEndOf="@id/endDateText"
-                app:layout_constraintBottom_toBottomOf="@id/endDateText"
-                app:layout_constraintTop_toTopOf="@id/endDateText"/>
+                <TextView
+                    android:id="@+id/endDateText"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/edit_text_shadow"
+                    style="@style/value"
+                    android:fontFamily="@font/roboto_regular"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/endDateTitle" />
+
+                <ImageView
+                    android:layout_width="@dimen/_18sdp"
+                    android:layout_height="@dimen/_18sdp"
+                    android:layout_marginEnd="@dimen/_14sdp"
+                    android:src="@drawable/calendar_icon"
+                    app:layout_constraintEnd_toEndOf="@id/endDateText"
+                    app:layout_constraintBottom_toBottomOf="@id/endDateText"
+                    app:layout_constraintTop_toTopOf="@id/endDateText"/>
+
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/bottomBtnLay"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_20sdp"
-                app:layout_constraintTop_toBottomOf="@id/endDateText"
+                app:layout_constraintTop_toBottomOf="@id/endDateLay"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent">

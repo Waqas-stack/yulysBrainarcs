@@ -291,7 +291,6 @@
                 android:gravity="center"
                 android:padding="@dimen/_13sdp"
                 android:src="@drawable/fb_icon"
-                android:visibility="gone"
                 app:layout_constraintBottom_toTopOf="@id/haveAccountBtn"
                 app:layout_constraintEnd_toStartOf="@id/googleLoginBtn"
                 app:layout_constraintStart_toStartOf="parent"

@@ -3,13 +3,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/employer_nav_graph"
-    app:startDestination="@id/applicantsFragment">
+    app:startDestination="@id/postedJobFragment">
 
-    <fragment
-        android:id="@+id/applicantsFragment"
-        android:name="com.yulys.jobsearch.fragments.ApplicantsFragment"
-        android:label="fragment_applicants"
-        tools:layout="@layout/fragment_applicants" />
+<!--    <fragment-->
+<!--        android:id="@+id/applicantsFragment"-->
+<!--        android:name="com.yulys.jobsearch.fragments.ApplicantsFragment"-->
+<!--        android:label="fragment_applicants"-->
+<!--        tools:layout="@layout/fragment_applicants" />-->
 
     <fragment
         android:id="@+id/postedJobFragment"

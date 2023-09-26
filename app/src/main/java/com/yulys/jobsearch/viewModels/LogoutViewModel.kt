@@ -24,11 +24,11 @@ class LogoutViewModel @Inject constructor(private val logoutRepository: LogoutRe
         onError("Exception handled: ${throwable.localizedMessage}")
     }
 
-    fun logoutUser(token: String) {
+    fun logoutUser(token: String, deviceID: RequestBody) {
         loading.value = true
         job = viewModelScope.launch {
             try {
-                val response = logoutRepository.logoutUser(token)
+                val response = logoutRepository.logoutUser(token, deviceID)
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {
                         logoutResponse.postValue(response.body())

@@ -14,6 +14,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "566938763355-g16lurfshc4kcjf6f6m26ngi3smthdcg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.yulys.jobsearch",
+            "certificate_hash": "524ae9eddee3db59d4ff27d42352905290a2965e"
+          }
+        },
+        {
+          "client_id": "566938763355-pe9id8lek8j7memht58jc2bs5k643blb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.yulys.jobsearch",
+            "certificate_hash": "fd1480bf31439c97c8d5bd015dfe57c229f7a43b"
+          }
+        },
+        {
           "client_id": "566938763355-sh8c16s7rmsm9l0ubaqosv6gqudsc0qh.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

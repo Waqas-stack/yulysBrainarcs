@@ -4,7 +4,6 @@ import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -16,9 +15,11 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import com.bumptech.glide.Glide
 import com.yulys.jobsearch.BuildConfig
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.activities.LoginOption
 import com.yulys.jobsearch.adapters.MySpinnerAdapter
 import com.yulys.jobsearch.databinding.FragmentProfileBinding
 import com.yulys.jobsearch.dialogs.MyAlertDialogs
@@ -30,11 +31,22 @@ import com.yulys.jobsearch.interfaces.CountryCodeListener
 import com.yulys.jobsearch.interfaces.CountryListener
 import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.CountryCodeModel
+import com.yulys.jobsearch.model.apiResponse.Certification
+import com.yulys.jobsearch.model.apiResponse.CountryData
+import com.yulys.jobsearch.model.apiResponse.Education
+import com.yulys.jobsearch.model.apiResponse.Experience
+import com.yulys.jobsearch.model.apiResponse.Hobbies
+import com.yulys.jobsearch.model.apiResponse.Languages
 import com.yulys.jobsearch.model.apiResponse.LoginResponse
+import com.yulys.jobsearch.model.apiResponse.Profile
+import com.yulys.jobsearch.model.apiResponse.Projects
+import com.yulys.jobsearch.model.apiResponse.Publications
+import com.yulys.jobsearch.model.apiResponse.Skills
 import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.Countries
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.utils.Utils
+import com.yulys.jobsearch.viewModels.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
@@ -53,6 +65,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
     private lateinit var binding: FragmentProfileBinding
     private var param1: String? = null
     private var param2: String? = null
+    private val userViewModel: UserViewModel by viewModels()
     @Inject
     lateinit var sessionManager: SessionManager
     @Inject
@@ -97,8 +110,14 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
             result.data?.let {
                 val pdfUri: Uri? = it.data
                 pdfUri?.let { uri ->
-                    myPdfPath = Utils.getPathFromUri(requireContext(),uri, "pdf").toString()
-                    binding.resumeName.text = "${Utils.getPdfFileName(requireContext(), uri)}"
+                    val fileName = Utils.getPdfFileName(requireContext(), uri)
+                    val fileExtension = Utils.getFileExtension(fileName)
+                    if (fileExtension == "doc" || fileExtension == "docx" || fileExtension == "pdf") {
+                        binding.resumeName.text = fileName
+                        myPdfPath = Utils.getPathFromUri(requireContext(), uri, fileExtension).toString()
+                    }else {
+                        Toast.makeText(requireContext(), "please select document only", Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         }
@@ -174,12 +193,14 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         setSpinners()
         setFromSession()
         callCountriesApi()
+        initUserViewModel()
         return view
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         countriesAndState.removeViewModelListener()
+        removeUserModelListeners()
     }
 
     /**
@@ -187,11 +208,13 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
      * */
     private fun init() {
         binding.toolbar.backBtn.setImageResource(R.drawable.yulys_icon)
-        binding.toolbar.rightMostBtn.visibility = View.VISIBLE
-        binding.toolbar.rightMostBtn.setImageResource(R.drawable.setting_icon)
         binding.toolbar.title.text = resources.getString(R.string.profile)
 
         countryCodeList = Utils.loadJSONFromAsset(requireContext()) as MutableList<CountryCodeModel>
+
+        if (sessionManager.getBooleanValue(SessionManager.isSocialKey)){
+            binding.passwordLay.visibility = View.GONE
+        }
 
     }
 
@@ -206,8 +229,9 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         binding.editPhone.setText(sessionManager.getValue(SessionManager.mobileKey))
         binding.editAddress.setText(sessionManager.getValue(SessionManager.addressKey))
         binding.editZipCode.setText(sessionManager.getValue(SessionManager.zipCodeKey))
+        binding.resumeName.text = Utils.getFileNameFromLink(sessionManager.getValue(SessionManager.documentKey))
 
-        if (sessionManager.getValue(SessionManager.imageKey) != ""){
+            if (sessionManager.getValue(SessionManager.imageKey) != ""){
             sessionManager.getValue(SessionManager.imageKey).let{
                 Glide.with(requireContext())
                     .load(it)
@@ -279,6 +303,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
     private fun setOnClick(){
         binding.countryFlag.setOnClickListener(this)
         binding.btnUpdate.setOnClickListener(this)
+        binding.btnDelete.setOnClickListener(this)
         binding.resumeName.setOnClickListener(this)
         binding.userImg.setOnClickListener(this)
     }
@@ -329,12 +354,13 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         }
 
         binding.spinnerVeteran.adapter = MySpinnerAdapter(requireContext(), Constants.getSpinnerModel("veteranStatusTypes", null, null))
-        veteranStatus = Constants.veteranStatusTypes[0]
+        veteranStatus = "no"
         binding.spinnerVeteran.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
 
                 if(binding.spinnerVeteran.selectedItemPosition >= 0){
                     when(Constants.veteranStatusTypes[p2]){
+                        "None" -> veteranStatus = "no"
                         "Yes" -> veteranStatus = "yes"
                         "No" -> veteranStatus = "no"
                         "I don't wish to answer" -> veteranStatus = "no_answer"
@@ -347,12 +373,13 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         }
 
         binding.spinnerDisability.adapter = MySpinnerAdapter(requireContext(), Constants.getSpinnerModel("disabilityTypes", null, null))
-        disablity = Constants.disabilityTypes[0]
+        disablity = "nothing"
         binding.spinnerDisability.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
 
                 if(binding.spinnerDisability.selectedItemPosition >= 0){
                     when(Constants.disabilityTypes[p2]){
+                        "None" -> disablity = "nothing"
                         "Yes" -> disablity = "Yes"
                         "No" -> disablity = "nothing"
                         "I don't wish to answer" -> disablity = "no_choice"
@@ -426,7 +453,11 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
 
                     if(binding.spinnerState.selectedItemPosition >= 0){
                         selectedStates = Countries.statesList!![p2].code
-                        callCityApi()
+
+                        if (Countries.statesList!![p2].code != "00"
+                            && Countries.statesList!![p2].name != "Select State"){
+                            callCityApi()
+                        }
                     }
 
                 }
@@ -434,6 +465,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                 override fun onNothingSelected(p0: AdapterView<*>?) {}
             }
         }
+
         if (sessionManager.getValue(SessionManager.stateKey) != "") { // set old data for update when coming from edit
             sessionManager.getValue(SessionManager.stateKey).let { state ->
                 selectedStates = state
@@ -441,9 +473,24 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                 if (selectedStateIndex > -1) {
                     binding.spinnerState.setSelection(selectedStateIndex)
                 }
+
+                if (selectedStates == "N/A"){
+                    Countries.cityList?.clear()
+                    Countries.cityList?.add(0, CountryData("00","Select City"))
+                    setCitySpinner()
+                }
             }
         }else {
-            callCityApi()
+            if (Countries.statesList!!.size > 1) {
+                selectedStates = Countries.statesList!![1].code
+                callCityApi()
+            }else {
+                Toast.makeText(requireContext(), "states not found", Toast.LENGTH_SHORT).show()
+                Countries.cityList?.clear()
+                Countries.cityList?.add(0, CountryData("00","Select City"))
+                setCitySpinner()
+            }
+            selectedStates = Countries.statesList!![0].code // set this method to handle first option of spinner as select state
         }
     }
 
@@ -497,29 +544,40 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
             binding.editAddress.requestFocus()
             return
         }
-        if (binding.editCurrentPassword.text.isEmpty()){
-            binding.editCurrentPassword.error = "Please enter password"
-            binding.editCurrentPassword.requestFocus()
-            return
-        }
-
-        val nPass: RequestBody
-        val conPass: RequestBody
-        if (binding.editNewPassword.text.isEmpty() && binding.editConfirmPassword.text.isEmpty()){
-
-            val reqBody = binding.editCurrentPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
-            nPass = reqBody
-            conPass = reqBody
-
-        }else {
-            if (binding.editNewPassword.text.toString() != binding.editConfirmPassword.text.toString()){
-                binding.editConfirmPassword.error = "Password doesn't match with confirmation password"
-                binding.editConfirmPassword.requestFocus()
+        if (!sessionManager.getBooleanValue(SessionManager.isSocialKey)) {
+            if (binding.editCurrentPassword.text.isEmpty()) {
+                binding.editCurrentPassword.error = "Please enter password"
+                binding.editCurrentPassword.requestFocus()
                 return
             }
-            nPass = binding.editNewPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
-            conPass = binding.editConfirmPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+        }
 
+        if (selectedStates == "00"){
+            selectedStates = "N/A"
+        }
+        if (selectedCity == "Select City"){
+            selectedCity = "N/A"
+        }
+
+        var nPass: RequestBody = "".toRequestBody("text/plain".toMediaTypeOrNull())
+        var conPass: RequestBody = "".toRequestBody("text/plain".toMediaTypeOrNull())
+        if (!sessionManager.getBooleanValue(SessionManager.isSocialKey)){ // if not social login
+            if (binding.editNewPassword.text.isEmpty() && binding.editConfirmPassword.text.isEmpty()){
+
+                val reqBody = binding.editCurrentPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+                nPass = reqBody
+                conPass = reqBody
+
+            }else {
+                if (binding.editNewPassword.text.toString() != binding.editConfirmPassword.text.toString()){
+                    binding.editConfirmPassword.error = "Password doesn't match with confirmation password"
+                    binding.editConfirmPassword.requestFocus()
+                    return
+                }
+                nPass = binding.editNewPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+                conPass = binding.editConfirmPassword.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+
+            }
         }
 
         val email: RequestBody = binding.editEmail.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
@@ -546,7 +604,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
 
         var filePart: MultipartBody.Part? = null
         if (myPdfPath != ""){
-            val fileRequestBody = File(myPdfPath).asRequestBody("application/pdf".toMediaTypeOrNull())
+            val fileRequestBody = File(myPdfPath).asRequestBody("application/*".toMediaTypeOrNull())
             filePart = MultipartBody.Part.createFormData("user[document]", File(myPdfPath).name, fileRequestBody)
         }
         EditProfileClass(sessionManager.getValue(SessionManager.tokenKey),
@@ -568,7 +626,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                                 user.email,
                                 user.role,
                                 sessionManager.getValue(SessionManager.tokenKey),
-                                false,
+                                sessionManager.getBooleanValue(SessionManager.isSocialKey),
                                 user.mobile_code,
                                 user.mobile,
                                 user.country,
@@ -593,9 +651,45 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
 
     }
 
+    /**
+     * function to initialize user detail view model listeners
+     * */
+    private fun initUserViewModel(){
+        userViewModel.userResponse.observe(viewLifecycleOwner) {
+            if (it.status == 200) {
+                Toast.makeText(requireContext(), it.message, Toast.LENGTH_SHORT).show()
+                sessionManager.logoutUser()
+            } else {
+                Toast.makeText(requireContext(), it.message, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        userViewModel.errorMessage.observe(viewLifecycleOwner) {
+            Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+        }
+
+        userViewModel.loading.observe(viewLifecycleOwner) { isLoading ->
+            if (isLoading) {
+                loadingDialog.show(childFragmentManager, "LoadingDialogChat")
+            } else {
+                loadingDialog.dismiss()
+            }
+
+        }
+    }
+
+    /**
+     * function to remove user detail view model callback listeners
+     * */
+    private fun removeUserModelListeners(){
+        userViewModel.userResponse.removeObservers(viewLifecycleOwner)
+        userViewModel.errorMessage.removeObservers(viewLifecycleOwner)
+        userViewModel.loading.removeObservers(viewLifecycleOwner)
+    }
+
     private fun selectPDF() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
-        intent.type = "application/pdf"
+        intent.type = "application/*"
         pdfLauncher.launch(intent)
     }
 
@@ -664,6 +758,21 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
             R.id.btnUpdate -> {
                 editProfile()
             }
+            R.id.btnDelete -> {
+                MyAlertDialogs.showDialog(requireContext(),"Alert",
+                    "Are you sure you want to delete your account?",
+                    "Yes","No",object : AlertDialogListener{
+                        override fun onPositiveClick() {
+                            // call delete account api
+                            userViewModel.deleteUserAccount(sessionManager.getValue(SessionManager.tokenKey),
+                                sessionManager.getIntValue(SessionManager.userIdKey).toString())
+                        }
+
+                        override fun onNegativeClick() {
+
+                        }
+                    })
+            }
             R.id.resumeName -> {
                 if (Utils.checkStoragePermissions(requireContext())) {
                     selectPDF()
@@ -714,6 +823,9 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                     if (selectedCityIndex > -1) {
                         selectedCity = Countries.cityList!![selectedCityIndex].name
                         binding.spinnerCity.setSelection(selectedCityIndex)
+                    }
+                    if (selectedStates == "N/A"){
+                        binding.spinnerState.setSelection(0)
                     }
                 }
             }

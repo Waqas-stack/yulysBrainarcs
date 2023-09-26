@@ -266,13 +266,16 @@ class LoginOption : AppCompatActivity(), OnClickListener {
 
         val frags = SocialLogin(requestBody, object : StatusListener {
             override fun onStatus(status: Pair<String, String>) {
-                if (status.first == "user"){
-                    val intent = Intent(this@LoginOption, JobSeekerMain::class.java)
-                    startActivity(intent)
-                }else if (status.first == "employer") {
-                    val intent = Intent(this@LoginOption, EmployerMain::class.java)
-                    startActivity(intent)
-                }else {
+                if (status.second == "true"){ // role selected
+                    if (status.first == "user"){
+                        val intent = Intent(this@LoginOption, JobSeekerMain::class.java)
+                        startActivity(intent)
+                    }else if (status.first == "employer") {
+                        val intent = Intent(this@LoginOption, EmployerMain::class.java)
+                        startActivity(intent)
+                    }
+
+                }else { // role not selected
                     val intent = Intent(this@LoginOption, SignUpAs::class.java)
                     startActivity(intent)
                 }

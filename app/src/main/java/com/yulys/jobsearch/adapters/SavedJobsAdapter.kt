@@ -12,11 +12,13 @@ import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.databinding.CustomRecommendedJobListViewBinding
 import com.yulys.jobsearch.interfaces.ItemClickListener
+import com.yulys.jobsearch.interfaces.JobItemListener
 import com.yulys.jobsearch.model.apiResponse.SavedJobData
+import com.yulys.jobsearch.utils.JobItemClickType
 
 class SavedJobsAdapter : ListAdapter<SavedJobData, SavedJobsViewHolder>(DIFFUTIL_CALLBACK) {
 
-    var itemListener: ItemClickListener? = null
+    var jobItemListener: JobItemListener? = null
 
     companion object {
         val DIFFUTIL_CALLBACK = object : DiffUtil.ItemCallback<SavedJobData>() {
@@ -38,10 +40,17 @@ class SavedJobsAdapter : ListAdapter<SavedJobData, SavedJobsViewHolder>(DIFFUTIL
         val holder = SavedJobsViewHolder(view)
 
         holder.bookMarkImage.setOnClickListener {
-            if (itemListener != null){
+            if (jobItemListener != null){
                 val position = holder.adapterPosition
                 if (position != RecyclerView.NO_POSITION)
-                    itemListener!!.onClick(position)
+                    jobItemListener!!.onItemClick(position, currentList[position].jobs, JobItemClickType.BookMark)
+            }
+        }
+        holder.itemView.setOnClickListener {
+            if (jobItemListener != null){
+                val position = holder.adapterPosition
+                if (position != RecyclerView.NO_POSITION)
+                    jobItemListener!!.onItemClick(position, currentList[position].jobs, JobItemClickType.ItemClick)
             }
         }
         return holder
@@ -58,8 +67,8 @@ class SavedJobsAdapter : ListAdapter<SavedJobData, SavedJobsViewHolder>(DIFFUTIL
 private fun bind(holder: SavedJobsViewHolder, savedJobData: SavedJobData){
     holder.jobTitle.text = savedJobData.jobs.jobTitle
     holder.companyName.text = savedJobData.jobs.jobCompany
-    holder.city.text = savedJobData.jobs.city
-    holder.salary.text = "$"+ savedJobData.jobs.minSalary +" - $"+ savedJobData.jobs.maxSalary +" /month"
+    holder.city.text = "${savedJobData.jobs.state_name}, ${savedJobData.jobs.country_name}"
+    holder.salary.text = "$"+ savedJobData.jobs.minSalary +" - $"+ savedJobData.jobs.maxSalary +" /hr"
 
     holder.bookMarkImage.setImageResource(R.drawable.book_mark_icon)
 

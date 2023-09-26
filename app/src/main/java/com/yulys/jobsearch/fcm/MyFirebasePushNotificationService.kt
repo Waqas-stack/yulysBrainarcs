@@ -1,5 +1,6 @@
 package com.yulys.jobsearch.fcm
 
+import android.app.ActivityManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -15,11 +16,17 @@ import androidx.core.app.NotificationCompat
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.activities.ChatScreen
 import com.yulys.jobsearch.activities.Splash
+import com.yulys.jobsearch.app.AppController
+import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
+import dagger.hilt.android.AndroidEntryPoint
+import org.json.JSONObject
 import javax.inject.Inject
 
 
+@AndroidEntryPoint
 class MyFirebasePushNotificationService: FirebaseMessagingService() {
     val TAG = "MyFirebasePushNotificationService"
     val NOTIFICATION_CHANNEL_ID = "10001"
@@ -41,8 +48,33 @@ class MyFirebasePushNotificationService: FirebaseMessagingService() {
             val data: Map<String, String> = remoteMessage.data
             val title: String? = data["title"]
             val body: String? = data["body"]
-            showNotification(title.toString(), body.toString(), "")
+            val metadata: String? = data["metadata"]
+            showNotification(title.toString(), body.toString(), metadata.toString())
         }
+    }
+
+    private fun handleMetaData(metaData: String): Triple<String, String, String>?{
+        try {
+            val json = JSONObject(metaData)
+            Log.d(TAG, "message $json")
+            val type = json.getString("type")
+            val sender_id = json.getString("sender_id")
+            val reciever_id = json.getString("reciever_id")
+            val sender_name = json.getString("sender_name")
+            val reciever_name = json.getString("reciever_name")
+            val conversationId = json.getString("conversationId")
+            if (type == "message"){
+                Constants.notificationCount++
+                val intent = Intent()
+                intent.action = Constants.NotificationAction
+                sendBroadcast(intent)
+            }
+
+            return Triple(type, conversationId, sender_name)
+        }catch (e: Exception){
+            Log.d(TAG, "${e.message}")
+        }
+        return null
     }
 
     /**
@@ -53,13 +85,33 @@ class MyFirebasePushNotificationService: FirebaseMessagingService() {
      * */
     private fun showNotification(title: String, msg: String, data: String) {
 
-        // Create an Intent for the activity you want to start
-        val resultIntent = Intent(this, Splash::class.java)
+        val triple = handleMetaData(data)
+
+        var resultIntent: Intent? = null
+        if (isForeground()){
+            resultIntent = Intent(this, ChatScreen::class.java)
+            triple?.let {
+                resultIntent!!.putExtra("conversationId", it.second.toInt())
+                resultIntent!!.putExtra("title", it.third)
+            }
+        }else {
+            resultIntent = Intent(this, Splash::class.java)
+            triple?.let {
+                resultIntent.putExtra("type", it.first)
+                resultIntent.putExtra("conversationId", it.second)
+                resultIntent.putExtra("sender_name", it.third)
+            }
+        }
+
+
 // Create the TaskStackBuilder and add the intent, which inflates the back stack
         val stackBuilder: TaskStackBuilder = TaskStackBuilder.create(this)
         stackBuilder.addNextIntentWithParentStack(resultIntent)
         // Get the PendingIntent containing the entire back stack
-        resultPendingIntent = stackBuilder.getPendingIntent(0, PendingIntent.FLAG_IMMUTABLE)
+//        val intent = PendingIntent.getActivity(this, 0,
+//            resultIntent, PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+        resultPendingIntent = stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT  or PendingIntent.FLAG_IMMUTABLE)
         val icon = BitmapFactory.decodeResource(resources, R.drawable.yulys_icon)
         mBuilder = NotificationCompat.Builder(this)
         mBuilder?.let {
@@ -88,5 +140,12 @@ class MyFirebasePushNotificationService: FirebaseMessagingService() {
             assert(mNotificationManager != null)
             mNotificationManager!!.notify(0 /* Request Code */, it.build())
         }
+    }
+
+    fun isForeground(): Boolean {
+        val manager = applicationContext.getSystemService(ACTIVITY_SERVICE) as ActivityManager
+        val runningTaskInfo = manager.getRunningTasks(1)
+        val componentInfo = runningTaskInfo[0].topActivity
+        return componentInfo!!.packageName == packageName
     }
 }

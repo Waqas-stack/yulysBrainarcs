@@ -19,12 +19,15 @@ interface ApiInterface {
     suspend fun login(@Body loginParams: RequestBody): Response<LoginResponse>
 
     @Headers("Accept: application/json")
-    @POST("${Constants.apiV1}role_select")
-    suspend fun selectRole(@Body loginParams: RequestBody): Response<LoginResponse>
+    @PATCH("${Constants.apiV1}role_select")
+    suspend fun selectRole(
+        @Header("Authorization") auth: String,
+        @Body loginParams: RequestBody): Response<LoginResponse>
 
     @Headers("Accept: application/json")
-    @DELETE("users/sign_out")
-    suspend fun logout(@Header("Authorization") auth: String): Response<LoginResponse>
+    @HTTP(method = "DELETE", path = "users/sign_out", hasBody = true) // use this method because Body can't be send with delete method
+    suspend fun logout(@Header("Authorization") auth: String,
+                       @Body deviceID: RequestBody): Response<LoginResponse>
 
     @Headers("Accept: application/json")
     @POST("${Constants.apiV1}user/verify_otp")
@@ -44,6 +47,11 @@ interface ApiInterface {
     suspend fun userDetail(@Header("Authorization") auth: String): Response<LoginResponse>
 
     @Headers("Accept: application/json")
+    @DELETE("${Constants.apiV1}user/users/{userId}")
+    suspend fun deleteUserAccount(@Header("Authorization") auth: String,
+                                  @Path("userId") slug: String): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
     @GET("${Constants.apiV1}jobs")
     suspend fun search(@Header("Authorization") auth: String,
                        @QueryMap paramsMap: Map<String, String>): Response<SearchJobModel>
@@ -57,21 +65,37 @@ interface ApiInterface {
     suspend fun bookMarkJob(@Header("Authorization") auth: String,
                             @Path("slug") slug: String): Response<SavedJobsModel>
 
-    @Headers("Accept: application/json")
-    @Multipart
-    @POST("${Constants.apiV1}jobs/{jobSlug}/create_job_answer")
-    suspend fun applyToJobWithCV(@Header("Authorization") auth: String,
-                                 @Path("jobSlug") slug: String,
-                                 @Part("id") id: RequestBody,
-                                 @Part pdf: MultipartBody.Part?): Response<LoginResponse>
+//    @Headers("Accept: application/json")
+//    @Multipart
+//    @POST("${Constants.apiV1}jobs/{jobSlug}/create_job_answer")
+//    suspend fun applyToJobWithCV(@Header("Authorization") auth: String,
+//                                 @Path("jobSlug") slug: String,
+//                                 @Part("id") id: RequestBody,
+//                                 @Part pdf: MultipartBody.Part?,
+//                                 @Part("answer[resume]") resume: RequestBody): Response<LoginResponse>
 
     @Headers("Accept: application/json")
     @Multipart
     @POST("${Constants.apiV1}jobs/{jobSlug}/create_job_answer")
+    @JvmSuppressWildcards
+    suspend fun applyToJobWithCV(@Header("Authorization") auth: String,
+                                 @Path("jobSlug") slug: String,
+                                 @Part pdf: MultipartBody.Part?,
+                                 @PartMap params: Map<String, RequestBody>): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
+    @POST("${Constants.apiV1}jobs/{jobSlug}/create_job_answer")
     suspend fun applyToJobWithYulysResume(@Header("Authorization") auth: String,
                                           @Path("jobSlug") slug: String,
-                                          @Part("id") id: RequestBody,
-                                          @Part("answer[resume]") resume: RequestBody): Response<LoginResponse>
+                                          @Body postBody: RequestBody): Response<LoginResponse>
+
+//    @Headers("Accept: application/json")
+//    @Multipart
+//    @POST("${Constants.apiV1}jobs/{jobSlug}/create_job_answer")
+//    suspend fun applyToJobWithYulysResume(@Header("Authorization") auth: String,
+//                                          @Path("jobSlug") slug: String,
+//                                          @Part("id") id: RequestBody,
+//                                          @Part("answer[resume]") resume: RequestBody): Response<LoginResponse>
 
     @Headers("Accept: application/json")
     @DELETE("${Constants.apiV1}user/saved_job/{id}")
@@ -233,6 +257,11 @@ interface ApiInterface {
                                  @Body postBody: RequestBody): Response<JobApplicantsResponse>
 
     @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}employer/applied_job/{jobID}")
+    suspend fun applicantDetail(@Header("Authorization") auth: String,
+                                 @Path("jobID") id: Int): Response<LoginResponse>
+
+    @Headers("Accept: application/json")
     @GET("${Constants.apiV1}user/applied_job")
     suspend fun userApplications(@Header("Authorization") auth: String,
                                  @Query("page") id: Int): Response<ApplicationModel>
@@ -270,4 +299,13 @@ interface ApiInterface {
     suspend fun sendMessage(@Header("Authorization") auth: String,
                             @Part("message[message]") message: RequestBody,
                             @Part("conversation_id") conversation_id: RequestBody): Response<MessageSendModel>
+
+    @Headers("Accept: application/json")
+    @Multipart
+    @POST("${Constants.apiV1}user/messages")
+    suspend fun sendMessageWithPdf(@Header("Authorization") auth: String,
+                                   @Part("message[message]") message: RequestBody,
+                                   @Part("conversation_id") conversation_id: RequestBody,
+                                   @Part pdf: MultipartBody.Part?): Response<MessageSendModel>
+
 }
