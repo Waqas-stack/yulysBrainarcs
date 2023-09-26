@@ -1,6 +1,5 @@
 package com.yulys.jobsearch.fcm
 
-import android.app.ActivityManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -88,7 +87,7 @@ class MyFirebasePushNotificationService: FirebaseMessagingService() {
         val triple = handleMetaData(data)
 
         var resultIntent: Intent? = null
-        if (isForeground()){
+        if (AppController.isForeground){
             resultIntent = Intent(this, ChatScreen::class.java)
             triple?.let {
                 resultIntent!!.putExtra("conversationId", it.second.toInt())
@@ -108,10 +107,10 @@ class MyFirebasePushNotificationService: FirebaseMessagingService() {
         val stackBuilder: TaskStackBuilder = TaskStackBuilder.create(this)
         stackBuilder.addNextIntentWithParentStack(resultIntent)
         // Get the PendingIntent containing the entire back stack
-//        val intent = PendingIntent.getActivity(this, 0,
-//            resultIntent, PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val intent = PendingIntent.getActivity(this, 0,
+            resultIntent, PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
-        resultPendingIntent = stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT  or PendingIntent.FLAG_IMMUTABLE)
+//        resultPendingIntent = stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT  or PendingIntent.FLAG_IMMUTABLE)
         val icon = BitmapFactory.decodeResource(resources, R.drawable.yulys_icon)
         mBuilder = NotificationCompat.Builder(this)
         mBuilder?.let {
@@ -121,7 +120,7 @@ class MyFirebasePushNotificationService: FirebaseMessagingService() {
                 .setContentText(msg)
                 .setAutoCancel(true)
                 .setSound(Settings.System.DEFAULT_NOTIFICATION_URI)
-                .setContentIntent(resultPendingIntent)
+                .setContentIntent(intent)
 
             mNotificationManager = this.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -140,12 +139,5 @@ class MyFirebasePushNotificationService: FirebaseMessagingService() {
             assert(mNotificationManager != null)
             mNotificationManager!!.notify(0 /* Request Code */, it.build())
         }
-    }
-
-    fun isForeground(): Boolean {
-        val manager = applicationContext.getSystemService(ACTIVITY_SERVICE) as ActivityManager
-        val runningTaskInfo = manager.getRunningTasks(1)
-        val componentInfo = runningTaskInfo[0].topActivity
-        return componentInfo!!.packageName == packageName
     }
 }

@@ -610,7 +610,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         EditProfileClass(sessionManager.getValue(SessionManager.tokenKey),
             sessionManager.getIntValue(SessionManager.userIdKey).toString(),
             email, firstName, lastName, genderR, country, state, city, address,zip,
-            raceR, veteran, disablityR, countryCodeR, mobile, cPass, nPass, conPass,filePart, imagePart,true,
+            raceR, veteran, disablityR, countryCodeR, mobile, cPass, nPass, conPass,null, imagePart,true,
             object : EditProfileClass.EditProfileListener {
                 override fun status(loginResponse: LoginResponse) {
                     if (loginResponse.status == 200) {
