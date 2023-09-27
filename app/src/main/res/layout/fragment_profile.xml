@@ -504,6 +504,7 @@
                 android:layout_marginTop="@dimen/_15sdp"
                 style="@style/value"
                 android:alpha="0.7"
+                android:visibility="gone"
                 android:fontFamily="@font/roboto_medium"
                 app:layout_constraintTop_toBottomOf="@id/spinnerDisability"
                 app:layout_constraintStart_toStartOf="@id/resumeName" />
@@ -516,6 +517,7 @@
                 style="@style/value"
                 android:text="Select Resume"
                 android:gravity="center_vertical"
+                android:visibility="gone"
                 android:fontFamily="@font/roboto_regular"
                 android:layout_marginTop="@dimen/_5sdp"
                 android:paddingStart="@dimen/_10sdp"
