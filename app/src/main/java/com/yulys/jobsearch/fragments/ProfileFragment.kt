@@ -258,7 +258,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
             sessionManager.getValue(SessionManager.raceKey).let { rac ->
                 race = rac
                 if (rac == "no_answer") {
-                    binding.spinnerEthnicity.setSelection(7)
+                    binding.spinnerEthnicity.setSelection(6)
                 } else {
                     val selectedIndex: Int = Constants.raceTypes.indexOfFirst { it.lowercase() == race.lowercase() }
                     if (selectedIndex > -1) {
