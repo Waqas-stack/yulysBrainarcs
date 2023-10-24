@@ -9,6 +9,7 @@ import android.util.Log
 import android.view.View
 import android.view.View.OnClickListener
 import android.view.inputmethod.EditorInfo
+import android.widget.AbsListView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -36,6 +37,7 @@ import com.yulys.jobsearch.viewModels.JobApplicantsViewModel
 import com.yulys.jobsearch.viewModels.MessengerViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -136,6 +138,32 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
         chatList = mutableListOf()
         chatAdapter = ChatAdapter(chatList, this)
         binding.chatRecycler.adapter = chatAdapter
+
+        binding.chatRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                super.onScrollStateChanged(recyclerView, newState)
+                if (newState == AbsListView.OnScrollListener.SCROLL_STATE_TOUCH_SCROLL) {
+                    isScrolling = true
+                }
+            }
+
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                super.onScrolled(recyclerView, dx, dy)
+                val currentItems: Int = layoutManager.childCount
+                val totalItems: Int = layoutManager.itemCount
+                val scrollOutItems: Int = layoutManager.findFirstVisibleItemPosition()
+                if (isScrolling && currentItems + scrollOutItems == totalItems) {
+                    isScrolling = false
+                    if (currentPage < lastPage) {
+                        currentPage++
+                        lifecycleScope.launch {
+                            delay(1000)
+                            callConversationApi()
+                        }
+                    }
+                }
+            }
+        })
     }
 
     private fun setOnClick(){
@@ -196,7 +224,7 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
                     binding.NoDataFoundLay.visibility = View.VISIBLE
                 }
                 chatAdapter.updateList(chatList)
-                binding.chatRecycler.scrollToPosition(0)
+//                binding.chatRecycler.scrollToPosition(0)
             }else {
                 Toast.makeText(this@ChatScreen, it.message, Toast.LENGTH_SHORT).show()
             }
