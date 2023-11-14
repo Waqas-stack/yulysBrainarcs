@@ -36,12 +36,15 @@ class Intro : AppCompatActivity() {
         binding.viewPager.isUserInputEnabled = false
         val pagerAdapter = MyPagerAdapter(this)
         pagerAdapter.addFragment(
-            IntroFragment.newInstance("We are the best job portal platform",
-            "Lorem Ipsum is simply dummy text of the printing and typesetting industry. "), "one")
-        pagerAdapter.addFragment(IntroFragment.newInstance("We are the best job portal platform",
-            "Lorem Ipsum is simply dummy text of the printing and typesetting industry. "), "two")
-        pagerAdapter.addFragment(IntroFragment.newInstance("We are the best job portal platform",
-            "Lorem Ipsum is simply dummy text of the printing and typesetting industry. "), "three")
+            IntroFragment.newInstance("Find the best jobs around you, fast.",
+            "Build your profile, explore and apply to your favourite jobs and get contacted by employers on the go."),
+            "one")
+        pagerAdapter.addFragment(IntroFragment.newInstance("Find the best jobs around you, fast.",
+            "Build your profile, explore and apply to your favourite jobs and get contacted by employers on the go."),
+            "two")
+        pagerAdapter.addFragment(IntroFragment.newInstance("Find the best jobs around you, fast.",
+            "Build your profile, explore and apply to your favourite jobs and get contacted by employers on the go."),
+            "three")
 
         binding.viewPager.adapter = pagerAdapter
         binding.viewPager.currentItem = 0
