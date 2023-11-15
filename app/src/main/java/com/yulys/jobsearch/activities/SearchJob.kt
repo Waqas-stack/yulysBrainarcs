@@ -203,7 +203,7 @@ class SearchJob : AppCompatActivity(), OnClickListener {
                     "Internship" -> paramsMap["job_nature"] = "internship"
                     "Fresher" -> paramsMap["job_nature"] = "fresher"
                 }
-                paramsMap["job_nature"] = model[0].name.toString()
+//                paramsMap["job_nature"] = model[0].name.toString()
             }
         }
         paramsMap["job_type"] = jobType
