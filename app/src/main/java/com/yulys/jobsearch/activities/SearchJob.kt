@@ -194,7 +194,17 @@ class SearchJob : AppCompatActivity(), OnClickListener {
         if (jobNature.size > 0) {
             val model = jobNature.filter { it.isSelected }
             if (model.isNotEmpty())
+            {
+                when (model[0].name.toString()) {
+                    "Full-time" -> paramsMap["job_nature"] = "full_time"
+                    "Part-time" -> paramsMap["job_nature"] = "part_time"
+                    "Contract" -> paramsMap["job_nature"] = "contract"
+                    "Temporary" -> paramsMap["job_nature"] = "temporary"
+                    "Internship" -> paramsMap["job_nature"] = "internship"
+                    "Fresher" -> paramsMap["job_nature"] = "fresher"
+                }
                 paramsMap["job_nature"] = model[0].name.toString()
+            }
         }
         paramsMap["job_type"] = jobType
         paramsMap["page"] = currentPage

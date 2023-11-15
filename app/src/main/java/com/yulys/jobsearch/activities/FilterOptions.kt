@@ -76,12 +76,12 @@ class FilterOptions : AppCompatActivity(), OnClickListener {
                 val model = FilterOptionModel()
                 model.isSelected = false
                 when (i) {
-                    0 -> employmentTypeList.add(FilterOptionModel("full_time", false))
-                    1 -> employmentTypeList.add(FilterOptionModel("part_time", false))
-                    2 -> employmentTypeList.add(FilterOptionModel("contract", false))
-                    3 -> employmentTypeList.add(FilterOptionModel("temporary", false))
-                    4 -> employmentTypeList.add(FilterOptionModel("internship", false))
-                    5 -> employmentTypeList.add(FilterOptionModel("fresher", false))
+                    0 -> employmentTypeList.add(FilterOptionModel("Full-time", false))
+                    1 -> employmentTypeList.add(FilterOptionModel("Part-time", false))
+                    2 -> employmentTypeList.add(FilterOptionModel("Contract", false))
+                    3 -> employmentTypeList.add(FilterOptionModel("Temporary", false))
+                    4 -> employmentTypeList.add(FilterOptionModel("Internship", false))
+                    5 -> employmentTypeList.add(FilterOptionModel("Fresher", false))
                 }
 
             }

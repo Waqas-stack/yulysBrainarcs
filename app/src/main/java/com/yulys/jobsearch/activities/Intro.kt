@@ -20,7 +20,7 @@ class Intro : AppCompatActivity() {
 
         binding.btnNext.setOnClickListener {
             val posi = binding.viewPager.currentItem
-            if(posi == 2){
+            if(posi == 0){
                 val intent = Intent(this, LoginOption::class.java)
                 startActivity(intent)
                 finish()
@@ -39,12 +39,12 @@ class Intro : AppCompatActivity() {
             IntroFragment.newInstance("Find the best jobs around you, fast.",
             "Build your profile, explore and apply to your favourite jobs and get contacted by employers on the go."),
             "one")
-        pagerAdapter.addFragment(IntroFragment.newInstance("Find the best jobs around you, fast.",
-            "Build your profile, explore and apply to your favourite jobs and get contacted by employers on the go."),
-            "two")
-        pagerAdapter.addFragment(IntroFragment.newInstance("Find the best jobs around you, fast.",
-            "Build your profile, explore and apply to your favourite jobs and get contacted by employers on the go."),
-            "three")
+//        pagerAdapter.addFragment(IntroFragment.newInstance("Find the best jobs around you, fast.",
+//            "Build your profile, explore and apply to your favourite jobs and get contacted by employers on the go."),
+//            "two")
+//        pagerAdapter.addFragment(IntroFragment.newInstance("Find the best jobs around you, fast.",
+//            "Build your profile, explore and apply to your favourite jobs and get contacted by employers on the go."),
+//            "three")
 
         binding.viewPager.adapter = pagerAdapter
         binding.viewPager.currentItem = 0
@@ -54,7 +54,7 @@ class Intro : AppCompatActivity() {
 
         binding.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab?) {
-                if (tab!!.position == 2){
+                if (tab!!.position == 0){
                     binding.btnNext.text = "Done"
                 }else{
                     binding.btnNext.text = "Next"
