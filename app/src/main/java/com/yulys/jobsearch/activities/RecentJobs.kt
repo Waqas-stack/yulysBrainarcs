@@ -236,11 +236,21 @@ class RecentJobs : AppCompatActivity() {
         }
 
         viewModel.loading.observe(this) {
-            if (it) {
-                loadingDialog.show(supportFragmentManager, "LoadingDialog")
+            val fragmentManager = supportFragmentManager
+            val existingDialog = fragmentManager.findFragmentByTag("LoadingDialog") as LoadingDialog?
+            if (existingDialog == null && it) {
+                val loadingDialog = LoadingDialog()
+                loadingDialog.show(fragmentManager, "LoadingDialog")
             } else {
-                loadingDialog.dismiss()
+                if (existingDialog != null) {
+                    existingDialog.dismiss()
+                }
             }
+//            if (it) {
+//                loadingDialog.show(supportFragmentManager, "LoadingDialog")
+//            } else {
+//                loadingDialog.dismiss()
+//            }
         }
 
     }

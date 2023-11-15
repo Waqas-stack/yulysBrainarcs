@@ -194,7 +194,17 @@ class SearchJob : AppCompatActivity(), OnClickListener {
         if (jobNature.size > 0) {
             val model = jobNature.filter { it.isSelected }
             if (model.isNotEmpty())
-                paramsMap["job_nature"] = model[0].name.toString()
+            {
+                when (model[0].name.toString()) {
+                    "Full-time" -> paramsMap["job_nature"] = "full_time"
+                    "Part-time" -> paramsMap["job_nature"] = "part_time"
+                    "Contract" -> paramsMap["job_nature"] = "contract"
+                    "Temporary" -> paramsMap["job_nature"] = "temporary"
+                    "Internship" -> paramsMap["job_nature"] = "internship"
+                    "Fresher" -> paramsMap["job_nature"] = "fresher"
+                }
+//                paramsMap["job_nature"] = model[0].name.toString()
+            }
         }
         paramsMap["job_type"] = jobType
         paramsMap["page"] = currentPage
@@ -236,11 +246,21 @@ class SearchJob : AppCompatActivity(), OnClickListener {
         }
 
         viewModel.loading.observe(this) {
-            if (it) {
-                loadingDialog.show(supportFragmentManager, "LoadingDialog")
+            val fragmentManager = supportFragmentManager
+            val existingDialog = fragmentManager.findFragmentByTag("LoadingDialog") as LoadingDialog?
+            if (existingDialog == null && it) {
+                val loadingDialog = LoadingDialog()
+                loadingDialog.show(fragmentManager, "LoadingDialog")
             } else {
-                loadingDialog.dismiss()
+                if (existingDialog != null) {
+                    existingDialog.dismiss()
+                }
             }
+//            if (it) {
+//                loadingDialog.show(supportFragmentManager, "LoadingDialog")
+//            } else {
+//                loadingDialog.dismiss()
+//            }
         }
     }
 

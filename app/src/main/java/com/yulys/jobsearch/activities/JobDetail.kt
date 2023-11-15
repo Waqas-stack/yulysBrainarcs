@@ -80,7 +80,16 @@ class JobDetail : AppCompatActivity(), OnClickListener {
             binding.companyName.text = jobData.jobCompany
             binding.city.text = "${jobData.state_name} ${jobData.country_name}"
             binding.jobCity.text = jobData.city
-            binding.salary.text = "$ ${jobData.minSalary} - $ ${jobData.maxSalary}/hr"
+//            binding.salary.text = "$ ${jobData.minSalary} - $ ${jobData.maxSalary}/hr"
+            if(jobData.minSalary!= null && jobData.maxSalary!= null) {
+                binding.salary.text = "$"+ jobData.minSalary +" - $"+ jobData.maxSalary + "/hr"
+            } else if (jobData.minSalary== null && jobData.maxSalary!= null){
+                binding.salary.text = "$"+ jobData.maxSalary + "/hr"
+            } else if(jobData.minSalary!= null && jobData.maxSalary== null){
+                binding.salary.text = "$"+ jobData.minSalary + "/hr"
+            } else {
+                binding.salary.visibility = android.view.View.INVISIBLE
+            }
             binding.btnApply.text = if (jobData.isApplied!!) "Already applied" else "Apply"
 
             val diffInDays = Utils.printDateDifference(jobData.createdAt.toString(), Utils.getCurrentDate().toString())

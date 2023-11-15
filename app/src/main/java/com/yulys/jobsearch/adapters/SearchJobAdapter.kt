@@ -113,7 +113,15 @@ private fun bind(holder: SearchJobViewHolder, jobData: JobData){
     holder.jobTitle.text = jobData.jobTitle
     holder.companyName.text = jobData.jobCompany
     holder.city.text = "${jobData.state_name}, ${jobData.country_name}"
-    holder.salary.text = "$"+ jobData.minSalary +" - $"+ jobData.maxSalary + "/hr"
+    if(jobData.minSalary!= null && jobData.maxSalary!= null) {
+        holder.salary.text = "$"+ jobData.minSalary +" - $"+ jobData.maxSalary + "/hr"
+    } else if (jobData.minSalary== null && jobData.maxSalary!= null){
+        holder.salary.text = "$"+ jobData.maxSalary + "/hr"
+    } else if(jobData.minSalary!= null && jobData.maxSalary== null){
+        holder.salary.text = "$"+ jobData.minSalary + "/hr"
+    } else {
+        holder.salary.visibility = android.view.View.INVISIBLE
+    }
 
 //    if (recommendedJobModel.bookMark!!){
 //        holder.bookMarkImage.setImageResource(R.drawable.book_mark_icon)
