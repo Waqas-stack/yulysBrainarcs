@@ -2,35 +2,64 @@ package com.yulys.jobsearch.activities
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.view.View.OnClickListener
 import android.widget.AdapterView
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import com.facebook.AccessToken
+import com.facebook.CallbackManager
+import com.facebook.FacebookCallback
+import com.facebook.FacebookException
+import com.facebook.GraphRequest
+import com.facebook.login.LoginManager
+import com.facebook.login.LoginResult
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount
+import com.google.android.gms.auth.api.signin.GoogleSignInClient
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.tasks.Task
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
+import com.google.gson.Gson
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.MySpinnerAdapter
 import com.yulys.jobsearch.databinding.ActivitySignUpBinding
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
+import com.yulys.jobsearch.importantFunctions.SocialLogin
+import com.yulys.jobsearch.interfaces.StatusListener
 import com.yulys.jobsearch.model.apiParams.SignUpParams
 import com.yulys.jobsearch.model.apiParams.User
 import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.SignUpViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.RequestBody
+import org.json.JSONException
 import javax.inject.Inject
 
 
 @AndroidEntryPoint
 class SignUp : AppCompatActivity(), OnClickListener {
     private lateinit var binding: ActivitySignUpBinding
+    lateinit var callBackManager: CallbackManager
     private lateinit var selectedRole: String
     private val viewModel: SignUpViewModel by viewModels()
     @Inject
     lateinit var sessionManager: SessionManager
     @Inject
     lateinit var loadingDialog: LoadingDialog
+    var googleSignInClient: GoogleSignInClient? = null
+    var firebaseAuth: FirebaseAuth? = null
     var token = ""
+    var socialLoginId = ""
+    var socialLoginFirstName = ""
+    var socialLoginLastName = ""
+    var socialLoginEmail = ""
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySignUpBinding.inflate(layoutInflater)
@@ -65,6 +94,35 @@ class SignUp : AppCompatActivity(), OnClickListener {
 
             override fun onNothingSelected(p0: AdapterView<*>?) {}
         }
+        callBackManager = CallbackManager.Factory.create()
+        LoginManager.getInstance().registerCallback(callBackManager,
+            object : FacebookCallback<LoginResult> {
+                override fun onSuccess(loginResult: LoginResult) {
+//                    val intent = Intent(this@LoginOption, SignUpAs::class.java)
+//                    intent.putExtra("type", "facebook")
+//                    startActivity(intent)
+                    graphRequest()
+                }
+
+                override fun onCancel() {
+                    Toast.makeText(this@SignUp, "facebook request cancel", Toast.LENGTH_SHORT).show()
+                }
+
+                override fun onError(exception: FacebookException) {
+                    Toast.makeText(this@SignUp, "facebook login Exception: ${exception.message}", Toast.LENGTH_SHORT).show()
+                }
+            })
+        firebaseAuth = FirebaseAuth.getInstance();
+        // Initialize sign in options the client-id is copied form google-services.json file
+        val googleSignInOptions = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestIdToken(resources.getString(R.string.google_web_client_id))
+            .requestEmail()
+            .requestProfile()
+            .build()
+
+        // Initialize sign in client
+        googleSignInClient = GoogleSignIn.getClient(this@SignUp, googleSignInOptions)
+
 
     }
 
@@ -159,6 +217,11 @@ class SignUp : AppCompatActivity(), OnClickListener {
     private fun setOnClick(){
         binding.btnSignUp.setOnClickListener(this)
         binding.haveAccountBtn.setOnClickListener(this)
+        binding.fbLoginBtn.setOnClickListener(this)
+        binding.googleLoginBtn.setOnClickListener {
+            val intent = googleSignInClient!!.signInIntent
+            startActivityForResult(intent, 100)
+        }
     }
 
     /**
@@ -225,6 +288,12 @@ class SignUp : AppCompatActivity(), OnClickListener {
      * */
     override fun onClick(p0: View?) {
         when(p0?.id){
+            R.id.fbLoginBtn -> {
+                LoginManager.getInstance().logInWithReadPermissions(this, listOf("public_profile", "email"))
+            }
+            R.id.googleLoginBtn -> {
+                binding.googleLoginBtn.performClick()
+            }
             R.id.btnSignUp -> {
                 signUpFunction()
             }
@@ -235,6 +304,132 @@ class SignUp : AppCompatActivity(), OnClickListener {
                 finish()
             }
         }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        callBackManager.onActivityResult(requestCode, resultCode, data)
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 100) {
+            googleSignInMethod(data)
+        }
+    }
+    private fun socialLogin(provider: String){
+
+        if (socialLoginId.isEmpty()){
+            Toast.makeText(this, "social login id empty", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (socialLoginEmail.isEmpty()){
+            Toast.makeText(this, "social login email empty", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val map: java.util.HashMap<String, Any> = java.util.HashMap()
+        val user: java.util.HashMap<String, Any> = java.util.HashMap()
+        user["first_name"] = socialLoginFirstName
+        user["last_name"] = socialLoginLastName
+        user["email"] = socialLoginEmail
+        user["provider"] = provider
+        user["uid"] = socialLoginId
+
+        map["user"] = user
+
+        val json = Gson().toJson(map)
+        val requestBody: RequestBody = RequestBody.create("application/json".toMediaTypeOrNull(), json)
+
+        val frags = SocialLogin(requestBody, object : StatusListener {
+            override fun onStatus(status: Pair<String, String>) {
+                if (status.second == "true"){ // role selected
+                    if (status.first == "user"){
+                        val intent = Intent(this@SignUp, JobSeekerMain::class.java)
+                        intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                        startActivity(intent)
+                    }else if (status.first == "employer") {
+                        val intent = Intent(this@SignUp, EmployerMain::class.java)
+                        intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                        startActivity(intent)
+                    }
+
+                }else { // role not selected
+                    val intent = Intent(this@SignUp, SignUpAs::class.java)
+                    startActivity(intent)
+                }
+                finish()
+            }
+        })
+        frags.show(supportFragmentManager, "SocialLogin")
+    }
+
+    private fun googleSignInMethod(data: Intent?){
+        // When request code is equal to 100 initialize task
+        val signInAccountTask: Task<GoogleSignInAccount> = GoogleSignIn.getSignedInAccountFromIntent(data)
+        // check condition
+        if (signInAccountTask.isSuccessful) {
+            // When google sign in successful initialize string
+//            Toast.makeText(this, "Google sign in successful", Toast.LENGTH_SHORT).show()
+            // Initialize sign in account
+            try {
+                // Initialize sign in account
+                val googleSignInAccount: GoogleSignInAccount = signInAccountTask.getResult(
+                    ApiException::class.java)
+                val authCredential = GoogleAuthProvider.getCredential(googleSignInAccount.idToken, null)
+                // Check credential
+                firebaseAuth!!.signInWithCredential(authCredential)
+                    .addOnCompleteListener(this) { task ->
+                        // Check condition
+                        if (task.isSuccessful) {
+                            // When task is successful redirect to profile activity display Toast
+                            socialLoginId = googleSignInAccount.id.toString()
+                            socialLoginEmail = googleSignInAccount.email.toString()
+                            socialLoginFirstName = googleSignInAccount.givenName.toString()
+                            socialLoginLastName = googleSignInAccount.familyName.toString()
+                            sessionManager.logoutGoogle()
+                            socialLogin(Constants.socialLoginProvider[0])
+//
+//                            Toast.makeText(this, "Firebase authentication successful  ${googleSignInAccount.email}  ${googleSignInAccount.displayName}", Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(this, "Authentication Failed :${task.exception?.message}", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+            } catch (e: ApiException) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    private fun graphRequest(){
+        var accessToken = AccessToken.getCurrentAccessToken()
+//    var isLoggedIn = accessToken != null && !accessToken!!.isExpired
+        var request = GraphRequest.newMeRequest(accessToken) { obj, response ->
+            obj?.let {
+                try {
+                    socialLoginId = it.getString("id").toString()
+                    socialLoginFirstName = it.getString("first_name").toString()
+                    socialLoginLastName = it.getString("last_name").toString()
+                    if (it.has("email")) {
+                        socialLoginEmail = it.getString("email").toString()
+                    }
+                    LoginManager.getInstance().logOut() // logout from facebook
+                    Log.d("profileData", "id:$socialLoginId \nname:$socialLoginFirstName $socialLoginLastName \nemail:$socialLoginEmail")
+
+                    socialLogin(Constants.socialLoginProvider[1])
+
+                }catch (e: JSONException){
+                    Toast.makeText(this, "error in json data from facebook", Toast.LENGTH_SHORT).show()
+                }
+            }?: run {
+                Toast.makeText(this@SignUp, "json data is null from facebook", Toast.LENGTH_SHORT).show()
+            }
+
+        }
+        val parameters = Bundle().apply {
+//            this.putString("fields", "id,name,email")
+            this.putString("fields", "last_name,first_name,email")
+        }
+        request.parameters = parameters
+        request.executeAsync()
     }
 }
 
