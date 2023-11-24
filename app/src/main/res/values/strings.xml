@@ -21,6 +21,7 @@
     <string name="Continue">Continue</string>
     <string name="continueWithFB">Continue with Facebook</string>
     <string name="continueWithGoogle">Continue with Google</string>
+    <string name="continueWithApple">Continue with Apple</string>
     <string name="signUpAs">Signup As</string>
     <string name="signUp">Sign Up</string>
     <string name="signup">Signup</string>
@@ -78,9 +79,12 @@
     <string name="postYulysJob">Post Yulys Job</string>
     <string name="jobTitleSteric">Job Title *</string>
     <string name="companyNameSteric">Company Name *</string>
+    <string name="NumberOfEmployeesSteric">Number of Employees *</string>
     <string name="workPlaceTypeSteric">Workplace Type *</string>
     <string name="employmentTypeSteric">Employment Type *</string>
+    <string name="SalaryTypeSteric">Salary Type *</string>
     <string name="industry">Industry</string>
+    <string name="noOfEmployees">Number Of Employees</string>
     <string name="countrySteric">Country *</string>
     <string name="state">State</string>
     <string name="minSalary">Min Salary</string>

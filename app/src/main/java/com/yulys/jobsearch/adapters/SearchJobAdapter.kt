@@ -113,12 +113,18 @@ private fun bind(holder: SearchJobViewHolder, jobData: JobData){
     holder.jobTitle.text = jobData.jobTitle
     holder.companyName.text = jobData.jobCompany
     holder.city.text = "${jobData.state_name}, ${jobData.country_name}"
+    lateinit var salary_type : String
+    if (jobData.salary_type != null){
+        salary_type = "/" + jobData.salary_type
+    } else{
+        salary_type = ""
+    }
     if(jobData.minSalary!= null && jobData.maxSalary!= null) {
-        holder.salary.text = "$"+ jobData.minSalary +" - $"+ jobData.maxSalary + "/hr"
+        holder.salary.text = "$"+ jobData.minSalary +" - $"+ jobData.maxSalary + salary_type
     } else if (jobData.minSalary== null && jobData.maxSalary!= null){
-        holder.salary.text = "$"+ jobData.maxSalary + "/hr"
+        holder.salary.text = "$"+ jobData.maxSalary + salary_type
     } else if(jobData.minSalary!= null && jobData.maxSalary== null){
-        holder.salary.text = "$"+ jobData.minSalary + "/hr"
+        holder.salary.text = "$"+ jobData.minSalary + salary_type
     } else {
         holder.salary.visibility = android.view.View.INVISIBLE
     }
