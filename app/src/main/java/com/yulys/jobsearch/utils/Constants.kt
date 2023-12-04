@@ -38,7 +38,7 @@ object Constants {
     val states by lazy { listOf("Lahore, Punjab") }
     val applicantStatus by lazy { listOf("Select Applicant Status", "Pending Processing","Processing", "Completed", "Selected", "Not Selected") }
     val degreeType by lazy { listOf("None", "Middle School","High School", "Intermediate", "Bachelor's", "Master's", "Doctorate") }
-    val socialLoginProvider by lazy { listOf("Google", "Facebook") }
+    val socialLoginProvider by lazy { listOf("Google", "Facebook", "Apple") }
     val imageSelectOptionsList by lazy { listOf("Camera", "Choose from gallery") }
     val resumeType by lazy { listOf("yulys_resume", "update_resume") }
 

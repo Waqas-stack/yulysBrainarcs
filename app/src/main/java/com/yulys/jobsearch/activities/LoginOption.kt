@@ -21,6 +21,7 @@ import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.tasks.Task
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.OAuthProvider
 import com.google.gson.Gson
 import com.yulys.jobsearch.importantFunctions.SocialLogin
 import com.yulys.jobsearch.R
@@ -122,6 +123,7 @@ class LoginOption : AppCompatActivity(), OnClickListener {
         binding.btnContinue.setOnClickListener(this)
         binding.fbLoginBtn.setOnClickListener(this)
         binding.googleLoginBtn.setOnClickListener(this)
+        binding.appleLoginBtn.setOnClickListener(this)
         binding.donthaveAccountBtn.setOnClickListener(this)
         binding.googleLoginBtn.setOnClickListener {
             val intent = googleSignInClient!!.signInIntent
@@ -142,6 +144,9 @@ class LoginOption : AppCompatActivity(), OnClickListener {
             }
             R.id.googleLoginBtn -> {
                 binding.googleLoginBtn.performClick()
+            }
+            R.id.appleLoginBtn -> {
+                initiateAppleSignIn()
             }
             R.id.btnContinue -> {
                 val intent = Intent(this, Login::class.java)
@@ -309,5 +314,44 @@ class LoginOption : AppCompatActivity(), OnClickListener {
         if (requestCode == 100) {
             googleSignInMethod(data)
         }
+    }
+
+    private fun initiateAppleSignIn() {
+        val provider = OAuthProvider.newBuilder("apple.com")
+        provider.setScopes(arrayOf("email").toMutableList())
+
+        FirebaseAuth.getInstance()
+            .startActivityForSignInWithProvider(this, provider.build())
+            .addOnSuccessListener {
+                // Sign-in successful, you can access the signed-in user using it
+                val user = it.user
+                val providerData = user?.providerData?.get(0) // Assuming there is only one provider
+
+                // Extract user information
+                val loginId = user?.uid
+                val firstName = providerData?.displayName?.split(" ")?.getOrNull(0) ?: ""
+                val lastName = providerData?.displayName?.split(" ")?.getOrNull(1) ?: ""
+                val email = providerData?.email ?: ""
+//                val providerId = providerData?.providerId ?: ""
+
+                // Log or use the extracted information as needed
+//                Log.d("Apple Sign", "Login ID: $loginId")
+//                Log.d("Apple Sign", "First Name: $firstName")
+//                Log.d("Apple Sign", "Last Name: $lastName")
+//                Log.d("Apple Sign", "Email: $email")
+//                Log.d("Apple Sign", "Provider ID: $providerId")
+
+                socialLoginId = loginId.toString()
+                socialLoginEmail = email
+                socialLoginFirstName = firstName
+                socialLoginLastName = lastName
+                sessionManager.logoutAppleFirebase()
+                socialLogin(Constants.socialLoginProvider[2])
+            }
+            .addOnFailureListener {
+                // Handle sign-in failure
+                Toast.makeText(this, "${it.message}", Toast.LENGTH_SHORT).show()
+                Log.e("Apple Sign In", "Sign-in failed", it)
+            }
     }
 }
