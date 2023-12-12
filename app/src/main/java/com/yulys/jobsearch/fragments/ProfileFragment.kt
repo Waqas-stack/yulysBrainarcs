@@ -241,9 +241,9 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         }
 
         ///// get the selected country code
-        countryCodeList.find { it.dialCode == sessionManager.getValue(SessionManager.mobileCodeKey) }?.apply {
+        countryCodeList.find { it.dialCode == "+"+sessionManager.getValue(SessionManager.mobileCodeKey) }?.apply {
             binding.countryFlag.text = "${this.flag} ${this.dialCode}"
-            countryCode = this.dialCode.toString()
+            countryCode = this.dialCode.toString().replace("+", "")
         }
         if (sessionManager.getValue(SessionManager.genderKey) != "") { // set old data from preference
             sessionManager.getValue(SessionManager.genderKey).let { gend ->
@@ -751,7 +751,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                 MyAlertDialogs.showCountryPickerDialog(requireContext(), countryCodeList, object : CountryCodeListener {
                     override fun onCountrySelect(valueModel: CountryCodeModel?) {
                         binding.countryFlag.text = "${valueModel?.flag} ${valueModel?.dialCode}"
-                        countryCode = valueModel?.dialCode.toString()
+                        countryCode = valueModel?.dialCode.toString().replace("+", "")
                     }
                 })
             }

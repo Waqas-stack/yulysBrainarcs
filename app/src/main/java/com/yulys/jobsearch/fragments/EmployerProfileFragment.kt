@@ -158,6 +158,7 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
 
         if (sessionManager.getBooleanValue(SessionManager.isSocialKey)){
             binding.passwordLay.visibility = View.GONE
+            binding.btnUpdate.visibility = View.GONE
         }
 
     }

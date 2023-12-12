@@ -132,7 +132,7 @@
         android:id="@+id/applicationStatusTv"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Your Apllication Status"
+        android:text="Your Application Status"
         android:fontFamily="@font/roboto_regular"
         style="@style/JobListItemCity"
         android:layout_marginTop="@dimen/_20sdp"

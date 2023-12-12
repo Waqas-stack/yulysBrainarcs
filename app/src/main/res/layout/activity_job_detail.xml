@@ -41,6 +41,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="UI/UX Designer"
+                    android:textAlignment="center"
+                    android:justificationMode="none"
                     style="@style/homeTitleText"
                     android:layout_margin="@dimen/_15sdp"
                     android:layout_gravity="center"
@@ -151,10 +153,11 @@
                 android:layout_height="wrap_content"
                 android:text="@string/jobDesc"
                 style="@style/homeTitleText"
+                android:justificationMode="inter_word"
                 android:textSize="@dimen/_12sdp"
                 android:fontFamily="@font/roboto_regular"
-                android:layout_marginStart="@dimen/_20sdp"
                 android:layout_marginTop="@dimen/_5sdp"
+                android:layout_marginHorizontal="@dimen/_20sdp"
                 android:layout_gravity="start" />
 
             <TextView
