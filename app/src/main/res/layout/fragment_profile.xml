@@ -21,15 +21,44 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <de.hdodenhof.circleimageview.CircleImageView
-                android:id="@+id/userImg"
-                android:layout_width="@dimen/_100sdp"
-                android:layout_height="@dimen/_100sdp"
-                android:src="@drawable/intro_bg_image"
-                android:layout_marginTop="@dimen/_20sdp"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"/>
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:id="@+id/profileIcon"
+                android:layout_height="wrap_content"
+                tools:ignore="MissingConstraints">
+
+                <de.hdodenhof.circleimageview.CircleImageView
+                    android:id="@+id/userImg"
+                    android:layout_width="@dimen/_100sdp"
+                    android:layout_height="@dimen/_100sdp"
+                    android:src="@drawable/profile"
+                    app:civ_border_color="@color/lightGrey"
+                    app:civ_border_width="@dimen/_2sdp"
+                    android:layout_marginTop="@dimen/_20sdp"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"/>
+
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/cameraIconContainer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:cardBackgroundColor="@color/lightGrey"
+                    app:cardCornerRadius="50dp"
+                    app:layout_goneMarginEnd="8dp"
+                    app:layout_goneMarginBottom="8dp"
+                    app:layout_constraintBottom_toBottomOf="@id/userImg"
+                    app:layout_constraintEnd_toEndOf="@id/userImg">
+
+                    <ImageView
+                        android:id="@+id/cameraIcon"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:padding="4dp"
+                        android:src="@drawable/camera" />
+                </androidx.cardview.widget.CardView>
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
 
             <TextView
                 android:id="@+id/emailTitle"
@@ -40,7 +69,7 @@
                 style="@style/value"
                 android:alpha="0.7"
                 android:fontFamily="@font/roboto_medium"
-                app:layout_constraintTop_toBottomOf="@id/userImg"
+                app:layout_constraintTop_toBottomOf="@id/profileIcon"
                 app:layout_constraintStart_toStartOf="@id/editEmail" />
 
             <EditText
@@ -355,7 +384,7 @@
                         android:id="@+id/countryFlag"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="🇦🇫 +92 "
+                        android:hint="🇺🇲  +1 "
                         style="@style/value"
                         android:fontFamily="@font/roboto_medium"
                         app:layout_constraintTop_toTopOf="parent"
