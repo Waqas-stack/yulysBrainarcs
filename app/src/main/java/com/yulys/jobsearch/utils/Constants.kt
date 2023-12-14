@@ -32,6 +32,7 @@ object Constants {
     val veteranStatusTypes by lazy { listOf("None", "Yes", "No","I don't wish to answer") }
     val disabilityTypes by lazy { listOf("None", "Yes", "No","I don't wish to answer") }
     val employmentTypes by lazy { listOf("Full Time","Part Time", "Contract", "Temporary", "Internship", "Fresher") }
+    val currency by lazy { listOf("EURO", "POUND", "USD") }
     val industryTypes by lazy { listOf("IT") }
     val contractPeriod by lazy { listOf("Select Period","Days", "Weeks", "Months") }
     val country by lazy { listOf("Pakistan") }
@@ -95,6 +96,11 @@ object Constants {
             "employment" ->{
                 for (u in employmentTypes.indices){
                     spinnerList.add(SpinnerModel(u.toString(), employmentTypes[u]))
+                }
+            }
+            "currency" ->{
+                for (u in currency.indices){
+                    spinnerList.add(SpinnerModel(u.toString(), currency[u]))
                 }
             }
             "country", "states", "city" ->{

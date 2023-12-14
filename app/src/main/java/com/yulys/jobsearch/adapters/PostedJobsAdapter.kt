@@ -68,7 +68,7 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
             holder.city.text = "${model.state_name}, ${model.country_name}"
         }
 
-        holder.salary.text = "$"+ model.minSalary +" - $"+ model.maxSalary + "/hr"
+        holder.salary.text = model.currency + model.minSalary +" - " + model.currency + model.maxSalary + "/hr"
         holder.applicantCount.text = model.applicants.toString()
 
         when(model.employmentType){

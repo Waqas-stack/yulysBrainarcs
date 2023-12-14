@@ -22,6 +22,7 @@ data class JobData (
     @SerializedName("company_email") var companyEmail: String? = null,
     @SerializedName("industry_id") var industryId: Int? = null,
     @SerializedName("employment_type") var employmentType: String? = null,
+    @SerializedName("currency") var currency: String? = null,
     @SerializedName("workplace_type") var workplaceType: String? = null,
     @SerializedName("created_at") var createdAt: String? = null,
     @SerializedName("slug") var slug: String? = null,

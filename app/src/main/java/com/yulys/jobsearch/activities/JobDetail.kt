@@ -82,11 +82,11 @@ class JobDetail : AppCompatActivity(), OnClickListener {
             binding.jobCity.text = jobData.city
 //            binding.salary.text = "$ ${jobData.minSalary} - $ ${jobData.maxSalary}/hr"
             if(jobData.minSalary!= null && jobData.maxSalary!= null) {
-                binding.salary.text = "$"+ jobData.minSalary +" - $"+ jobData.maxSalary + "/hr"
+                binding.salary.text = jobData.currency + jobData.minSalary +" - "+ jobData.currency + jobData.maxSalary + "/hr"
             } else if (jobData.minSalary== null && jobData.maxSalary!= null){
-                binding.salary.text = "$"+ jobData.maxSalary + "/hr"
+                binding.salary.text = jobData.currency + jobData.maxSalary + "/hr"
             } else if(jobData.minSalary!= null && jobData.maxSalary== null){
-                binding.salary.text = "$"+ jobData.minSalary + "/hr"
+                binding.salary.text = jobData.currency + jobData.minSalary + "/hr"
             } else {
                 binding.salary.visibility = android.view.View.INVISIBLE
             }

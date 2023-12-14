@@ -10,7 +10,7 @@
     tools:context=".fragments.ProfileFragment">
 
     <include
-        layout="@layout/toolbar"
+        layout="@layout/toolbar2"
         android:id="@+id/toolbar" />
 
     <androidx.core.widget.NestedScrollView

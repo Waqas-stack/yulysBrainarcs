@@ -47,6 +47,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
     private lateinit var binding: ActivityPostJobBinding
     private lateinit var selectedWorkPlace: String
     private lateinit var selectedEmployment: String
+    private lateinit var selectedCurrency: String
     private var selectedContractPeriod = ""
     private lateinit var selectedIndustry: String
     private var selectedIndustryID = 0
@@ -133,13 +134,22 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         binding.questionRecycler.layoutManager = LinearLayoutManager(this)
         questionAdapter = SkillsAdapter(questionList, true)
         binding.questionRecycler.adapter = questionAdapter
-        questionAdapter.itemListener = object : ItemClickListener{
+        questionAdapter.itemListener = object : ItemClickListener {
             override fun onClick(position: Int) {
-                questionList.removeAt(position)
+                val removedItem = questionList.removeAt(position)
                 questionAdapter.notifyItemRemoved(position)
                 questionAdapter.notifyItemRangeChanged(position, questionList.size)
                 previewQuestionAdapter.notifyItemRemoved(position)
                 previewQuestionAdapter.notifyItemRangeChanged(position, questionList.size)
+
+                // Create a Questions object with the removedItem (assuming title is the property)
+                val questionsObject = Questions(title = removedItem)
+
+                // Add the item to definedQuestionList
+                if (questionsObject != null) {
+                    definedQuestionList.add(questionsObject!!)
+                    preDefinedQuestionAdapter.notifyItemInserted(definedQuestionList.size)
+                }
             }
         }
 
@@ -147,11 +157,18 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         binding.preDefinedQRecycler.layoutManager = LinearLayoutManager(this)
         preDefinedQuestionAdapter = PreDefinedQuestionAdapter(definedQuestionList)
         binding.preDefinedQRecycler.adapter = preDefinedQuestionAdapter
-        preDefinedQuestionAdapter.itemListener = object : ItemClickListener{
+        preDefinedQuestionAdapter.itemListener = object : ItemClickListener {
             override fun onClick(position: Int) {
-                questionList.add(definedQuestionList[position].title.toString())
+                val clickedItem = definedQuestionList[position]
+
+                // Add the item to questionList
+                questionList.add(clickedItem.title.toString())
                 questionAdapter.notifyItemInserted(questionList.size)
                 previewQuestionAdapter.notifyItemInserted(questionList.size)
+
+                // Remove the item from definedQuestionList
+                definedQuestionList.removeAt(position)
+                preDefinedQuestionAdapter.notifyItemRemoved(position)
             }
         }
 
@@ -229,6 +246,14 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                 if (binding.editQuestion.text.isNotEmpty()) {
                     val searchPredicate: (String) -> Boolean = { it.lowercase() == binding.editQuestion.text.trim().toString().lowercase() }
                     val found = questionList.any(searchPredicate)
+//                    val found2 = definedQuestionList.filter { question ->
+//                        searchPredicate(question.title.toString())
+//                        }
+                    Log.d("Questions List", definedQuestionList.toString())
+                    definedQuestionList = definedQuestionList.filter { question ->
+                        !searchPredicate(question.title.toString())
+                    }.toMutableList()
+                    preDefinedQuestionAdapter.updateList(definedQuestionList)
                     if (!found) {
                         questionList.add(binding.editQuestion.text.trim().toString())
                         questionAdapter.notifyItemInserted(questionList.size)
@@ -278,6 +303,25 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                         "Fresher" -> selectedEmployment = "fresher"
                     }
                     handleUI(Constants.employmentTypes[p2])
+                }
+
+            }
+
+            override fun onNothingSelected(p0: AdapterView<*>?) {}
+        }
+
+        binding.spinnerCurrency.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("currency", null, null))
+        selectedCurrency = Constants.currency[0]
+        binding.spinnerCurrency.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
+            override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
+
+                if(binding.spinnerCurrency.selectedItemPosition >= 0){
+                    when(Constants.currency[p2]){
+                        "EURO" -> selectedCurrency = "€"
+                        "POUND" -> selectedCurrency = "£"
+                        "USD" -> selectedCurrency = "$"
+                    }
+                    handleUI(Constants.currency[p2])
                 }
 
             }
@@ -487,6 +531,12 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                 "hybrid" -> binding.spinnerWorkPlace.setSelection(2)
             }
 
+            when(it.currency.toString()){
+                "€" -> binding.spinnerCurrency.setSelection(0)
+                "£" -> binding.spinnerCurrency.setSelection(1)
+                "$" -> binding.spinnerCurrency.setSelection(2)
+            }
+
 
 
             for (u in 0 until it.skills.size){
@@ -582,6 +632,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         }
         jobMap["industry_id"] = selectedIndustryID
         jobMap["employment_type"] = selectedEmployment
+        jobMap["currency"] = selectedCurrency
         if (selectedEmployment == "part_time"){
             jobMap["hours"] = binding.editHourPerWeek.text.trim().toString()
         }else if(selectedEmployment == "contract"){
@@ -660,7 +711,11 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                 industryList = it.data.industry
 
                 definedQuestionList.clear()
-                definedQuestionList = it.data.question
+//                definedQuestionList = it.data.question
+                // to not add question which is already select
+                definedQuestionList = it.data.question.filter { question ->
+                    question.title.toString() !in questionList
+                }.toMutableList()
                 preDefinedQuestionAdapter.updateList(definedQuestionList)
 
 //                Log.d("asfafdbafbaf", ""+it.data.industry.size)
@@ -733,7 +788,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         binding.jobPreviewLay.workPlaceType.text = selectedWorkPlace
         binding.jobPreviewLay.cityState.text = selectedStatesName
         binding.jobPreviewLay.industry.text = selectedIndustry
-        binding.jobPreviewLay.salary.text = "$ ${binding.editMinSalary.text} - ${binding.editMaxSalary.text}"
+        binding.jobPreviewLay.salary.text = "${selectedCurrency}${binding.editMinSalary.text} - ${selectedCurrency}${binding.editMaxSalary.text}"
         binding.jobPreviewLay.detail.text = binding.editMotiLetter.text.toString()
     }
 

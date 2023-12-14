@@ -82,6 +82,7 @@
     <string name="employmentTypeSteric">Employment Type *</string>
     <string name="industry">Industry</string>
     <string name="countrySteric">Country *</string>
+    <string name="currency">Currency</string>
     <string name="state">State</string>
     <string name="minSalary">Min Salary</string>
     <string name="maxSalary">Max Salary</string>
