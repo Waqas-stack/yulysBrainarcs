@@ -28,6 +28,7 @@ object Constants {
     val roleList by lazy { listOf("employer", "job seeker") }
     val genderList by lazy { listOf("Male", "Female","None Binary") }
     val workPlaceTypes by lazy { listOf("On Site", "Remote","Hybrid") }
+    val salaryTypes by lazy { listOf("Hourly", "Monthly","Yearly") }
     val raceTypes by lazy { listOf("Asian", "American","African American","African","European","Other","I don't wish to answer") }
     val veteranStatusTypes by lazy { listOf("None", "Yes", "No","I don't wish to answer") }
     val disabilityTypes by lazy { listOf("None", "Yes", "No","I don't wish to answer") }
@@ -91,6 +92,11 @@ object Constants {
             "workplace" ->{
                 for (u in workPlaceTypes.indices){
                     spinnerList.add(SpinnerModel(u.toString(), workPlaceTypes[u]))
+                }
+            }
+            "salaryType" ->{
+                for (u in salaryTypes.indices){
+                    spinnerList.add(SpinnerModel(u.toString(), salaryTypes[u]))
                 }
             }
             "employment" ->{

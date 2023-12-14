@@ -349,6 +349,38 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/noofEmployeesLay"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    app:layout_constraintTop_toBottomOf="@id/industryLay"
+                    app:layout_constraintStart_toStartOf="@id/industryLay"
+                    >
+
+                    <TextView
+                        android:id="@+id/noOfEmployeesTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/noOfEmployees"
+                        style="@style/homeTitleText"
+                        android:textSize="@dimen/_15sdp"
+                        android:fontFamily="@font/roboto_medium"
+                        android:layout_gravity="start" />
+
+                    <TextView
+                        android:id="@+id/noOfEmployees"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="23"
+                        style="@style/jobTypeTextStyle"
+                        android:textSize="@dimen/_12sdp"
+                        android:fontFamily="@font/roboto_medium"
+                        android:layout_gravity="start" />
+
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/hourPerWeekLay"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"

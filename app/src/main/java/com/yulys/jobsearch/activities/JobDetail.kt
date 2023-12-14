@@ -80,13 +80,20 @@ class JobDetail : AppCompatActivity(), OnClickListener {
             binding.companyName.text = jobData.jobCompany
             binding.city.text = "${jobData.state_name} ${jobData.country_name}"
             binding.jobCity.text = jobData.city
+            binding.noOfEmployees.text = jobData.no_of_employees
 //            binding.salary.text = "$ ${jobData.minSalary} - $ ${jobData.maxSalary}/hr"
+            lateinit var salary_type : String
+            if (jobData.salary_type != null){
+                salary_type = "/" + jobData.salary_type
+            } else{
+                salary_type = ""
+            }
             if(jobData.minSalary!= null && jobData.maxSalary!= null) {
-                binding.salary.text = jobData.currency + jobData.minSalary +" - "+ jobData.currency + jobData.maxSalary + "/hr"
+                binding.salary.text = jobData.currency + jobData.minSalary +" - "+ jobData.currency + jobData.maxSalary + salary_type
             } else if (jobData.minSalary== null && jobData.maxSalary!= null){
-                binding.salary.text = jobData.currency + jobData.maxSalary + "/hr"
+                binding.salary.text = jobData.currency + jobData.maxSalary + salary_type
             } else if(jobData.minSalary!= null && jobData.maxSalary== null){
-                binding.salary.text = jobData.currency + jobData.minSalary + "/hr"
+                binding.salary.text = jobData.currency + jobData.minSalary + salary_type
             } else {
                 binding.salary.visibility = android.view.View.INVISIBLE
             }

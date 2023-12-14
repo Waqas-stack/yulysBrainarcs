@@ -95,6 +95,37 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/companyNameTitle" />
 
+
+                <TextView
+                    android:id="@+id/noOfEmployeesTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/NumberOfEmployeesSteric"
+                    android:layout_marginTop="@dimen/_15sdp"
+                    style="@style/value"
+                    android:alpha="0.7"
+                    android:fontFamily="@font/roboto_medium"
+                    app:layout_constraintTop_toBottomOf="@id/editCompanyName"
+                    app:layout_constraintStart_toStartOf="@id/noOfEmployees" />
+
+
+                <EditText
+                    android:id="@+id/noOfEmployees"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/edit_text_shadow"
+                    android:imeOptions="actionNext"
+                    style="@style/value"
+                    android:fontFamily="@font/roboto_regular"
+                    android:inputType="numberDecimal"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/noOfEmployeesTitle" />
+
                 <TextView
                     android:id="@+id/workPlaceTypeTitle"
                     android:layout_width="wrap_content"
@@ -104,7 +135,7 @@
                     style="@style/value"
                     android:alpha="0.7"
                     android:fontFamily="@font/roboto_medium"
-                    app:layout_constraintTop_toBottomOf="@id/editCompanyName"
+                    app:layout_constraintTop_toBottomOf="@id/noOfEmployees"
                     app:layout_constraintStart_toStartOf="@id/spinnerWorkPlace" />
 
                 <com.yulys.jobsearch.utils.MySpinner
@@ -167,12 +198,48 @@
                     app:layout_constraintBottom_toBottomOf="@id/spinnerEmployment"
                     app:layout_constraintTop_toTopOf="@id/spinnerEmployment"/>
 
+                <TextView
+                    android:id="@+id/salaryTypeTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/SalaryTypeSteric"
+                    android:layout_marginTop="@dimen/_15sdp"
+                    style="@style/value"
+                    android:alpha="0.7"
+                    android:fontFamily="@font/roboto_medium"
+                    app:layout_constraintTop_toBottomOf="@id/spinnerEmployment"
+                    app:layout_constraintStart_toStartOf="@id/spinnerSalaryType" />
+
+                <com.yulys.jobsearch.utils.MySpinner
+                    android:id="@+id/spinnerSalaryType"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/edit_text_shadow"
+                    style="@style/value"
+                    android:fontFamily="@font/roboto_regular"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/salaryTypeTitle" />
+
+                <ImageView
+                    android:layout_width="@dimen/_12sdp"
+                    android:layout_height="@dimen/_7sdp"
+                    android:layout_marginEnd="@dimen/_14sdp"
+                    android:src="@drawable/drop_down_icon_blue"
+                    app:layout_constraintEnd_toEndOf="@id/spinnerSalaryType"
+                    app:layout_constraintBottom_toBottomOf="@id/spinnerSalaryType"
+                    app:layout_constraintTop_toTopOf="@id/spinnerSalaryType"/>
+
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/hourPerWeekLay"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:visibility="gone"
-                    app:layout_constraintTop_toBottomOf="@id/spinnerEmployment"
+                    app:layout_constraintTop_toBottomOf="@id/spinnerSalaryType"
                     app:layout_constraintStart_toStartOf="parent">
 
                     <TextView

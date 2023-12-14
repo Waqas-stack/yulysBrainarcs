@@ -48,6 +48,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
     private lateinit var selectedWorkPlace: String
     private lateinit var selectedEmployment: String
     private lateinit var selectedCurrency: String
+    private lateinit var selectedSalaryType: String
     private var selectedContractPeriod = ""
     private lateinit var selectedIndustry: String
     private var selectedIndustryID = 0
@@ -347,6 +348,26 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
             override fun onNothingSelected(p0: AdapterView<*>?) {}
         }
 
+
+        binding.spinnerSalaryType.adapter = MySpinnerAdapter(this, Constants.getSpinnerModel("salaryType", null, null))
+        selectedSalaryType = Constants.salaryTypes[0]
+        binding.spinnerSalaryType.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
+            override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
+
+                if(binding.spinnerSalaryType.selectedItemPosition >= 0){
+                    when(Constants.salaryTypes[p2]){
+                        "Hourly" -> selectedSalaryType = "hourly"
+                        "Monthly" -> selectedSalaryType = "monthly"
+                        "Yearly" -> selectedSalaryType = "yearly"
+                    }
+                    handleUI(Constants.salaryTypes[p2])
+                }
+
+            }
+
+            override fun onNothingSelected(p0: AdapterView<*>?) {}
+        }
+
     }
 
     private fun handleUI(type: String){
@@ -503,6 +524,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         jobData?.let {
             binding.editJobTitle.setText(it.jobTitle)
             binding.editCompanyName.setText(it.jobCompany)
+            binding.noOfEmployees.setText(it.no_of_employees)
             binding.editMinSalary.setText(it.minSalary.toString())
             binding.editMaxSalary.setText(it.maxSalary.toString())
             binding.editMotiLetter.setText(it.jobDescription.toString())
@@ -531,10 +553,15 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                 "hybrid" -> binding.spinnerWorkPlace.setSelection(2)
             }
 
-            when(it.currency.toString()){
+            when(it.currency.toString()) {
                 "€" -> binding.spinnerCurrency.setSelection(0)
                 "£" -> binding.spinnerCurrency.setSelection(1)
                 "$" -> binding.spinnerCurrency.setSelection(2)
+            }
+            when(it.salary_type.toString()){
+                "hourly" -> binding.spinnerSalaryType.setSelection(0)
+                "monthly" -> binding.spinnerSalaryType.setSelection(1)
+                "yearly" -> binding.spinnerSalaryType.setSelection(2)
             }
 
 
@@ -623,6 +650,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         jobMap["max_salary"] = if (binding.editMaxSalary.text.isNotEmpty()) binding.editMaxSalary.text.toString().toDouble() else 0.0
         jobMap["job_description"] = binding.editMotiLetter.text.trim().toString()
         jobMap["job_company"] = binding.editCompanyName.text.trim().toString()
+        jobMap["no_of_employees"] = binding.noOfEmployees.text.toString()
         jobMap["country"] = selectedCountry
         jobMap["state"] = selectedStates
         if (selectedWorkPlace == "remote"){
@@ -640,6 +668,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
             jobMap["contract_period"] = selectedContractPeriod
         }
         jobMap["workplace_type"] = selectedWorkPlace
+        jobMap["salary_type"] = selectedSalaryType
         var jobskills = ""
         if (skillsList.size > 0){
             for (u in 0 until skillsList.size){
@@ -784,11 +813,12 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         binding.jobFormLay.visibility = View.GONE
 
         binding.jobPreviewLay.employmentType.text = selectedEmployment
+        binding.jobPreviewLay.noOfEmployeesView.text = binding.noOfEmployees.text
         binding.jobPreviewLay.country.text = selectedCountryName
         binding.jobPreviewLay.workPlaceType.text = selectedWorkPlace
         binding.jobPreviewLay.cityState.text = selectedStatesName
         binding.jobPreviewLay.industry.text = selectedIndustry
-        binding.jobPreviewLay.salary.text = "${selectedCurrency}${binding.editMinSalary.text} - ${selectedCurrency}${binding.editMaxSalary.text}"
+        binding.jobPreviewLay.salary.text = "${selectedCurrency}${binding.editMinSalary.text} - ${selectedCurrency}${binding.editMaxSalary.text}" + "/${selectedSalaryType}"
         binding.jobPreviewLay.detail.text = binding.editMotiLetter.text.toString()
     }
 
