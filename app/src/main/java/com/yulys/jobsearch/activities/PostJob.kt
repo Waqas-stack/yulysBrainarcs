@@ -668,7 +668,11 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
             jobMap["contract_period"] = selectedContractPeriod
         }
         jobMap["workplace_type"] = selectedWorkPlace
-        jobMap["salary_type"] = selectedSalaryType
+        if(selectedSalaryType == "Hourly"){
+            jobMap["salary_type"] = "hourly"
+        }else{
+            jobMap["salary_type"] = selectedSalaryType
+        }
         var jobskills = ""
         if (skillsList.size > 0){
             for (u in 0 until skillsList.size){
@@ -818,7 +822,11 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         binding.jobPreviewLay.workPlaceType.text = selectedWorkPlace
         binding.jobPreviewLay.cityState.text = selectedStatesName
         binding.jobPreviewLay.industry.text = selectedIndustry
-        binding.jobPreviewLay.salary.text = "${selectedCurrency}${binding.editMinSalary.text} - ${selectedCurrency}${binding.editMaxSalary.text}" + "/${selectedSalaryType}"
+        if (selectedCurrency == "EURO"){
+            binding.jobPreviewLay.salary.text = "€${binding.editMinSalary.text} - €${binding.editMaxSalary.text}" + " ${selectedSalaryType.capitalize()}"
+        }else {
+            binding.jobPreviewLay.salary.text = "${selectedCurrency}${binding.editMinSalary.text} - ${selectedCurrency}${binding.editMaxSalary.text}" + " ${selectedSalaryType.capitalize()}"
+        }
         binding.jobPreviewLay.detail.text = binding.editMotiLetter.text.toString()
     }
 

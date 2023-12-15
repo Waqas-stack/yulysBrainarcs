@@ -78,22 +78,24 @@ class JobDetail : AppCompatActivity(), OnClickListener {
         jobData?.let { jobData ->
             binding.jobTitle.text = jobData.jobTitle
             binding.companyName.text = jobData.jobCompany
-            binding.city.text = "${jobData.state_name} ${jobData.country_name}"
-            binding.jobCity.text = jobData.city
+            if (jobData.state_name != null){
+                binding.city.text = "${(jobData.state_name?: "")},  ${(jobData.country_name?: "")}"
+            }else{
+                binding.city.text = "${(jobData.state_name?: "")}  ${(jobData.country_name?: "")}"
+            }
+            binding.jobCity.text = (jobData.city?: "")
+            if (jobData.no_of_employees == null){
+                binding.noOfEmployees.visibility = View.INVISIBLE
+                binding.noOfEmployeesTitle.visibility = View.INVISIBLE
+            }
             binding.noOfEmployees.text = jobData.no_of_employees
 //            binding.salary.text = "$ ${jobData.minSalary} - $ ${jobData.maxSalary}/hr"
-            lateinit var salary_type : String
-            if (jobData.salary_type != null){
-                salary_type = "/" + jobData.salary_type
-            } else{
-                salary_type = ""
-            }
             if(jobData.minSalary!= null && jobData.maxSalary!= null) {
-                binding.salary.text = jobData.currency + jobData.minSalary +" - "+ jobData.currency + jobData.maxSalary + salary_type
+                binding.salary.text = (jobData.currency?: "") + jobData.minSalary +" - " + (jobData.currency?: "") + jobData.maxSalary + " " + (jobData.salary_type?.capitalize() ?: "")
             } else if (jobData.minSalary== null && jobData.maxSalary!= null){
-                binding.salary.text = jobData.currency + jobData.maxSalary + salary_type
+                binding.salary.text = (jobData.currency?: "") + jobData.maxSalary + " " + (jobData.salary_type?.capitalize() ?: "")
             } else if(jobData.minSalary!= null && jobData.maxSalary== null){
-                binding.salary.text = jobData.currency + jobData.minSalary + salary_type
+                binding.salary.text = (jobData.currency?: "") + jobData.minSalary + " " + (jobData.salary_type?.capitalize() ?: "")
             } else {
                 binding.salary.visibility = android.view.View.INVISIBLE
             }
