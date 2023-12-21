@@ -112,13 +112,18 @@ class SearchJobAdapter : ListAdapter<JobData, SearchJobViewHolder>(DIFFUTIL_CALL
 private fun bind(holder: SearchJobViewHolder, jobData: JobData){
     holder.jobTitle.text = jobData.jobTitle
     holder.companyName.text = jobData.jobCompany
-    holder.city.text = "${jobData.state_name}, ${jobData.country_name}"
+    if (jobData.state_name != null){
+        holder.city.text = "${(jobData.state_name?: "")},  ${(jobData.country_name?: "")}"
+    }else{
+        holder.city.text = "${(jobData.state_name?: "")}  ${(jobData.country_name?: "")}"
+    }
+
     if(jobData.minSalary!= null && jobData.maxSalary!= null) {
-        holder.salary.text = "$"+ jobData.minSalary +" - $"+ jobData.maxSalary + "/hr"
+        holder.salary.text = (jobData.currency?: "") + jobData.minSalary +" - " + (jobData.currency?: "") + jobData.maxSalary + " " + (jobData.salary_type?.capitalize() ?: "")
     } else if (jobData.minSalary== null && jobData.maxSalary!= null){
-        holder.salary.text = "$"+ jobData.maxSalary + "/hr"
+        holder.salary.text = (jobData.currency?: "") + jobData.maxSalary + " " + (jobData.salary_type?.capitalize() ?: "")
     } else if(jobData.minSalary!= null && jobData.maxSalary== null){
-        holder.salary.text = "$"+ jobData.minSalary + "/hr"
+        holder.salary.text = (jobData.currency?: "") + jobData.minSalary + " " + (jobData.salary_type?.capitalize() ?: "")
     } else {
         holder.salary.visibility = android.view.View.INVISIBLE
     }

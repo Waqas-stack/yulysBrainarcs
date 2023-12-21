@@ -3,6 +3,7 @@ package com.yulys.jobsearch.fragments
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -214,6 +215,13 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
 
         if (sessionManager.getBooleanValue(SessionManager.isSocialKey)){
             binding.passwordLay.visibility = View.GONE
+
+            //Show Email not editable when social login
+            binding.emailTitle.text = "Email"
+            binding.editEmail.isFocusable = false
+            binding.editEmail.isFocusableInTouchMode = false
+            binding.editEmail.setTypeface(null, Typeface.BOLD)
+            binding.editEmail.setBackgroundResource(android.R.color.transparent)
         }
 
     }
@@ -235,15 +243,15 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
             sessionManager.getValue(SessionManager.imageKey).let{
                 Glide.with(requireContext())
                     .load(it)
-                    .placeholder(R.drawable.intro_bg_image)
+                    .placeholder(R.drawable.profile)
                     .into(binding.userImg)
             }
         }
 
         ///// get the selected country code
-        countryCodeList.find { it.dialCode == sessionManager.getValue(SessionManager.mobileCodeKey) }?.apply {
+        countryCodeList.find { it.dialCode == "+"+sessionManager.getValue(SessionManager.mobileCodeKey) }?.apply {
             binding.countryFlag.text = "${this.flag} ${this.dialCode}"
-            countryCode = this.dialCode.toString()
+            countryCode = this.dialCode.toString().replace("+", "")
         }
         if (sessionManager.getValue(SessionManager.genderKey) != "") { // set old data from preference
             sessionManager.getValue(SessionManager.genderKey).let { gend ->
@@ -306,6 +314,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         binding.btnDelete.setOnClickListener(this)
         binding.resumeName.setOnClickListener(this)
         binding.userImg.setOnClickListener(this)
+        binding.cameraIconContainer.setOnClickListener(this)
     }
 
     /**
@@ -539,6 +548,17 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
             binding.editLastName.requestFocus()
             return
         }
+
+        if (binding.countryFlag.text.isEmpty()){
+            binding.editPhone.error = "Please Select Your Country"
+            binding.editPhone.requestFocus()
+            return
+        }
+        if (binding.editPhone.text.isEmpty()){
+            binding.editPhone.error = "Please Enter Your Mobile Number"
+            binding.editPhone.requestFocus()
+            return
+        }
         if (binding.editAddress.text.isEmpty()){
             binding.editAddress.error = "Please enter address"
             binding.editAddress.requestFocus()
@@ -751,7 +771,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                 MyAlertDialogs.showCountryPickerDialog(requireContext(), countryCodeList, object : CountryCodeListener {
                     override fun onCountrySelect(valueModel: CountryCodeModel?) {
                         binding.countryFlag.text = "${valueModel?.flag} ${valueModel?.dialCode}"
-                        countryCode = valueModel?.dialCode.toString()
+                        countryCode = valueModel?.dialCode.toString().replace("+", "")
                     }
                 })
             }
@@ -781,6 +801,30 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                 }
             }
             R.id.userImg -> {
+
+                MyAlertDialogs.showOptionsPickerDialog(requireContext(),
+                    Constants.imageSelectOptionsList, object : StatusListener{
+                        override fun onStatus(status: Pair<String, String>) {
+                            when(status.first){
+                                Constants.imageSelectOptionsList[0] -> { // Camera
+                                    if (Utils.checkCameraPermissions(requireContext())) {
+                                        openCamera()
+                                    }else {
+                                        requestCameraPermission()
+                                    }
+                                }
+                                Constants.imageSelectOptionsList[1] -> { // gallery
+                                    if (Utils.checkStoragePermissions(requireContext())) {
+                                        selectImage()
+                                    }else {
+                                        requestStoragePermission("image")
+                                    }
+                                }
+                            }
+                        }
+                    })
+            }
+            R.id.cameraIconContainer -> {
 
                 MyAlertDialogs.showOptionsPickerDialog(requireContext(),
                     Constants.imageSelectOptionsList, object : StatusListener{

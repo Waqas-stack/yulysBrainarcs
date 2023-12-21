@@ -3,6 +3,7 @@ package com.yulys.jobsearch.fragments
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -15,6 +16,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import androidx.fragment.app.viewModels
+import com.bumptech.glide.Glide
 import com.google.gson.Gson
 import com.yulys.jobsearch.BuildConfig
 import com.yulys.jobsearch.R
@@ -155,9 +157,27 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
         binding.toolbar.title.text = resources.getString(R.string.profile)
 
         binding.editEmail.setText(sessionManager.getValue(SessionManager.emailKey))
+        binding.editFirstName.setText(sessionManager.getValue(SessionManager.firstNameKey))
+        binding.editLastName.setText(sessionManager.getValue(SessionManager.lastNameKey))
+        if (sessionManager.getValue(SessionManager.imageKey) != ""){
+            sessionManager.getValue(SessionManager.imageKey).let{
+                Glide.with(requireContext())
+                    .load(it)
+                    .placeholder(R.drawable.profile)
+                    .into(binding.userImg)
+            }
+        }
 
         if (sessionManager.getBooleanValue(SessionManager.isSocialKey)){
             binding.passwordLay.visibility = View.GONE
+//            binding.btnUpdate.visibility = View.GONE
+
+            //Show Email not editable when social login
+            binding.emailTitle.text = "Email"
+            binding.editEmail.isFocusable = false
+            binding.editEmail.isFocusableInTouchMode = false
+            binding.editEmail.setTypeface(null, Typeface.BOLD)
+            binding.editEmail.setBackgroundResource(android.R.color.transparent)
         }
 
     }
@@ -169,6 +189,7 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
         binding.btnUpdate.setOnClickListener(this)
         binding.btnDelete.setOnClickListener(this)
         binding.userImg.setOnClickListener(this)
+        binding.cameraIconContainer.setOnClickListener(this)
     }
 
     private fun editProfile(){
@@ -177,11 +198,11 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
             binding.editEmail.requestFocus()
             return
         }
-        if (binding.editCurrentPassword.text.isEmpty()){
-            binding.editCurrentPassword.error = "Please enter password"
-            binding.editCurrentPassword.requestFocus()
-            return
-        }
+//        if (binding.editCurrentPassword.text.isEmpty()){
+//            binding.editCurrentPassword.error = "Please enter password"
+//            binding.editCurrentPassword.requestFocus()
+//            return
+//        }
         var nPass: RequestBody = "".toRequestBody("text/plain".toMediaTypeOrNull())
         var conPass: RequestBody = "".toRequestBody("text/plain".toMediaTypeOrNull())
         if (!sessionManager.getBooleanValue(SessionManager.isSocialKey)) { // if not social login
@@ -204,6 +225,8 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
         }
 
         val email: RequestBody = binding.editEmail.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+        val firstName: RequestBody = binding.editFirstName.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+        val lastName: RequestBody = binding.editLastName.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
         val cPass: RequestBody = binding.editCurrentPassword.text.toString().toRequestBody("text/plain".toMediaTypeOrNull())
 
         var imagePart: MultipartBody.Part? = null
@@ -214,6 +237,7 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
         EditProfileClass(sessionManager.getValue(SessionManager.tokenKey),
             sessionManager.getIntValue(SessionManager.userIdKey).toString(),
             email = email, current_password = cPass, password = nPass,
+            first_name = firstName, last_name = lastName,
             password_confirmation = conPass, isUserProfile = false , file_url = imagePart,
             myStatusListener = object : EditProfileClass.EditProfileListener {
                 override fun status(loginResponse: LoginResponse) {
@@ -355,6 +379,29 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
                     })
             }
             R.id.userImg -> {
+                MyAlertDialogs.showOptionsPickerDialog(requireContext(),
+                    Constants.imageSelectOptionsList, object : StatusListener {
+                        override fun onStatus(status: Pair<String, String>) {
+                            when(status.first){
+                                Constants.imageSelectOptionsList[0] -> { // Camera
+                                    if (Utils.checkCameraPermissions(requireContext())) {
+                                        openCamera()
+                                    }else {
+                                        requestCameraPermission()
+                                    }
+                                }
+                                Constants.imageSelectOptionsList[1] -> { // gallery
+                                    if (Utils.checkStoragePermissions(requireContext())) {
+                                        selectImage()
+                                    }else {
+                                        requestStoragePermission()
+                                    }
+                                }
+                            }
+                        }
+                    })
+            }
+            R.id.cameraIconContainer -> {
                 MyAlertDialogs.showOptionsPickerDialog(requireContext(),
                     Constants.imageSelectOptionsList, object : StatusListener {
                         override fun onStatus(status: Pair<String, String>) {

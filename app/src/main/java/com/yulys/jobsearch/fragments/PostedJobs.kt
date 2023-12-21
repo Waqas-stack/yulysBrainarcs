@@ -217,6 +217,11 @@ class PostedJobs : Fragment(), OnClickListener {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), 1)
+    }
+
     /**
      * function to initialize view model listeners
      * */

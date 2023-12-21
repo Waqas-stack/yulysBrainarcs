@@ -187,6 +187,8 @@ interface ApiInterface {
     @PUT("${Constants.apiV1}user/users/{userID}")
     suspend fun editProfile(@Header("Authorization") auth: String,
                             @Path("userID") id: String,
+                            @Part("user[first_name]") first_name: RequestBody ,
+                            @Part("user[last_name]") last_name: RequestBody ,
                             @Part("user[email]") email: RequestBody ,
                             @Part("user[current_password]") current_password: RequestBody ,
                             @Part("user[password]") password: RequestBody ,
@@ -199,6 +201,8 @@ interface ApiInterface {
     @PUT("${Constants.apiV1}user/users/{userID}")
     suspend fun editProfile(@Header("Authorization") auth: String,
                             @Path("userID") id: String,
+                            @Part("user[first_name]") first_name: RequestBody ,
+                            @Part("user[last_name]") last_name: RequestBody ,
                             @Part("user[email]") email: RequestBody ,
                             @Part("user[current_password]") current_password: RequestBody ,
                             @Part("user[password]") password: RequestBody ,
