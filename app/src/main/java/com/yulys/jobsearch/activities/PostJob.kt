@@ -250,7 +250,6 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
 //                    val found2 = definedQuestionList.filter { question ->
 //                        searchPredicate(question.title.toString())
 //                        }
-                    Log.d("Questions List", definedQuestionList.toString())
                     definedQuestionList = definedQuestionList.filter { question ->
                         !searchPredicate(question.title.toString())
                     }.toMutableList()
