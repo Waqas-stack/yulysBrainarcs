@@ -877,6 +877,11 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        binding.editCurrentPassword.setText("")
+    }
+
     override fun onLoading(isLoading: Boolean){
         val loadingDialog = childFragmentManager.findFragmentByTag("LoadingDialog2") as? LoadingDialog
 
