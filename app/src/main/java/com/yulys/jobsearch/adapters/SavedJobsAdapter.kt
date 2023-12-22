@@ -15,6 +15,8 @@ import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.interfaces.JobItemListener
 import com.yulys.jobsearch.model.apiResponse.SavedJobData
 import com.yulys.jobsearch.utils.JobItemClickType
+import java.text.NumberFormat
+import java.util.Locale
 
 class SavedJobsAdapter : ListAdapter<SavedJobData, SavedJobsViewHolder>(DIFFUTIL_CALLBACK) {
 
@@ -68,12 +70,48 @@ private fun bind(holder: SavedJobsViewHolder, savedJobData: SavedJobData){
     holder.jobTitle.text = savedJobData.jobs.jobTitle
     holder.companyName.text = savedJobData.jobs.jobCompany
     holder.city.text = "${savedJobData.jobs.state_name}, ${savedJobData.jobs.country_name}"
-    holder.salary.text = "$"+ savedJobData.jobs.minSalary +" - $"+ savedJobData.jobs.maxSalary +" /hr"
+//    holder.salary.text = "$"+ savedJobData.jobs.minSalary +" - $"+ savedJobData.jobs.maxSalary +" /hr"
+    if (savedJobData.jobs.minSalary != null && savedJobData.jobs.maxSalary != null) {
+        holder.salary.text = buildSalaryRangeText(savedJobData.jobs.currency, savedJobData.jobs.salary_type,
+            savedJobData.jobs.minSalary!!.toDouble(), savedJobData.jobs.maxSalary!!.toDouble()
+        )
+    } else if (savedJobData.jobs.minSalary == null && savedJobData.jobs.maxSalary != null) {
+        holder.salary.text = buildSalaryText(savedJobData.jobs.currency, savedJobData.jobs.salary_type)
+    } else if (savedJobData.jobs.minSalary != null && savedJobData.jobs.maxSalary == null) {
+        holder.salary.text = buildSalaryText(savedJobData.jobs.currency, savedJobData.jobs.salary_type, savedJobData.jobs.minSalary)
+    } else {
+        holder.salary.visibility = android.view.View.INVISIBLE
+    }
 
     holder.bookMarkImage.setImageResource(R.drawable.book_mark_icon)
 
     holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time", "Part Time"))
 
+}
+private fun buildSalaryRangeText(currency: String?, salaryType: String?, minSalary: Double, maxSalary: Double): String {
+    val numberFormat = NumberFormat.getNumberInstance(Locale.getDefault())
+
+    val formattedMinSalary = numberFormat.format(minSalary)
+    val formattedMaxSalary = numberFormat.format(maxSalary)
+
+    if (salaryType!=null){
+        return "${currency?: ""}$formattedMinSalary - ${currency?: ""}$formattedMaxSalary / ${salaryType?.capitalize() ?: ""}"
+    }else{
+        return "${currency?: ""}$formattedMinSalary - ${currency?: ""}$formattedMaxSalary"
+    }
+
+}
+
+private fun buildSalaryText(currency: String?, salaryType: String?, salary: Double? = null): String {
+    val numberFormat = NumberFormat.getNumberInstance(Locale.getDefault())
+
+    val formattedSalary = salary?.let { numberFormat.format(it) } ?: ""
+
+    if (salaryType != null) {
+        return "${currency ?: ""}$formattedSalary / ${salaryType?.capitalize() ?: ""}"
+    }else{
+        return "${currency ?: ""}$formattedSalary"
+    }
 }
 
 class SavedJobsViewHolder(itemView: CustomRecommendedJobListViewBinding) : RecyclerView.ViewHolder(itemView.root) {

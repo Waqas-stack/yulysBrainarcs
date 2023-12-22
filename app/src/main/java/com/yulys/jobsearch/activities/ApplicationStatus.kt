@@ -16,6 +16,8 @@ import com.yulys.jobsearch.databinding.ActivitySearchJobBinding
 import com.yulys.jobsearch.model.ApplicationNotificationModel
 import com.yulys.jobsearch.model.apiResponse.ApplicationData
 import com.yulys.jobsearch.utils.Utils
+import java.text.NumberFormat
+import java.util.Locale
 
 class ApplicationStatus : AppCompatActivity(), OnClickListener {
     private lateinit var binding: ActivityApplicationStatusBinding
@@ -43,7 +45,19 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
             binding.jobTitle.text = it.jobTitle
             binding.companyName.text = it.jobCompany
             binding.city.text = "${it.state_name}, ${it.country_name}"
-            binding.salary.text = "$ ${it.minSalary} - $ ${it.maxSalary}/hr"
+//            binding.salary.text = "$ ${it.minSalary} - $ ${it.maxSalary}/hr"
+
+            if (it.minSalary != null && it.maxSalary != null) {
+                binding.salary.text = buildSalaryRangeText(it.currency, it.salary_type,
+                    it.minSalary!!.toDouble(), it.maxSalary!!.toDouble()
+                )
+            } else if (it.minSalary == null && it.maxSalary != null) {
+                binding.salary.text = buildSalaryText(it.currency, it.salary_type)
+            } else if (it.minSalary != null && it.maxSalary == null) {
+                binding.salary.text = buildSalaryText(it.currency, it.salary_type, it.minSalary)
+            } else {
+                binding.salary.visibility = android.view.View.INVISIBLE
+            }
 
             val diffInDays = Utils.printDateDifference(it.createdAt.toString(), Utils.getCurrentDate().toString())
             if (diffInDays.first > 0){
@@ -67,6 +81,32 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
     }
     private fun setOnClick(){
         binding.toolbar.backBtn.setOnClickListener(this)
+    }
+
+    private fun buildSalaryRangeText(currency: String?, salaryType: String?, minSalary: Double, maxSalary: Double): String {
+        val numberFormat = NumberFormat.getNumberInstance(Locale.getDefault())
+
+        val formattedMinSalary = numberFormat.format(minSalary)
+        val formattedMaxSalary = numberFormat.format(maxSalary)
+
+        if (salaryType!=null){
+            return "${currency?: ""}$formattedMinSalary - ${currency?: ""}$formattedMaxSalary / ${salaryType?.capitalize() ?: ""}"
+        }else{
+            return "${currency?: ""}$formattedMinSalary - ${currency?: ""}$formattedMaxSalary"
+        }
+
+    }
+
+    private fun buildSalaryText(currency: String?, salaryType: String?, salary: Double? = null): String {
+        val numberFormat = NumberFormat.getNumberInstance(Locale.getDefault())
+
+        val formattedSalary = salary?.let { numberFormat.format(it) } ?: ""
+
+        if (salaryType != null) {
+            return "${currency ?: ""}$formattedSalary / ${salaryType?.capitalize() ?: ""}"
+        }else{
+            return "${currency ?: ""}$formattedSalary"
+        }
     }
 
     private fun changeStatus(status: String?){
