@@ -14,6 +14,8 @@ import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.interfaces.JobItemListener
 import com.yulys.jobsearch.model.apiResponse.JobData
 import com.yulys.jobsearch.utils.JobItemClickType
+import java.text.NumberFormat
+import java.util.Locale
 
 class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHolder>() {
 
@@ -60,15 +62,26 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
         holder.companyName.text = model.jobCompany
         model.city?.let {
             if (it.isEmpty()){
-                holder.city.text = "${model.state_name}, ${model.country_name}"
+                holder.city.text = "${(model.state?: "")}, ${(model.country_name?: "")}"
             }else {
-                holder.city.text = "${model.city}, ${model.country}"
+                holder.city.text = "${(model.city?: "")}, ${(model.country?: "")}"
             }
         }?: {
-            holder.city.text = "${model.state_name}, ${model.country_name}"
+            holder.city.text = "${(model.state_name?: "")}, ${(model.country_name?: "")}"
         }
 
-        holder.salary.text = "$"+ model.minSalary +" - $"+ model.maxSalary + "/hr"
+//        holder.salary.text = (model.currency?: "") + model.minSalary +" - " + (model.currency?: "") + model.maxSalary + " " + (model.salary_type?.capitalize() ?: "")
+        if (model.minSalary != null && model.maxSalary != null) {
+            holder.salary.text = buildSalaryRangeText(model.currency, model.salary_type,
+                model.minSalary!!.toDouble(), model.maxSalary!!.toDouble()
+            )
+        } else if (model.minSalary == null && model.maxSalary != null) {
+            holder.salary.text = buildSalaryText(model.currency, model.salary_type)
+        } else if (model.minSalary != null && model.maxSalary == null) {
+            holder.salary.text = buildSalaryText(model.currency, model.salary_type, model.minSalary)
+        } else {
+            holder.salary.visibility = android.view.View.INVISIBLE
+        }
         holder.applicantCount.text = model.applicants.toString()
 
         when(model.employmentType){
@@ -116,6 +129,32 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
             applicantCount.visibility = View.VISIBLE
             deleteIcon.setImageResource(R.drawable.delete_icon)
             employmentRecycler.layoutManager = LinearLayoutManager(itemView.root.context, LinearLayoutManager.HORIZONTAL, false)
+        }
+    }
+
+    private fun buildSalaryRangeText(currency: String?, salaryType: String?, minSalary: Double, maxSalary: Double): String {
+        val numberFormat = NumberFormat.getNumberInstance(Locale.getDefault())
+
+        val formattedMinSalary = numberFormat.format(minSalary)
+        val formattedMaxSalary = numberFormat.format(maxSalary)
+
+        if (salaryType!=null){
+            return "${currency?: ""}$formattedMinSalary - ${currency?: ""}$formattedMaxSalary / ${salaryType?.capitalize() ?: ""}"
+        }else{
+            return "${currency?: ""}$formattedMinSalary - ${currency?: ""}$formattedMaxSalary"
+        }
+
+    }
+
+    private fun buildSalaryText(currency: String?, salaryType: String?, salary: Double? = null): String {
+        val numberFormat = NumberFormat.getNumberInstance(Locale.getDefault())
+
+        val formattedSalary = salary?.let { numberFormat.format(it) } ?: ""
+
+        if (salaryType != null) {
+            return "${currency ?: ""}$formattedSalary / ${salaryType?.capitalize() ?: ""}"
+        }else{
+            return "${currency ?: ""}$formattedSalary"
         }
     }
 

@@ -159,4 +159,13 @@ class SessionManager(context: Context) {
         }
     }
 
+    fun logoutAppleFirebase() {
+        val firebaseAuth = FirebaseAuth.getInstance()
+        val firebaseUser: FirebaseUser? = firebaseAuth.currentUser
+
+        if (firebaseUser != null) {
+            firebaseAuth.signOut()
+        }
+    }
+
 }

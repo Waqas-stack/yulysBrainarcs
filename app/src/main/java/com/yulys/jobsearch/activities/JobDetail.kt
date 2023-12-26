@@ -31,6 +31,8 @@ import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.text.NumberFormat
+import java.util.Locale
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -78,15 +80,34 @@ class JobDetail : AppCompatActivity(), OnClickListener {
         jobData?.let { jobData ->
             binding.jobTitle.text = jobData.jobTitle
             binding.companyName.text = jobData.jobCompany
-            binding.city.text = "${jobData.state_name} ${jobData.country_name}"
-            binding.jobCity.text = jobData.city
+            if (jobData.state_name != null){
+                binding.city.text = "${(jobData.state_name?: "")},  ${(jobData.country_name?: "")}"
+            }else{
+                binding.city.text = "${(jobData.state_name?: "")}  ${(jobData.country_name?: "")}"
+            }
+            binding.jobCity.text = (jobData.city?: "")
+            if (jobData.no_of_employees == null){
+                binding.noOfEmployees.visibility = View.INVISIBLE
+                binding.noOfEmployeesTitle.visibility = View.INVISIBLE
+            }
+            binding.noOfEmployees.text = jobData.no_of_employees
 //            binding.salary.text = "$ ${jobData.minSalary} - $ ${jobData.maxSalary}/hr"
-            if(jobData.minSalary!= null && jobData.maxSalary!= null) {
-                binding.salary.text = "$"+ jobData.minSalary +" - $"+ jobData.maxSalary + "/hr"
-            } else if (jobData.minSalary== null && jobData.maxSalary!= null){
-                binding.salary.text = "$"+ jobData.maxSalary + "/hr"
-            } else if(jobData.minSalary!= null && jobData.maxSalary== null){
-                binding.salary.text = "$"+ jobData.minSalary + "/hr"
+            if (jobData.minSalary != null && jobData.maxSalary != null) {
+                binding.salary.text = buildSalaryRangeText(
+                    jobData.currency, jobData.salary_type,
+                    jobData.minSalary!!.toDouble(), jobData.maxSalary!!.toDouble()
+                )
+            } else if (jobData.minSalary == null && jobData.maxSalary != null) {
+                binding.salary.text = buildSalaryText(
+                    jobData.currency,
+                    jobData.salary_type
+                )
+            } else if (jobData.minSalary != null && jobData.maxSalary == null) {
+                binding.salary.text = buildSalaryText(
+                    jobData.currency,
+                    jobData.salary_type,
+                    jobData.minSalary
+                )
             } else {
                 binding.salary.visibility = android.view.View.INVISIBLE
             }
@@ -143,7 +164,15 @@ class JobDetail : AppCompatActivity(), OnClickListener {
                     binding.jobDesc.text = jobData.jobDescription
                 }
             }
-            binding.workPlace.text = jobData.workplaceType
+            when(jobData.workplaceType){
+                "on_site" -> {
+                    binding.workPlace.text = "On Site"
+                }
+                else-> {
+                    binding.workPlace.text = jobData.workplaceType?.capitalize() ?: ""
+                }
+            }
+
             binding.industry.text = jobData.industries.title
         }
 
@@ -188,6 +217,31 @@ class JobDetail : AppCompatActivity(), OnClickListener {
                 startActivity(intent)
 
             }
+        }
+    }
+    private fun buildSalaryRangeText(currency: String?, salaryType: String?, minSalary: Double, maxSalary: Double): String {
+        val numberFormat = NumberFormat.getNumberInstance(Locale.getDefault())
+
+        val formattedMinSalary = numberFormat.format(minSalary)
+        val formattedMaxSalary = numberFormat.format(maxSalary)
+
+        if (salaryType!=null){
+            return "${currency?: ""}$formattedMinSalary - ${currency?: ""}$formattedMaxSalary / ${salaryType?.capitalize() ?: ""}"
+        }else{
+            return "${currency?: ""}$formattedMinSalary - ${currency?: ""}$formattedMaxSalary"
+        }
+
+    }
+
+    private fun buildSalaryText(currency: String?, salaryType: String?, salary: Double? = null): String {
+        val numberFormat = NumberFormat.getNumberInstance(Locale.getDefault())
+
+        val formattedSalary = salary?.let { numberFormat.format(it) } ?: ""
+
+        if (salaryType != null) {
+            return "${currency ?: ""}$formattedSalary / ${salaryType?.capitalize() ?: ""}"
+        }else{
+            return "${currency ?: ""}$formattedSalary"
         }
     }
 }

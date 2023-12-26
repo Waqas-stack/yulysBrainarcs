@@ -22,6 +22,7 @@ data class JobData (
     @SerializedName("company_email") var companyEmail: String? = null,
     @SerializedName("industry_id") var industryId: Int? = null,
     @SerializedName("employment_type") var employmentType: String? = null,
+    @SerializedName("currency") var currency: String? = null,
     @SerializedName("workplace_type") var workplaceType: String? = null,
     @SerializedName("created_at") var createdAt: String? = null,
     @SerializedName("slug") var slug: String? = null,
@@ -33,6 +34,8 @@ data class JobData (
     @SerializedName("is_saved") var isSaved: Boolean? = false,
     @SerializedName("industries") var industries: Industries = Industries(),
     @SerializedName("skills") var skills: ArrayList<Skills> = arrayListOf(),
-    @SerializedName("questions") var questions: ArrayList<Questions> = arrayListOf()
+    @SerializedName("questions") var questions: ArrayList<Questions> = arrayListOf(),
+    @SerializedName("no_of_employees") var no_of_employees: String? = null,
+    @SerializedName("salary_type") var salary_type: String? = null
 
 ): Parcelable
