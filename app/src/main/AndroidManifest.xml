@@ -113,6 +113,8 @@
         <activity
             android:name=".activities.SignUpAs"
             android:exported="false" />
+        <activity android:name=".activities.ForgotPassword"
+            android:exported="false"/>
         <activity
             android:name=".activities.LoginOption"
             android:exported="false" />

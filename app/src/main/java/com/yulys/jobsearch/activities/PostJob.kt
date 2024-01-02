@@ -2,7 +2,8 @@ package com.yulys.jobsearch.activities
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
 import android.view.View.OnClickListener
 import android.view.inputmethod.EditorInfo
@@ -19,6 +20,7 @@ import com.google.gson.Gson
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.MySpinnerAdapter
 import com.yulys.jobsearch.adapters.PreDefinedQuestionAdapter
+import com.yulys.jobsearch.adapters.SearchDropdownAdapter
 import com.yulys.jobsearch.adapters.SkillsAdapter
 import com.yulys.jobsearch.databinding.ActivityPostJobBinding
 import com.yulys.jobsearch.importantFunctions.CountryAndStateClass
@@ -34,6 +36,7 @@ import com.yulys.jobsearch.utils.Countries
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.IndustryAndQuestionViewModel
 import com.yulys.jobsearch.viewModels.PostJobViewModel
+import com.yulys.jobsearch.viewModels.SkillViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
@@ -58,6 +61,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
     private lateinit var selectedStatesName: String
     private lateinit var selectedCity: String
     private val viewModel: PostJobViewModel by viewModels()
+    private val skillViewModel: SkillViewModel by viewModels()
     private val industryViewModel: IndustryAndQuestionViewModel by viewModels()
     @Inject
     lateinit var loadingDialog: LoadingDialog
@@ -75,6 +79,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
     lateinit var sessionManager: SessionManager
     private val countriesAndState by lazy { CountryAndStateClass(this, this) }
     private var jobData: JobData? = null
+    private lateinit var searchDropdownAdapter: SearchDropdownAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -87,12 +92,26 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
 
         init()
         initViewModel()
+        initViewModel2()
         initIndustryViewModel()
         industryViewModel.industryAndQuestion(sessionManager.getValue(SessionManager.tokenKey))
         setOnClick()
         if (jobData != null){ // set old data for update
             binding.btnRight.text = resources.getString(R.string.update)
             setOldData()
+        }
+    }
+
+    fun initViewModel2() {
+        skillViewModel.skillsResponse.observe(this) {
+            if (it.status == 200) {
+                val skills = it.data.map { skill ->
+                    skill.title ?: ""
+                }
+                searchDropdownAdapter.clear()
+                searchDropdownAdapter.addAll(skills)
+                searchDropdownAdapter.notifyDataSetChanged()
+            }
         }
     }
 
@@ -180,6 +199,13 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
 
         setSpinners()
         callCountriesApi()
+
+        val items = listOf("Item1", "Item2", "Item3", "Item4", "Item5")
+        searchDropdownAdapter = SearchDropdownAdapter(
+            this,
+            android.R.layout.simple_dropdown_item_1line, items
+        )
+        binding.editSkill.setAdapter(searchDropdownAdapter)
     }
 
     /**
@@ -203,6 +229,26 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         binding.addPreDefinedQTitle.setOnClickListener(this)
         binding.addSkillBtn.setOnClickListener(this)
         binding.addQuestionBtn.setOnClickListener(this)
+
+        binding.editSkill.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(charSequence: CharSequence?, start: Int, count: Int, after: Int) {}
+
+            override fun onTextChanged(charSequence: CharSequence?, start: Int, before: Int, count: Int) {}
+
+            override fun afterTextChanged(editable: Editable?) {
+                val query = editable.toString().trim()
+                if (query.length >= 1) {
+                    skillViewModel.skillSearch(
+                        sessionManager.getValue(SessionManager.tokenKey),
+                        query
+                    )
+                } else {
+                    searchDropdownAdapter.clear()
+//                    searchDropdownAdapter.addAll(items)
+                    searchDropdownAdapter.notifyDataSetChanged()
+                }
+            }
+        })
 
         binding.editSkill.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {

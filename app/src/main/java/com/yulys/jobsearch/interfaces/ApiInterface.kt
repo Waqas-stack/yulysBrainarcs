@@ -312,4 +312,15 @@ interface ApiInterface {
                                    @Part("conversation_id") conversation_id: RequestBody,
                                    @Part pdf: MultipartBody.Part?): Response<MessageSendModel>
 
+    @Headers("Accept: application/json")
+    @POST("forgot_password")
+    suspend fun forgotpassword(@Body params: RequestBody): Response<ForgotPasswordResponse>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}employer/jobs/search_skills")
+    suspend fun skillSearch(
+        @Header("Authorization") auth: String,
+        @Query("query") query: String
+    ): Response<SkillsSearch>
+
 }
