@@ -99,12 +99,23 @@
                 app:layout_constraintTop_toBottomOf="@id/passwordTitle" />
 
             <TextView
+                android:id="@+id/forgotpassword"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/forgotPassword"
+                style="@style/value"
+                android:fontFamily="@font/roboto_medium"
+                android:layout_marginTop="@dimen/_4sdp"
+                app:layout_constraintTop_toBottomOf="@id/editPassword"
+                app:layout_constraintEnd_toEndOf="@+id/editPassword"/>
+
+            <TextView
                 android:id="@+id/btnLogin"
                 android:layout_width="@dimen/_260sdp"
                 android:layout_height="@dimen/_45sdp"
                 android:gravity="center"
                 android:layout_marginStart="@dimen/_8sdp"
-                android:layout_marginTop="@dimen/_25sdp"
+                android:layout_marginTop="@dimen/_20sdp"
                 android:layout_marginEnd="@dimen/_8sdp"
                 android:background="@drawable/button_shadow"
                 android:text="@string/login"
@@ -112,7 +123,7 @@
                 style="@style/BtnText"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/editPassword" />
+                app:layout_constraintTop_toBottomOf="@+id/forgotpassword" />
 
             <TextView
                 android:id="@+id/orText"

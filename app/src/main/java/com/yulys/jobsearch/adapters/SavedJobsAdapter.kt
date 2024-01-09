@@ -95,9 +95,9 @@ private fun buildSalaryRangeText(currency: String?, salaryType: String?, minSala
     val formattedMaxSalary = numberFormat.format(maxSalary)
 
     if (salaryType!=null){
-        return "${currency?: ""}$formattedMinSalary - ${currency?: ""}$formattedMaxSalary / ${salaryType?.capitalize() ?: ""}"
+        return "${currency?: ""}$formattedMinSalary.00 - ${currency?: ""}$formattedMaxSalary.00 / ${salaryType?.capitalize() ?: ""}"
     }else{
-        return "${currency?: ""}$formattedMinSalary - ${currency?: ""}$formattedMaxSalary"
+        return "${currency?: ""}$formattedMinSalary.00 - ${currency?: ""}$formattedMaxSalary.00"
     }
 
 }
@@ -108,9 +108,9 @@ private fun buildSalaryText(currency: String?, salaryType: String?, salary: Doub
     val formattedSalary = salary?.let { numberFormat.format(it) } ?: ""
 
     if (salaryType != null) {
-        return "${currency ?: ""}$formattedSalary / ${salaryType?.capitalize() ?: ""}"
+        return "${currency ?: ""}$formattedSalary.00 / ${salaryType?.capitalize() ?: ""}"
     }else{
-        return "${currency ?: ""}$formattedSalary"
+        return "${currency ?: ""}$formattedSalary.00"
     }
 }
 

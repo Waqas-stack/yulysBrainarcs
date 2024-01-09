@@ -204,6 +204,7 @@ class Login : AppCompatActivity(), OnClickListener {
         binding.donthaveAccountBtn.setOnClickListener(this)
         binding.btnLogin.setOnClickListener(this)
         binding.fbLoginBtn.setOnClickListener(this)
+        binding.forgotpassword.setOnClickListener(this)
         binding.appleLoginBtn.setOnClickListener(this)
         binding.googleLoginBtn.setOnClickListener {
             val intent = googleSignInClient!!.signInIntent
@@ -268,6 +269,11 @@ class Login : AppCompatActivity(), OnClickListener {
             }
             R.id.btnLogin -> {
                 loginFunction()
+            }
+            R.id.forgotpassword -> {
+                val intent = Intent(this, ForgotPassword::class.java)
+                startActivity(intent)
+                finish()
             }
         }
     }
