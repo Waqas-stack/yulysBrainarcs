@@ -323,4 +323,9 @@ interface ApiInterface {
         @Query("query") query: String
     ): Response<SkillsSearch>
 
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}user/applied_job/{id}")
+    suspend fun userAppliedJob(@Header("Authorization") auth: String,
+                                @Path("id") id: Int): Response<ApplicationModel>
+
 }

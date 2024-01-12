@@ -87,6 +87,27 @@ class ApplicantStatusViewModel @Inject constructor(private val applicantsStatusR
 
     }
 
+    fun userAppliedJob(token: String, id: Int) {
+        loading.value = true
+        job = viewModelScope.launch {
+            try {
+                val response = applicantsStatusRepository.userAppliedJob(token, id)
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful) {
+                        userApplicationResponse.postValue(response.body())
+                        loading.value = false
+                    } else {
+                        onError(response.message())
+                    }
+                }
+            }catch (e: Exception){
+                onError("Exception handled: ${e.message}")
+            }
+        }
+
+    }
+
+
     private fun onError(message: String) {
         errorMessage.value = message
         loading.value = false

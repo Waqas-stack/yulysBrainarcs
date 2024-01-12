@@ -15,7 +15,9 @@ import androidx.core.app.NotificationCompat
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.activities.ApplicationStatus
 import com.yulys.jobsearch.activities.ChatScreen
+import com.yulys.jobsearch.activities.JobApplicantDetail
 import com.yulys.jobsearch.activities.Splash
 import com.yulys.jobsearch.app.AppController
 import com.yulys.jobsearch.utils.Constants
@@ -57,19 +59,23 @@ class MyFirebasePushNotificationService: FirebaseMessagingService() {
             val json = JSONObject(metaData)
             Log.d(TAG, "message $json")
             val type = json.getString("type")
-            val sender_id = json.getString("sender_id")
-            val reciever_id = json.getString("reciever_id")
-            val sender_name = json.getString("sender_name")
-            val reciever_name = json.getString("reciever_name")
-            val conversationId = json.getString("conversationId")
             if (type == "message"){
+                val sender_id = json.getString("sender_id")
+                val reciever_id = json.getString("reciever_id")
+                val sender_name = json.getString("sender_name")
+                val reciever_name = json.getString("reciever_name")
+                val conversationId = json.getString("conversationId")
+
                 Constants.notificationCount++
                 val intent = Intent()
                 intent.action = Constants.NotificationAction
                 sendBroadcast(intent)
+                return Triple(type, conversationId, sender_name)
+            }else if (type == "job" || type == "Job Decision"){
+                val job_id = json.getString("job_id")
+                val job_applicant = json.getString("job_applicant")
+                return Triple(type, job_id, job_applicant)
             }
-
-            return Triple(type, conversationId, sender_name)
         }catch (e: Exception){
             Log.d(TAG, "${e.message}")
         }
@@ -87,11 +93,28 @@ class MyFirebasePushNotificationService: FirebaseMessagingService() {
         val triple = handleMetaData(data)
 
         var resultIntent: Intent? = null
-        if (AppController.isForeground){
+        if (triple?.first == "message") {
             resultIntent = Intent(this, ChatScreen::class.java)
             triple?.let {
-                resultIntent!!.putExtra("conversationId", it.second.toInt())
+                it.second?.let { it1 -> resultIntent!!.putExtra("conversationId", it1.toInt()) }
                 resultIntent!!.putExtra("title", it.third)
+                resultIntent!!.putExtra("status", "New Message")
+            }
+        }else if (triple?.first == "job") {
+            resultIntent = Intent(this, JobApplicantDetail::class.java)
+            triple?.let {
+                resultIntent!!.putExtra("type", it.first)
+                resultIntent!!.putExtra("jobId", it.second.toInt())
+                resultIntent!!.putExtra("job_applicant", it.third.toInt())
+                resultIntent!!.putExtra("status", "New Job")
+            }
+        }else if (triple?.first == "Job Decision") {
+            resultIntent = Intent(this, ApplicationStatus::class.java)
+            triple?.let {
+                resultIntent!!.putExtra("type", it.first)
+                resultIntent!!.putExtra("jobId", it.second.toInt())
+                resultIntent!!.putExtra("job_applicant", it.third.toInt())
+                resultIntent!!.putExtra("status", "Update Job")
             }
         }else {
             resultIntent = Intent(this, Splash::class.java)
@@ -107,6 +130,7 @@ class MyFirebasePushNotificationService: FirebaseMessagingService() {
         val stackBuilder: TaskStackBuilder = TaskStackBuilder.create(this)
         stackBuilder.addNextIntentWithParentStack(resultIntent)
         // Get the PendingIntent containing the entire back stack
+        resultIntent.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
         val intent = PendingIntent.getActivity(this, 0,
             resultIntent, PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 

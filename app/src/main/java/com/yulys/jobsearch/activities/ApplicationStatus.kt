@@ -1,10 +1,13 @@
 package com.yulys.jobsearch.activities
 
+import android.content.Intent
 import android.content.res.ColorStateList
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.view.View
 import android.view.View.OnClickListener
+import androidx.activity.addCallback
+import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.yulys.jobsearch.R
@@ -15,21 +18,40 @@ import com.yulys.jobsearch.databinding.ActivityApplicationStatusBinding
 import com.yulys.jobsearch.databinding.ActivitySearchJobBinding
 import com.yulys.jobsearch.model.ApplicationNotificationModel
 import com.yulys.jobsearch.model.apiResponse.ApplicationData
+import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.utils.Utils
+import com.yulys.jobsearch.viewModels.ApplicantStatusViewModel
+import dagger.hilt.android.AndroidEntryPoint
 import java.text.NumberFormat
 import java.util.Locale
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class ApplicationStatus : AppCompatActivity(), OnClickListener {
     private lateinit var binding: ActivityApplicationStatusBinding
     private var applicationData: ApplicationData? = null
     private var status: String? = null
+    private var type: String? = ""
+    private var jobID = 0
+    private var jobApplicantID = 0
+    private val viewModel: ApplicantStatusViewModel by viewModels()
+    @Inject
+    lateinit var sessionManager: SessionManager
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityApplicationStatusBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         intent?.let {
-            applicationData = it.getParcelableExtra("ApplicationData") as ApplicationData?
+            type = it.getStringExtra("type")
+            if (type == "Job Decision")
+            {
+                jobID = it.getIntExtra("jobId", 0)
+                jobApplicantID = it.getIntExtra("job_applicant", 0)
+                viewModel.userAppliedJob(sessionManager.getValue(SessionManager.tokenKey), jobApplicantID)
+            }else{
+                applicationData = it.getParcelableExtra("ApplicationData") as ApplicationData?
+            }
         }
 
         init()
@@ -37,50 +59,105 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
     }
 
     private fun init(){
-        binding.toolbar.title.text = resources.getString(R.string.applicationDetail)
+        if(type == "Job Decision") {
+            viewModel.userApplicationResponse.observe(this){
+                if (it.status == 200){
+                    binding.toolbar.title.text = resources.getString(R.string.applicationDetail)
 
-        binding.employmentTypeRecycler.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
-
-        applicationData?.jobs?.let {
-            binding.jobTitle.text = it.jobTitle
-            binding.companyName.text = it.jobCompany
-            binding.city.text = "${it.state_name}, ${it.country_name}"
+                    binding.employmentTypeRecycler.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+                    applicationData = it.data.first()
+                    it.data.first().jobs?.let {
+                        binding.jobTitle.text = it.jobTitle
+                        binding.companyName.text = it.jobCompany
+                        binding.city.text = "${it.state_name}, ${it.country_name}"
 //            binding.salary.text = "$ ${it.minSalary} - $ ${it.maxSalary}/hr"
 
-            if (it.minSalary != null && it.maxSalary != null) {
-                binding.salary.text = buildSalaryRangeText(it.currency, it.salary_type,
-                    it.minSalary!!.toDouble(), it.maxSalary!!.toDouble()
-                )
-            } else if (it.minSalary == null && it.maxSalary != null) {
-                binding.salary.text = buildSalaryText(it.currency, it.salary_type)
-            } else if (it.minSalary != null && it.maxSalary == null) {
-                binding.salary.text = buildSalaryText(it.currency, it.salary_type, it.minSalary)
-            } else {
-                binding.salary.visibility = android.view.View.INVISIBLE
-            }
+                        if (it.minSalary != null && it.maxSalary != null) {
+                            binding.salary.text = buildSalaryRangeText(it.currency, it.salary_type,
+                                it.minSalary!!.toDouble(), it.maxSalary!!.toDouble()
+                            )
+                        } else if (it.minSalary == null && it.maxSalary != null) {
+                            binding.salary.text = buildSalaryText(it.currency, it.salary_type)
+                        } else if (it.minSalary != null && it.maxSalary == null) {
+                            binding.salary.text = buildSalaryText(it.currency, it.salary_type, it.minSalary)
+                        } else {
+                            binding.salary.visibility = android.view.View.INVISIBLE
+                        }
 
-            val diffInDays = Utils.printDateDifference(it.createdAt.toString(), Utils.getCurrentDate().toString())
-            if (diffInDays.first > 0){
-                binding.postedDateText.text = "Posted ${diffInDays.first} days ago"
-            }else {
-                binding.postedDateText.text = "Posted ${diffInDays.second} hours ago"
-            }
+                        val diffInDays = Utils.printDateDifference(it.createdAt.toString(), Utils.getCurrentDate().toString())
+                        if (diffInDays.first > 0){
+                            binding.postedDateText.text = "Posted ${diffInDays.first} days ago"
+                        }else {
+                            binding.postedDateText.text = "Posted ${diffInDays.second} hours ago"
+                        }
 
-            when(it.employmentType){
-                "full_time" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time"))
-                "part_time" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Part Time"))
-                "contract" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Contract"))
-                "temporary" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Temporary"))
-                "internship" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Internship"))
-                "fresher" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Fresher"))
-                else -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf(it.employmentType.toString()))
+                        when(it.employmentType){
+                            "full_time" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time"))
+                            "part_time" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Part Time"))
+                            "contract" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Contract"))
+                            "temporary" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Temporary"))
+                            "internship" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Internship"))
+                            "fresher" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Fresher"))
+                            else -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf(it.employmentType.toString()))
+                        }
+                    }
+                    changeStatus(applicationData?.status)
+                }
             }
+        }else{
+            binding.toolbar.title.text = resources.getString(R.string.applicationDetail)
+
+            binding.employmentTypeRecycler.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+
+            applicationData?.jobs?.let {
+                binding.jobTitle.text = it.jobTitle
+                binding.companyName.text = it.jobCompany
+                binding.city.text = "${it.state_name}, ${it.country_name}"
+//            binding.salary.text = "$ ${it.minSalary} - $ ${it.maxSalary}/hr"
+
+                if (it.minSalary != null && it.maxSalary != null) {
+                    binding.salary.text = buildSalaryRangeText(it.currency, it.salary_type,
+                        it.minSalary!!.toDouble(), it.maxSalary!!.toDouble()
+                    )
+                } else if (it.minSalary == null && it.maxSalary != null) {
+                    binding.salary.text = buildSalaryText(it.currency, it.salary_type)
+                } else if (it.minSalary != null && it.maxSalary == null) {
+                    binding.salary.text = buildSalaryText(it.currency, it.salary_type, it.minSalary)
+                } else {
+                    binding.salary.visibility = android.view.View.INVISIBLE
+                }
+
+                val diffInDays = Utils.printDateDifference(it.createdAt.toString(), Utils.getCurrentDate().toString())
+                if (diffInDays.first > 0){
+                    binding.postedDateText.text = "Posted ${diffInDays.first} days ago"
+                }else {
+                    binding.postedDateText.text = "Posted ${diffInDays.second} hours ago"
+                }
+
+                when(it.employmentType){
+                    "full_time" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time"))
+                    "part_time" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Part Time"))
+                    "contract" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Contract"))
+                    "temporary" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Temporary"))
+                    "internship" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Internship"))
+                    "fresher" -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Fresher"))
+                    else -> binding.employmentTypeRecycler.adapter = EmploymentTypeAdapter(arrayListOf(it.employmentType.toString()))
+                }
+            }
+            changeStatus(applicationData?.status)
         }
-        changeStatus(applicationData?.status)
 
     }
     private fun setOnClick(){
         binding.toolbar.backBtn.setOnClickListener(this)
+        onBackPressedDispatcher.addCallback(this /* lifecycle owner */) {
+            if (type == "Job Decision"){
+                var resultIntent: Intent? = null
+                resultIntent = Intent(this@ApplicationStatus, JobSeekerMain::class.java)
+                startActivity(resultIntent)
+            }
+            finish()
+        }
     }
 
     private fun buildSalaryRangeText(currency: String?, salaryType: String?, minSalary: Double, maxSalary: Double): String {
@@ -143,7 +220,14 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
 
     override fun onClick(p0: View?) {
         when(p0?.id){
-            R.id.backBtn -> finish()
+            R.id.backBtn ->{
+                if (type == "Job Decision"){
+                    var resultIntent: Intent? = null
+                    resultIntent = Intent(this@ApplicationStatus, JobSeekerMain::class.java)
+                    startActivity(resultIntent)
+                }
+                finish()
+            }
         }
     }
 }
