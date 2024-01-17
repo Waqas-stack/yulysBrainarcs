@@ -2,9 +2,12 @@ package com.yulys.jobsearch.activities
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.method.HideReturnsTransformationMethod
+import android.text.method.PasswordTransformationMethod
 import android.util.Log
 import android.view.View
 import android.view.View.OnClickListener
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -206,6 +209,7 @@ class Login : AppCompatActivity(), OnClickListener {
         binding.fbLoginBtn.setOnClickListener(this)
         binding.forgotpassword.setOnClickListener(this)
         binding.appleLoginBtn.setOnClickListener(this)
+        binding.showPasswordBtn.setOnClickListener(this)
         binding.googleLoginBtn.setOnClickListener {
             val intent = googleSignInClient!!.signInIntent
             startActivityForResult(intent, 100)
@@ -274,6 +278,19 @@ class Login : AppCompatActivity(), OnClickListener {
                 val intent = Intent(this, ForgotPassword::class.java)
                 startActivity(intent)
                 finish()
+            }
+            R.id.showPasswordBtn -> {
+                val cursorPosition = binding.editPassword.selectionStart
+                if (binding.editPassword.transformationMethod == PasswordTransformationMethod.getInstance()) {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_close)
+                    // Show Password
+                    binding.editPassword.transformationMethod = HideReturnsTransformationMethod.getInstance()
+                } else {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_open)
+                    // Hide Password
+                    binding.editPassword.transformationMethod = PasswordTransformationMethod.getInstance()
+                }
+                binding.editPassword.setSelection(cursorPosition)
             }
         }
     }

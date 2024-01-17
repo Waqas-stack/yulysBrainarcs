@@ -209,6 +209,7 @@ class RecentJobs : AppCompatActivity() {
                 it.pagination?.let { pagination ->
                     currentPage = pagination.currentPage!!
                     lastPage = pagination.totalPages!!
+                    binding.itemFoundText.text = "${pagination.totaljobs!!}  Found"
                 }
                 if (it.data.size > 0) {
                     if (binding.recentJobsRecycler.visibility == View.GONE)
@@ -219,11 +220,12 @@ class RecentJobs : AppCompatActivity() {
                         searchJobList.clear()
 
                     searchJobList.addAll(it.data)
-                    binding.itemFoundText.text = "${searchJobList.size} Found"
+//                    binding.itemFoundText.text = "${searchJobList.size} Found"
                 }else {
                     binding.recentJobsRecycler.visibility = View.GONE
                     binding.NoDataFoundLay.visibility = View.VISIBLE
-                    binding.itemFoundText.text = "${searchJobList.size} Found"
+//                    binding.itemFoundText.text = "${searchJobList.size} Found"
+                    binding.itemFoundText.text = "0  Found"
                 }
                 submitList()
             }else {
