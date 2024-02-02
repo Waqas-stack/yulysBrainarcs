@@ -384,7 +384,7 @@
                         android:id="@+id/countryFlag"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:hint="🇺🇲  +1 "
+                        android:text="🇺🇲  +1 "
                         style="@style/value"
                         android:fontFamily="@font/roboto_medium"
                         app:layout_constraintTop_toTopOf="parent"

@@ -44,7 +44,7 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
 
         intent?.let {
             type = it.getStringExtra("type")
-            if (type == "Job Decision")
+            if (type == "job_decision")
             {
                 jobID = it.getIntExtra("jobId", 0)
                 jobApplicantID = it.getIntExtra("job_applicant", 0)
@@ -59,7 +59,7 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
     }
 
     private fun init(){
-        if(type == "Job Decision") {
+        if(type == "job_decision") {
             viewModel.userApplicationResponse.observe(this){
                 if (it.status == 200){
                     binding.toolbar.title.text = resources.getString(R.string.applicationDetail)
@@ -150,8 +150,9 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
     }
     private fun setOnClick(){
         binding.toolbar.backBtn.setOnClickListener(this)
+        binding.itemView.setOnClickListener(this)
         onBackPressedDispatcher.addCallback(this /* lifecycle owner */) {
-            if (type == "Job Decision"){
+            if (type == "job_decision"){
                 var resultIntent: Intent? = null
                 resultIntent = Intent(this@ApplicationStatus, JobSeekerMain::class.java)
                 startActivity(resultIntent)
@@ -221,12 +222,19 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
     override fun onClick(p0: View?) {
         when(p0?.id){
             R.id.backBtn ->{
-                if (type == "Job Decision"){
+                if (type == "job_decision"){
                     var resultIntent: Intent? = null
                     resultIntent = Intent(this@ApplicationStatus, JobSeekerMain::class.java)
                     startActivity(resultIntent)
                 }
                 finish()
+            }
+            R.id.itemView ->{
+                var resultIntent: Intent? = null
+                resultIntent = Intent(this@ApplicationStatus, JobDetail::class.java)
+                resultIntent!!.putExtra("type", "application_status")
+                resultIntent!!.putExtra("jobId", applicationData!!.jobs!!.id)
+                startActivity(resultIntent)
             }
         }
     }

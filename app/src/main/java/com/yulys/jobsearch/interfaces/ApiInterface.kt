@@ -328,4 +328,29 @@ interface ApiInterface {
     suspend fun userAppliedJob(@Header("Authorization") auth: String,
                                 @Path("id") id: Int): Response<ApplicationModel>
 
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}jobs/search_industries")
+    suspend fun industrySearch(@Header("Authorization") auth: String,
+                               @Query("query") query: String): Response<SkillsSearch>
+
+    @Headers("Accept: application/json")
+    @PATCH("${Constants.apiV1}user/saved_job/update_user_like_industry")
+    suspend fun addLikedIndustries(@Header("Authorization") auth: String,
+                           @Body industries: RequestBody): Response<SkillsSearch>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}user/saved_job/user_liked_industries")
+    suspend fun userLikedIndustries(@Header("Authorization") auth: String): Response<SkillsSearch>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}user/saved_job/userlikedIndustriesJobs")
+    suspend fun userLikedIndustriesJobs(@Header("Authorization") auth: String,
+                                        @Query("page") page: Int,
+                                        @Query("industryId") industryId: Int? = null): Response<SearchJobModel>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}jobs/{id}")
+    suspend fun jobShow(@Header("Authorization") auth: String,
+                        @Path("id") id: String): Response<SearchJobModel>
+
 }

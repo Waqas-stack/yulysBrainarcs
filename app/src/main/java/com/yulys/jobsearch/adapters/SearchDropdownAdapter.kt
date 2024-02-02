@@ -32,6 +32,12 @@ class SearchDropdownAdapter (context: Context, resource: Int, private val items:
         }
 
         override fun publishResults(constraint: CharSequence?, results: FilterResults?) {
+            if (results != null && results.values != null) {
+                val filteredList = results.values as List<String>
+                clear()
+                addAll(filteredList)
+                notifyDataSetChanged()
+            }
         }
     }
 }

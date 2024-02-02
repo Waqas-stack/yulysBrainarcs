@@ -29,6 +29,9 @@
         android:theme="@style/Theme.Yulys"
         tools:targetApi="33">
         <activity
+            android:name=".activities.SavedJob"
+            android:exported="false" />
+        <activity
             android:name=".activities.ProfileCompletionGuide"
             android:exported="false" />
         <activity
@@ -113,7 +116,8 @@
         <activity
             android:name=".activities.SignUpAs"
             android:exported="false" />
-        <activity android:name=".activities.ForgotPassword"
+        <activity
+            android:name=".activities.ForgotPassword"
             android:exported="false"/>
         <activity
             android:name=".activities.LoginOption"

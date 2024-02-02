@@ -11,10 +11,10 @@
         android:label="fragment_home"
         tools:layout="@layout/fragment_home" />
     <fragment
-        android:id="@+id/savedJobFragment"
-        android:name="com.yulys.jobsearch.fragments.SavedJobFragment"
-        android:label="fragment_saved_job"
-        tools:layout="@layout/fragment_saved_job" />
+        android:id="@+id/jobAlertsFragment"
+        android:name="com.yulys.jobsearch.fragments.JobAlertsFragment"
+        android:label="fragment_job_alerts"
+        tools:layout="@layout/fragment_job_alerts" />
 
     <fragment
         android:id="@+id/applicationFragment"

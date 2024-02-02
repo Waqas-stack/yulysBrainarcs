@@ -302,7 +302,8 @@ class HomeFragment : Fragment(), OnClickListener {
                 popupMenu.menu.add(1, 2, 2, "Blog")
                 popupMenu.menu.add(2, 3, 3, "Profile Completion Guide")
                 popupMenu.menu.add(3, 4, 4, "Contact Us")
-                popupMenu.menu.add(4, 5, 5, "Logout")
+                popupMenu.menu.add(4, 5, 5, "Saved Jobs")
+                popupMenu.menu.add(5, 6, 6, "Logout")
                 popupMenu.setOnMenuItemClickListener {
                     when(it.title){
                         "Build Resume" -> {
@@ -325,6 +326,10 @@ class HomeFragment : Fragment(), OnClickListener {
                         }
                         "Profile Completion Guide" -> {
                             val intent = Intent(requireContext(), ProfileCompletionGuide::class.java)
+                            startActivity(intent)
+                        }
+                        "Saved Jobs" -> {
+                            val intent = Intent(requireContext(), SavedJob::class.java)
                             startActivity(intent)
                         }
                         "Logout" -> {

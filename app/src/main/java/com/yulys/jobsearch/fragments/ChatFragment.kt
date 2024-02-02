@@ -192,9 +192,10 @@ class ChatFragment : Fragment() {
 
                 submitList()
 
-            } else {
-                Toast.makeText(requireContext(), it.message, Toast.LENGTH_SHORT).show()
             }
+//            else {
+//                Toast.makeText(requireContext(), it.message, Toast.LENGTH_SHORT).show()
+//            }
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) {

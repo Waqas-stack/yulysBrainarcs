@@ -135,6 +135,7 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
         binding.toolbar.rightMostBtn.visibility = View.GONE
         binding.toolbar.rightMostBtn.setImageResource(R.drawable.video_cam_icon)
         binding.toolbar.rightBtn.visibility = View.GONE
+        binding.bottomBar.attachmentImage.visibility = View.INVISIBLE
         binding.toolbar.rightBtn.setImageResource(R.drawable.phone_icon)
 
         binding.chatRecycler.layoutManager = layoutManager
@@ -245,9 +246,10 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
                 }
                 chatAdapter.updateList(chatList)
 //                binding.chatRecycler.scrollToPosition(0)
-            }else {
-                Toast.makeText(this@ChatScreen, it.message, Toast.LENGTH_SHORT).show()
             }
+//            else {
+//                Toast.makeText(this@ChatScreen, it.message, Toast.LENGTH_SHORT).show()
+//            }
         }
 
         viewModel.messageSendResponse.observe(this) {
@@ -269,9 +271,10 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
                         binding.bottomBar.typeLay.mainLay.visibility = View.GONE
                     }
                 }
-            }else {
-                Toast.makeText(this@ChatScreen, it.message, Toast.LENGTH_SHORT).show()
             }
+//            else {
+//                Toast.makeText(this@ChatScreen, it.message, Toast.LENGTH_SHORT).show()
+//            }
         }
 
         viewModel.errorMessage.observe(this) {

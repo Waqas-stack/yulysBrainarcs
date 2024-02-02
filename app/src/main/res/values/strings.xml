@@ -56,11 +56,13 @@
     <string name="apply">Apply</string>
     <string name="reset">Reset</string>
     <string name="savedJobs">Saved Jobs</string>
+    <string name="likedIndustriesJobs">Liked Industries Jobs</string>
     <string name="cancel">Cancel</string>
     <string name="yesRemove">Yes, Remove</string>
     <string name="applicationDetail">Application Detail</string>
     <string name="message">Message</string>
     <string name="dontHaveSavedJobs">You don\'t have a Saved Jobs at this time</string>
+    <string name="dontHavelikedIndustriesJobs">You don\'t have a Liked Industries Jobs at this time</string>
     <string name="dontHaveMessages">You don\'t have a Messages at this time</string>
     <string name="dontHaveApplications">You don\'t have a Applications at this time</string>
     <string name="jobDesc">Job Description</string>
@@ -93,6 +95,7 @@
     <string name="maxSalary">Max Salary</string>
     <string name="motivationLetterOptional">Motivation Letter (Optional)</string>
     <string name="addSkills">Add Skills</string>
+    <string name="addIndustries">Add Industries</string>
     <string name="postJob">Post Job</string>
     <string name="preview">Preview</string>
     <string name="jobInfoMenu">You will receive applicants on your registered emails or you can view them Posted Jobs section on the app.</string>

@@ -18,6 +18,7 @@ import com.yulys.jobsearch.R
 import com.yulys.jobsearch.activities.ApplicationStatus
 import com.yulys.jobsearch.activities.ChatScreen
 import com.yulys.jobsearch.activities.JobApplicantDetail
+import com.yulys.jobsearch.activities.JobDetail
 import com.yulys.jobsearch.activities.Splash
 import com.yulys.jobsearch.app.AppController
 import com.yulys.jobsearch.utils.Constants
@@ -71,9 +72,13 @@ class MyFirebasePushNotificationService: FirebaseMessagingService() {
                 intent.action = Constants.NotificationAction
                 sendBroadcast(intent)
                 return Triple(type, conversationId, sender_name)
-            }else if (type == "job" || type == "Job Decision"){
+            }else if (type == "job" || type == "job_decision"){
                 val job_id = json.getString("job_id")
                 val job_applicant = json.getString("job_applicant")
+                return Triple(type, job_id, job_applicant)
+            }else if (type == "industry_job"){
+                val job_id = json.getString("job_id")
+                val job_applicant = json.getString("industry_id")
                 return Triple(type, job_id, job_applicant)
             }
         }catch (e: Exception){
@@ -108,7 +113,15 @@ class MyFirebasePushNotificationService: FirebaseMessagingService() {
                 resultIntent!!.putExtra("job_applicant", it.third.toInt())
                 resultIntent!!.putExtra("status", "New Job")
             }
-        }else if (triple?.first == "Job Decision") {
+        }else if (triple?.first == "industry_job") {
+            resultIntent = Intent(this, JobDetail::class.java)
+            triple?.let {
+                resultIntent!!.putExtra("type", it.first)
+                resultIntent!!.putExtra("jobId", it.second.toInt())
+                resultIntent!!.putExtra("job_applicant", it.third.toInt())
+                resultIntent!!.putExtra("status", "New Job")
+            }
+        }else if (triple?.first == "job_decision") {
             resultIntent = Intent(this, ApplicationStatus::class.java)
             triple?.let {
                 resultIntent!!.putExtra("type", it.first)

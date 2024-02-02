@@ -27,6 +27,7 @@ import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.utils.Utils
 import com.yulys.jobsearch.viewModels.MessengerViewModel
+import com.yulys.jobsearch.viewModels.UserLikedIndustriesJobsViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
@@ -45,6 +46,9 @@ class JobDetail : AppCompatActivity(), OnClickListener {
     lateinit var sessionManager: SessionManager
     @Inject
     lateinit var loadingDialog: LoadingDialog
+    private val viewModel: UserLikedIndustriesJobsViewModel by viewModels()
+    var type: String? = ""
+    private var jobID = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,7 +56,13 @@ class JobDetail : AppCompatActivity(), OnClickListener {
         setContentView(binding.root)
 
         intent?.let {
-            jobData = it.getParcelableExtra("jobData") as JobData?
+            type = it.getStringExtra("type")
+            if (type != "industry_job" && type != "application_status") {
+                jobData = it.getParcelableExtra("jobData") as JobData?
+            }else{
+                jobID = it.getIntExtra("jobId", 0)
+                viewModel.jobShow(sessionManager.getValue(SessionManager.tokenKey), jobID.toString())
+            }
         }
         init()
         setOnClick()
@@ -77,103 +87,236 @@ class JobDetail : AppCompatActivity(), OnClickListener {
         }
 
         skillsList = mutableListOf()
-        jobData?.let { jobData ->
-            binding.jobTitle.text = jobData.jobTitle
-            binding.companyName.text = jobData.jobCompany
-            if (jobData.state_name != null){
-                binding.city.text = "${(jobData.state_name?: "")},  ${(jobData.country_name?: "")}"
-            }else{
-                binding.city.text = "${(jobData.state_name?: "")}  ${(jobData.country_name?: "")}"
-            }
-            binding.jobCity.text = (jobData.city?: "")
-            if (jobData.no_of_employees == null){
-                binding.noOfEmployees.visibility = View.INVISIBLE
-                binding.noOfEmployeesTitle.visibility = View.INVISIBLE
-            }
-            binding.noOfEmployees.text = jobData.no_of_employees
+        if (type == "industry_job" || type == "application_status") {
+            viewModel.searchResponse.observe(this){
+                if (it.status == 200){
+                    it.data.first()?.let { jobData ->
+                        binding.jobTitle.text = jobData.jobTitle
+                        binding.companyName.text = jobData.jobCompany
+                        if (jobData.state_name != null) {
+                            binding.city.text =
+                                "${(jobData.state_name ?: "")},  ${(jobData.country_name ?: "")}"
+                        } else {
+                            binding.city.text =
+                                "${(jobData.state_name ?: "")}  ${(jobData.country_name ?: "")}"
+                        }
+                        binding.jobCity.text = (jobData.city ?: "")
+                        if (jobData.no_of_employees == null) {
+                            binding.noOfEmployees.visibility = View.INVISIBLE
+                            binding.noOfEmployeesTitle.visibility = View.INVISIBLE
+                        }
+                        binding.noOfEmployees.text = jobData.no_of_employees
 //            binding.salary.text = "$ ${jobData.minSalary} - $ ${jobData.maxSalary}/hr"
-            if (jobData.minSalary != null && jobData.maxSalary != null) {
-                binding.salary.text = buildSalaryRangeText(
-                    jobData.currency, jobData.salary_type,
-                    jobData.minSalary!!.toDouble(), jobData.maxSalary!!.toDouble()
+                        if (jobData.minSalary != null && jobData.maxSalary != null) {
+                            binding.salary.text = buildSalaryRangeText(
+                                jobData.currency, jobData.salary_type,
+                                jobData.minSalary!!.toDouble(), jobData.maxSalary!!.toDouble()
+                            )
+                        } else if (jobData.minSalary == null && jobData.maxSalary != null) {
+                            binding.salary.text = buildSalaryText(
+                                jobData.currency,
+                                jobData.salary_type
+                            )
+                        } else if (jobData.minSalary != null && jobData.maxSalary == null) {
+                            binding.salary.text = buildSalaryText(
+                                jobData.currency,
+                                jobData.salary_type,
+                                jobData.minSalary
+                            )
+                        } else {
+                            binding.salary.visibility = android.view.View.INVISIBLE
+                        }
+                        binding.btnApply.text = if (jobData.isApplied!!) "Already applied" else "Apply"
+
+                        val diffInDays = Utils.printDateDifference(
+                            jobData.createdAt.toString(),
+                            Utils.getCurrentDate().toString()
+                        )
+                        if (diffInDays.first > 0) {
+                            binding.postedDateText.text = "Posted ${diffInDays.first} days ago"
+                        } else {
+                            binding.postedDateText.text = "Posted ${diffInDays.second} hours ago"
+                        }
+
+                        when (jobData.employmentType) {
+                            "full_time" -> {
+                                binding.employmentType.text = "Full Time"
+                                binding.employmentType2.text = "Full Time"
+                            }
+
+                            "part_time" -> {
+                                binding.employmentType.text = "Part Time"
+                                binding.employmentType2.text = "Part Time"
+                                binding.hourPerWeekLay.visibility = View.VISIBLE
+                                binding.hoursPerWeek.text = "${jobData.hours} Hours"
+                            }
+
+                            "contract" -> {
+                                binding.employmentType.text = "Contract"
+                                binding.employmentType2.text = "Contract"
+
+                                binding.contractLay.visibility = View.VISIBLE
+                                binding.contractPeriod.text =
+                                    "${jobData.contract_length} ${jobData.contract_period}"
+                            }
+
+                            "temporary" -> {
+                                binding.employmentType.text = "Temporary"
+                                binding.employmentType2.text = "Temporary"
+                            }
+
+                            "internship" -> {
+                                binding.employmentType.text = "Internship"
+                                binding.employmentType2.text = "Internship"
+                            }
+
+                            "fresher" -> {
+                                binding.employmentType.text = "Fresher"
+                                binding.employmentType2.text = "Fresher"
+                            }
+
+                            else -> {
+                                binding.employmentType.text = jobData.employmentType.toString()
+                                binding.employmentType2.text = jobData.employmentType.toString()
+                            }
+                        }
+                        skillsList = jobData.skills
+
+                        jobData.jobDescription?.let {
+                            if (it.isNotEmpty() && it.contains("<p>")) {
+                                binding.jobDesc.text =
+                                    Html.fromHtml(jobData.jobDescription, Html.FROM_HTML_MODE_COMPACT)
+                            } else {
+                                binding.jobDesc.text = jobData.jobDescription
+                            }
+                        }
+                        when (jobData.workplaceType) {
+                            "on_site" -> {
+                                binding.workPlace.text = "On Site"
+                            }
+
+                            else -> {
+                                binding.workPlace.text = jobData.workplaceType?.capitalize() ?: ""
+                            }
+                        }
+
+                        binding.industry.text = jobData.industries.title
+                    }
+                }
+            }
+        }else{
+            jobData?.let { jobData ->
+                binding.jobTitle.text = jobData.jobTitle
+                binding.companyName.text = jobData.jobCompany
+                if (jobData.state_name != null) {
+                    binding.city.text =
+                        "${(jobData.state_name ?: "")},  ${(jobData.country_name ?: "")}"
+                } else {
+                    binding.city.text =
+                        "${(jobData.state_name ?: "")}  ${(jobData.country_name ?: "")}"
+                }
+                binding.jobCity.text = (jobData.city ?: "")
+                if (jobData.no_of_employees == null) {
+                    binding.noOfEmployees.visibility = View.INVISIBLE
+                    binding.noOfEmployeesTitle.visibility = View.INVISIBLE
+                }
+                binding.noOfEmployees.text = jobData.no_of_employees
+//            binding.salary.text = "$ ${jobData.minSalary} - $ ${jobData.maxSalary}/hr"
+                if (jobData.minSalary != null && jobData.maxSalary != null) {
+                    binding.salary.text = buildSalaryRangeText(
+                        jobData.currency, jobData.salary_type,
+                        jobData.minSalary!!.toDouble(), jobData.maxSalary!!.toDouble()
+                    )
+                } else if (jobData.minSalary == null && jobData.maxSalary != null) {
+                    binding.salary.text = buildSalaryText(
+                        jobData.currency,
+                        jobData.salary_type
+                    )
+                } else if (jobData.minSalary != null && jobData.maxSalary == null) {
+                    binding.salary.text = buildSalaryText(
+                        jobData.currency,
+                        jobData.salary_type,
+                        jobData.minSalary
+                    )
+                } else {
+                    binding.salary.visibility = android.view.View.INVISIBLE
+                }
+                binding.btnApply.text = if (jobData.isApplied!!) "Already applied" else "Apply"
+
+                val diffInDays = Utils.printDateDifference(
+                    jobData.createdAt.toString(),
+                    Utils.getCurrentDate().toString()
                 )
-            } else if (jobData.minSalary == null && jobData.maxSalary != null) {
-                binding.salary.text = buildSalaryText(
-                    jobData.currency,
-                    jobData.salary_type
-                )
-            } else if (jobData.minSalary != null && jobData.maxSalary == null) {
-                binding.salary.text = buildSalaryText(
-                    jobData.currency,
-                    jobData.salary_type,
-                    jobData.minSalary
-                )
-            } else {
-                binding.salary.visibility = android.view.View.INVISIBLE
-            }
-            binding.btnApply.text = if (jobData.isApplied!!) "Already applied" else "Apply"
+                if (diffInDays.first > 0) {
+                    binding.postedDateText.text = "Posted ${diffInDays.first} days ago"
+                } else {
+                    binding.postedDateText.text = "Posted ${diffInDays.second} hours ago"
+                }
 
-            val diffInDays = Utils.printDateDifference(jobData.createdAt.toString(), Utils.getCurrentDate().toString())
-            if (diffInDays.first > 0){
-                binding.postedDateText.text = "Posted ${diffInDays.first} days ago"
-            }else {
-                binding.postedDateText.text = "Posted ${diffInDays.second} hours ago"
-            }
+                when (jobData.employmentType) {
+                    "full_time" -> {
+                        binding.employmentType.text = "Full Time"
+                        binding.employmentType2.text = "Full Time"
+                    }
 
-            when(jobData.employmentType){
-                "full_time" -> {
-                    binding.employmentType.text = "Full Time"
-                    binding.employmentType2.text = "Full Time"
-                }
-                "part_time" -> {
-                    binding.employmentType.text = "Part Time"
-                    binding.employmentType2.text = "Part Time"
-                    binding.hourPerWeekLay.visibility = View.VISIBLE
-                    binding.hoursPerWeek.text = "${jobData.hours} Hours"
-                }
-                "contract" -> {
-                    binding.employmentType.text = "Contract"
-                    binding.employmentType2.text = "Contract"
+                    "part_time" -> {
+                        binding.employmentType.text = "Part Time"
+                        binding.employmentType2.text = "Part Time"
+                        binding.hourPerWeekLay.visibility = View.VISIBLE
+                        binding.hoursPerWeek.text = "${jobData.hours} Hours"
+                    }
 
-                    binding.contractLay.visibility = View.VISIBLE
-                    binding.contractPeriod.text = "${jobData.contract_length} ${jobData.contract_period}"
-                }
-                "temporary" -> {
-                    binding.employmentType.text = "Temporary"
-                    binding.employmentType2.text = "Temporary"
-                }
-                "internship" -> {
-                    binding.employmentType.text = "Internship"
-                    binding.employmentType2.text = "Internship"
-                }
-                "fresher" -> {
-                    binding.employmentType.text = "Fresher"
-                    binding.employmentType2.text = "Fresher"
-                }
-                else -> {
-                    binding.employmentType.text = jobData.employmentType.toString()
-                    binding.employmentType2.text = jobData.employmentType.toString()
-                }
-            }
-            skillsList = jobData.skills
+                    "contract" -> {
+                        binding.employmentType.text = "Contract"
+                        binding.employmentType2.text = "Contract"
 
-            jobData.jobDescription?.let {
-                if (it.isNotEmpty() && it.contains("<p>")){
-                    binding.jobDesc.text = Html.fromHtml(jobData.jobDescription, Html.FROM_HTML_MODE_COMPACT)
-                }else {
-                    binding.jobDesc.text = jobData.jobDescription
-                }
-            }
-            when(jobData.workplaceType){
-                "on_site" -> {
-                    binding.workPlace.text = "On Site"
-                }
-                else-> {
-                    binding.workPlace.text = jobData.workplaceType?.capitalize() ?: ""
-                }
-            }
+                        binding.contractLay.visibility = View.VISIBLE
+                        binding.contractPeriod.text =
+                            "${jobData.contract_length} ${jobData.contract_period}"
+                    }
 
-            binding.industry.text = jobData.industries.title
+                    "temporary" -> {
+                        binding.employmentType.text = "Temporary"
+                        binding.employmentType2.text = "Temporary"
+                    }
+
+                    "internship" -> {
+                        binding.employmentType.text = "Internship"
+                        binding.employmentType2.text = "Internship"
+                    }
+
+                    "fresher" -> {
+                        binding.employmentType.text = "Fresher"
+                        binding.employmentType2.text = "Fresher"
+                    }
+
+                    else -> {
+                        binding.employmentType.text = jobData.employmentType.toString()
+                        binding.employmentType2.text = jobData.employmentType.toString()
+                    }
+                }
+                skillsList = jobData.skills
+
+                jobData.jobDescription?.let {
+                    if (it.isNotEmpty() && it.contains("<p>")) {
+                        binding.jobDesc.text =
+                            Html.fromHtml(jobData.jobDescription, Html.FROM_HTML_MODE_COMPACT)
+                    } else {
+                        binding.jobDesc.text = jobData.jobDescription
+                    }
+                }
+                when (jobData.workplaceType) {
+                    "on_site" -> {
+                        binding.workPlace.text = "On Site"
+                    }
+
+                    else -> {
+                        binding.workPlace.text = jobData.workplaceType?.capitalize() ?: ""
+                    }
+                }
+
+                binding.industry.text = jobData.industries.title
+            }
         }
 
 //        binding.jobDesc.text = Html.fromHtml(
@@ -201,7 +344,14 @@ class JobDetail : AppCompatActivity(), OnClickListener {
 
     override fun onClick(p0: View?) {
         when(p0?.id){
-            R.id.backBtn -> finish()
+            R.id.backBtn -> {
+                if (type == "industry_job") {
+                    var resultIntent: Intent? = null
+                    resultIntent = Intent(this, JobSeekerMain::class.java)
+                    startActivity(resultIntent)
+                }
+                finish()
+            }
             R.id.btnApply -> {
                 if (jobData?.isApplied!!) {
                     Toast.makeText(this, "Already applied to this job", Toast.LENGTH_SHORT).show()
