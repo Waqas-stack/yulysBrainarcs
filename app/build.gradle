@@ -16,8 +16,8 @@ android {
         applicationId "com.yulys.jobsearch"
         minSdk 24
         targetSdk 33
-        versionCode 19
-        versionName "1.0.15"
+        versionCode 21
+        versionName "1.0.16"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }

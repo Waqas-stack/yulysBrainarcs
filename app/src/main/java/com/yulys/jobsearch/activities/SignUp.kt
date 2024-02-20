@@ -2,10 +2,13 @@ package com.yulys.jobsearch.activities
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.method.HideReturnsTransformationMethod
+import android.text.method.PasswordTransformationMethod
 import android.util.Log
 import android.view.View
 import android.view.View.OnClickListener
 import android.widget.AdapterView
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -24,6 +27,7 @@ import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.tasks.Task
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.OAuthProvider
 import com.google.gson.Gson
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.MySpinnerAdapter
@@ -218,10 +222,13 @@ class SignUp : AppCompatActivity(), OnClickListener {
         binding.btnSignUp.setOnClickListener(this)
         binding.haveAccountBtn.setOnClickListener(this)
         binding.fbLoginBtn.setOnClickListener(this)
+        binding.appleLoginBtn.setOnClickListener(this)
         binding.googleLoginBtn.setOnClickListener {
             val intent = googleSignInClient!!.signInIntent
             startActivityForResult(intent, 100)
         }
+        binding.showPasswordBtn.setOnClickListener(this)
+        binding.showPasswordConfBtn.setOnClickListener(this)
     }
 
     /**
@@ -297,11 +304,40 @@ class SignUp : AppCompatActivity(), OnClickListener {
             R.id.btnSignUp -> {
                 signUpFunction()
             }
+            R.id.appleLoginBtn -> {
+                initiateAppleSignIn()
+            }
             R.id.haveAccountBtn -> {
                 val intent = Intent(this, Login::class.java)
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
                 startActivity(intent)
                 finish()
+            }
+            R.id.showPasswordBtn -> {
+                val cursorPosition = binding.editPassword.selectionStart
+                if (binding.editPassword.transformationMethod == PasswordTransformationMethod.getInstance()) {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_close)
+                    // Show Password
+                    binding.editPassword.transformationMethod = HideReturnsTransformationMethod.getInstance()
+                } else {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_open)
+                    // Hide Password
+                    binding.editPassword.transformationMethod = PasswordTransformationMethod.getInstance()
+                }
+                binding.editPassword.setSelection(cursorPosition)
+            }
+            R.id.showPasswordConfBtn -> {
+                val cursorPosition = binding.editPasswordConf.selectionStart
+                if (binding.editPasswordConf.transformationMethod == PasswordTransformationMethod.getInstance()) {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_close)
+                    // Show Password
+                    binding.editPasswordConf.transformationMethod = HideReturnsTransformationMethod.getInstance()
+                } else {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_open)
+                    // Hide Password
+                    binding.editPasswordConf.transformationMethod = PasswordTransformationMethod.getInstance()
+                }
+                binding.editPasswordConf.setSelection(cursorPosition)
             }
         }
     }
@@ -430,6 +466,45 @@ class SignUp : AppCompatActivity(), OnClickListener {
         }
         request.parameters = parameters
         request.executeAsync()
+    }
+
+    private fun initiateAppleSignIn() {
+        val provider = OAuthProvider.newBuilder("apple.com")
+        provider.setScopes(arrayOf("email").toMutableList())
+
+        FirebaseAuth.getInstance()
+            .startActivityForSignInWithProvider(this, provider.build())
+            .addOnSuccessListener {
+                // Sign-in successful, you can access the signed-in user using it
+                val user = it.user
+                val providerData = user?.providerData?.get(0) // Assuming there is only one provider
+
+                // Extract user information
+                val loginId = user?.uid
+                val firstName = providerData?.displayName?.split(" ")?.getOrNull(0) ?: ""
+                val lastName = providerData?.displayName?.split(" ")?.getOrNull(1) ?: ""
+                val email = providerData?.email ?: ""
+//                val providerId = providerData?.providerId ?: ""
+
+                // Log or use the extracted information as needed
+//                Log.d("Apple Sign", "Login ID: $loginId")
+//                Log.d("Apple Sign", "First Name: $firstName")
+//                Log.d("Apple Sign", "Last Name: $lastName")
+//                Log.d("Apple Sign", "Email: $email")
+//                Log.d("Apple Sign", "Provider ID: $providerId")
+
+                socialLoginId = loginId.toString()
+                socialLoginEmail = email
+                socialLoginFirstName = firstName
+                socialLoginLastName = lastName
+                sessionManager.logoutAppleFirebase()
+                socialLogin(Constants.socialLoginProvider[2])
+            }
+            .addOnFailureListener {
+                // Handle sign-in failure
+                Toast.makeText(this, "${it.message}", Toast.LENGTH_SHORT).show()
+                Log.e("Apple Sign In", "Sign-in failed", it)
+            }
     }
 }
 

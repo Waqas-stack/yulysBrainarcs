@@ -80,6 +80,8 @@ class EditProfileClass(private val token: String,
             viewModel.editProfile(
                 token,
                 userId,
+                first_name!!,
+                last_name!!,
                 email,
                 current_password,
                 password,

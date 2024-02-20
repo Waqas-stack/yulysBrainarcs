@@ -30,6 +30,7 @@
             android:textColor="@color/blue_btn"
             android:fontFamily="@font/roboto_medium"
             android:layout_gravity="center"
+            android:layout_marginRight="@dimen/_8sdp"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/addIcon"

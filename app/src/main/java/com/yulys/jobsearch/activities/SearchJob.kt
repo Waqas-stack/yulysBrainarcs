@@ -180,7 +180,7 @@ class SearchJob : AppCompatActivity(), OnClickListener {
      * */
     private fun callSearchApi(){
         val paramsMap: MutableMap<String, Any> = HashMap()
-        paramsMap["q[job_title_or_skills_title_or_state_or_industry_title_or_job_company_cont]"] = searchName
+        paramsMap["q[job_title_or_skills_title_or_state_or_industry_title_or_job_company_or_city_cont]"] = searchName
         paramsMap["q[city_or_workplace_type_cont]"] = ""
 //        val nature = ArrayList<String>()
 //        for (u in 0 until jobNature.size) {
@@ -223,6 +223,7 @@ class SearchJob : AppCompatActivity(), OnClickListener {
                 it.pagination?.let { pagination ->
                     currentPage = pagination.currentPage!!
                     lastPage = pagination.totalPages!!
+                    binding.itemFoundText.text = "${pagination.totaljobs!!}  Found"
                 }
                 if (it.data.size > 0) {
                     binding.NoDataFoundLay.visibility = View.GONE
@@ -230,7 +231,7 @@ class SearchJob : AppCompatActivity(), OnClickListener {
                         searchJobList.clear()
 
                     searchJobList.addAll(it.data)
-                    binding.itemFoundText.text = "${searchJobList.size} Found"
+//                    binding.itemFoundText.text = "${searchJobList.size} Found"
                 }else {
                     binding.NoDataFoundLay.visibility = View.VISIBLE
                     binding.itemFoundText.text = "${searchJobList.size} Found"

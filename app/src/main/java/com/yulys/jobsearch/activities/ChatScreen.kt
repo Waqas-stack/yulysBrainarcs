@@ -11,6 +11,7 @@ import android.view.View.OnClickListener
 import android.view.inputmethod.EditorInfo
 import android.widget.AbsListView
 import android.widget.Toast
+import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -71,6 +72,7 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
     private lateinit var chatList: MutableList<ConversationData>
     private lateinit var chatAdapter: ChatAdapter
     private var title = ""
+    private var status = ""
     private var type = "message"
     private var conversationId = 0
     private var isScrolling = false
@@ -111,6 +113,7 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
         setContentView(binding.root)
 
         intent.extras?.let {
+            status = it.getString("status", "")
             title = it.getString("title", "")
             conversationId = it.getInt("conversationId", 0)
         }
@@ -132,6 +135,7 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
         binding.toolbar.rightMostBtn.visibility = View.GONE
         binding.toolbar.rightMostBtn.setImageResource(R.drawable.video_cam_icon)
         binding.toolbar.rightBtn.visibility = View.GONE
+        binding.bottomBar.attachmentImage.visibility = View.INVISIBLE
         binding.toolbar.rightBtn.setImageResource(R.drawable.phone_icon)
 
         binding.chatRecycler.layoutManager = layoutManager
@@ -176,6 +180,23 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
                 sendMessage()
             }
             true
+        }
+        onBackPressedDispatcher.addCallback(this /* lifecycle owner */) {
+            if (status == "New Message"){
+                val role = sessionManager.pref?.getString(SessionManager.roleKey, null)
+                if (role == "user") {
+                    var intent = Intent(this@ChatScreen, JobSeekerMain::class.java)
+                    intent = handleNotificationIntent(intent)
+                    startActivity(intent)
+                    finish()
+                } else {
+                    var intent = Intent(this@ChatScreen, EmployerMain::class.java)
+                    intent = handleNotificationIntent(intent)
+                    startActivity(intent)
+                    finish()
+                }
+            }
+            finish()
         }
     }
 
@@ -225,9 +246,10 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
                 }
                 chatAdapter.updateList(chatList)
 //                binding.chatRecycler.scrollToPosition(0)
-            }else {
-                Toast.makeText(this@ChatScreen, it.message, Toast.LENGTH_SHORT).show()
             }
+//            else {
+//                Toast.makeText(this@ChatScreen, it.message, Toast.LENGTH_SHORT).show()
+//            }
         }
 
         viewModel.messageSendResponse.observe(this) {
@@ -249,9 +271,10 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
                         binding.bottomBar.typeLay.mainLay.visibility = View.GONE
                     }
                 }
-            }else {
-                Toast.makeText(this@ChatScreen, it.message, Toast.LENGTH_SHORT).show()
             }
+//            else {
+//                Toast.makeText(this@ChatScreen, it.message, Toast.LENGTH_SHORT).show()
+//            }
         }
 
         viewModel.errorMessage.observe(this) {
@@ -376,6 +399,20 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
     override fun onClick(p0: View?) {
         when(p0?.id){
             R.id.backBtn -> {
+                if (status == "New Message"){
+                    val role = sessionManager.pref?.getString(SessionManager.roleKey, null)
+                    if (role == "user") {
+                        var intent = Intent(this, JobSeekerMain::class.java)
+                        intent = handleNotificationIntent(intent)
+                        startActivity(intent)
+                        finish()
+                    } else {
+                        var intent = Intent(this, EmployerMain::class.java)
+                        intent = handleNotificationIntent(intent)
+                        startActivity(intent)
+                        finish()
+                    }
+                }
                 finish()
             }
             R.id.crossIcon -> {
@@ -393,5 +430,10 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
                 }
             }
         }
+    }
+    private fun handleNotificationIntent(intent: Intent): Intent{
+        intent.putExtra("title", title)
+        intent.putExtra("conversationId", conversationId)
+        return intent
     }
 }

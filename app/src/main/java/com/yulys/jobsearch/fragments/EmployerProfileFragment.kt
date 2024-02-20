@@ -3,18 +3,23 @@ package com.yulys.jobsearch.fragments
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
+import android.text.method.HideReturnsTransformationMethod
+import android.text.method.PasswordTransformationMethod
 import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.View.OnClickListener
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import androidx.fragment.app.viewModels
+import com.bumptech.glide.Glide
 import com.google.gson.Gson
 import com.yulys.jobsearch.BuildConfig
 import com.yulys.jobsearch.R
@@ -155,9 +160,27 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
         binding.toolbar.title.text = resources.getString(R.string.profile)
 
         binding.editEmail.setText(sessionManager.getValue(SessionManager.emailKey))
+        binding.editFirstName.setText(sessionManager.getValue(SessionManager.firstNameKey))
+        binding.editLastName.setText(sessionManager.getValue(SessionManager.lastNameKey))
+        if (sessionManager.getValue(SessionManager.imageKey) != ""){
+            sessionManager.getValue(SessionManager.imageKey).let{
+                Glide.with(requireContext())
+                    .load(it)
+                    .placeholder(R.drawable.profile)
+                    .into(binding.userImg)
+            }
+        }
 
         if (sessionManager.getBooleanValue(SessionManager.isSocialKey)){
             binding.passwordLay.visibility = View.GONE
+//            binding.btnUpdate.visibility = View.GONE
+
+            //Show Email not editable when social login
+            binding.emailTitle.text = "Email"
+            binding.editEmail.isFocusable = false
+            binding.editEmail.isFocusableInTouchMode = false
+            binding.editEmail.setTypeface(null, Typeface.BOLD)
+            binding.editEmail.setBackgroundResource(android.R.color.transparent)
         }
 
     }
@@ -169,6 +192,10 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
         binding.btnUpdate.setOnClickListener(this)
         binding.btnDelete.setOnClickListener(this)
         binding.userImg.setOnClickListener(this)
+        binding.cameraIconContainer.setOnClickListener(this)
+        binding.showPasswordBtn.setOnClickListener(this)
+        binding.shownewPasswordBtn.setOnClickListener(this)
+        binding.showconfirmPasswordBtn.setOnClickListener(this)
     }
 
     private fun editProfile(){
@@ -177,11 +204,11 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
             binding.editEmail.requestFocus()
             return
         }
-        if (binding.editCurrentPassword.text.isEmpty()){
-            binding.editCurrentPassword.error = "Please enter password"
-            binding.editCurrentPassword.requestFocus()
-            return
-        }
+//        if (binding.editCurrentPassword.text.isEmpty()){
+//            binding.editCurrentPassword.error = "Please enter password"
+//            binding.editCurrentPassword.requestFocus()
+//            return
+//        }
         var nPass: RequestBody = "".toRequestBody("text/plain".toMediaTypeOrNull())
         var conPass: RequestBody = "".toRequestBody("text/plain".toMediaTypeOrNull())
         if (!sessionManager.getBooleanValue(SessionManager.isSocialKey)) { // if not social login
@@ -204,6 +231,8 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
         }
 
         val email: RequestBody = binding.editEmail.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+        val firstName: RequestBody = binding.editFirstName.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
+        val lastName: RequestBody = binding.editLastName.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
         val cPass: RequestBody = binding.editCurrentPassword.text.toString().toRequestBody("text/plain".toMediaTypeOrNull())
 
         var imagePart: MultipartBody.Part? = null
@@ -214,6 +243,7 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
         EditProfileClass(sessionManager.getValue(SessionManager.tokenKey),
             sessionManager.getIntValue(SessionManager.userIdKey).toString(),
             email = email, current_password = cPass, password = nPass,
+            first_name = firstName, last_name = lastName,
             password_confirmation = conPass, isUserProfile = false , file_url = imagePart,
             myStatusListener = object : EditProfileClass.EditProfileListener {
                 override fun status(loginResponse: LoginResponse) {
@@ -376,6 +406,68 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
                             }
                         }
                     })
+            }
+            R.id.cameraIconContainer -> {
+                MyAlertDialogs.showOptionsPickerDialog(requireContext(),
+                    Constants.imageSelectOptionsList, object : StatusListener {
+                        override fun onStatus(status: Pair<String, String>) {
+                            when(status.first){
+                                Constants.imageSelectOptionsList[0] -> { // Camera
+                                    if (Utils.checkCameraPermissions(requireContext())) {
+                                        openCamera()
+                                    }else {
+                                        requestCameraPermission()
+                                    }
+                                }
+                                Constants.imageSelectOptionsList[1] -> { // gallery
+                                    if (Utils.checkStoragePermissions(requireContext())) {
+                                        selectImage()
+                                    }else {
+                                        requestStoragePermission()
+                                    }
+                                }
+                            }
+                        }
+                    })
+            }
+            R.id.showPasswordBtn -> {
+                val cursorPosition = binding.editCurrentPassword.selectionStart
+                if (binding.editCurrentPassword.transformationMethod == PasswordTransformationMethod.getInstance()) {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_close)
+                    // Show Password
+                    binding.editCurrentPassword.transformationMethod = HideReturnsTransformationMethod.getInstance()
+                } else {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_open)
+                    // Hide Password
+                    binding.editCurrentPassword.transformationMethod = PasswordTransformationMethod.getInstance()
+                }
+                binding.editCurrentPassword.setSelection(cursorPosition)
+            }
+            R.id.shownewPasswordBtn -> {
+                val cursorPosition = binding.editNewPassword.selectionStart
+                if (binding.editNewPassword.transformationMethod == PasswordTransformationMethod.getInstance()) {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_close)
+                    // Show Password
+                    binding.editNewPassword.transformationMethod = HideReturnsTransformationMethod.getInstance()
+                } else {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_open)
+                    // Hide Password
+                    binding.editNewPassword.transformationMethod = PasswordTransformationMethod.getInstance()
+                }
+                binding.editNewPassword.setSelection(cursorPosition)
+            }
+            R.id.showconfirmPasswordBtn -> {
+                val cursorPosition = binding.editConfirmPassword.selectionStart
+                if (binding.editConfirmPassword.transformationMethod == PasswordTransformationMethod.getInstance()) {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_close)
+                    // Show Password
+                    binding.editConfirmPassword.transformationMethod = HideReturnsTransformationMethod.getInstance()
+                } else {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_open)
+                    // Hide Password
+                    binding.editConfirmPassword.transformationMethod = PasswordTransformationMethod.getInstance()
+                }
+                binding.editConfirmPassword.setSelection(cursorPosition)
             }
         }
     }

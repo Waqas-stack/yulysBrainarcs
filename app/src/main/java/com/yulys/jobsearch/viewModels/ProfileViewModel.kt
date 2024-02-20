@@ -67,15 +67,16 @@ class ProfileViewModel @Inject constructor(private val profileRepository: Profil
     }
 
     fun editProfile(token: String, userID: String,email: RequestBody,
+                    first_name: RequestBody, last_name: RequestBody,
                     current_password: RequestBody, password: RequestBody,
                     password_confirmation: RequestBody, file_url: MultipartBody.Part?) {
         loading.value = true
         job = viewModelScope.launch {
             try {
                 val response = if (file_url != null){
-                    profileRepository.editProfile(token, userID, email, current_password, password, password_confirmation, file_url)
+                    profileRepository.editProfile(token, userID, email, first_name, last_name, current_password, password, password_confirmation, file_url)
                 }else {
-                    profileRepository.editProfile(token, userID, email, current_password, password, password_confirmation)
+                    profileRepository.editProfile(token, userID, email, first_name, last_name, current_password, password, password_confirmation)
                 }
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {

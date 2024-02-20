@@ -28,17 +28,19 @@ object Constants {
     val roleList by lazy { listOf("employer", "job seeker") }
     val genderList by lazy { listOf("Male", "Female","None Binary") }
     val workPlaceTypes by lazy { listOf("On Site", "Remote","Hybrid") }
+    val salaryTypes by lazy { listOf("Hourly", "Monthly","Yearly") }
     val raceTypes by lazy { listOf("Asian", "American","African American","African","European","Other","I don't wish to answer") }
     val veteranStatusTypes by lazy { listOf("None", "Yes", "No","I don't wish to answer") }
     val disabilityTypes by lazy { listOf("None", "Yes", "No","I don't wish to answer") }
     val employmentTypes by lazy { listOf("Full Time","Part Time", "Contract", "Temporary", "Internship", "Fresher") }
+    val currency by lazy { listOf("EURO", "POUND", "USD") }
     val industryTypes by lazy { listOf("IT") }
     val contractPeriod by lazy { listOf("Select Period","Days", "Weeks", "Months") }
     val country by lazy { listOf("Pakistan") }
     val states by lazy { listOf("Lahore, Punjab") }
-    val applicantStatus by lazy { listOf("Select Applicant Status", "Pending Processing","Processing", "Completed", "Selected", "Not Selected") }
+    val applicantStatus by lazy { listOf("Select Applicant Status", "Awaiting Review", "Shortlist", "Decline") }
     val degreeType by lazy { listOf("None", "Middle School","High School", "Intermediate", "Bachelor's", "Master's", "Doctorate") }
-    val socialLoginProvider by lazy { listOf("Google", "Facebook") }
+    val socialLoginProvider by lazy { listOf("Google", "Facebook", "Apple") }
     val imageSelectOptionsList by lazy { listOf("Camera", "Choose from gallery") }
     val resumeType by lazy { listOf("yulys_resume", "update_resume") }
 
@@ -92,9 +94,19 @@ object Constants {
                     spinnerList.add(SpinnerModel(u.toString(), workPlaceTypes[u]))
                 }
             }
+            "salaryType" ->{
+                for (u in salaryTypes.indices){
+                    spinnerList.add(SpinnerModel(u.toString(), salaryTypes[u]))
+                }
+            }
             "employment" ->{
                 for (u in employmentTypes.indices){
                     spinnerList.add(SpinnerModel(u.toString(), employmentTypes[u]))
+                }
+            }
+            "currency" ->{
+                for (u in currency.indices){
+                    spinnerList.add(SpinnerModel(u.toString(), currency[u]))
                 }
             }
             "country", "states", "city" ->{

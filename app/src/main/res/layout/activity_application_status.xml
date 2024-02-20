@@ -132,7 +132,7 @@
         android:id="@+id/applicationStatusTv"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Your Apllication Status"
+        android:text="Your Application Status"
         android:fontFamily="@font/roboto_regular"
         style="@style/JobListItemCity"
         android:layout_marginTop="@dimen/_20sdp"
@@ -153,6 +153,21 @@
         android:layout_marginHorizontal="@dimen/_15sdp"
         android:gravity="center"
         app:layout_constraintTop_toBottomOf="@id/applicationStatusTv"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+    <TextView
+        android:id="@+id/withdrawApplication"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_40sdp"
+        android:text="Withdraw Application"
+        style="@style/BtnText"
+        android:backgroundTint="@color/red"
+        android:background="@drawable/solid_button_radius"
+        android:textSize="@dimen/_18sdp"
+        android:layout_marginTop="@dimen/_20sdp"
+        android:layout_marginHorizontal="@dimen/_15sdp"
+        android:gravity="center"
+        app:layout_constraintTop_toBottomOf="@id/statusTv"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 

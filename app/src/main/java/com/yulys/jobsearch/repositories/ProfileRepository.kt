@@ -48,15 +48,17 @@ class ProfileRepository @Inject constructor(private val apiInterface: ApiInterfa
         mobile, current_password, password, password_confirmation)
 
     suspend fun editProfile(token: String, userID: String, email: RequestBody ,
+                            first_name: RequestBody, last_name: RequestBody,
                             current_password: RequestBody, password: RequestBody,
                             password_confirmation: RequestBody,
                             file_url: MultipartBody.Part) = apiInterface.editProfile(token, userID, email,
-        current_password, password, password_confirmation, file_url)
+        first_name, last_name, current_password, password, password_confirmation, file_url)
 
     suspend fun editProfile(token: String, userID: String, email: RequestBody ,
+                            first_name: RequestBody, last_name: RequestBody,
                             current_password: RequestBody, password: RequestBody,
                             password_confirmation: RequestBody) = apiInterface.editProfile(token, userID, email,
-        current_password, password, password_confirmation)
+        first_name, last_name, current_password, password, password_confirmation)
 
 //    suspend fun editProfile23(token: String, userID: String, queryMap: MultipartBody.Part) = apiInterface.editProfile23(token, userID, queryMap)
 }

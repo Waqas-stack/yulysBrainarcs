@@ -1,7 +1,10 @@
 package com.yulys.jobsearch.activities
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -9,8 +12,11 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.Settings
+import android.util.Log
 import android.view.View
+import android.view.View.GONE
 import android.view.View.OnClickListener
+import android.view.View.VISIBLE
 import android.widget.AdapterView
 import android.widget.Toast
 import androidx.activity.addCallback
@@ -79,16 +85,20 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
     private lateinit var answerList: MutableList<Answers>
     private lateinit var answerAdapter: AnswersAdapter
     private val viewModel: ApplicantStatusViewModel by viewModels()
+    private val viewModelforNotification: ApplicantStatusViewModel by viewModels()
     @Inject
     lateinit var sessionManager: SessionManager
     @Inject
     lateinit var loadingDialog: LoadingDialog
     private lateinit var downLoad: DownLoadFunction
     private var isSettingPrevious = false
+    private var previousApplicantStatus = ""
     private var applicantStatus = ""
     private var resume = ""
     private lateinit var downLoadedResume: File
     private var applicantPosition = 0
+    var type: String? = ""
+    private var previousPosition = 0
 
 //    private val requestStoragePermissionLauncher =
 //        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
@@ -136,10 +146,21 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
         setContentView(binding.root)
 
         intent?.let {
-            jobData = it.getParcelableExtra("userModel") as JobApplicantsData?
-            applicantPosition = it.getIntExtra("applicantPosition", 0)
-            jobID = it.getIntExtra("jobId", 0)
-            jobApplicantID = jobData?.let { jobData -> jobData.id }!!
+            type = it.getStringExtra("type")
+            if (type != "job") {
+                jobData = it.getParcelableExtra("userModel") as JobApplicantsData?
+                applicantPosition = it.getIntExtra("applicantPosition", 0)
+                jobID = it.getIntExtra("jobId", 0)
+                jobApplicantID = jobData?.let { jobData -> jobData.id }!!
+            }else{
+                jobID = it.getIntExtra("jobId", 0)
+                jobApplicantID = it.getIntExtra("job_applicant", 0)
+                val jobMap: MutableMap<String, Any> = HashMap()
+                jobMap["status"] = "New Job"
+                val json = Gson().toJson(jobMap)
+                val requestBody: RequestBody = json.toRequestBody("application/json".toMediaTypeOrNull())
+                viewModelforNotification.applicantStatus(sessionManager.getValue(SessionManager.tokenKey), jobApplicantID, requestBody)
+            }
         }
         init()
         initViewModel()
@@ -151,6 +172,7 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
         removeViewModelListeners()
     }
 
+    @SuppressLint("SuspiciousIndentation")
     private fun init(){
 //        downLoad = DownLoadFunction()
         educationList = mutableListOf()
@@ -165,99 +187,244 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
 
         answerList = mutableListOf()
         setStatusSpinner()
-        jobData?.let { job ->
-            resume = job.resume?.let { it }.toString()
-            job.users?.let { user ->
-                binding.applicantName.text = "${user.first_name} ${user.last_name}"
-                binding.email.text = user.email
-                binding.phone.text = if (user.mobile_code != null && user.mobile != null) "${user.mobile_code} ${user.mobile}" else "N/A"
-                binding.location.text = "${user.city} ${user.country}"
-                binding.gender.text = user.gender
-                educationList = user.education as MutableList<Education>
-                experienceList = user.work_experience as MutableList<Experience>
-                certificationList = user.certification as MutableList<Certification>
-                projectList = user.project as MutableList<Projects>
-                awardsList = user.publication as MutableList<Publications>
-                skillList = user.userskill as MutableList<Skills>
-                languageList = user.language as MutableList<Languages>
-                hobbiesList = user.hobby as MutableList<Hobbies>
-                socialProfileList = user.profile as MutableList<Profile>
-            }
+        if (type == "job"){
+            viewModelforNotification.applicantResponse.observe(this) {
+                if (it.status == 200){
+                    jobData = it.data
+                    Log.d("User Applicant Response", it.data.toString())
+                    resume = it.data.resume?.let { it }.toString()
+                        it.data.users?.let { user ->
+                            binding.applicantName.text = "${user.first_name} ${user.last_name}"
+                            binding.email.text = user.email
+                            binding.phone.text =
+                                if (user.mobile_code != null && user.mobile != null) "${user.mobile_code} ${user.mobile}" else "N/A"
 
-            when(resume){
-                Constants.resumeType[0] ->{
-                    binding.yulysResumeLay.visibility = View.VISIBLE
-                }
-                Constants.resumeType[1] ->{
-                    binding.yulysResumeLay.visibility = View.GONE
-                }
-            }
+                            if (user.city != null && user.country != null) {
+                                binding.location.text = "${user.city} ${user.country}"
+                            } else if (user.city == null && user.country != null){
+                                binding.location.text = user.country
+                            } else if (user.city != null && user.country == null){
+                                binding.location.text = user.country
+                            } else {
+                                binding.location.text = "N/A"
+                            }
+
+
+                            binding.gender.text = if (user.gender != null) "${user.gender}" else "N/A"
+                            educationList = user.education as MutableList<Education>
+                            experienceList = user.work_experience as MutableList<Experience>
+                            certificationList = user.certification as MutableList<Certification>
+                            projectList = user.project as MutableList<Projects>
+                            awardsList = user.publication as MutableList<Publications>
+                            skillList = user.userskill as MutableList<Skills>
+                            languageList = user.language as MutableList<Languages>
+                            hobbiesList = user.hobby as MutableList<Hobbies>
+                            socialProfileList = user.profile as MutableList<Profile>
+                        }
+
+                    when (resume) {
+                        Constants.resumeType[0] -> {
+                            binding.yulysResumeLay.visibility = View.VISIBLE
+                        }
+
+                        Constants.resumeType[1] -> {
+                            binding.yulysResumeLay.visibility = View.GONE
+                        }
+                    }
 
                     /** function to set already selected applicant status*/
-            job.status?.let {
-                isSettingPrevious = true
-                when(it){
-                    "pending_processing" -> binding.spinnerStatus.setSelection(1)
-                    "processing" -> binding.spinnerStatus.setSelection(2)
-                    "completed" -> binding.spinnerStatus.setSelection(3)
-                    "selected" -> binding.spinnerStatus.setSelection(4)
-                    "not_selected" -> binding.spinnerStatus.setSelection(5)
+                    it.data.status?.let {
+                        isSettingPrevious = true
+                        when (it) {
+                            "pending_processing" -> binding.spinnerStatus.setSelection(1)
+//                            "completed" -> binding.spinnerStatus.setSelection(2)
+                            "selected" -> binding.spinnerStatus.setSelection(2)
+                            "not_selected" -> binding.spinnerStatus.setSelection(3)
+                            "withdrawn" ->{
+                                binding.spinnerStatus.visibility = GONE
+                                binding.dropDownIcon.visibility = GONE
+                                binding.aboveSpinnerText.visibility = VISIBLE
+                                binding.btnLeft.visibility = GONE
+                                binding.btnRight.visibility = GONE
+
+                            }
+                        }
+                        previousApplicantStatus = it
+                        isSettingPrevious = false
+                    }
+                    binding.educationRecycler.layoutManager = LinearLayoutManager(this)
+                    educationAdapter = EducationAdapter(educationList, false)
+                    binding.educationRecycler.adapter = educationAdapter
+
+                    binding.workExperienceRecycler.layoutManager = LinearLayoutManager(this)
+                    experienceAdapter = ExperienceAdapter(experienceList, false)
+                    binding.workExperienceRecycler.adapter = experienceAdapter
+
+                    binding.certificateRecycler.layoutManager = LinearLayoutManager(this)
+                    certificationAdapter = CertificateAdapter(certificationList, false)
+                    binding.certificateRecycler.adapter = certificationAdapter
+
+                    binding.projectRecycler.layoutManager = LinearLayoutManager(this)
+                    projectsAdapter = ProjectsAdapter(projectList, false)
+                    binding.projectRecycler.adapter = projectsAdapter
+
+                    binding.awardAndPublicationRecycler.layoutManager = LinearLayoutManager(this)
+                    awardsAndPublicationAdapter = AwardsAndPublicationAdapter(awardsList, false)
+                    binding.awardAndPublicationRecycler.adapter = awardsAndPublicationAdapter
+
+                    val layoutManager = FlexboxLayoutManager(this)
+                    layoutManager.flexDirection = FlexDirection.ROW
+                    layoutManager.justifyContent = JustifyContent.FLEX_START
+                    layoutManager.alignItems = AlignItems.FLEX_START
+                    binding.skillRecycler.layoutManager = layoutManager
+                    skillsAdapter = UserSkillsAdapter(skillList, false)
+                    binding.skillRecycler.adapter = skillsAdapter
+
+                    val layoutManager2 = FlexboxLayoutManager(this)
+                    layoutManager2.flexDirection = FlexDirection.ROW
+                    layoutManager2.justifyContent = JustifyContent.FLEX_START
+                    layoutManager2.alignItems = AlignItems.FLEX_START
+                    binding.languageRecycler.layoutManager = layoutManager2
+                    languageAdapter = LanguageAdapter(languageList, false)
+                    binding.languageRecycler.adapter = languageAdapter
+
+                    val layoutManager3 = FlexboxLayoutManager(this)
+                    layoutManager3.flexDirection = FlexDirection.ROW
+                    layoutManager3.justifyContent = JustifyContent.FLEX_START
+                    layoutManager3.alignItems = AlignItems.FLEX_START
+                    binding.hobbiesRecycler.layoutManager = layoutManager3
+                    hobbiesAdapter = HobbiesAdapter(hobbiesList, false)
+                    binding.hobbiesRecycler.adapter = hobbiesAdapter
+
+                    binding.socialProfilesRecycler.layoutManager = LinearLayoutManager(this)
+                    profileAdapter = SocialProfileAdapter(socialProfileList, false)
+                    binding.socialProfilesRecycler.adapter = profileAdapter
+
+                    binding.answerRecycler.layoutManager = LinearLayoutManager(this)
+                    answerAdapter = AnswersAdapter(answerList)
+                    binding.answerRecycler.adapter = answerAdapter
                 }
-                isSettingPrevious = false
             }
+        } else {
+            jobData?.let { job ->
+                resume = job.resume?.let { it }.toString()
+                job.users?.let { user ->
+//                    binding.applicantName.text = "${user.first_name} ${user.last_name}"
+                    if (user?.last_name == null){
+                        binding.applicantName.text = "${user?.first_name}"
+                    }else{
+                        binding.applicantName.text = "${user?.first_name} ${user?.last_name}"
+                    }
+                    binding.email.text = user.email
+                    binding.phone.text =
+                        if (user.mobile_code != null && user.mobile != null) "${user.mobile_code} ${user.mobile}" else "N/A"
+
+                    if (user.city != null && user.country != null) {
+                        binding.location.text = "${user.city} ${user.country}"
+                    } else if (user.city == null && user.country != null){
+                        binding.location.text = user.country
+                    } else if (user.city != null && user.country == null){
+                        binding.location.text = user.country
+                    } else {
+                        binding.location.text = "N/A"
+                    }
+
+
+                    binding.gender.text = if (user.gender != null) "${user.gender}" else "N/A"
+                    educationList = user.education as MutableList<Education>
+                    experienceList = user.work_experience as MutableList<Experience>
+                    certificationList = user.certification as MutableList<Certification>
+                    projectList = user.project as MutableList<Projects>
+                    awardsList = user.publication as MutableList<Publications>
+                    skillList = user.userskill as MutableList<Skills>
+                    languageList = user.language as MutableList<Languages>
+                    hobbiesList = user.hobby as MutableList<Hobbies>
+                    socialProfileList = user.profile as MutableList<Profile>
+                }
+
+                when (resume) {
+                    Constants.resumeType[0] -> {
+                        binding.yulysResumeLay.visibility = View.VISIBLE
+                    }
+
+                    Constants.resumeType[1] -> {
+                        binding.yulysResumeLay.visibility = View.GONE
+                    }
+                }
+
+                /** function to set already selected applicant status*/
+                job.status?.let {
+                    isSettingPrevious = true
+                    when (it) {
+                        "pending_processing" -> binding.spinnerStatus.setSelection(1)
+//                        "completed" -> binding.spinnerStatus.setSelection(2)
+                        "selected" -> binding.spinnerStatus.setSelection(2)
+                        "not_selected" -> binding.spinnerStatus.setSelection(3)
+                        "withdrawn" ->{
+                            binding.spinnerStatus.visibility = GONE
+                            binding.dropDownIcon.visibility = GONE
+                            binding.aboveSpinnerText.visibility = VISIBLE
+                            binding.btnLeft.visibility = GONE
+                            binding.btnRight.visibility = GONE
+
+                        }
+                    }
+                    previousApplicantStatus = it
+                    isSettingPrevious = false
+                }
+            }
+            binding.educationRecycler.layoutManager = LinearLayoutManager(this)
+            educationAdapter = EducationAdapter(educationList, false)
+            binding.educationRecycler.adapter = educationAdapter
+
+            binding.workExperienceRecycler.layoutManager = LinearLayoutManager(this)
+            experienceAdapter = ExperienceAdapter(experienceList, false)
+            binding.workExperienceRecycler.adapter = experienceAdapter
+
+            binding.certificateRecycler.layoutManager = LinearLayoutManager(this)
+            certificationAdapter = CertificateAdapter(certificationList, false)
+            binding.certificateRecycler.adapter = certificationAdapter
+
+            binding.projectRecycler.layoutManager = LinearLayoutManager(this)
+            projectsAdapter = ProjectsAdapter(projectList, false)
+            binding.projectRecycler.adapter = projectsAdapter
+
+            binding.awardAndPublicationRecycler.layoutManager = LinearLayoutManager(this)
+            awardsAndPublicationAdapter = AwardsAndPublicationAdapter(awardsList, false)
+            binding.awardAndPublicationRecycler.adapter = awardsAndPublicationAdapter
+
+            val layoutManager = FlexboxLayoutManager(this)
+            layoutManager.flexDirection = FlexDirection.ROW
+            layoutManager.justifyContent = JustifyContent.FLEX_START
+            layoutManager.alignItems = AlignItems.FLEX_START
+            binding.skillRecycler.layoutManager = layoutManager
+            skillsAdapter = UserSkillsAdapter(skillList, false)
+            binding.skillRecycler.adapter = skillsAdapter
+
+            val layoutManager2 = FlexboxLayoutManager(this)
+            layoutManager2.flexDirection = FlexDirection.ROW
+            layoutManager2.justifyContent = JustifyContent.FLEX_START
+            layoutManager2.alignItems = AlignItems.FLEX_START
+            binding.languageRecycler.layoutManager = layoutManager2
+            languageAdapter = LanguageAdapter(languageList, false)
+            binding.languageRecycler.adapter = languageAdapter
+
+            val layoutManager3 = FlexboxLayoutManager(this)
+            layoutManager3.flexDirection = FlexDirection.ROW
+            layoutManager3.justifyContent = JustifyContent.FLEX_START
+            layoutManager3.alignItems = AlignItems.FLEX_START
+            binding.hobbiesRecycler.layoutManager = layoutManager3
+            hobbiesAdapter = HobbiesAdapter(hobbiesList, false)
+            binding.hobbiesRecycler.adapter = hobbiesAdapter
+
+            binding.socialProfilesRecycler.layoutManager = LinearLayoutManager(this)
+            profileAdapter = SocialProfileAdapter(socialProfileList, false)
+            binding.socialProfilesRecycler.adapter = profileAdapter
+
+            binding.answerRecycler.layoutManager = LinearLayoutManager(this)
+            answerAdapter = AnswersAdapter(answerList)
+            binding.answerRecycler.adapter = answerAdapter
         }
-
-        binding.educationRecycler.layoutManager = LinearLayoutManager(this)
-        educationAdapter = EducationAdapter(educationList, false)
-        binding.educationRecycler.adapter = educationAdapter
-
-        binding.workExperienceRecycler.layoutManager = LinearLayoutManager(this)
-        experienceAdapter = ExperienceAdapter(experienceList, false)
-        binding.workExperienceRecycler.adapter = experienceAdapter
-
-        binding.certificateRecycler.layoutManager = LinearLayoutManager(this)
-        certificationAdapter = CertificateAdapter(certificationList, false)
-        binding.certificateRecycler.adapter = certificationAdapter
-
-        binding.projectRecycler.layoutManager = LinearLayoutManager(this)
-        projectsAdapter = ProjectsAdapter(projectList, false)
-        binding.projectRecycler.adapter = projectsAdapter
-
-        binding.awardAndPublicationRecycler.layoutManager = LinearLayoutManager(this)
-        awardsAndPublicationAdapter = AwardsAndPublicationAdapter(awardsList, false)
-        binding.awardAndPublicationRecycler.adapter = awardsAndPublicationAdapter
-
-        val layoutManager = FlexboxLayoutManager(this)
-        layoutManager.flexDirection = FlexDirection.ROW
-        layoutManager.justifyContent = JustifyContent.FLEX_START
-        layoutManager.alignItems = AlignItems.FLEX_START
-        binding.skillRecycler.layoutManager = layoutManager
-        skillsAdapter = UserSkillsAdapter(skillList, false)
-        binding.skillRecycler.adapter = skillsAdapter
-
-        val layoutManager2 = FlexboxLayoutManager(this)
-        layoutManager2.flexDirection = FlexDirection.ROW
-        layoutManager2.justifyContent = JustifyContent.FLEX_START
-        layoutManager2.alignItems = AlignItems.FLEX_START
-        binding.languageRecycler.layoutManager = layoutManager2
-        languageAdapter = LanguageAdapter(languageList, false)
-        binding.languageRecycler.adapter = languageAdapter
-
-        val layoutManager3 = FlexboxLayoutManager(this)
-        layoutManager3.flexDirection = FlexDirection.ROW
-        layoutManager3.justifyContent = JustifyContent.FLEX_START
-        layoutManager3.alignItems = AlignItems.FLEX_START
-        binding.hobbiesRecycler.layoutManager = layoutManager3
-        hobbiesAdapter = HobbiesAdapter(hobbiesList, false)
-        binding.hobbiesRecycler.adapter = hobbiesAdapter
-
-        binding.socialProfilesRecycler.layoutManager = LinearLayoutManager(this)
-        profileAdapter = SocialProfileAdapter(socialProfileList, false)
-        binding.socialProfilesRecycler.adapter = profileAdapter
-
-        binding.answerRecycler.layoutManager = LinearLayoutManager(this)
-        answerAdapter = AnswersAdapter(answerList)
-        binding.answerRecycler.adapter = answerAdapter
     }
 
     private fun setStatusSpinner(){
@@ -267,20 +434,60 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
 
                 if(binding.spinnerStatus.selectedItemPosition >= 0){
-                    when(Constants.applicantStatus[p2]){
-                        "Pending Processing" -> setApplicantStatus("pending_processing")
-                        "Processing" -> setApplicantStatus("processing")
-                        "Completed" -> setApplicantStatus("completed")
-                        "Selected" -> setApplicantStatus("selected")
-                        "Not Selected" -> setApplicantStatus("not_selected")
+                    if (!isSettingPrevious){
+                        val newStatus = Constants.applicantStatus[p2]
+                        showConfirmationDialog(newStatus)
                     }
-
 
                 }
 
             }
 
             override fun onNothingSelected(p0: AdapterView<*>?) {}
+        }
+    }
+    private fun showConfirmationDialog(newStatus: String) {
+        Log.d("Shopify", newStatus)
+        if (newStatus != "Select Applicant Status"){
+            val alertDialogBuilder = AlertDialog.Builder(this)
+            alertDialogBuilder.apply {
+                setMessage("Are you sure you want to set applicant status to $newStatus?")
+                setPositiveButton("Yes") { dialog, which ->
+                    when (newStatus) {
+                        "Awaiting Review" -> setApplicantStatus("pending_processing")
+//                        "Shortlist" -> setApplicantStatus("completed")
+                        "Shortlist" -> setApplicantStatus("selected")
+                        "Decline" -> setApplicantStatus("not_selected")
+                    }
+                }
+                setNegativeButton("No") { dialog, which ->
+                    isSettingPrevious = true
+                    when (previousApplicantStatus) {
+                        "pending_processing" -> binding.spinnerStatus.setSelection(1)
+//                        "completed" -> binding.spinnerStatus.setSelection(2)
+                        "selected" -> binding.spinnerStatus.setSelection(2)
+                        "not_selected" -> binding.spinnerStatus.setSelection(3)
+                    }
+                    if (previousApplicantStatus.isEmpty()){
+                        binding.spinnerStatus.setSelection(0)
+                    }
+                    isSettingPrevious = false
+                }
+                show()
+            }
+        }else{
+            isSettingPrevious = true
+            when (previousApplicantStatus) {
+                "pending_processing" -> binding.spinnerStatus.setSelection(1)
+//                "completed" -> binding.spinnerStatus.setSelection(2)
+                "selected" -> binding.spinnerStatus.setSelection(2)
+                "not_selected" -> binding.spinnerStatus.setSelection(3)
+                else->{
+                    binding.spinnerStatus.setSelection(0)
+                }
+            }
+            isSettingPrevious = false
+            Toast.makeText(this@JobApplicantDetail, "Please Select Application status", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -300,6 +507,7 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
                     override fun onStatus(status: Pair<String, String>) {
                         if (status.first == "200"){
                             applicantStatus = status.second
+                            previousApplicantStatus = status.second
                         }else {
                             Toast.makeText(this@JobApplicantDetail, status.second, Toast.LENGTH_SHORT).show()
                         }
@@ -314,7 +522,11 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
         binding.btnLeft.setOnClickListener(this)
 
         onBackPressedDispatcher.addCallback(this /* lifecycle owner */) {
-            if (applicantStatus.isNotEmpty()) {
+            if (type == "job"){
+                var resultIntent: Intent? = null
+                resultIntent = Intent(this@JobApplicantDetail, EmployerMain::class.java)
+                startActivity(resultIntent)
+            } else if (applicantStatus.isNotEmpty()) {
                 val returnIntent = Intent()
                 returnIntent.putExtra("status", applicantStatus)
                 returnIntent.putExtra("position", applicantPosition)
@@ -403,9 +615,11 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
                 it.data?.let { data ->
                     if (data.isNotEmpty() && data[0].answers != null) {
                         if (data[0].answers!!.isNotEmpty()){
-
+                            binding.answerRecycler.layoutManager = LinearLayoutManager(this)
+                            answerAdapter = AnswersAdapter(data[0].answers as MutableList<Answers>)
+                            binding.answerRecycler.adapter = answerAdapter
                             binding.answerRecycler.visibility = View.VISIBLE
-                            answerAdapter.updateList(data[0].answers as MutableList<Answers>)
+//                            answerAdapter.updateList(data[0].answers as MutableList<Answers>)
                         }else {
                             binding.answerRecycler.visibility = View.GONE
                         }
@@ -475,7 +689,11 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
     override fun onClick(p0: View?) {
         when(p0?.id){
             R.id.backBtn -> {
-                if (applicantStatus.isNotEmpty()) {
+                if (type == "job"){
+                    var resultIntent: Intent? = null
+                    resultIntent = Intent(this@JobApplicantDetail, EmployerMain::class.java)
+                    startActivity(resultIntent)
+                }else if (applicantStatus.isNotEmpty()) {
                     val returnIntent = Intent()
                     returnIntent.putExtra("status", applicantStatus)
                     returnIntent.putExtra("position", applicantPosition)

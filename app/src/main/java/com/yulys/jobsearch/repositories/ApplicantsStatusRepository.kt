@@ -12,4 +12,6 @@ class ApplicantsStatusRepository @Inject constructor(private val apiInterface: A
 
     suspend fun applicantDetail(token: String, jobID: Int) = apiInterface.applicantDetail(token, jobID)
     suspend fun userApplications(token: String, page: Int) = apiInterface.userApplications(token, page)
+
+    suspend fun userAppliedJob(token: String, id: Int) = apiInterface.userAppliedJob(token, id)
 }

@@ -3,14 +3,18 @@ package com.yulys.jobsearch.fragments
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
+import android.text.method.HideReturnsTransformationMethod
+import android.text.method.PasswordTransformationMethod
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.View.OnClickListener
 import android.view.ViewGroup
 import android.widget.AdapterView
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
@@ -214,6 +218,13 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
 
         if (sessionManager.getBooleanValue(SessionManager.isSocialKey)){
             binding.passwordLay.visibility = View.GONE
+
+            //Show Email not editable when social login
+            binding.emailTitle.text = "Email"
+            binding.editEmail.isFocusable = false
+            binding.editEmail.isFocusableInTouchMode = false
+            binding.editEmail.setTypeface(null, Typeface.BOLD)
+            binding.editEmail.setBackgroundResource(android.R.color.transparent)
         }
 
     }
@@ -235,15 +246,15 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
             sessionManager.getValue(SessionManager.imageKey).let{
                 Glide.with(requireContext())
                     .load(it)
-                    .placeholder(R.drawable.intro_bg_image)
+                    .placeholder(R.drawable.profile)
                     .into(binding.userImg)
             }
         }
 
         ///// get the selected country code
-        countryCodeList.find { it.dialCode == sessionManager.getValue(SessionManager.mobileCodeKey) }?.apply {
+        countryCodeList.find { it.dialCode == "+"+sessionManager.getValue(SessionManager.mobileCodeKey) }?.apply {
             binding.countryFlag.text = "${this.flag} ${this.dialCode}"
-            countryCode = this.dialCode.toString()
+            countryCode = this.dialCode.toString().replace("+", "")
         }
         if (sessionManager.getValue(SessionManager.genderKey) != "") { // set old data from preference
             sessionManager.getValue(SessionManager.genderKey).let { gend ->
@@ -306,6 +317,10 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         binding.btnDelete.setOnClickListener(this)
         binding.resumeName.setOnClickListener(this)
         binding.userImg.setOnClickListener(this)
+        binding.cameraIconContainer.setOnClickListener(this)
+        binding.showPasswordBtn.setOnClickListener(this)
+        binding.shownewPasswordBtn.setOnClickListener(this)
+        binding.showconfirmPasswordBtn.setOnClickListener(this)
     }
 
     /**
@@ -539,6 +554,17 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
             binding.editLastName.requestFocus()
             return
         }
+
+        if (binding.countryFlag.text.isEmpty()){
+            binding.editPhone.error = "Please Select Your Country"
+            binding.editPhone.requestFocus()
+            return
+        }
+        if (binding.editPhone.text.isEmpty()){
+            binding.editPhone.error = "Please Enter Your Mobile Number"
+            binding.editPhone.requestFocus()
+            return
+        }
         if (binding.editAddress.text.isEmpty()){
             binding.editAddress.error = "Please enter address"
             binding.editAddress.requestFocus()
@@ -751,7 +777,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                 MyAlertDialogs.showCountryPickerDialog(requireContext(), countryCodeList, object : CountryCodeListener {
                     override fun onCountrySelect(valueModel: CountryCodeModel?) {
                         binding.countryFlag.text = "${valueModel?.flag} ${valueModel?.dialCode}"
-                        countryCode = valueModel?.dialCode.toString()
+                        countryCode = valueModel?.dialCode.toString().replace("+", "")
                     }
                 })
             }
@@ -804,6 +830,69 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                         }
                     })
             }
+            R.id.cameraIconContainer -> {
+
+                MyAlertDialogs.showOptionsPickerDialog(requireContext(),
+                    Constants.imageSelectOptionsList, object : StatusListener{
+                        override fun onStatus(status: Pair<String, String>) {
+                            when(status.first){
+                                Constants.imageSelectOptionsList[0] -> { // Camera
+                                    if (Utils.checkCameraPermissions(requireContext())) {
+                                        openCamera()
+                                    }else {
+                                        requestCameraPermission()
+                                    }
+                                }
+                                Constants.imageSelectOptionsList[1] -> { // gallery
+                                    if (Utils.checkStoragePermissions(requireContext())) {
+                                        selectImage()
+                                    }else {
+                                        requestStoragePermission("image")
+                                    }
+                                }
+                            }
+                        }
+                    })
+            }
+            R.id.showPasswordBtn -> {
+                val cursorPosition = binding.editCurrentPassword.selectionStart
+                if (binding.editCurrentPassword.transformationMethod == PasswordTransformationMethod.getInstance()) {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_close)
+                    // Show Password
+                    binding.editCurrentPassword.transformationMethod = HideReturnsTransformationMethod.getInstance()
+                } else {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_open)
+                    // Hide Password
+                    binding.editCurrentPassword.transformationMethod = PasswordTransformationMethod.getInstance()
+                }
+                binding.editCurrentPassword.setSelection(cursorPosition)
+            }
+            R.id.shownewPasswordBtn -> {
+                val cursorPosition = binding.editNewPassword.selectionStart
+                if (binding.editNewPassword.transformationMethod == PasswordTransformationMethod.getInstance()) {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_close)
+                    // Show Password
+                    binding.editNewPassword.transformationMethod = HideReturnsTransformationMethod.getInstance()
+                } else {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_open)
+                    // Hide Password
+                    binding.editNewPassword.transformationMethod = PasswordTransformationMethod.getInstance()
+                }
+                binding.editNewPassword.setSelection(cursorPosition)
+            }
+            R.id.showconfirmPasswordBtn -> {
+                val cursorPosition = binding.editConfirmPassword.selectionStart
+                if (binding.editConfirmPassword.transformationMethod == PasswordTransformationMethod.getInstance()) {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_close)
+                    // Show Password
+                    binding.editConfirmPassword.transformationMethod = HideReturnsTransformationMethod.getInstance()
+                } else {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_open)
+                    // Hide Password
+                    binding.editConfirmPassword.transformationMethod = PasswordTransformationMethod.getInstance()
+                }
+                binding.editConfirmPassword.setSelection(cursorPosition)
+            }
         }
     }
 
@@ -831,6 +920,11 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
             }
             else -> Toast.makeText(requireContext(), "$status", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        binding.editCurrentPassword.setText("")
     }
 
     override fun onLoading(isLoading: Boolean){

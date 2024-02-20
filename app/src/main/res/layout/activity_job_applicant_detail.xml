@@ -22,7 +22,7 @@
         android:id="@+id/applicantPic"
         android:layout_width="@dimen/_50sdp"
         android:layout_height="@dimen/_50sdp"
-        android:src="@drawable/yulys_icon"
+        android:src="@drawable/profile"
         app:civ_border_overlay="false"
         android:layout_marginTop="@dimen/_15sdp"
         android:layout_marginStart="@dimen/_5sdp"
@@ -48,6 +48,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:text="Google LLC"
+        android:visibility="invisible"
         android:maxLines="1"
         android:ellipsize="end"
         android:fontFamily="@font/roboto_regular"
@@ -67,6 +68,24 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/applicantPic"/>
 
+    <TextView
+        android:id="@+id/aboveSpinnerText"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_40sdp"
+        android:text="Application Withdrawn"
+        android:textColor="@color/red"
+        android:visibility="gone"
+        style="@style/JobListItemCity"
+        android:background="@drawable/border_only"
+        android:textSize="@dimen/_18sdp"
+        android:layout_marginTop="@dimen/_20sdp"
+        android:layout_marginHorizontal="@dimen/_15sdp"
+        android:gravity="center"
+        android:backgroundTint="@color/red"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/view1" />
+
     <com.yulys.jobsearch.utils.MySpinner
         android:id="@+id/spinnerStatus"
         android:layout_width="@dimen/_260sdp"
@@ -80,9 +99,10 @@
         android:paddingEnd="@dimen/_10sdp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/view1" />
+        app:layout_constraintTop_toBottomOf="@id/aboveSpinnerText" />
 
     <ImageView
+        android:id="@+id/dropDownIcon"
         android:layout_width="@dimen/_12sdp"
         android:layout_height="@dimen/_7sdp"
         android:layout_marginEnd="@dimen/_14sdp"
