@@ -3,6 +3,7 @@ package com.yulys.jobsearch.adapters
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
@@ -105,31 +106,37 @@ private fun bind(holder: ApplicationViewHolder, applicationData: ApplicationData
 private fun changeStatus(status: String?, holder: ApplicationViewHolder){
     when(status){
         "selected" -> {
-            holder.status.text = "Selected"
+            holder.status.text = "Shortlisted"
             holder.status.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.green_application_accepted))
             holder.status.backgroundTintList = ColorStateList.valueOf(
                 ContextCompat.getColor(holder.itemView.context, R.color.green_application_accepted))
         }
-        "pending_processing" -> {
-            holder.status.text = "Pending Processing"
-            holder.status.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.green_application_pending))
+//        "pending_processing" -> {
+//            holder.status.text = "Awaiting Review"
+//            holder.status.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.green_application_pending))
+//            holder.status.backgroundTintList = ColorStateList.valueOf(
+//                ContextCompat.getColor(holder.itemView.context, R.color.green_application_pending))
+//        }
+        "withdrawn" -> {
+            holder.status.text = "Withdrawn"
+            holder.status.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.green_application_rejected))
             holder.status.backgroundTintList = ColorStateList.valueOf(
-                ContextCompat.getColor(holder.itemView.context, R.color.green_application_pending))
-        }
-        "not_selected" -> {
-            holder.status.text = "Not Selected"
+                ContextCompat.getColor(holder.itemView.context, R.color.green_application_rejected))
+        }"not_selected" -> {
+            holder.status.text = "Declined"
             holder.status.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.green_application_rejected))
             holder.status.backgroundTintList = ColorStateList.valueOf(
                 ContextCompat.getColor(holder.itemView.context, R.color.green_application_rejected))
         }
         else -> {
+            holder.status.text = "Application Sent"
             holder.status.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.blue_btn))
             holder.status.backgroundTintList = ColorStateList.valueOf(
                 ContextCompat.getColor(holder.itemView.context, R.color.blue_btn))
-            when(status){
-                "processing" -> holder.status.text = "Processing"
-                "completed" -> holder.status.text = "Completed"
-            }
+//            when(status){
+//                "rejected" -> holder.status.text = "Rejected"
+//                "completed" -> holder.status.text = "Short Listed"
+//            }
         }
     }
 }

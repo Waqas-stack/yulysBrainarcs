@@ -1,11 +1,15 @@
 package com.yulys.jobsearch.activities
 
+import android.app.AlertDialog
+import android.app.AlertDialog.*
 import android.content.Intent
 import android.content.res.ColorStateList
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.view.View
+import android.view.View.GONE
 import android.view.View.OnClickListener
+import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
@@ -16,11 +20,13 @@ import com.yulys.jobsearch.adapters.EmploymentTypeAdapter
 import com.yulys.jobsearch.adapters.JobApplicantViewHolder
 import com.yulys.jobsearch.databinding.ActivityApplicationStatusBinding
 import com.yulys.jobsearch.databinding.ActivitySearchJobBinding
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.model.ApplicationNotificationModel
 import com.yulys.jobsearch.model.apiResponse.ApplicationData
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.utils.Utils
 import com.yulys.jobsearch.viewModels.ApplicantStatusViewModel
+import com.yulys.jobsearch.viewModels.UserWithdrawApplicationViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import java.text.NumberFormat
 import java.util.Locale
@@ -35,8 +41,11 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
     private var jobID = 0
     private var jobApplicantID = 0
     private val viewModel: ApplicantStatusViewModel by viewModels()
+    private val statusViewModel: UserWithdrawApplicationViewModel by viewModels()
     @Inject
     lateinit var sessionManager: SessionManager
+    @Inject
+    lateinit var loadingDialog: LoadingDialog
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityApplicationStatusBinding.inflate(layoutInflater)
@@ -56,6 +65,28 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
 
         init()
         setOnClick()
+        initView()
+    }
+
+    private fun initView(){
+        statusViewModel.userApplicationStatusResponse.observe(this) {
+            if (it.status == 200) {
+                Toast.makeText(this, "Status Change", Toast.LENGTH_SHORT).show()
+                applicationData = it.data.first()
+                changeStatus(applicationData?.status)
+            }
+        }
+        statusViewModel.errorMessage.observe(this) {
+            Toast.makeText(this, it.toString(), Toast.LENGTH_SHORT).show()
+        }
+
+        statusViewModel.loading.observe(this) {
+            if (it) {
+                loadingDialog.show(supportFragmentManager, "LoadingDialogStatusApplication")
+            } else {
+                loadingDialog.dismiss()
+            }
+        }
     }
 
     private fun init(){
@@ -151,6 +182,7 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
     private fun setOnClick(){
         binding.toolbar.backBtn.setOnClickListener(this)
         binding.itemView.setOnClickListener(this)
+        binding.withdrawApplication.setOnClickListener(this)
         onBackPressedDispatcher.addCallback(this /* lifecycle owner */) {
             if (type == "job_decision"){
                 var resultIntent: Intent? = null
@@ -190,31 +222,39 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
     private fun changeStatus(status: String?){
         when(status){
             "selected" -> {
-                binding.statusTv.text = "Selected"
+                binding.statusTv.text = "Shortlisted"
                 binding.statusTv.setTextColor(ContextCompat.getColor(this, R.color.green_application_accepted))
                 binding.statusTv.backgroundTintList = ColorStateList.valueOf(
                     ContextCompat.getColor(this, R.color.green_application_accepted))
+                binding.withdrawApplication.visibility = GONE
             }
-            "pending_processing" -> {
-                binding.statusTv.text = "Pending Processing"
-                binding.statusTv.setTextColor(ContextCompat.getColor(this, R.color.green_application_pending))
-                binding.statusTv.backgroundTintList = ColorStateList.valueOf(
-                    ContextCompat.getColor(this, R.color.green_application_pending))
-            }
+//            "pending_processing" -> {
+//                binding.statusTv.text = "Awaiting Review"
+//                binding.statusTv.setTextColor(ContextCompat.getColor(this, R.color.green_application_pending))
+//                binding.statusTv.backgroundTintList = ColorStateList.valueOf(
+//                    ContextCompat.getColor(this, R.color.green_application_pending))
+//            }
             "not_selected" -> {
-                binding.statusTv.text = "Not Selected"
+                binding.statusTv.text = "Declined"
                 binding.statusTv.setTextColor(ContextCompat.getColor(this, R.color.green_application_rejected))
                 binding.statusTv.backgroundTintList = ColorStateList.valueOf(
                     ContextCompat.getColor(this, R.color.green_application_rejected))
+            }"withdrawn" -> {
+                binding.statusTv.text = "Withdrawn"
+                binding.statusTv.setTextColor(ContextCompat.getColor(this, R.color.green_application_rejected))
+                binding.statusTv.backgroundTintList = ColorStateList.valueOf(
+                    ContextCompat.getColor(this, R.color.green_application_rejected))
+                binding.withdrawApplication.visibility = GONE
             }
             else -> {
+                binding.statusTv.text = "Application Sent"
                 binding.statusTv.setTextColor(ContextCompat.getColor(this, R.color.blue_btn))
                 binding.statusTv.backgroundTintList = ColorStateList.valueOf(
                     ContextCompat.getColor(this, R.color.blue_btn))
-                when(status){
-                    "processing" -> binding.statusTv.text = "Processing"
-                    "completed" -> binding.statusTv.text = "Completed"
-                }
+//                when(status){
+//                    "rejected" -> binding.statusTv.text = "Rejected"
+//                    "completed" -> binding.statusTv.text = "Short Listed"
+//                }
             }
         }
     }
@@ -235,6 +275,27 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
                 resultIntent!!.putExtra("type", "application_status")
                 resultIntent!!.putExtra("jobId", applicationData!!.jobs!!.id)
                 startActivity(resultIntent)
+            }
+            R.id.withdrawApplication -> {
+                if (applicationData!!.status != "selected"){
+                    val alertDialogBuilder = Builder(this)
+                    alertDialogBuilder.apply {
+                        setMessage("Are you sure you want to withdraw this Application")
+                        setPositiveButton("Yes") { dialog, which ->
+                            statusViewModel.withdrawApplication(
+                                sessionManager.getValue(SessionManager.tokenKey),
+                                applicationData?.id!!
+                            )
+                        }
+                        setNegativeButton("No") { dialog, which ->
+
+                        }
+                        show()
+                    }
+
+                }else {
+                      Toast.makeText(this, "You are Selected You don't withdraw Application", Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }

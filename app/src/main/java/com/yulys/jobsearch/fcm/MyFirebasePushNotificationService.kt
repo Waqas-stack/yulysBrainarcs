@@ -19,6 +19,7 @@ import com.yulys.jobsearch.activities.ApplicationStatus
 import com.yulys.jobsearch.activities.ChatScreen
 import com.yulys.jobsearch.activities.JobApplicantDetail
 import com.yulys.jobsearch.activities.JobDetail
+import com.yulys.jobsearch.activities.Meeting
 import com.yulys.jobsearch.activities.Splash
 import com.yulys.jobsearch.app.AppController
 import com.yulys.jobsearch.utils.Constants
@@ -80,6 +81,10 @@ class MyFirebasePushNotificationService: FirebaseMessagingService() {
                 val job_id = json.getString("job_id")
                 val job_applicant = json.getString("industry_id")
                 return Triple(type, job_id, job_applicant)
+            }else if (type == "meeting"){
+                val job_id = json.getString("job_id")
+                val status = "meeting"
+                return Triple(type, job_id, status)
             }
         }catch (e: Exception){
             Log.d(TAG, "${e.message}")
@@ -128,6 +133,13 @@ class MyFirebasePushNotificationService: FirebaseMessagingService() {
                 resultIntent!!.putExtra("jobId", it.second.toInt())
                 resultIntent!!.putExtra("job_applicant", it.third.toInt())
                 resultIntent!!.putExtra("status", "Update Job")
+            }
+        }else if (triple?.first == "meeting") {
+            resultIntent = Intent(this, Meeting::class.java)
+            triple?.let {
+                resultIntent!!.putExtra("type", it.first)
+                resultIntent!!.putExtra("jobId", it.second.toInt())
+                resultIntent!!.putExtra("status", "meeting")
             }
         }else {
             resultIntent = Intent(this, Splash::class.java)

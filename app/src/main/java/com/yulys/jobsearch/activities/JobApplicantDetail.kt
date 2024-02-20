@@ -3,6 +3,7 @@ package com.yulys.jobsearch.activities
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -13,7 +14,9 @@ import android.os.Environment
 import android.provider.Settings
 import android.util.Log
 import android.view.View
+import android.view.View.GONE
 import android.view.View.OnClickListener
+import android.view.View.VISIBLE
 import android.widget.AdapterView
 import android.widget.Toast
 import androidx.activity.addCallback
@@ -89,11 +92,13 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
     lateinit var loadingDialog: LoadingDialog
     private lateinit var downLoad: DownLoadFunction
     private var isSettingPrevious = false
+    private var previousApplicantStatus = ""
     private var applicantStatus = ""
     private var resume = ""
     private lateinit var downLoadedResume: File
     private var applicantPosition = 0
     var type: String? = ""
+    private var previousPosition = 0
 
 //    private val requestStoragePermissionLauncher =
 //        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
@@ -193,8 +198,19 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
                             binding.email.text = user.email
                             binding.phone.text =
                                 if (user.mobile_code != null && user.mobile != null) "${user.mobile_code} ${user.mobile}" else "N/A"
-                            binding.location.text = "${user.city} ${user.country}"
-                            binding.gender.text = user.gender
+
+                            if (user.city != null && user.country != null) {
+                                binding.location.text = "${user.city} ${user.country}"
+                            } else if (user.city == null && user.country != null){
+                                binding.location.text = user.country
+                            } else if (user.city != null && user.country == null){
+                                binding.location.text = user.country
+                            } else {
+                                binding.location.text = "N/A"
+                            }
+
+
+                            binding.gender.text = if (user.gender != null) "${user.gender}" else "N/A"
                             educationList = user.education as MutableList<Education>
                             experienceList = user.work_experience as MutableList<Experience>
                             certificationList = user.certification as MutableList<Certification>
@@ -221,11 +237,19 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
                         isSettingPrevious = true
                         when (it) {
                             "pending_processing" -> binding.spinnerStatus.setSelection(1)
-                            "processing" -> binding.spinnerStatus.setSelection(2)
-                            "completed" -> binding.spinnerStatus.setSelection(3)
-                            "selected" -> binding.spinnerStatus.setSelection(4)
-                            "not_selected" -> binding.spinnerStatus.setSelection(5)
+//                            "completed" -> binding.spinnerStatus.setSelection(2)
+                            "selected" -> binding.spinnerStatus.setSelection(2)
+                            "not_selected" -> binding.spinnerStatus.setSelection(3)
+                            "withdrawn" ->{
+                                binding.spinnerStatus.visibility = GONE
+                                binding.dropDownIcon.visibility = GONE
+                                binding.aboveSpinnerText.visibility = VISIBLE
+                                binding.btnLeft.visibility = GONE
+                                binding.btnRight.visibility = GONE
+
+                            }
                         }
+                        previousApplicantStatus = it
                         isSettingPrevious = false
                     }
                     binding.educationRecycler.layoutManager = LinearLayoutManager(this)
@@ -285,12 +309,28 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
             jobData?.let { job ->
                 resume = job.resume?.let { it }.toString()
                 job.users?.let { user ->
-                    binding.applicantName.text = "${user.first_name} ${user.last_name}"
+//                    binding.applicantName.text = "${user.first_name} ${user.last_name}"
+                    if (user?.last_name == null){
+                        binding.applicantName.text = "${user?.first_name}"
+                    }else{
+                        binding.applicantName.text = "${user?.first_name} ${user?.last_name}"
+                    }
                     binding.email.text = user.email
                     binding.phone.text =
                         if (user.mobile_code != null && user.mobile != null) "${user.mobile_code} ${user.mobile}" else "N/A"
-                    binding.location.text = "${user.city} ${user.country}"
-                    binding.gender.text = user.gender
+
+                    if (user.city != null && user.country != null) {
+                        binding.location.text = "${user.city} ${user.country}"
+                    } else if (user.city == null && user.country != null){
+                        binding.location.text = user.country
+                    } else if (user.city != null && user.country == null){
+                        binding.location.text = user.country
+                    } else {
+                        binding.location.text = "N/A"
+                    }
+
+
+                    binding.gender.text = if (user.gender != null) "${user.gender}" else "N/A"
                     educationList = user.education as MutableList<Education>
                     experienceList = user.work_experience as MutableList<Experience>
                     certificationList = user.certification as MutableList<Certification>
@@ -317,11 +357,19 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
                     isSettingPrevious = true
                     when (it) {
                         "pending_processing" -> binding.spinnerStatus.setSelection(1)
-                        "processing" -> binding.spinnerStatus.setSelection(2)
-                        "completed" -> binding.spinnerStatus.setSelection(3)
-                        "selected" -> binding.spinnerStatus.setSelection(4)
-                        "not_selected" -> binding.spinnerStatus.setSelection(5)
+//                        "completed" -> binding.spinnerStatus.setSelection(2)
+                        "selected" -> binding.spinnerStatus.setSelection(2)
+                        "not_selected" -> binding.spinnerStatus.setSelection(3)
+                        "withdrawn" ->{
+                            binding.spinnerStatus.visibility = GONE
+                            binding.dropDownIcon.visibility = GONE
+                            binding.aboveSpinnerText.visibility = VISIBLE
+                            binding.btnLeft.visibility = GONE
+                            binding.btnRight.visibility = GONE
+
+                        }
                     }
+                    previousApplicantStatus = it
                     isSettingPrevious = false
                 }
             }
@@ -386,20 +434,60 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
 
                 if(binding.spinnerStatus.selectedItemPosition >= 0){
-                    when(Constants.applicantStatus[p2]){
-                        "Pending Processing" -> setApplicantStatus("pending_processing")
-                        "Processing" -> setApplicantStatus("processing")
-                        "Completed" -> setApplicantStatus("completed")
-                        "Selected" -> setApplicantStatus("selected")
-                        "Not Selected" -> setApplicantStatus("not_selected")
+                    if (!isSettingPrevious){
+                        val newStatus = Constants.applicantStatus[p2]
+                        showConfirmationDialog(newStatus)
                     }
-
 
                 }
 
             }
 
             override fun onNothingSelected(p0: AdapterView<*>?) {}
+        }
+    }
+    private fun showConfirmationDialog(newStatus: String) {
+        Log.d("Shopify", newStatus)
+        if (newStatus != "Select Applicant Status"){
+            val alertDialogBuilder = AlertDialog.Builder(this)
+            alertDialogBuilder.apply {
+                setMessage("Are you sure you want to set applicant status to $newStatus?")
+                setPositiveButton("Yes") { dialog, which ->
+                    when (newStatus) {
+                        "Awaiting Review" -> setApplicantStatus("pending_processing")
+//                        "Shortlist" -> setApplicantStatus("completed")
+                        "Shortlist" -> setApplicantStatus("selected")
+                        "Decline" -> setApplicantStatus("not_selected")
+                    }
+                }
+                setNegativeButton("No") { dialog, which ->
+                    isSettingPrevious = true
+                    when (previousApplicantStatus) {
+                        "pending_processing" -> binding.spinnerStatus.setSelection(1)
+//                        "completed" -> binding.spinnerStatus.setSelection(2)
+                        "selected" -> binding.spinnerStatus.setSelection(2)
+                        "not_selected" -> binding.spinnerStatus.setSelection(3)
+                    }
+                    if (previousApplicantStatus.isEmpty()){
+                        binding.spinnerStatus.setSelection(0)
+                    }
+                    isSettingPrevious = false
+                }
+                show()
+            }
+        }else{
+            isSettingPrevious = true
+            when (previousApplicantStatus) {
+                "pending_processing" -> binding.spinnerStatus.setSelection(1)
+//                "completed" -> binding.spinnerStatus.setSelection(2)
+                "selected" -> binding.spinnerStatus.setSelection(2)
+                "not_selected" -> binding.spinnerStatus.setSelection(3)
+                else->{
+                    binding.spinnerStatus.setSelection(0)
+                }
+            }
+            isSettingPrevious = false
+            Toast.makeText(this@JobApplicantDetail, "Please Select Application status", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -419,6 +507,7 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
                     override fun onStatus(status: Pair<String, String>) {
                         if (status.first == "200"){
                             applicantStatus = status.second
+                            previousApplicantStatus = status.second
                         }else {
                             Toast.makeText(this@JobApplicantDetail, status.second, Toast.LENGTH_SHORT).show()
                         }

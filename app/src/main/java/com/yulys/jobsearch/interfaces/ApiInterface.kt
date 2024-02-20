@@ -353,4 +353,13 @@ interface ApiInterface {
     suspend fun jobShow(@Header("Authorization") auth: String,
                         @Path("id") id: String): Response<SearchJobModel>
 
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}user/meetings")
+    suspend fun showMeetings(@Header("Authorization") auth: String,
+                             @Query("page") page: Int): Response<MeetingModel>
+
+    @Headers("Accept: application/json")
+    @PATCH("${Constants.apiV1}user/applied_job/withdraw_application")
+    suspend fun withdrawApplication(@Header("Authorization") auth: String,
+                                 @Query("id") id: Int): Response<ApplicationModel>
 }

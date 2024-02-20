@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    style="@style/rootLayoutBg"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/job_item_list_border_bg"
+        android:layout_margin="@dimen/_15sdp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <TextView
+            android:id="@+id/jobTitle"
+            style="@style/JobListItemCity"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_margin="@dimen/_15sdp"
+            android:text="Job: Ruby On Rails"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="Job Seeker: Alexa"
+            android:fontFamily="@font/roboto_regular"
+            style="@style/JobListItemCity"
+            app:layout_constraintTop_toBottomOf="@id/jobTitle"
+            app:layout_constraintStart_toStartOf="@id/jobTitle"
+            app:layout_constraintEnd_toEndOf="@id/jobTitle"/>
+
+        <TextView
+            android:id="@+id/status"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="Status: Pending"
+            android:fontFamily="@font/roboto_regular"
+            style="@style/JobListItemCity"
+            app:layout_constraintTop_toBottomOf="@id/name"
+            app:layout_constraintStart_toStartOf="@id/jobTitle"
+            app:layout_constraintEnd_toEndOf="@id/jobTitle"/>
+
+        <TextView
+            android:id="@+id/meetingtime"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Time: "
+            android:fontFamily="@font/roboto_regular"
+            style="@style/JobListItemCity"
+            app:layout_constraintTop_toBottomOf="@id/status"
+            app:layout_constraintStart_toStartOf="@id/jobTitle" />
+
+        <TextView
+            android:id="@+id/time"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="12:45 AM - 01:30 AM"
+            style="@style/JobListItemCity"
+            android:fontFamily="@font/roboto_medium"
+            android:textColor="@color/blue_btn"
+            android:layout_gravity="center"
+            app:layout_constraintTop_toTopOf="@id/meetingtime"
+            app:layout_constraintStart_toEndOf="@id/meetingtime" />
+
+
+
+        <View
+            android:id="@+id/view1"
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:background="@color/lightGrey"
+            android:layout_marginTop="@dimen/_10sdp"
+            app:layout_constraintEnd_toEndOf="@id/jobTitle"
+            app:layout_constraintStart_toStartOf="@id/jobTitle"
+            app:layout_constraintTop_toBottomOf="@id/meetingtime"/>
+
+        <TextView
+            android:id="@+id/zone"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Time Zone: IST"
+            android:fontFamily="@font/roboto_regular"
+            style="@style/JobListItemCity"
+            android:layout_margin="@dimen/_15sdp"
+            android:layout_gravity="center"
+            app:layout_constraintTop_toBottomOf="@id/view1"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <TextView
+            android:id="@+id/date"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Date: 12/02/2024"
+            android:textSize="@dimen/_12sdp"
+            android:fontFamily="@font/roboto_medium"
+            android:textColor="@color/blue_btn"
+            android:layout_marginStart="@dimen/_15sdp"
+            android:layout_marginTop="@dimen/_5sdp"
+            android:layout_gravity="center"
+            app:layout_constraintTop_toBottomOf="@id/zone"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <TextView
+            android:id="@+id/link"
+            android:layout_width="@dimen/_80sdp"
+            android:layout_height="@dimen/_40sdp"
+            android:gravity="center"
+            android:layout_marginVertical="@dimen/_15sdp"
+            android:background="@drawable/blue_dim_bg"
+            android:text="Link"
+            android:layout_marginRight="@dimen/_4sdp"
+            android:fontFamily="@font/roboto_medium"
+            style="@style/BtnText"
+            android:textColor="@color/blue_btn"
+            app:layout_constraintTop_toBottomOf="@id/date"
+            app:layout_constraintEnd_toEndOf="parent"/>
+
+        <TextView
+            android:id="@+id/link2"
+            android:layout_width="@dimen/_1sdp"
+            android:layout_height="@dimen/_1sdp"
+            android:gravity="center"
+            android:layout_marginVertical="@dimen/_6sdp"
+            android:background="@drawable/blue_dim_bg"
+            android:text="Link"
+            android:visibility="invisible"
+            android:layout_marginRight="@dimen/_1sdp"
+            android:fontFamily="@font/roboto_medium"
+            style="@style/BtnText"
+            android:textColor="@color/blue_btn"
+            app:layout_constraintTop_toBottomOf="@id/link"
+            app:layout_constraintEnd_toEndOf="parent"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
