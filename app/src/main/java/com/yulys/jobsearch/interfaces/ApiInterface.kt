@@ -312,4 +312,54 @@ interface ApiInterface {
                                    @Part("conversation_id") conversation_id: RequestBody,
                                    @Part pdf: MultipartBody.Part?): Response<MessageSendModel>
 
+    @Headers("Accept: application/json")
+    @POST("forgot_password")
+    suspend fun forgotpassword(@Body params: RequestBody): Response<ForgotPasswordResponse>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}employer/jobs/search_skills")
+    suspend fun skillSearch(
+        @Header("Authorization") auth: String,
+        @Query("query") query: String
+    ): Response<SkillsSearch>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}user/applied_job/{id}")
+    suspend fun userAppliedJob(@Header("Authorization") auth: String,
+                                @Path("id") id: Int): Response<ApplicationModel>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}jobs/search_industries")
+    suspend fun industrySearch(@Header("Authorization") auth: String,
+                               @Query("query") query: String): Response<SkillsSearch>
+
+    @Headers("Accept: application/json")
+    @PATCH("${Constants.apiV1}user/saved_job/update_user_like_industry")
+    suspend fun addLikedIndustries(@Header("Authorization") auth: String,
+                           @Body industries: RequestBody): Response<SkillsSearch>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}user/saved_job/user_liked_industries")
+    suspend fun userLikedIndustries(@Header("Authorization") auth: String): Response<SkillsSearch>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}user/saved_job/userlikedIndustriesJobs")
+    suspend fun userLikedIndustriesJobs(@Header("Authorization") auth: String,
+                                        @Query("page") page: Int,
+                                        @Query("industryId") industryId: Int? = null): Response<SearchJobModel>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}jobs/{id}")
+    suspend fun jobShow(@Header("Authorization") auth: String,
+                        @Path("id") id: String): Response<SearchJobModel>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}user/meetings")
+    suspend fun showMeetings(@Header("Authorization") auth: String,
+                             @Query("page") page: Int): Response<MeetingModel>
+
+    @Headers("Accept: application/json")
+    @PATCH("${Constants.apiV1}user/applied_job/withdraw_application")
+    suspend fun withdrawApplication(@Header("Authorization") auth: String,
+                                 @Query("id") id: Int): Response<ApplicationModel>
 }

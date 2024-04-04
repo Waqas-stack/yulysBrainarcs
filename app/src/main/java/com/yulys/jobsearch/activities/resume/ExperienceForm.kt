@@ -143,6 +143,25 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
                 "internship" -> binding.spinnerJobType.setSelection(4)
                 "fresher" -> binding.spinnerJobType.setSelection(5)
             }
+            if (it.submitted_for_verification && (it.decision == "pending" || it.decision == "accepted")){
+                binding.editCompanyName.setEnabled(false)
+                binding.editJobTitle.setEnabled(false)
+                binding.startDateText.setEnabled(false)
+                binding.endDateText.setEnabled(false)
+                binding.currentlyWorkingCheckBox.setEnabled(false)
+                binding.addBtn.visibility = View.GONE
+                binding.spinnerJobType.setEnabled(false)
+                binding.spinnerCountry.setEnabled(false)
+                binding.spinnerState.setEnabled(false)
+                binding.spinnerCity.setEnabled(false)
+
+            }
+
+            if (it.decision == "accepted"){
+                binding.deleteBtn.visibility = View.VISIBLE
+            }else if (it.submitted_for_verification && it.decision == "pending"){
+                binding.deleteBtn.visibility = View.GONE
+            }
         }
     }
 
@@ -339,38 +358,44 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
 
     private fun updateExperience(isDelete: Boolean){
 
-        if (binding.editCompanyName.text.isEmpty()){
-            binding.editCompanyName.error = "Please Enter Company Name"
-            binding.editCompanyName.requestFocus()
-            return
-        }
-
-        if (binding.jobTitle.text.isEmpty()){
-            binding.jobTitle.error = "Please Enter job Title"
-            binding.jobTitle.requestFocus()
-            return
-        }
-
-        if (binding.startDateText.text.isEmpty()){
-            binding.startDateText.error = "Please enter Start Date"
-            binding.startDateText.requestFocus()
-            return
-        }
-
-        if (isCurrentlyWorking == "0") { // if currently working is not selected
-            if (binding.endDateText.text.isEmpty()) {
-                binding.endDateText.error = "Please enter end Date"
-                binding.endDateText.requestFocus()
+        if (isDelete == false){
+            if (binding.editCompanyName.text.isEmpty()){
+                binding.editCompanyName.error = "Please Enter Company Name"
+                binding.editCompanyName.requestFocus()
                 return
             }
-        }
 
-        if (selectedState == "00"){
+            if (binding.jobTitle.text.isEmpty()){
+                binding.jobTitle.error = "Please Enter job Title"
+                binding.jobTitle.requestFocus()
+                return
+            }
+
+            if (binding.startDateText.text.isEmpty()){
+                binding.startDateText.error = "Please enter Start Date"
+                binding.startDateText.requestFocus()
+                return
+            }
+
+            if (isCurrentlyWorking == "0") { // if currently working is not selected
+                if (binding.endDateText.text.isEmpty()) {
+                    binding.endDateText.error = "Please enter end Date"
+                    binding.endDateText.requestFocus()
+                    return
+                }
+            }
+
+            if (selectedState == "00"){
+                selectedState = "N/A"
+            }
+            if (selectedCity == "Select City"){
+                selectedCity = "N/A"
+            }
+        }else{
             selectedState = "N/A"
-        }
-        if (selectedCity == "Select City"){
             selectedCity = "N/A"
         }
+
 
         val list = mutableListOf<ExperienceParam>()
 

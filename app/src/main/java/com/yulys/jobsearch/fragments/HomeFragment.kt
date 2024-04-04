@@ -248,8 +248,10 @@ class HomeFragment : Fragment(), OnClickListener {
 
         viewModel.loading.observe(viewLifecycleOwner) {
             if (it) {
-                loadingDialog.show(childFragmentManager, "LoadingDialog")
-            } else {
+                if (!loadingDialog.isAdded()) {
+                    loadingDialog.show(childFragmentManager, "LoadingDialog")
+                }
+            } else if (loadingDialog.isAdded()){
                 loadingDialog.dismiss()
             }
         }
@@ -302,11 +304,17 @@ class HomeFragment : Fragment(), OnClickListener {
                 popupMenu.menu.add(1, 2, 2, "Blog")
                 popupMenu.menu.add(2, 3, 3, "Profile Completion Guide")
                 popupMenu.menu.add(3, 4, 4, "Contact Us")
-                popupMenu.menu.add(4, 5, 5, "Logout")
+                popupMenu.menu.add(4, 5, 5, "Saved Jobs")
+                popupMenu.menu.add(5, 6, 6, "Meetings")
+                popupMenu.menu.add(6, 7, 7, "Logout")
                 popupMenu.setOnMenuItemClickListener {
                     when(it.title){
                         "Build Resume" -> {
                             val intent = Intent(requireContext(), BuildResume::class.java)
+                            startActivity(intent)
+                        }
+                        "Meetings" -> {
+                            val intent = Intent(requireContext(), Meeting::class.java)
                             startActivity(intent)
                         }
                         "Blog", "Contact Us" -> {
@@ -324,7 +332,13 @@ class HomeFragment : Fragment(), OnClickListener {
                             }
                         }
                         "Profile Completion Guide" -> {
-                            val intent = Intent(requireContext(), ProfileCompletionGuide::class.java)
+//                            val intent = Intent(requireContext(), ProfileCompletionGuide::class.java)
+//                            startActivity(intent)|
+                            val bottomSheetFragment = BottomSheetFragment()
+                            bottomSheetFragment.show(childFragmentManager, bottomSheetFragment.tag)
+                        }
+                        "Saved Jobs" -> {
+                            val intent = Intent(requireContext(), SavedJob::class.java)
                             startActivity(intent)
                         }
                         "Logout" -> {

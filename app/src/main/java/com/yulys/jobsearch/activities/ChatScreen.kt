@@ -2,6 +2,7 @@ package com.yulys.jobsearch.activities
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
@@ -11,6 +12,7 @@ import android.view.View.OnClickListener
 import android.view.inputmethod.EditorInfo
 import android.widget.AbsListView
 import android.widget.Toast
+import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -59,7 +61,7 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
     private val consumer by lazy {
         val options = Consumer.Options()
         options.connection.headers = mapOf("X-FOO" to "Bar",
-            "Origin" to "https://yulys-apis-mobile-apis-wh1fktf.herokuapp.com")
+            "Origin" to "https://yulys.com")
         options.connection.reconnection = true
         ActionCable.createConsumer(URI(Constants.actionCableUrl), options)
     }
@@ -71,11 +73,14 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
     private lateinit var chatList: MutableList<ConversationData>
     private lateinit var chatAdapter: ChatAdapter
     private var title = ""
+    private var status = ""
     private var type = "message"
     private var conversationId = 0
     private var isScrolling = false
     var currentPage = 1
     var lastPage = 0
+    private var checkscroll = 1
+    private var checksendmessage = 0
 
     private val pdfLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
@@ -111,6 +116,7 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
         setContentView(binding.root)
 
         intent.extras?.let {
+            status = it.getString("status", "")
             title = it.getString("title", "")
             conversationId = it.getInt("conversationId", 0)
         }
@@ -132,6 +138,7 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
         binding.toolbar.rightMostBtn.visibility = View.GONE
         binding.toolbar.rightMostBtn.setImageResource(R.drawable.video_cam_icon)
         binding.toolbar.rightBtn.visibility = View.GONE
+        binding.bottomBar.attachmentImage.visibility = View.INVISIBLE
         binding.toolbar.rightBtn.setImageResource(R.drawable.phone_icon)
 
         binding.chatRecycler.layoutManager = layoutManager
@@ -157,7 +164,7 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
                     if (currentPage < lastPage) {
                         currentPage++
                         lifecycleScope.launch {
-                            delay(1000)
+//                            delay(1000)
                             callConversationApi()
                         }
                     }
@@ -177,12 +184,31 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
             }
             true
         }
+        onBackPressedDispatcher.addCallback(this /* lifecycle owner */) {
+            viewModel.showConversation(sessionManager.getValue(SessionManager.tokenKey), conversationId, 1)
+            if (status == "New Message"){
+                val role = sessionManager.pref?.getString(SessionManager.roleKey, null)
+                if (role == "user") {
+                    var intent = Intent(this@ChatScreen, JobSeekerMain::class.java)
+                    intent = handleNotificationIntent(intent)
+                    startActivity(intent)
+                    finish()
+                } else {
+                    var intent = Intent(this@ChatScreen, EmployerMain::class.java)
+                    intent = handleNotificationIntent(intent)
+                    startActivity(intent)
+                    finish()
+                }
+            }
+            finish()
+        }
     }
 
     /**
      * function to send message
      * */
     private fun sendMessage(){
+        checksendmessage = 1
         val message = binding.bottomBar.editMessage.text.trim().toString()
         val messageR: RequestBody = message.toRequestBody("text/plain".toMediaTypeOrNull())
         val conversationId: RequestBody = conversationId.toString().toRequestBody("text/plain".toMediaTypeOrNull())
@@ -193,6 +219,7 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
                     binding.bottomBar.editMessage.requestFocus()
                     return
                 }
+                binding.bottomBar.editMessage.setText("")
                 viewModel.sendMessage(sessionManager.getValue(SessionManager.tokenKey), messageR, conversationId)
             }
             "pdf" -> {
@@ -224,17 +251,24 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
                     binding.NoDataFoundLay.visibility = View.VISIBLE
                 }
                 chatAdapter.updateList(chatList)
+                if (checkscroll == 1){
+                    binding.chatRecycler.scrollToPosition(0)
+                    checkscroll = 0
+                }
 //                binding.chatRecycler.scrollToPosition(0)
-            }else {
-                Toast.makeText(this@ChatScreen, it.message, Toast.LENGTH_SHORT).show()
             }
+//            else {
+//                Toast.makeText(this@ChatScreen, it.message, Toast.LENGTH_SHORT).show()
+//            }
         }
 
         viewModel.messageSendResponse.observe(this) {
+            binding.bottomBar.progressLoading.visibility = View.GONE
+            binding.bottomBar.sendBtn.visibility = View.VISIBLE
+            checksendmessage = 0
             if (it.status == 200){
                 chatList.add(0,it.data)
                 chatAdapter.notifyItemInserted(0)
-                binding.bottomBar.editMessage.setText("")
                 binding.chatRecycler.scrollToPosition(0)
 
                 if (chatList.size > 0) {
@@ -249,18 +283,26 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
                         binding.bottomBar.typeLay.mainLay.visibility = View.GONE
                     }
                 }
-            }else {
-                Toast.makeText(this@ChatScreen, it.message, Toast.LENGTH_SHORT).show()
             }
+//            else {
+//                Toast.makeText(this@ChatScreen, it.message, Toast.LENGTH_SHORT).show()
+//            }
         }
 
         viewModel.errorMessage.observe(this) {
             Toast.makeText(this, it, Toast.LENGTH_SHORT).show()
         }
 
-        viewModel.loading.observe(this) {
-            if (it) {
-                loadingDialog.show(supportFragmentManager, "LoadingDialog")
+        viewModel.loading.observe(this) { isLoading ->
+//            if (it) {
+//                loadingDialog.show(supportFragmentManager, "LoadingDialogConversation")
+//            } else {
+//                loadingDialog.dismiss()
+//            }
+            if (isLoading && checksendmessage == 0) {
+                if (!loadingDialog.isAdded) {
+                    loadingDialog.show(supportFragmentManager, "LoadingDialog")
+                }
             } else {
                 loadingDialog.dismiss()
             }
@@ -376,6 +418,21 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
     override fun onClick(p0: View?) {
         when(p0?.id){
             R.id.backBtn -> {
+                viewModel.showConversation(sessionManager.getValue(SessionManager.tokenKey), conversationId, 1)
+                if (status == "New Message"){
+                    val role = sessionManager.pref?.getString(SessionManager.roleKey, null)
+                    if (role == "user") {
+                        var intent = Intent(this, JobSeekerMain::class.java)
+                        intent = handleNotificationIntent(intent)
+                        startActivity(intent)
+                        finish()
+                    } else {
+                        var intent = Intent(this, EmployerMain::class.java)
+                        intent = handleNotificationIntent(intent)
+                        startActivity(intent)
+                        finish()
+                    }
+                }
                 finish()
             }
             R.id.crossIcon -> {
@@ -383,6 +440,9 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
                 binding.bottomBar.typeLay.mainLay.visibility = View.GONE
             }
             R.id.sendBtn -> {
+                binding.bottomBar.sendBtn.visibility = View.INVISIBLE
+                binding.bottomBar.progressLoading.visibility = View.VISIBLE
+                binding.bottomBar.progressLoading.setProgress(50);
                 sendMessage()
             }
             R.id.attachmentImage -> {
@@ -393,5 +453,10 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
                 }
             }
         }
+    }
+    private fun handleNotificationIntent(intent: Intent): Intent{
+        intent.putExtra("title", title)
+        intent.putExtra("conversationId", conversationId)
+        return intent
     }
 }

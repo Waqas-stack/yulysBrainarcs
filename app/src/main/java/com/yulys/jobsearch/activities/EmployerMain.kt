@@ -65,7 +65,10 @@ class EmployerMain : AppCompatActivity() {
             intent.action?.let {
                 when(it){
                     Constants.NotificationAction -> {
-                        binding.bottomNavigationView.getOrCreateBadge(R.id.chatFragment).isVisible = true
+                        val currentDestination = navController.currentDestination
+                        if (currentDestination?.id != R.id.chatFragment) {
+                            binding.bottomNavigationView.getOrCreateBadge(R.id.chatFragment).isVisible = true
+                        }
                     }
                 }
             }

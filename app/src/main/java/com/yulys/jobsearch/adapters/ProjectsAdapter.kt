@@ -45,7 +45,11 @@ class ProjectsAdapter(private var list: MutableList<Projects>, private val isEdi
     override fun onBindViewHolder(holder: ProjectsViewHolder, position: Int) {
         val model = list[position]
         holder.title.text = model.project_name
-        holder.startEndDate.text = "${model.start_date} - ${model.end_date}"
+        if (model.currently_ongoing == false){
+            holder.startEndDate.text = "${model.start_date} - ${model.end_date}"
+        }else{
+            holder.startEndDate.text = "${model.start_date} - Ongoing"
+        }
 
 
         if (isEdit) {

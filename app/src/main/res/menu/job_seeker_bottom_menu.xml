@@ -6,9 +6,9 @@
         android:icon="@drawable/home_icon"
         android:title="Home"/>
     <item
-        android:id="@+id/savedJobFragment"
-        android:icon="@drawable/saved_job_icon"
-        android:title="Saved Job"/>
+        android:id="@+id/jobAlertsFragment"
+        android:icon="@drawable/bell_icon"
+        android:title="Job Alert"/>
     <item
         android:id="@+id/applicationFragment"
         android:icon="@drawable/application_bag_icon"

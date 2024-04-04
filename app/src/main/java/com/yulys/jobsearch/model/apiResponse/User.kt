@@ -40,6 +40,7 @@ data class User(
     @SerializedName("answers") var answers: List<Answers>? = mutableListOf(),
     @SerializedName("zipcode") var zipcode: String? = null,
     @SerializedName("is_verified") var is_verified: Boolean? = false,
+    @SerializedName("is_verified_profile") var is_verified_profile: Boolean = false,
     @SerializedName("is_completed") var is_completed: Boolean? = false,
     @SerializedName("provider") var provider: String? = null,
     @SerializedName("uid") var uid: String? = null,

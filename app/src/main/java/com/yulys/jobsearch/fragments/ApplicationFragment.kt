@@ -2,6 +2,7 @@ package com.yulys.jobsearch.fragments
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
@@ -94,6 +95,11 @@ class ApplicationFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         initViewModel()
     }
+    override fun onResume() {
+        super.onResume()
+        currentPage = 1
+        viewModel.userApplications(sessionManager.getValue(SessionManager.tokenKey), currentPage)
+    }
 
     override fun onDestroyView() {
         super.onDestroyView()
@@ -111,6 +117,8 @@ class ApplicationFragment : Fragment() {
             override fun onClick(position: Int) {
                 val intent = Intent(requireContext(), ApplicationStatus::class.java)
                 intent.putExtra("ApplicationData",applicationList[position])
+                applicationList.clear()
+                submitList()
                 startActivity(intent)
             }
         }
@@ -171,7 +179,9 @@ class ApplicationFragment : Fragment() {
                 if (currentPage == 1)
                     applicationList.clear()
                 applicationList.addAll(it.data)
-                applicationAdapter.submitList(applicationList)
+                submitList()
+//                applicationAdapter.submitList(applicationList)
+//                applicationAdapter.notifyDataSetChanged()
             } else {
                 binding.NoDataFoundLay.visibility = View.VISIBLE
                 binding.applicationsRecycler.visibility = View.GONE
@@ -190,7 +200,7 @@ class ApplicationFragment : Fragment() {
             }
         }
 
-        viewModel.userApplications(sessionManager.getValue(SessionManager.tokenKey), currentPage)
+//        viewModel.userApplications(sessionManager.getValue(SessionManager.tokenKey), currentPage)
     }
 
     /**
@@ -200,6 +210,11 @@ class ApplicationFragment : Fragment() {
         viewModel.userApplicationResponse.removeObservers(viewLifecycleOwner)
         viewModel.errorMessage.removeObservers(viewLifecycleOwner)
         viewModel.loading.removeObservers(viewLifecycleOwner)
+    }
+
+    fun submitList(){
+        val list = applicationList.map {it.copy()}
+        applicationAdapter.submitList(list)
     }
 
 }

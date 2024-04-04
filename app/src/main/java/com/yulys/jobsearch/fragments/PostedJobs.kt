@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.activities.JobApplicants
+import com.yulys.jobsearch.activities.Meeting
 import com.yulys.jobsearch.activities.PostJob
 import com.yulys.jobsearch.adapters.PostedJobsAdapter
 import com.yulys.jobsearch.databinding.FragmentPostedJobsBinding
@@ -254,8 +255,10 @@ class PostedJobs : Fragment(), OnClickListener {
 
         postedViewModel.loading.observe(viewLifecycleOwner) {
             if (it) {
-                loadingDialog.show(childFragmentManager, "LoadingDialog")
-            } else {
+                if (!loadingDialog.isAdded()) {
+                    loadingDialog.show(childFragmentManager, "LoadingDialog")
+                }
+            } else if (loadingDialog.isAdded()){
                 loadingDialog.dismiss()
             }
         }
@@ -278,7 +281,8 @@ class PostedJobs : Fragment(), OnClickListener {
                 val popupMenu = PopupMenu(requireContext(), binding.toolbar.rightMostBtn)
                 popupMenu.menu.add(0, 1, 1, "Blog")
                 popupMenu.menu.add(1, 2, 2, "Contact Us")
-                popupMenu.menu.add(1, 2, 2, "Logout")
+                popupMenu.menu.add(2, 3, 3, "Meetings")
+                popupMenu.menu.add(3, 4, 4, "Logout")
                 popupMenu.setOnMenuItemClickListener {
                     when(it.title){
                         "Blog", "Contact Us" -> {
@@ -294,6 +298,10 @@ class PostedJobs : Fragment(), OnClickListener {
                                 intent.setPackage(null)
                                 startActivity(intent)
                             }
+                        }
+                        "Meetings" -> {
+                            val intent = Intent(requireContext(), Meeting::class.java)
+                            startActivity(intent)
                         }
                         "Logout" -> {
                             val frags = LogoutClass(sessionManager.getValue(SessionManager.tokenKey), object : StatusListener {

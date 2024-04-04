@@ -6,12 +6,15 @@ import android.content.Intent
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
+import android.text.method.HideReturnsTransformationMethod
+import android.text.method.PasswordTransformationMethod
 import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.View.OnClickListener
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
@@ -190,6 +193,9 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
         binding.btnDelete.setOnClickListener(this)
         binding.userImg.setOnClickListener(this)
         binding.cameraIconContainer.setOnClickListener(this)
+        binding.showPasswordBtn.setOnClickListener(this)
+        binding.shownewPasswordBtn.setOnClickListener(this)
+        binding.showconfirmPasswordBtn.setOnClickListener(this)
     }
 
     private fun editProfile(){
@@ -423,6 +429,45 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
                             }
                         }
                     })
+            }
+            R.id.showPasswordBtn -> {
+                val cursorPosition = binding.editCurrentPassword.selectionStart
+                if (binding.editCurrentPassword.transformationMethod == PasswordTransformationMethod.getInstance()) {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_close)
+                    // Show Password
+                    binding.editCurrentPassword.transformationMethod = HideReturnsTransformationMethod.getInstance()
+                } else {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_open)
+                    // Hide Password
+                    binding.editCurrentPassword.transformationMethod = PasswordTransformationMethod.getInstance()
+                }
+                binding.editCurrentPassword.setSelection(cursorPosition)
+            }
+            R.id.shownewPasswordBtn -> {
+                val cursorPosition = binding.editNewPassword.selectionStart
+                if (binding.editNewPassword.transformationMethod == PasswordTransformationMethod.getInstance()) {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_close)
+                    // Show Password
+                    binding.editNewPassword.transformationMethod = HideReturnsTransformationMethod.getInstance()
+                } else {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_open)
+                    // Hide Password
+                    binding.editNewPassword.transformationMethod = PasswordTransformationMethod.getInstance()
+                }
+                binding.editNewPassword.setSelection(cursorPosition)
+            }
+            R.id.showconfirmPasswordBtn -> {
+                val cursorPosition = binding.editConfirmPassword.selectionStart
+                if (binding.editConfirmPassword.transformationMethod == PasswordTransformationMethod.getInstance()) {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_close)
+                    // Show Password
+                    binding.editConfirmPassword.transformationMethod = HideReturnsTransformationMethod.getInstance()
+                } else {
+                    (p0 as ImageView).setImageResource(R.drawable.eye_open)
+                    // Hide Password
+                    binding.editConfirmPassword.transformationMethod = PasswordTransformationMethod.getInstance()
+                }
+                binding.editConfirmPassword.setSelection(cursorPosition)
             }
         }
     }

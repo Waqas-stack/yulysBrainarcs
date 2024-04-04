@@ -7,10 +7,13 @@ import com.yulys.jobsearch.model.apiResponse.IndustriesFull
 
 object Constants {
 
+//    const val baseUrl = "http://192.168.1.31:3000/"
+//    const val apiV1 = "api/v1/"
+//    const val actionCableUrl = "ws://192.168.1.31:3000/cable"
 //    const val baseUrl = "https://yulys-backend.herokuapp.com/"  // staging
-    const val baseUrl = "https://yulys.com/"   // live
-    const val apiV1 = "api/v1/"
 //    const val actionCableUrl = "wss://yulys-backend.herokuapp.com/cable"   // staging
+    const val apiV1 = "api/v1/"
+    const val baseUrl = "https://yulys.com/"   // live
     const val actionCableUrl = "wss://yulys.com/cable"   // staging
     const val blogUrl = "https://yulys.com/blog"
     const val contactUsUrl = "https://yulys.com/contact-us"
@@ -38,7 +41,7 @@ object Constants {
     val contractPeriod by lazy { listOf("Select Period","Days", "Weeks", "Months") }
     val country by lazy { listOf("Pakistan") }
     val states by lazy { listOf("Lahore, Punjab") }
-    val applicantStatus by lazy { listOf("Select Applicant Status", "Pending Processing","Processing", "Completed", "Selected", "Not Selected") }
+    val applicantStatus by lazy { listOf("Select Applicant Status", "Awaiting Review", "Shortlist", "Decline") }
     val degreeType by lazy { listOf("None", "Middle School","High School", "Intermediate", "Bachelor's", "Master's", "Doctorate") }
     val socialLoginProvider by lazy { listOf("Google", "Facebook", "Apple") }
     val imageSelectOptionsList by lazy { listOf("Camera", "Choose from gallery") }
