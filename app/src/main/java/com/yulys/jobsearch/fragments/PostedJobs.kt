@@ -255,8 +255,10 @@ class PostedJobs : Fragment(), OnClickListener {
 
         postedViewModel.loading.observe(viewLifecycleOwner) {
             if (it) {
-                loadingDialog.show(childFragmentManager, "LoadingDialog")
-            } else {
+                if (!loadingDialog.isAdded()) {
+                    loadingDialog.show(childFragmentManager, "LoadingDialog")
+                }
+            } else if (loadingDialog.isAdded()){
                 loadingDialog.dismiss()
             }
         }

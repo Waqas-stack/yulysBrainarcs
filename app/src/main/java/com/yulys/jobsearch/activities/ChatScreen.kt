@@ -61,7 +61,7 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
     private val consumer by lazy {
         val options = Consumer.Options()
         options.connection.headers = mapOf("X-FOO" to "Bar",
-            "Origin" to "https://yulys-backend.herokuapp.com")
+            "Origin" to "https://yulys.com")
         options.connection.reconnection = true
         ActionCable.createConsumer(URI(Constants.actionCableUrl), options)
     }
