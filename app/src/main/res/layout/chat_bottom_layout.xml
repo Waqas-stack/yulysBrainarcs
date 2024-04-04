@@ -88,6 +88,17 @@
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
+        <ProgressBar
+            android:id="@+id/progressLoading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:indeterminate="true"
+            android:visibility="invisible"
+            android:layout_margin="@dimen/_6sdp"
+            app:layout_constraintEnd_toEndOf="@id/sendBtn"
+            app:layout_constraintTop_toTopOf="@id/sendBtn"
+            app:layout_constraintBottom_toBottomOf="@id/sendBtn"/>
+
         <ImageView
             android:id="@+id/sendBtn"
             android:layout_width="@dimen/_40sdp"

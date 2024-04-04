@@ -39,6 +39,7 @@ class EducationForm : AppCompatActivity(), OnClickListener {
     private val viewModel: UpdateResumeViewModel by viewModels()
     @Inject
     lateinit var loadingDialog: LoadingDialog
+    private var isCurrentlyStudying = "0"
     @Inject
     lateinit var sessionManager: SessionManager
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -89,6 +90,16 @@ class EducationForm : AppCompatActivity(), OnClickListener {
 
             override fun onNothingSelected(p0: AdapterView<*>?) {}
         }
+
+        binding.currentlyWorkingCheckBox.setOnCheckedChangeListener{ buttonView, isChecked ->
+            if (isChecked){
+                isCurrentlyStudying = "1"
+                binding.endDateLay.visibility = View.GONE
+            }else {
+                isCurrentlyStudying = "0"
+                binding.endDateLay.visibility = View.VISIBLE
+            }
+        }
     }
 
     private fun setEditData(){
@@ -99,6 +110,17 @@ class EducationForm : AppCompatActivity(), OnClickListener {
             binding.studyFromText.text = it.study_from
             binding.studyToText.text = it.study_to
 
+            it.continues?.let { continues ->
+                binding.currentlyWorkingCheckBox.isChecked = continues
+                if (continues){
+                    isCurrentlyStudying = "1"
+                    binding.endDateLay.visibility = View.GONE
+                }else {
+                    isCurrentlyStudying = "0"
+                    binding.endDateLay.visibility = View.VISIBLE
+                }
+            }
+
             /** function to set already selected employment type*/
             when(it.degree_type.toString()){
                 "middle_school" -> binding.spinnerDegreeType.setSelection(1)
@@ -107,6 +129,22 @@ class EducationForm : AppCompatActivity(), OnClickListener {
                 "bachelor(s)" -> binding.spinnerDegreeType.setSelection(4)
                 "master(s)" -> binding.spinnerDegreeType.setSelection(5)
                 "doctorate" -> binding.spinnerDegreeType.setSelection(6)
+            }
+            if (it.submitted_for_verification && (it.decision == "pending" || it.decision == "accepted")){
+                binding.editInstitution.setEnabled(false)
+                binding.editDegree.setEnabled(false)
+                binding.editMajor.setEnabled(false)
+                binding.studyFromText.setEnabled(false)
+                binding.studyToText.setEnabled(false)
+                binding.spinnerDegreeType.setEnabled(false)
+                binding.currentlyWorkingCheckBox.setEnabled(false)
+                binding.addBtn.visibility = View.GONE
+            }
+
+            if (it.decision == "accepted"){
+                binding.deleteBtn.visibility = View.VISIBLE
+            }else if (it.submitted_for_verification && it.decision == "pending"){
+                binding.deleteBtn.visibility = View.GONE
             }
         }
     }
@@ -168,39 +206,48 @@ class EducationForm : AppCompatActivity(), OnClickListener {
 
     private fun updateEducation(isDelete: Boolean){
 
-        if (binding.editInstitution.text.isEmpty()){
-            binding.editInstitution.error = "Please Enter Institution"
-            binding.editInstitution.requestFocus()
-            return
-        }
+        if (isDelete == false){
+            if (binding.editInstitution.text.isEmpty()){
+                binding.editInstitution.error = "Please Enter Institution"
+                binding.editInstitution.requestFocus()
+                return
+            }
 
-        if (binding.editDegree.text.isEmpty()){
-            binding.editDegree.error = "Please Enter Degree"
-            binding.editDegree.requestFocus()
-            return
-        }
+            if (binding.editDegree.text.isEmpty()){
+                binding.editDegree.error = "Please Enter Degree"
+                binding.editDegree.requestFocus()
+                return
+            }
 
-        if (binding.studyFromText.text.isEmpty()){
-            binding.studyFromText.error = "Please From Date"
-            binding.studyFromText.requestFocus()
-            return
-        }
+            if (binding.studyFromText.text.isEmpty()){
+                binding.studyFromText.error = "Please From Date"
+                binding.studyFromText.requestFocus()
+                return
+            }
 
-        if (binding.studyToText.text.isEmpty()){
-            binding.studyToText.error = "Please To Date"
-            binding.studyToText.requestFocus()
-            return
-        }
+            if (isCurrentlyStudying == "0") { // if currently Studying is not selected
+                if (binding.studyToText.text.isEmpty()) {
+                    binding.studyToText.error = "Please To Date"
+                    binding.studyToText.requestFocus()
+                    return
+                }
+            }
 
-        if (binding.editMajor.text.isEmpty()){
-            binding.editMajor.error = "Please Enter Major"
-            binding.editMajor.requestFocus()
-            return
-        }
+//        if (binding.studyToText.text.isEmpty()){
+//            binding.studyToText.error = "Please To Date"
+//            binding.studyToText.requestFocus()
+//            return
+//        }
 
-        if (selectedDegreeType == "none"){
-            Toast.makeText(this, "please select degree type", Toast.LENGTH_SHORT).show()
-            return
+            if (binding.editMajor.text.isEmpty()){
+                binding.editMajor.error = "Please Enter Major"
+                binding.editMajor.requestFocus()
+                return
+            }
+            if (selectedDegreeType == "none"){
+                Toast.makeText(this, "please select degree type", Toast.LENGTH_SHORT).show()
+                return
+            }
         }
 
         val list = mutableListOf<EducationParam>()
@@ -211,6 +258,7 @@ class EducationForm : AppCompatActivity(), OnClickListener {
             binding.editInstitution.text.toString(),
             binding.editDegree.text.toString(),
             selectedDegreeType,
+            isCurrentlyStudying,
             binding.studyFromText.text.toString(),
             binding.studyToText.text.toString(),
             binding.editMajor.text.toString(),

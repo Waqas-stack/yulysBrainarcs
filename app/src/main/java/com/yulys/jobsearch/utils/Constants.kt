@@ -7,10 +7,13 @@ import com.yulys.jobsearch.model.apiResponse.IndustriesFull
 
 object Constants {
 
+//    const val baseUrl = "http://192.168.1.31:3000/"
+//    const val apiV1 = "api/v1/"
+//    const val actionCableUrl = "ws://192.168.1.31:3000/cable"
 //    const val baseUrl = "https://yulys-backend.herokuapp.com/"  // staging
-    const val baseUrl = "https://yulys.com/"   // live
-    const val apiV1 = "api/v1/"
 //    const val actionCableUrl = "wss://yulys-backend.herokuapp.com/cable"   // staging
+    const val apiV1 = "api/v1/"
+    const val baseUrl = "https://yulys.com/"   // live
     const val actionCableUrl = "wss://yulys.com/cable"   // staging
     const val blogUrl = "https://yulys.com/blog"
     const val contactUsUrl = "https://yulys.com/contact-us"

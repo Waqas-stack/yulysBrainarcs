@@ -248,8 +248,10 @@ class HomeFragment : Fragment(), OnClickListener {
 
         viewModel.loading.observe(viewLifecycleOwner) {
             if (it) {
-                loadingDialog.show(childFragmentManager, "LoadingDialog")
-            } else {
+                if (!loadingDialog.isAdded()) {
+                    loadingDialog.show(childFragmentManager, "LoadingDialog")
+                }
+            } else if (loadingDialog.isAdded()){
                 loadingDialog.dismiss()
             }
         }
@@ -330,8 +332,10 @@ class HomeFragment : Fragment(), OnClickListener {
                             }
                         }
                         "Profile Completion Guide" -> {
-                            val intent = Intent(requireContext(), ProfileCompletionGuide::class.java)
-                            startActivity(intent)
+//                            val intent = Intent(requireContext(), ProfileCompletionGuide::class.java)
+//                            startActivity(intent)|
+                            val bottomSheetFragment = BottomSheetFragment()
+                            bottomSheetFragment.show(childFragmentManager, bottomSheetFragment.tag)
                         }
                         "Saved Jobs" -> {
                             val intent = Intent(requireContext(), SavedJob::class.java)

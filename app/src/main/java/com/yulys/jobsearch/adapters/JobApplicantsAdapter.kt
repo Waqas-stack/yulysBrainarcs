@@ -5,6 +5,7 @@ import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
@@ -86,6 +87,10 @@ private fun bind(holder: JobApplicantViewHolder, jobData: JobApplicantsData){
         holder.city.text = "${jobData.users?.state}, ${jobData.users?.country}"
     }
 
+    if (jobData.users?.is_verified_profile == true) {
+        holder.badgeIcon.visibility = View.VISIBLE
+    }
+
 
     changeStatus(jobData.status, holder)
 }
@@ -117,7 +122,7 @@ private fun changeStatus(status: String?, holder: JobApplicantViewHolder){
                 ContextCompat.getColor(holder.itemView.context, R.color.green_application_rejected))
         }
         else -> {
-            holder.status.text = "Application Sent"
+            holder.status.text = "Application Received"
             holder.status.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.blue_btn))
             holder.status.backgroundTintList = ColorStateList.valueOf(
                 ContextCompat.getColor(holder.itemView.context, R.color.blue_btn))
@@ -134,5 +139,6 @@ class JobApplicantViewHolder(itemView: CustomJobApplicantListViewBinding) : Recy
     val city: TextView = itemView.city
     val status: TextView = itemView.status
     val messageBtn: TextView = itemView.messageBtn
+    val badgeIcon: ImageView = itemView.badgeIcon
 
 }

@@ -34,8 +34,19 @@
             android:layout_marginStart="@dimen/_5sdp"
             android:layout_gravity="center"
             app:layout_constraintTop_toTopOf="@id/applicantPic"
-            app:layout_constraintStart_toEndOf="@id/applicantPic"
-            app:layout_constraintEnd_toEndOf="parent"/>
+            app:layout_constraintStart_toEndOf="@id/applicantPic"/>
+
+        <ImageView
+            android:id="@+id/badgeIcon"
+            android:layout_width="@dimen/_16sdp"
+            android:layout_height="@dimen/_18sdp"
+            android:visibility="gone"
+            android:src="@drawable/verified_badge"
+            android:layout_marginTop="@dimen/_4sdp"
+            android:layout_marginEnd="@dimen/_15sdp"
+            app:layout_constraintTop_toTopOf="@+id/applicantName"
+            app:layout_constraintStart_toEndOf="@+id/applicantName"/>
+
 
         <TextView
             android:id="@+id/companyName"
@@ -47,7 +58,7 @@
             style="@style/JobListItemCity"
             app:layout_constraintTop_toBottomOf="@id/applicantName"
             app:layout_constraintStart_toStartOf="@id/applicantName"
-            app:layout_constraintEnd_toEndOf="@id/applicantName"/>
+            app:layout_constraintEnd_toEndOf="parent"/>
 
         <TextView
             android:id="@+id/status"
@@ -70,7 +81,8 @@
             android:layout_height="1dp"
             android:background="@color/lightGrey"
             android:layout_marginTop="@dimen/_10sdp"
-            app:layout_constraintEnd_toEndOf="@id/applicantName"
+            android:layout_marginRight="@dimen/_15sdp"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="@id/applicantPic"
             app:layout_constraintTop_toBottomOf="@id/status"/>
 
@@ -87,7 +99,7 @@
             android:layout_gravity="center"
             app:layout_constraintTop_toBottomOf="@id/view1"
             app:layout_constraintStart_toStartOf="@id/applicantName"
-            app:layout_constraintEnd_toEndOf="@id/applicantName"/>
+            app:layout_constraintEnd_toEndOf="parent"/>
 
         <TextView
             android:id="@+id/messageBtn"

@@ -2,6 +2,7 @@ package com.yulys.jobsearch.fragments
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
@@ -12,18 +13,26 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.vinted.actioncable.client.kotlin.ActionCable
+import com.vinted.actioncable.client.kotlin.Channel
+import com.vinted.actioncable.client.kotlin.Consumer
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.activities.ChatScreen
 import com.yulys.jobsearch.adapters.MessengerAdapter
 import com.yulys.jobsearch.databinding.FragmentChatBinding
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.ItemClickListener
+import com.yulys.jobsearch.model.apiResponse.ConversationData
 import com.yulys.jobsearch.model.apiResponse.MessengerData
+import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.MessengerViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.net.URI
 import javax.inject.Inject
 
 private const val ARG_PARAM1 = "param1"
@@ -34,6 +43,13 @@ class ChatFragment : Fragment() {
     private lateinit var binding: FragmentChatBinding
     private var param1: String? = null
     private var param2: String? = null
+    private val consumer by lazy {
+        val options = Consumer.Options()
+        options.connection.headers = mapOf("X-FOO" to "Bar",
+            "Origin" to "https://yulys-backend.herokuapp.com")
+        options.connection.reconnection = true
+        ActionCable.createConsumer(URI(Constants.actionCableUrl), options)
+    }
     @Inject
     lateinit var loadingDialog: LoadingDialog
     @Inject
@@ -44,6 +60,8 @@ class ChatFragment : Fragment() {
     private var isScrolling = false
     private var currentPage = 1
     private var lastPage = 1
+    private val tag = "ChatScreen"
+    private var messagerecievecheck = 0
     private val viewModel: MessengerViewModel by viewModels()
     companion object {
         /**
@@ -71,6 +89,7 @@ class ChatFragment : Fragment() {
             param1 = it.getString(ARG_PARAM1)
             param2 = it.getString(ARG_PARAM2)
         }
+        initializeActionCable()
     }
 
     override fun onCreateView(
@@ -140,7 +159,7 @@ class ChatFragment : Fragment() {
                     if (currentPage < lastPage) {
                         currentPage++
                         lifecycleScope.launch {
-                            delay(1000)
+//                            delay(1000)
                             callMessengerApi()
                         }
                     }
@@ -199,17 +218,63 @@ class ChatFragment : Fragment() {
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) {
-            Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+//            Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
         }
 
         viewModel.loading.observe(viewLifecycleOwner) { isLoading ->
-            if (isLoading) {
-                loadingDialog.show(childFragmentManager, "LoadingDialogChat")
+            if (isLoading && messagerecievecheck == 0) {
+                if (!loadingDialog.isAdded) {
+                    loadingDialog.show(childFragmentManager, "LoadingDialog")
+                }
             } else {
-                loadingDialog.dismiss()
+                if (loadingDialog.isAdded) {
+                    loadingDialog.dismiss()
+                }
+                messagerecievecheck = 0
+            }
+//            if (isLoading) {
+//                loadingDialog.show(childFragmentManager, "LoadingDialogChat")
+//            } else {
+//                loadingDialog.dismiss()
+//            }
+
+        }
+    }
+    private fun initializeActionCable(){
+
+        val cableChannel = Channel("UserConversationChannel", mapOf("id" to sessionManager.getIntValue(SessionManager.userIdKey)))
+        val subscription = consumer.subscriptions.create(cableChannel)
+
+        subscription.onConnected = {
+            // Called when the subscription has been successfully completed
+            Log.d(tag, "connectedFragment")
+        }
+
+        subscription.onRejected = {
+            // Called when the subscription is rejected by the server
+            Log.d(tag, "rejectedFragment")
+        }
+
+        subscription.onReceived = { data: Any? ->
+            lifecycleScope.launch(Dispatchers.Main) {
+                messagerecievecheck = 1
+                currentPage = 1
+                callMessengerApi()
+                Log.d(tag, "receivedFragment $data")
             }
 
         }
+
+        subscription.onDisconnected = {
+            // Called when the subscription has been closed
+            Log.d(tag, "disconnectedFragment")
+        }
+
+        subscription.onFailed = { error ->
+            // Called when the subscription encounters any error
+            Log.e(tag, "failed with error: $error")
+        }
+        consumer.connect()
     }
 
     /**

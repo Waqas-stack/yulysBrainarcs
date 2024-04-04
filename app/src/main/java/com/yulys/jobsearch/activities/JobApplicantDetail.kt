@@ -209,6 +209,10 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
                                 binding.location.text = "N/A"
                             }
 
+                            if (user.is_verified_profile == true) {
+                                binding.badgeIcon.visibility = View.VISIBLE
+                            }
+
 
                             binding.gender.text = if (user.gender != null) "${user.gender}" else "N/A"
                             educationList = user.education as MutableList<Education>
@@ -327,6 +331,9 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
                         binding.location.text = user.country
                     } else {
                         binding.location.text = "N/A"
+                    }
+                    if (user.is_verified_profile == true) {
+                        binding.badgeIcon.visibility = View.VISIBLE
                     }
 
 
