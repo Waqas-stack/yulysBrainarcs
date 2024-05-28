@@ -27,6 +27,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.bumptech.glide.Glide
 import com.google.android.flexbox.AlignItems
 import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
@@ -194,6 +195,12 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
                     Log.d("User Applicant Response", it.data.toString())
                     resume = it.data.resume?.let { it }.toString()
                         it.data.users?.let { user ->
+                            if (user.file_url != null){
+                                Glide.with(this)
+                                    .load(user.file_url)
+                                    .placeholder(R.drawable.profile)
+                                    .into(binding.applicantPic)
+                            }
                             binding.applicantName.text = "${user.first_name} ${user.last_name}"
                             binding.email.text = user.email
                             binding.phone.text =
@@ -313,6 +320,12 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
             jobData?.let { job ->
                 resume = job.resume?.let { it }.toString()
                 job.users?.let { user ->
+                    if (user.file_url != null){
+                        Glide.with(this)
+                            .load(user.file_url)
+                            .placeholder(R.drawable.profile)
+                            .into(binding.applicantPic)
+                    }
 //                    binding.applicantName.text = "${user.first_name} ${user.last_name}"
                     if (user?.last_name == null){
                         binding.applicantName.text = "${user?.first_name}"
@@ -527,6 +540,7 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
         binding.backBtn.setOnClickListener(this)
         binding.btnRight.setOnClickListener(this)
         binding.btnLeft.setOnClickListener(this)
+        binding.applicantPic.setOnClickListener(this)
 
         onBackPressedDispatcher.addCallback(this /* lifecycle owner */) {
             if (type == "job"){
@@ -751,6 +765,15 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
 
             R.id.btnLeft -> {
                 callCreateConversationApi(jobData)
+            }
+            R.id.applicantPic ->{
+                jobData!!.users?.let { user ->
+                    if (user.file_url != null) {
+                        val intent = Intent(this, FullSizeImage::class.java)
+                        intent.putExtra("imageUri", Uri.parse(user.file_url))
+                        startActivity(intent)
+                    }
+                }
             }
         }
     }

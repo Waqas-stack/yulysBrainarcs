@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    style="@style/rootLayoutBg"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/job_item_list_border_bg"
+        android:layout_margin="@dimen/_15sdp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <de.hdodenhof.circleimageview.CircleImageView
+            android:id="@+id/applicantPic"
+            android:layout_width="@dimen/_40sdp"
+            android:layout_height="@dimen/_40sdp"
+            android:src="@drawable/profile"
+            app:civ_border_overlay="false"
+            android:layout_margin="@dimen/_15sdp"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"/>
+
+        <TextView
+            android:id="@+id/applicantName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="UI/UX Designer"
+            style="@style/homeTitleText"
+            android:layout_marginStart="@dimen/_5sdp"
+            android:layout_gravity="center"
+            app:layout_constraintTop_toTopOf="@id/applicantPic"
+            app:layout_constraintStart_toEndOf="@id/applicantPic"/>
+
+        <ImageView
+            android:id="@+id/badgeIcon"
+            android:layout_width="@dimen/_16sdp"
+            android:layout_height="@dimen/_18sdp"
+            android:visibility="gone"
+            android:src="@drawable/verified_badge"
+            android:layout_marginTop="@dimen/_4sdp"
+            android:layout_marginEnd="@dimen/_15sdp"
+            app:layout_constraintTop_toTopOf="@+id/applicantName"
+            app:layout_constraintStart_toEndOf="@+id/applicantName"/>
+
+
+        <TextView
+            android:id="@+id/companyName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="Google LLC"
+            android:visibility="invisible"
+            android:fontFamily="@font/roboto_regular"
+            style="@style/JobListItemCity"
+            app:layout_constraintTop_toBottomOf="@id/applicantName"
+            app:layout_constraintStart_toStartOf="@id/applicantName"
+            app:layout_constraintEnd_toEndOf="parent"/>
+
+        <View
+            android:id="@+id/view1"
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:background="@color/lightGrey"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:layout_marginRight="@dimen/_15sdp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="@id/applicantPic"
+            app:layout_constraintTop_toBottomOf="@id/companyName"/>
+
+        <TextView
+            android:id="@+id/city"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="Ruby, Rails"
+            android:fontFamily="@font/roboto_regular"
+            style="@style/JobListItemCity"
+            android:layout_marginTop="@dimen/_15sdp"
+            android:layout_gravity="center"
+            app:layout_constraintTop_toBottomOf="@id/view1"
+            app:layout_constraintStart_toStartOf="@id/applicantName"
+            app:layout_constraintEnd_toEndOf="parent"/>
+
+        <TextView
+            android:id="@+id/messageBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Message"
+            android:textSize="@dimen/_16sdp"
+            android:fontFamily="@font/roboto_medium"
+            android:textColor="@color/blue_btn"
+            android:layout_marginTop="@dimen/_5sdp"
+            android:layout_marginBottom="@dimen/_15sdp"
+            android:layout_gravity="center"
+            app:layout_constraintTop_toBottomOf="@id/city"
+            app:layout_constraintStart_toStartOf="@id/applicantName"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

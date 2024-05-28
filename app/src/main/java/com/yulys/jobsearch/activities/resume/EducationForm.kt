@@ -5,17 +5,25 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.View.OnClickListener
+import android.view.inputmethod.EditorInfo
 import android.widget.AdapterView
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.flexbox.AlignItems
+import com.google.android.flexbox.FlexDirection
+import com.google.android.flexbox.FlexboxLayoutManager
+import com.google.android.flexbox.JustifyContent
 import com.google.gson.Gson
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.MySpinnerAdapter
+import com.yulys.jobsearch.adapters.SkillsAdapter
 import com.yulys.jobsearch.databinding.ActivityAddEducationBinding
 import com.yulys.jobsearch.dialogs.MyAlertDialogs
+import com.yulys.jobsearch.fragments.BottomSheetFragment
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.AlertDialogListener
+import com.yulys.jobsearch.interfaces.ItemClickListener
 import com.yulys.jobsearch.model.apiParams.EducationParam
 import com.yulys.jobsearch.model.apiResponse.Education
 import com.yulys.jobsearch.model.apiResponse.User
@@ -42,6 +50,9 @@ class EducationForm : AppCompatActivity(), OnClickListener {
     private var isCurrentlyStudying = "0"
     @Inject
     lateinit var sessionManager: SessionManager
+    private lateinit var skillsList: MutableList<String>
+    private lateinit var skillsAdapter: SkillsAdapter
+    private var check = "0"
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityAddEducationBinding.inflate(layoutInflater)
@@ -58,6 +69,7 @@ class EducationForm : AppCompatActivity(), OnClickListener {
             setEditData()
         }else{
             binding.deleteBtn.visibility = View.GONE
+            binding.cancelBtn.visibility = View.GONE
         }
     }
 
@@ -100,13 +112,34 @@ class EducationForm : AppCompatActivity(), OnClickListener {
                 binding.endDateLay.visibility = View.VISIBLE
             }
         }
+        skillsList = mutableListOf()
+        val layoutManager = FlexboxLayoutManager(this)
+        layoutManager.flexDirection = FlexDirection.ROW
+        layoutManager.justifyContent = JustifyContent.FLEX_START
+        layoutManager.alignItems = AlignItems.FLEX_START
+        binding.majorsRecycler.layoutManager = layoutManager
+        skillsAdapter = SkillsAdapter(skillsList, true)
+        binding.majorsRecycler.adapter = skillsAdapter
+        skillsAdapter.itemListener = object : ItemClickListener {
+            override fun onClick(position: Int) {
+                if (check == "0"){
+                    skillsList.removeAt(position)
+                    skillsAdapter.notifyItemRemoved(position)
+                    skillsAdapter.notifyItemRangeChanged(position, skillsList.size)
+                }
+            }
+        }
     }
 
     private fun setEditData(){
         education?.let {
             binding.editInstitution.setText(it.institution)
             binding.editDegree.setText(it.degree)
-            binding.editMajor.setText(it.major)
+//            binding.editMajor.setText(it.major)
+
+            skillsList = it.major?.split(", ")!!.toMutableList()
+
+            skillsAdapter.updateList(skillsList)
             binding.studyFromText.text = it.study_from
             binding.studyToText.text = it.study_to
 
@@ -133,8 +166,10 @@ class EducationForm : AppCompatActivity(), OnClickListener {
             if (it.submitted_for_verification && (it.decision == "pending" || it.decision == "accepted")){
                 binding.editInstitution.setEnabled(false)
                 binding.editDegree.setEnabled(false)
-                binding.editMajor.setEnabled(false)
+                binding.editMajor1.setEnabled(false)
+                check = "1"
                 binding.studyFromText.setEnabled(false)
+                binding.cancelBtn.visibility = View.GONE
                 binding.studyToText.setEnabled(false)
                 binding.spinnerDegreeType.setEnabled(false)
                 binding.currentlyWorkingCheckBox.setEnabled(false)
@@ -143,8 +178,10 @@ class EducationForm : AppCompatActivity(), OnClickListener {
 
             if (it.decision == "accepted"){
                 binding.deleteBtn.visibility = View.VISIBLE
+                binding.cancelBtn.visibility = View.GONE
             }else if (it.submitted_for_verification && it.decision == "pending"){
                 binding.deleteBtn.visibility = View.GONE
+                binding.cancelBtn.visibility = View.GONE
             }
         }
     }
@@ -156,6 +193,31 @@ class EducationForm : AppCompatActivity(), OnClickListener {
         binding.deleteBtn.setOnClickListener(this)
         binding.studyFromText.setOnClickListener(this)
         binding.studyToText.setOnClickListener(this)
+        binding.addMajorBtn.setOnClickListener(this)
+
+        binding.editMajor1.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                if (binding.editMajor1.text.isNotEmpty()) {
+                    addSkillFunction()
+                }
+                true
+            }
+            false
+        }
+    }
+    private fun addSkillFunction(){
+        if (binding.editMajor1.text.isNotEmpty()) {
+            val searchPredicate: (String) -> Boolean = { it.lowercase() == binding.editMajor1.text.trim().toString().lowercase() }
+            val found = skillsList.any(searchPredicate)
+            if (!found) {
+                skillsList.add(binding.editMajor1.text.trim().toString())
+                skillsAdapter.notifyItemInserted(skillsList.size)
+
+                binding.editMajor1.setText("")
+            }else {
+                Toast.makeText(this, "already added", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     /**
@@ -205,7 +267,7 @@ class EducationForm : AppCompatActivity(), OnClickListener {
     }
 
     private fun updateEducation(isDelete: Boolean){
-
+        var jobskills = ""
         if (isDelete == false){
             if (binding.editInstitution.text.isEmpty()){
                 binding.editInstitution.error = "Please Enter Institution"
@@ -239,14 +301,25 @@ class EducationForm : AppCompatActivity(), OnClickListener {
 //            return
 //        }
 
-            if (binding.editMajor.text.isEmpty()){
-                binding.editMajor.error = "Please Enter Major"
-                binding.editMajor.requestFocus()
-                return
-            }
+//            if (binding.editMajor.text.isEmpty()){
+//                binding.editMajor.error = "Please Enter Major"
+//                binding.editMajor.requestFocus()
+//                return
+//            }
+
+
             if (selectedDegreeType == "none"){
                 Toast.makeText(this, "please select degree type", Toast.LENGTH_SHORT).show()
                 return
+            }
+        }
+        if (skillsList.size > 0){
+            for (u in 0 until skillsList.size){
+                if (u == skillsList.size - 1){
+                    jobskills += skillsList[u]
+                }else {
+                    jobskills += "${skillsList[u]}, "
+                }
             }
         }
 
@@ -261,7 +334,7 @@ class EducationForm : AppCompatActivity(), OnClickListener {
             isCurrentlyStudying,
             binding.studyFromText.text.toString(),
             binding.studyToText.text.toString(),
-            binding.editMajor.text.toString(),
+            jobskills,
             if (isDelete) "1" else "")
         )
 
@@ -318,7 +391,15 @@ class EducationForm : AppCompatActivity(), OnClickListener {
                     })
             }
             R.id.cancelBtn -> {
-                finish()
+//                finish()
+                val bottomSheetFragment = BottomSheetFragment()
+                val bundle = Bundle()
+                bundle.putString("action", "verification")
+                bottomSheetFragment.arguments = bundle
+                bottomSheetFragment.show(supportFragmentManager, bottomSheetFragment.tag)
+            }
+            R.id.addMajorBtn ->{
+                addSkillFunction()
             }
         }
     }

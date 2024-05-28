@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.activities.JobApplicants
+import com.yulys.jobsearch.activities.MatchingProfiles
 import com.yulys.jobsearch.activities.Meeting
 import com.yulys.jobsearch.activities.PostJob
 import com.yulys.jobsearch.adapters.PostedJobsAdapter
@@ -167,6 +168,12 @@ class PostedJobs : Fragment(), OnClickListener {
                     }
                     JobItemClickType.ItemClick -> {
                         val intent = Intent(requireContext(), JobApplicants::class.java)
+                        intent.putExtra("jobId", postedJobList[position].id)
+                        intent.putExtra("jobTitle", postedJobList[position].jobTitle)
+                        startActivity(intent)
+                    }
+                    JobItemClickType.Matching -> {
+                        val intent = Intent(requireContext(), MatchingProfiles::class.java)
                         intent.putExtra("jobId", postedJobList[position].id)
                         intent.putExtra("jobTitle", postedJobList[position].jobTitle)
                         startActivity(intent)

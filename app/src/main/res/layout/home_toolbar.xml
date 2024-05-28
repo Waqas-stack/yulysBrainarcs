@@ -13,27 +13,40 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
+        <de.hdodenhof.circleimageview.CircleImageView
+            android:id="@+id/applicantPic"
+            android:layout_width="@dimen/_30sdp"
+            android:layout_height="@dimen/_30sdp"
+            android:src="@drawable/profile"
+            android:visibility="gone"
+            app:civ_border_overlay="false"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"/>
+
         <TextView
             android:id="@+id/morningStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/greetings"
+            android:layout_marginLeft="@dimen/_6sdp"
             style="@style/value"
             android:textColor="@color/titleColor"
-            android:layout_gravity="center"
+            android:gravity="bottom"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent"/>
+            app:layout_constraintStart_toEndOf="@id/applicantPic"/>
 
         <TextView
             android:id="@+id/homeTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="username"
-            style="@style/homeTitleText"
-            android:layout_gravity="center"
+            android:text="Username"
+            android:layout_marginLeft="@dimen/_6sdp"
+            android:textSize="@dimen/_14sdp"
+            android:textColor="@color/black"
+            android:textStyle="bold"
             app:layout_constraintTop_toBottomOf="@id/morningStatus"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"/>
+            app:layout_constraintStart_toEndOf="@id/applicantPic"/>
 
 
         <ImageView
