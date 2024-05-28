@@ -12,6 +12,7 @@ import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.bumptech.glide.Glide
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.activities.*
 import com.yulys.jobsearch.activities.resume.BuildResume
@@ -112,6 +113,16 @@ class HomeFragment : Fragment(), OnClickListener {
     private fun init(){
         binding.toolbar.homeTitle.text = sessionManager.pref?.let {
             it.getString(SessionManager.firstNameKey, "")
+        }
+
+        binding.toolbar.applicantPic.visibility = View.VISIBLE
+        if (sessionManager.getValue(SessionManager.imageKey) != "") {
+            sessionManager.getValue(SessionManager.imageKey).let {
+                Glide.with(requireContext())
+                    .load(it)
+                    .placeholder(R.drawable.profile)
+                    .into(binding.toolbar.applicantPic)
+            }
         }
 
         searchJobList = mutableListOf()
@@ -248,8 +259,10 @@ class HomeFragment : Fragment(), OnClickListener {
 
         viewModel.loading.observe(viewLifecycleOwner) {
             if (it) {
-                loadingDialog.show(childFragmentManager, "LoadingDialog")
-            } else {
+                if (!loadingDialog.isAdded()) {
+                    loadingDialog.show(childFragmentManager, "LoadingDialog")
+                }
+            } else if (loadingDialog.isAdded()){
                 loadingDialog.dismiss()
             }
         }
@@ -292,6 +305,7 @@ class HomeFragment : Fragment(), OnClickListener {
         binding.recentJobsSeeAll.setOnClickListener(this)
         binding.recommendationSeeAll.setOnClickListener(this)
         binding.homeIntroPic.setOnClickListener(this)
+        binding.toolbar.applicantPic.setOnClickListener(this)
     }
 
     override fun onClick(p0: View?) {
@@ -330,8 +344,13 @@ class HomeFragment : Fragment(), OnClickListener {
                             }
                         }
                         "Profile Completion Guide" -> {
-                            val intent = Intent(requireContext(), ProfileCompletionGuide::class.java)
-                            startActivity(intent)
+//                            val intent = Intent(requireContext(), ProfileCompletionGuide::class.java)
+//                            startActivity(intent)|
+                            val bottomSheetFragment = BottomSheetFragment()
+                            val bundle = Bundle()
+                            bundle.putString("action", "check")
+                            bottomSheetFragment.arguments = bundle
+                            bottomSheetFragment.show(childFragmentManager, bottomSheetFragment.tag)
                         }
                         "Saved Jobs" -> {
                             val intent = Intent(requireContext(), SavedJob::class.java)
@@ -384,6 +403,18 @@ class HomeFragment : Fragment(), OnClickListener {
             }
             R.id.searchLay -> {
                 val intent = Intent(requireContext(), SearchJob::class.java)
+                startActivity(intent)
+            }
+            R.id.applicantPic ->{
+                val intent = Intent(requireContext(), FullSizeImage::class.java)
+                if (sessionManager.getValue(SessionManager.imageKey) != "") {
+                    sessionManager.getValue(SessionManager.imageKey).let {
+                        intent.putExtra("imageUri",
+                            Uri.parse(it))
+                    }
+                }else{
+                    intent.putExtra("imageUri", Uri.parse("android.resource://${requireContext().packageName}/${R.drawable.profile}"))
+                }
                 startActivity(intent)
             }
         }

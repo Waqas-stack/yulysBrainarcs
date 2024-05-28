@@ -23,6 +23,7 @@ import com.bumptech.glide.Glide
 import com.google.gson.Gson
 import com.yulys.jobsearch.BuildConfig
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.activities.FullSizeImage
 import com.yulys.jobsearch.activities.LoginOption
 import com.yulys.jobsearch.databinding.FragmentEmployerProfileBinding
 import com.yulys.jobsearch.databinding.FragmentProfileBinding
@@ -402,6 +403,18 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
                                     }else {
                                         requestStoragePermission()
                                     }
+                                }
+                                Constants.imageSelectOptionsList[2] -> { // view Image
+                                    val intent = Intent(requireContext(), FullSizeImage::class.java)
+                                    if (sessionManager.getValue(SessionManager.imageKey) != "") {
+                                        sessionManager.getValue(SessionManager.imageKey).let {
+                                            intent.putExtra("imageUri",
+                                                Uri.parse(it))
+                                        }
+                                    }else{
+                                        intent.putExtra("imageUri", Uri.parse("android.resource://${requireContext().packageName}/${R.drawable.profile}"))
+                                    }
+                                    startActivity(intent)
                                 }
                             }
                         }

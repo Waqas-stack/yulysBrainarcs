@@ -2,10 +2,18 @@ package com.yulys.jobsearch.fragments
 
 import android.Manifest
 import android.app.Activity
+import android.app.Dialog
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.renderscript.Allocation
+import android.renderscript.Element
+import android.renderscript.RenderScript
+import android.renderscript.ScriptIntrinsicBlur
 import android.text.method.HideReturnsTransformationMethod
 import android.text.method.PasswordTransformationMethod
 import android.util.Log
@@ -13,6 +21,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.View.OnClickListener
 import android.view.ViewGroup
+import android.view.Window
 import android.widget.AdapterView
 import android.widget.ImageView
 import android.widget.Toast
@@ -23,6 +32,7 @@ import androidx.fragment.app.viewModels
 import com.bumptech.glide.Glide
 import com.yulys.jobsearch.BuildConfig
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.activities.FullSizeImage
 import com.yulys.jobsearch.activities.LoginOption
 import com.yulys.jobsearch.adapters.MySpinnerAdapter
 import com.yulys.jobsearch.databinding.FragmentProfileBinding
@@ -52,6 +62,7 @@ import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.utils.Utils
 import com.yulys.jobsearch.viewModels.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import de.hdodenhof.circleimageview.CircleImageView
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
@@ -321,6 +332,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         binding.showPasswordBtn.setOnClickListener(this)
         binding.shownewPasswordBtn.setOnClickListener(this)
         binding.showconfirmPasswordBtn.setOnClickListener(this)
+        binding.userImg.setOnClickListener(this)
     }
 
     /**
@@ -826,6 +838,19 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                                         requestStoragePermission("image")
                                     }
                                 }
+                                Constants.imageSelectOptionsList[2] -> { // view Image
+//                                    showImageDialog()
+                                    val intent = Intent(requireContext(), FullSizeImage::class.java)
+                                    if (sessionManager.getValue(SessionManager.imageKey) != "") {
+                                        sessionManager.getValue(SessionManager.imageKey).let {
+                                            intent.putExtra("imageUri",
+                                                Uri.parse(it))
+                                        }
+                                    }else{
+                                        intent.putExtra("imageUri", Uri.parse("android.resource://${requireContext().packageName}/${R.drawable.profile}"))
+                                    }
+                                    startActivity(intent)
+                                }
                             }
                         }
                     })
@@ -894,6 +919,28 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                 binding.editConfirmPassword.setSelection(cursorPosition)
             }
         }
+    }
+
+    private fun showImageDialog() {
+        val dialog = Dialog(requireContext())
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.setContentView(R.layout.dialog_image)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.background_light)
+
+        val enlargedImage: CircleImageView = dialog.findViewById(R.id.enlargedImageView)
+
+        if (sessionManager.getValue(SessionManager.imageKey) != "") {
+            sessionManager.getValue(SessionManager.imageKey).let {
+                Glide.with(requireContext())
+                    .load(it)
+                    .placeholder(R.drawable.profile)
+                    .into(enlargedImage)
+            }
+        }else{
+            enlargedImage.setImageResource(R.drawable.profile) // Set your image resource here
+        }
+
+        dialog.show()
     }
 
     /**

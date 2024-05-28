@@ -160,6 +160,7 @@
     <string name="country">Country</string>
     <string name="jobType">Job Type</string>
     <string name="areYouCurrentlyWorkingHere">Are you currently working here?</string>
+    <string name="areYouCurrentlyStudyingHere">Are you currently studying here?</string>
     <string name="startDate">Start Date</string>
     <string name="endDate">End Date</string>
     <string name="delete">Delete</string>

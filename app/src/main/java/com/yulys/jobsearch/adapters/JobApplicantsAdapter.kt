@@ -1,17 +1,23 @@
 package com.yulys.jobsearch.adapters
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.content.res.ColorStateList
+import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.content.ContextCompat.startActivity
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.activities.FullSizeImage
 import com.yulys.jobsearch.databinding.CustomApplicantListViewBinding
 import com.yulys.jobsearch.databinding.CustomJobApplicantListViewBinding
 import com.yulys.jobsearch.interfaces.ItemClickListener
@@ -58,6 +64,13 @@ class JobApplicantsAdapter : ListAdapter<JobApplicantsData, JobApplicantViewHold
                     itemClickListener!!.onStatus(Pair(position.toString(), "message"))
             }
         }
+        holder.applicantPic.setOnClickListener{
+            if (itemClickListener != null){
+                val position = holder.adapterPosition
+                if (position != RecyclerView.NO_POSITION)
+                    itemClickListener!!.onStatus(Pair(position.toString(), "imageView"))
+            }
+        }
         return holder
     }
 
@@ -69,6 +82,13 @@ class JobApplicantsAdapter : ListAdapter<JobApplicantsData, JobApplicantViewHold
 }
 
 private fun bind(holder: JobApplicantViewHolder, jobData: JobApplicantsData){
+
+    if (jobData.users?.file_url != null){
+        Glide.with(holder.itemView.context)
+            .load(jobData.users?.file_url)
+            .placeholder(R.drawable.profile)
+            .into(holder.applicantPic)
+    }
     if (jobData.users?.last_name == null){
         holder.applicantName.text = "${jobData.users?.first_name}"
     }else{
@@ -84,6 +104,10 @@ private fun bind(holder: JobApplicantViewHolder, jobData: JobApplicantsData){
         holder.city.text = "${jobData.users?.country}"
     }else {
         holder.city.text = "${jobData.users?.state}, ${jobData.users?.country}"
+    }
+
+    if (jobData.users?.is_verified_profile == true) {
+        holder.badgeIcon.visibility = View.VISIBLE
     }
 
 
@@ -117,7 +141,7 @@ private fun changeStatus(status: String?, holder: JobApplicantViewHolder){
                 ContextCompat.getColor(holder.itemView.context, R.color.green_application_rejected))
         }
         else -> {
-            holder.status.text = "Application Sent"
+            holder.status.text = "Application Received"
             holder.status.setTextColor(ContextCompat.getColor(holder.itemView.context, R.color.blue_btn))
             holder.status.backgroundTintList = ColorStateList.valueOf(
                 ContextCompat.getColor(holder.itemView.context, R.color.blue_btn))
@@ -130,9 +154,11 @@ private fun changeStatus(status: String?, holder: JobApplicantViewHolder){
 
 class JobApplicantViewHolder(itemView: CustomJobApplicantListViewBinding) : RecyclerView.ViewHolder(itemView.root) {
     val applicantName: TextView = itemView.applicantName
+    val applicantPic: ImageView = itemView.applicantPic
     val companyName: TextView = itemView.companyName
     val city: TextView = itemView.city
     val status: TextView = itemView.status
     val messageBtn: TextView = itemView.messageBtn
+    val badgeIcon: ImageView = itemView.badgeIcon
 
 }

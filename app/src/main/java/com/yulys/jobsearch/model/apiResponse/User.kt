@@ -40,10 +40,12 @@ data class User(
     @SerializedName("answers") var answers: List<Answers>? = mutableListOf(),
     @SerializedName("zipcode") var zipcode: String? = null,
     @SerializedName("is_verified") var is_verified: Boolean? = false,
+    @SerializedName("is_verified_profile") var is_verified_profile: Boolean = false,
     @SerializedName("is_completed") var is_completed: Boolean? = false,
     @SerializedName("provider") var provider: String? = null,
     @SerializedName("uid") var uid: String? = null,
     @SerializedName("file_url") var file_url: String? = null,
     @SerializedName("document_url") var document_url: String? = null,
+    @SerializedName("matching_skills") var matching_skills: String? = null,
     @SerializedName("yulys_resume") var yulys_resume: String? = null
 ): Parcelable

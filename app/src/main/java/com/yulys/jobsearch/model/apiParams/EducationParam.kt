@@ -7,6 +7,7 @@ data class EducationParam(
     @SerializedName("institution") var institution: String? = null,
     @SerializedName("degree") var degree: String? = null,
     @SerializedName("degree_type") var degree_type: String? = null,
+    @SerializedName("continue") var continues: String? = null,
     @SerializedName("study_from") var study_from: String? = null,
     @SerializedName("study_to") var study_to: String? = null,
     @SerializedName("major") var major: String? = null,
