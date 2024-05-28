@@ -362,4 +362,9 @@ interface ApiInterface {
     @PATCH("${Constants.apiV1}user/applied_job/withdraw_application")
     suspend fun withdrawApplication(@Header("Authorization") auth: String,
                                  @Query("id") id: Int): Response<ApplicationModel>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}employer/jobs/{id}")
+    suspend fun matchingProfiles(@Header("Authorization") auth: String,
+                        @Path("id") id: String, @Query("page") page: Int): Response<UsersResponse>
 }

@@ -4,5 +4,6 @@ enum class JobItemClickType {
     BookMark,
     ItemClick,
     Delete,
-    Edit
+    Edit,
+    Matching
 }

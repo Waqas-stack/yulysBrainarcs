@@ -14,6 +14,7 @@ import com.yulys.jobsearch.databinding.ActivityExperienceFormBinding
 import com.google.gson.Gson
 import com.yulys.jobsearch.adapters.MySpinnerAdapter
 import com.yulys.jobsearch.dialogs.MyAlertDialogs
+import com.yulys.jobsearch.fragments.BottomSheetFragment
 import com.yulys.jobsearch.importantFunctions.CountryAndStateClass
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.AlertDialogListener
@@ -71,6 +72,7 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
             setEditData()
         }else{
             binding.deleteBtn.visibility = View.GONE
+            binding.cancelBtn.visibility = View.GONE
         }
     }
 
@@ -154,13 +156,15 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
                 binding.spinnerCountry.setEnabled(false)
                 binding.spinnerState.setEnabled(false)
                 binding.spinnerCity.setEnabled(false)
-
+                binding.cancelBtn.visibility = View.GONE
             }
 
             if (it.decision == "accepted"){
                 binding.deleteBtn.visibility = View.VISIBLE
+                binding.cancelBtn.visibility = View.GONE
             }else if (it.submitted_for_verification && it.decision == "pending"){
                 binding.deleteBtn.visibility = View.GONE
+                binding.cancelBtn.visibility = View.GONE
             }
         }
     }
@@ -467,7 +471,12 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
                         }
                     }) }
             R.id.cancelBtn -> {
-                finish()
+//                finish()
+                val bottomSheetFragment = BottomSheetFragment()
+                val bundle = Bundle()
+                bundle.putString("action", "verification")
+                bottomSheetFragment.arguments = bundle
+                bottomSheetFragment.show(supportFragmentManager, bottomSheetFragment.tag)
             }
         }
     }

@@ -127,11 +127,26 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:layout_constraintTop_toBottomOf="@id/salary"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
 
         </androidx.recyclerview.widget.RecyclerView>
+
+        <TextView
+            android:id="@+id/matchingBtn"
+            style="@style/accBtnText"
+            android:layout_width="@dimen/_100sdp"
+            android:layout_height="@dimen/_30sdp"
+            android:layout_marginBottom="@dimen/_10sdp"
+            android:background="@drawable/blue_dim_bg"
+            android:fontFamily="@font/roboto_medium"
+            android:gravity="center"
+            android:visibility="gone"
+            android:text="Matching Skills"
+            android:textColor="@color/blue_btn"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="@id/view1"
+            app:layout_constraintTop_toBottomOf="@id/employmentTypeRecycler" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

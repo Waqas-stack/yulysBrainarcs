@@ -2,6 +2,7 @@ package com.yulys.jobsearch.activities
 
 import android.app.Activity
 import android.content.Intent
+import android.net.Uri
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.view.View
@@ -109,6 +110,14 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
                     }
                     "message" ->{
                         callCreateConversationApi(jobApplicantList[status.first.toInt()])
+                    }
+                    "imageView" ->{
+                        val user = jobApplicantList[status.first.toInt()]
+                        user.users!!.file_url?.let { user ->
+                            val intent = Intent(this@JobApplicants, FullSizeImage::class.java)
+                            intent.putExtra("imageUri", Uri.parse(user))
+                            startActivity(intent)
+                        }
                     }
                 }
             }

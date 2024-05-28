@@ -46,5 +46,6 @@ data class User(
     @SerializedName("uid") var uid: String? = null,
     @SerializedName("file_url") var file_url: String? = null,
     @SerializedName("document_url") var document_url: String? = null,
+    @SerializedName("matching_skills") var matching_skills: String? = null,
     @SerializedName("yulys_resume") var yulys_resume: String? = null
 ): Parcelable

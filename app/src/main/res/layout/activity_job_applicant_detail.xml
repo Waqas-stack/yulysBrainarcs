@@ -20,8 +20,8 @@
 
     <de.hdodenhof.circleimageview.CircleImageView
         android:id="@+id/applicantPic"
-        android:layout_width="@dimen/_50sdp"
-        android:layout_height="@dimen/_50sdp"
+        android:layout_width="@dimen/_42sdp"
+        android:layout_height="@dimen/_42sdp"
         android:src="@drawable/profile"
         app:civ_border_overlay="false"
         android:layout_marginTop="@dimen/_15sdp"

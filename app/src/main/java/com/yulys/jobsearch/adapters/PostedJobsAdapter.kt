@@ -37,6 +37,14 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
             }
         }
 
+        holder.matchingBtn.setOnClickListener {
+            if (itemListener != null){
+                val position = holder.adapterPosition
+                if (position != RecyclerView.NO_POSITION)
+                    itemListener!!.onItemClick(position, list[position], JobItemClickType.Matching)
+            }
+        }
+
         holder.deleteIcon.setOnClickListener {
             if (itemListener != null){
                 val position = holder.adapterPosition
@@ -68,6 +76,12 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
             }
         }?: {
             holder.city.text = "${(model.state_name?: "")}, ${(model.country_name?: "")}"
+        }
+
+        if (model.skills.isEmpty()){
+            holder.matchingBtn.visibility = View.GONE
+        }else{
+            holder.matchingBtn.visibility = View.VISIBLE
         }
 
 //        holder.salary.text = (model.currency?: "") + model.minSalary +" - " + (model.currency?: "") + model.maxSalary + " " + (model.salary_type?.capitalize() ?: "")
@@ -123,6 +137,7 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
         val applicants: TextView = itemView.applicants
         val applicantCount: TextView = itemView.applicantCount
         val employmentRecycler = itemView.employmentTypeRecycler
+        val matchingBtn: TextView = itemView.matchingBtn
         init {
             editIcon.visibility = View.VISIBLE
             applicants.visibility = View.VISIBLE
