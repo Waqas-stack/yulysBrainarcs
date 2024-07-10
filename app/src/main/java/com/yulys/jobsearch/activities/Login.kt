@@ -182,9 +182,16 @@ class Login : AppCompatActivity(), OnClickListener {
         }
 
         viewModel.loading.observe(this) {
+//            if (it) {
+//                loadingDialog.show(supportFragmentManager, "LoadingDialog")
+//            } else {
+//                loadingDialog.dismiss()
+//            }
             if (it) {
-                loadingDialog.show(supportFragmentManager, "LoadingDialog")
-            } else {
+                if (!loadingDialog.isAdded()) {
+                    loadingDialog.show(supportFragmentManager, "LoginLoadingDialog")
+                }
+            } else if (loadingDialog.isAdded()){
                 loadingDialog.dismiss()
             }
         }
