@@ -131,11 +131,22 @@ class SignUpAs : AppCompatActivity() {
         }
 
         viewModel.loading.observe(this) {
+//            if (it) {
+//                loadingDialog.show(supportFragmentManager, "LoadingDialogSignUpAs")
+//            } else {
+//                loadingDialog.dismiss()
+//            }
             if (it) {
-                loadingDialog.show(supportFragmentManager, "LoadingDialog")
+                // Ensure unique instance and tag for LoadingDialogSignUpAs
+                if (supportFragmentManager.findFragmentByTag("LoadingDialogSignUpAs") == null) {
+                    val loadingDialog = LoadingDialog() // Create a new instance
+                    loadingDialog.show(supportFragmentManager, "LoadingDialogSignUpAs")
+                }
             } else {
-                loadingDialog.dismiss()
+                val loadingDialog = supportFragmentManager.findFragmentByTag("LoadingDialogSignUpAs") as? LoadingDialog
+                loadingDialog?.dismiss()
             }
+
         }
     }
 

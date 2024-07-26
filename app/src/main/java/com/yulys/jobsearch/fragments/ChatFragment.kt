@@ -218,20 +218,31 @@ class ChatFragment : Fragment() {
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) {
-//            Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
         }
 
         viewModel.loading.observe(viewLifecycleOwner) { isLoading ->
+            val tag = "LoadingDialog"
+            val fragment = childFragmentManager.findFragmentByTag(tag) as? LoadingDialog
+
             if (isLoading && messagerecievecheck == 0) {
-                if (!loadingDialog.isAdded) {
-                    loadingDialog.show(childFragmentManager, "LoadingDialog")
+                if (fragment == null || !fragment.isAdded) {
+                    loadingDialog.show(childFragmentManager, tag)
                 }
             } else {
-                if (loadingDialog.isAdded) {
-                    loadingDialog.dismiss()
-                }
+                fragment?.dismissAllowingStateLoss()
                 messagerecievecheck = 0
             }
+//            if (isLoading && messagerecievecheck == 0) {
+//                if (!loadingDialog.isAdded) {
+//                    loadingDialog.show(childFragmentManager, "LoadingDialog")
+//                }
+//            } else {
+//                if (loadingDialog.isAdded) {
+//                    loadingDialog.dismiss()
+//                }
+//                messagerecievecheck = 0
+//            }
 //            if (isLoading) {
 //                loadingDialog.show(childFragmentManager, "LoadingDialogChat")
 //            } else {

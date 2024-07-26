@@ -99,6 +99,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
     private lateinit var selectedStates: String
     private lateinit var selectedCity: String
     private var isLoadingDialogShowing = false
+    private val csLoadingDialog by lazy { LoadingDialog() }
 
     companion object {
         /**
@@ -707,10 +708,31 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
         }
 
         userViewModel.loading.observe(viewLifecycleOwner) { isLoading ->
-            if (isLoading) {
-                loadingDialog.show(childFragmentManager, "LoadingDialogChat")
-            } else {
-                loadingDialog.dismiss()
+//            if (isLoading) {
+//                loadingDialog.show(childFragmentManager, "LoadingDialogChat")
+//            } else {
+//                loadingDialog.dismiss()
+//            }
+            val tag = "LoadingDialogChat"
+            val fragment = childFragmentManager.findFragmentByTag(tag) as? LoadingDialog
+
+            try {
+                if (isLoading) {
+                    if (fragment == null || !fragment.isAdded) {
+                        val loadingDialog = LoadingDialog()
+                        loadingDialog.show(childFragmentManager, tag)
+                    }
+                } else {
+                    fragment?.let {
+                        if (it.isVisible) {
+                            it.dismissAllowingStateLoss()
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                // Handle exceptions to avoid crashes
+                e.printStackTrace()
+                // Optionally log the exception or show a user-friendly message
             }
 
         }
@@ -975,17 +997,32 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
     }
 
     override fun onLoading(isLoading: Boolean){
+//        val loadingDialog = childFragmentManager.findFragmentByTag("LoadingDialog2") as? LoadingDialog
+//
+//        if (isLoading) {
+//            if (loadingDialog == null && !isLoadingDialogShowing) {
+//                val newLoadingDialog = LoadingDialog()
+//                newLoadingDialog.show(childFragmentManager, "LoadingDialog2")
+//                isLoadingDialogShowing = true
+//            }
+//        } else {
+//            if (loadingDialog != null && isLoadingDialogShowing) {
+//                loadingDialog.dismiss()
+//                isLoadingDialogShowing = false
+//            }
+//        }
+
         val loadingDialog = childFragmentManager.findFragmentByTag("LoadingDialog2") as? LoadingDialog
 
         if (isLoading) {
-            if (loadingDialog == null && !isLoadingDialogShowing) {
+            if (loadingDialog == null && !isLoadingDialogShowing && isStateSaved) {
                 val newLoadingDialog = LoadingDialog()
                 newLoadingDialog.show(childFragmentManager, "LoadingDialog2")
                 isLoadingDialogShowing = true
             }
         } else {
-            if (loadingDialog != null && isLoadingDialogShowing) {
-                loadingDialog.dismiss()
+            if (loadingDialog != null && isLoadingDialogShowing && !isStateSaved) {
+                loadingDialog.dismissAllowingStateLoss()
                 isLoadingDialogShowing = false
             }
         }

@@ -385,12 +385,33 @@ class JobAlertsFragment : Fragment(), OnClickListener {
             Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
         }
         userlikedindustriesJobsViewModel.loading.observe(viewLifecycleOwner) { isLoading ->
-            if (isLoading) {
-                if (!loadingDialog.isAdded) {
-                    loadingDialog.show(childFragmentManager, "LoadingDialogJobAlerts")
+//            if (isLoading) {
+//                if (!loadingDialog.isAdded) {
+//                    loadingDialog.show(childFragmentManager, "LoadingDialogJobAlerts")
+//                }
+//            } else {
+//                loadingDialog.dismiss()
+//            }
+            val tag = "LoadingDialog"
+            val fragment = childFragmentManager.findFragmentByTag(tag) as? LoadingDialog
+
+            try {
+                if (isLoading) {
+                    if (fragment == null || !fragment.isAdded) {
+                        val loadingDialog = LoadingDialog()
+                        loadingDialog.show(childFragmentManager, tag)
+                    }
+                } else {
+                    fragment?.let {
+                        if (it.isVisible) {
+                            it.dismissAllowingStateLoss()
+                        }
+                    }
                 }
-            } else {
-                loadingDialog.dismiss()
+            } catch (e: Exception) {
+                // Handle exceptions to avoid crashes
+                e.printStackTrace()
+                // Optionally log the exception or show a user-friendly message
             }
         }
     }

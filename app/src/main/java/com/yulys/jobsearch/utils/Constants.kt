@@ -12,7 +12,7 @@ object Constants {
 //    const val baseUrl = "https://yulys-backend.herokuapp.com/"  // staging
 //    const val actionCableUrl = "wss://yulys-backend.herokuapp.com/cable"   // staging
     const val baseUrl = "https://yulys.com/"   // live
-    const val actionCableUrl = "wss://yulys.com/cable"   // staging
+    const val actionCableUrl = "wss://yulys.com/cable"   // live
     const val apiV1 = "api/v1/"
     const val blogUrl = "https://yulys.com/blog"
     const val contactUsUrl = "https://yulys.com/contact-us"

@@ -773,8 +773,10 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
 
         viewModel.loading.observe(this) { isLoading ->
             if (isLoading) {
-                loadingDialog.show(supportFragmentManager, "LoadingDialog")
-            } else {
+                if (!loadingDialog.isAdded()) {
+                    loadingDialog.show(supportFragmentManager, "LoadingDialogPostJobResponse")
+                }
+            } else if (loadingDialog.isAdded()){
                 loadingDialog.dismiss()
             }
 
@@ -834,8 +836,10 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
 
         industryViewModel.loading.observe(this) {
             if (it) {
-                loadingDialog.show(supportFragmentManager, "LoadingDialog")
-            } else {
+                if (!loadingDialog.isAdded()) {
+                    loadingDialog.show(supportFragmentManager, "LoadingDialogIndustryPostJob")
+                }
+            } else if (loadingDialog.isAdded()){
                 loadingDialog.dismiss()
             }
         }
@@ -950,8 +954,10 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
 
     override fun onLoading(isLoading: Boolean){
         if (isLoading) {
-            csLoadingDialog.show(supportFragmentManager, "LoadingDialog")
-        } else {
+            if (!csLoadingDialog.isAdded()) {
+                csLoadingDialog.show(supportFragmentManager, "LoadingDialogCountryPostJob")
+            }
+        } else if (csLoadingDialog.isAdded()){
             csLoadingDialog.dismiss()
         }
     }

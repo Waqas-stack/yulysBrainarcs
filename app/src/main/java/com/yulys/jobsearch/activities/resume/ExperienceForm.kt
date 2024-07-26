@@ -504,7 +504,7 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
 
     override fun onLoading(isLoading: Boolean) {
         if (isLoading) {
-            csLoadingDialog.show(supportFragmentManager, "LoadingDialog")
+            csLoadingDialog.show(supportFragmentManager, "LoadingDialogCountryExperience")
         } else {
             csLoadingDialog.dismiss()
         }

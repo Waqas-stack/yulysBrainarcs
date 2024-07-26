@@ -260,13 +260,36 @@ class PostedJobs : Fragment(), OnClickListener {
             Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
         }
 
-        postedViewModel.loading.observe(viewLifecycleOwner) {
-            if (it) {
-                if (!loadingDialog.isAdded()) {
-                    loadingDialog.show(childFragmentManager, "LoadingDialog")
+        postedViewModel.loading.observe(viewLifecycleOwner) { isLoading ->
+//            if (it) {
+//                if (!loadingDialog.isAdded()) {
+//                    loadingDialog.show(childFragmentManager, "LoadingDialogPostedJob")
+//                }
+//            } else if (loadingDialog.isAdded()){
+//                loadingDialog.dismiss()
+//            }
+
+
+            val tag = "LoadingDialog"
+            val fragment = childFragmentManager.findFragmentByTag(tag) as? LoadingDialog
+
+            try {
+                if (isLoading) {
+                    if (fragment == null || !fragment.isAdded) {
+                        val loadingDialog = LoadingDialog()
+                        loadingDialog.show(childFragmentManager, tag)
+                    }
+                } else {
+                    fragment?.let {
+                        if (it.isVisible) {
+                            it.dismissAllowingStateLoss()
+                        }
+                    }
                 }
-            } else if (loadingDialog.isAdded()){
-                loadingDialog.dismiss()
+            } catch (e: Exception) {
+                // Handle exceptions to avoid crashes
+                e.printStackTrace()
+                // Optionally log the exception or show a user-friendly message
             }
         }
 

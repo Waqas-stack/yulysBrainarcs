@@ -306,7 +306,7 @@ class BuildResume : AppCompatActivity(), OnClickListener {
 
         viewModel.loading.observe(this) { isLoading ->
             if (isLoading) {
-                loadingDialog.show(supportFragmentManager, "LoadingDialogChat")
+                loadingDialog.show(supportFragmentManager, "LoadingDialogChatBuilds")
             } else {
                 loadingDialog.dismiss()
             }
@@ -369,16 +369,21 @@ class BuildResume : AppCompatActivity(), OnClickListener {
                 startForEdit.launch(intent)
             }
             R.id.btnDownloadResume -> {
-                val intent = Intent(Intent.ACTION_VIEW)
-                intent.data = Uri.parse("${Constants.baseUrl}/yulys_resume/${myUser.id}")
-                intent.setPackage("com.android.chrome") // Explicitly set Chrome package
-                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                if (intent.resolveActivity(packageManager) != null) {
-                    startActivity(intent)
+                if (this::myUser.isInitialized) {
+                    val intent = Intent(Intent.ACTION_VIEW)
+                    intent.data = Uri.parse("${Constants.baseUrl}/yulys_resume/${myUser.id}")
+                    intent.setPackage("com.android.chrome") // Explicitly set Chrome package
+                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                    if (intent.resolveActivity(packageManager) != null) {
+                        startActivity(intent)
+                    } else {
+                        // If Chrome is not installed, open the link in the default browser
+                        intent.setPackage(null)
+                        startActivity(intent)
+                    }
                 } else {
-                    // If Chrome is not installed, open the link in the default browser
-                    intent.setPackage(null)
-                    startActivity(intent)
+                    // Handle the case where myUser is not initialized
+                    Toast.makeText(this, "User information not available", Toast.LENGTH_SHORT).show()
                 }
             }
         }

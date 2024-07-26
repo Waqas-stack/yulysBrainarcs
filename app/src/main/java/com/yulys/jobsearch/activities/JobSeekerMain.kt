@@ -98,7 +98,11 @@ class JobSeekerMain : AppCompatActivity() {
     private fun init(){
         val filter = IntentFilter()
         filter.addAction(Constants.NotificationAction)
-        registerReceiver(notificationReceiver, filter)
+        if (Build.VERSION.SDK_INT >= 34 && application.getApplicationInfo().targetSdkVersion >= 34) {
+            registerReceiver(notificationReceiver, filter, Context.RECEIVER_EXPORTED)
+        }else{
+            registerReceiver(notificationReceiver, filter)
+        } //com.yulys.jobsearch.NOTIFICATION_ACTION
         deviceID = Utils.getDeviceID(this)
 
         navController = Navigation.findNavController(this, R.id.jo_seeker_main_nav_host_fragment)

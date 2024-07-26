@@ -187,6 +187,13 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
+<!--        <receiver for notification-->
+<!--            android:name=".activities.EmployerMain$notificationReceiver"-->
+<!--            android:exported="false" >-->
+<!--            <intent-filter>-->
+<!--                <action android:name="com.yulys.jobsearch.NOTIFICATION_ACTION" />-->
+<!--            </intent-filter>-->
+<!--        </receiver>-->
     </application>
 
 </manifest>
