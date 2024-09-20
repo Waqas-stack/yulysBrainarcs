@@ -113,7 +113,12 @@ class BuildResume : AppCompatActivity(), OnClickListener {
                             myUser = userData
                             socialProfileList.clear()
                             socialProfileList = userData.profile as MutableList<Profile>
-                            profileAdapter.updateList(socialProfileList)
+                            if (socialProfileList.size > 0){
+                                profileAdapter.updateList(mutableListOf(socialProfileList[socialProfileList.size -1]))
+                            }else{
+                                profileAdapter.updateList(socialProfileList)
+                            }
+
                         }
                     }
                 }
@@ -288,7 +293,12 @@ class BuildResume : AppCompatActivity(), OnClickListener {
                             skillsAdapter.updateList(skillList)
                             languageAdapter.updateList(languageList)
                             hobbiesAdapter.updateList(hobbiesList)
-                            profileAdapter.updateList(socialProfileList)
+                            if (socialProfileList.size > 0){
+                                profileAdapter.updateList(mutableListOf(socialProfileList[socialProfileList.size -1]))
+                            }else{
+                                profileAdapter.updateList(socialProfileList)
+                            }
+//                            profileAdapter.updateList(socialProfileList)
                         }
                     }else {
                         Toast.makeText(this, "user list is empty", Toast.LENGTH_SHORT).show()
@@ -306,7 +316,7 @@ class BuildResume : AppCompatActivity(), OnClickListener {
 
         viewModel.loading.observe(this) { isLoading ->
             if (isLoading) {
-                loadingDialog.show(supportFragmentManager, "LoadingDialogChat")
+                loadingDialog.show(supportFragmentManager, "LoadingDialogChatBuilds")
             } else {
                 loadingDialog.dismiss()
             }
@@ -369,16 +379,21 @@ class BuildResume : AppCompatActivity(), OnClickListener {
                 startForEdit.launch(intent)
             }
             R.id.btnDownloadResume -> {
-                val intent = Intent(Intent.ACTION_VIEW)
-                intent.data = Uri.parse("${Constants.baseUrl}/yulys_resume/${myUser.id}")
-                intent.setPackage("com.android.chrome") // Explicitly set Chrome package
-                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                if (intent.resolveActivity(packageManager) != null) {
-                    startActivity(intent)
+                if (this::myUser.isInitialized) {
+                    val intent = Intent(Intent.ACTION_VIEW)
+                    intent.data = Uri.parse("${Constants.baseUrl}/yulys_resume/${myUser.id}")
+                    intent.setPackage("com.android.chrome") // Explicitly set Chrome package
+                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                    if (intent.resolveActivity(packageManager) != null) {
+                        startActivity(intent)
+                    } else {
+                        // If Chrome is not installed, open the link in the default browser
+                        intent.setPackage(null)
+                        startActivity(intent)
+                    }
                 } else {
-                    // If Chrome is not installed, open the link in the default browser
-                    intent.setPackage(null)
-                    startActivity(intent)
+                    // Handle the case where myUser is not initialized
+                    Toast.makeText(this, "User information not available", Toast.LENGTH_SHORT).show()
                 }
             }
         }

@@ -218,20 +218,46 @@ class ChatFragment : Fragment() {
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) {
-//            Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
         }
 
         viewModel.loading.observe(viewLifecycleOwner) { isLoading ->
+            val tag = "LoadingDialogChat"
+            val fragment = childFragmentManager.findFragmentByTag(tag) as? LoadingDialog
+
             if (isLoading && messagerecievecheck == 0) {
-                if (!loadingDialog.isAdded) {
-                    loadingDialog.show(childFragmentManager, "LoadingDialog")
+                if (fragment == null || !fragment.isAdded) {
+                    try {
+                        if (isAdded && !isStateSaved) {
+                            loadingDialog.show(childFragmentManager, tag)
+                        }
+                    } catch (e: IllegalStateException) {
+                        e.printStackTrace()  // Handle or log the error as needed
+                    }
                 }
-            } else {
-                if (loadingDialog.isAdded) {
-                    loadingDialog.dismiss()
+            }else {
+                fragment?.let {
+                    try {
+                        if (it.isAdded) {
+                            it.dismiss()
+                        }
+                    } catch (e: IllegalStateException) {
+                        e.printStackTrace()  // Handle or log the error as needed
+                    }
                 }
                 messagerecievecheck = 0
             }
+
+//            if (isLoading && messagerecievecheck == 0) {
+//                if (!loadingDialog.isAdded) {
+//                    loadingDialog.show(childFragmentManager, "LoadingDialog")
+//                }
+//            } else {
+//                if (loadingDialog.isAdded) {
+//                    loadingDialog.dismiss()
+//                }
+//                messagerecievecheck = 0
+//            }
 //            if (isLoading) {
 //                loadingDialog.show(childFragmentManager, "LoadingDialogChat")
 //            } else {

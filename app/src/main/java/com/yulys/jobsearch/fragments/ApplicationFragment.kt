@@ -192,11 +192,27 @@ class ApplicationFragment : Fragment() {
             Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
         }
 
-        viewModel.loading.observe(viewLifecycleOwner) {
-            if (it) {
-                loadingDialog.show(childFragmentManager, "LoadingDialog")
-            } else {
-                loadingDialog.dismiss()
+        viewModel.loading.observe(viewLifecycleOwner) {isLoading ->
+            val tag = "LoadingDialog"
+            val fragment = childFragmentManager.findFragmentByTag(tag) as? LoadingDialog
+
+            try {
+                if (isLoading) {
+                    if (fragment == null || !fragment.isAdded) {
+                        val loadingDialog = LoadingDialog()
+                        loadingDialog.show(childFragmentManager, tag)
+                    }
+                } else {
+                    fragment?.let {
+                        if (it.isVisible) {
+                            it.dismissAllowingStateLoss()
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                // Handle exceptions to avoid crashes
+                e.printStackTrace()
+                // Optionally log the exception or show a user-friendly message
             }
         }
 

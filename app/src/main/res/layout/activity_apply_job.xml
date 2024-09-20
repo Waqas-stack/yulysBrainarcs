@@ -524,6 +524,7 @@
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/certificatesLay"
                     android:layout_width="match_parent"
+                    android:visibility="gone"
                     android:layout_height="wrap_content"
                     android:background="@drawable/job_item_list_border_bg"
                     android:layout_margin="@dimen/_15sdp">
@@ -579,6 +580,7 @@
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/projectsLay"
                     android:layout_width="match_parent"
+                    android:visibility="gone"
                     android:layout_height="wrap_content"
                     android:background="@drawable/job_item_list_border_bg"
                     android:layout_margin="@dimen/_15sdp">
@@ -634,6 +636,7 @@
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/awardsAndPublicationLay"
                     android:layout_width="match_parent"
+                    android:visibility="gone"
                     android:layout_height="wrap_content"
                     android:background="@drawable/job_item_list_border_bg"
                     android:layout_margin="@dimen/_15sdp">
@@ -745,6 +748,7 @@
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/languageLay"
                     android:layout_width="match_parent"
+                    android:visibility="gone"
                     android:layout_height="wrap_content"
                     android:background="@drawable/job_item_list_border_bg"
                     android:layout_margin="@dimen/_15sdp">
@@ -802,6 +806,7 @@
                     android:id="@+id/hobbiesLay"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:visibility="gone"
                     android:background="@drawable/job_item_list_border_bg"
                     android:layout_margin="@dimen/_15sdp">
 
@@ -876,7 +881,7 @@
                         android:id="@+id/socialTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="@string/socialProfiles"
+                        android:text="@string/linkedIn"
                         style="@style/homeTitleText"
                         android:layout_marginStart="@dimen/_5sdp"
                         android:layout_marginEnd="@dimen/_15sdp"

@@ -46,6 +46,7 @@ class SocialProfileForm : AppCompatActivity(), OnClickListener {
     @Inject
     lateinit var loadingDialog: LoadingDialog
     private var isUpdate = false
+    private var iscross = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,14 +68,19 @@ class SocialProfileForm : AppCompatActivity(), OnClickListener {
     }
 
     private fun init(){
-        binding.toolbar.title.text = resources.getString(R.string.socialProfiles)
+        binding.toolbar.title.text = resources.getString(R.string.linkedIn)
 
         binding.socialRecycler.layoutManager = LinearLayoutManager(this)
-        profileAdapter = SocialProfileAdapter(social, true)
+        if (social.isNotEmpty()) {
+            profileAdapter = SocialProfileAdapter(mutableListOf(social[social.size - 1]), true)
+        }else{
+            profileAdapter = SocialProfileAdapter(social, true)
+        }
         binding.socialRecycler.adapter = profileAdapter
         profileAdapter.itemListener = object : ItemClickListener {
             override fun onClick(position: Int) {
-                updateSocialProfile(social[position].id.toString(), social[position].profile_url.toString(), true)
+                iscross = true
+                updateSocialProfile(social[social.size - 1].id.toString(), social[social.size - 1].profile_url.toString(), true)
             }
         }
 
@@ -115,6 +121,8 @@ class SocialProfileForm : AppCompatActivity(), OnClickListener {
             binding.editSocial.requestFocus()
             return
         }
+        iscross = false
+
         val searchPredicate: (Profile) -> Boolean =
             { it.profile_url?.lowercase() == binding.editSocial.text.trim().toString().lowercase() }
         val found = social.any(searchPredicate)
@@ -124,6 +132,15 @@ class SocialProfileForm : AppCompatActivity(), OnClickListener {
             binding.editSocial.setText("")
             Toast.makeText(this, "already added", Toast.LENGTH_SHORT).show()
         }
+//        val searchPredicate: (Profile) -> Boolean =
+//            { it.profile_url?.lowercase() == binding.editSocial.text.trim().toString().lowercase() }
+//        val found = social.any(searchPredicate)
+//        if (!found) {
+//            updateSocialProfile("", binding.editSocial.text.toString(), false)
+//        } else {
+//            binding.editSocial.setText("")
+//            Toast.makeText(this, "already added", Toast.LENGTH_SHORT).show()
+//        }
 
     }
 
@@ -157,9 +174,17 @@ class SocialProfileForm : AppCompatActivity(), OnClickListener {
                     if (list.isNotEmpty()){
                         isUpdate = true
                         myUser = list[0]
-                        social.clear()
-                        social = list[0].profile as MutableList<Profile>
-                        profileAdapter.updateList(social)
+                        if (iscross == true){
+                            social.clear()
+                            profileAdapter.updateList(social)
+                        }else{
+                            social.clear()
+                            social = list[0].profile as MutableList<Profile>
+                            if (social.isNotEmpty()) {
+                                profileAdapter.updateList(mutableListOf(social[list[0].profile!!.size -1]))
+                            }
+                        }
+//                        profileAdapter.updateList(mutableListOf(social[list[0].profile!!.size -1]))
                     }else {
                         Toast.makeText(this, "data list is empty", Toast.LENGTH_SHORT).show()
                     }

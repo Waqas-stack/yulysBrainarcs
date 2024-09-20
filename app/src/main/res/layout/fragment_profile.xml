@@ -454,6 +454,7 @@
             <TextView
                 android:id="@+id/veteranStatusTitle"
                 android:layout_width="wrap_content"
+                android:visibility="gone"
                 android:layout_height="wrap_content"
                 android:text="@string/veteranStatus"
                 android:layout_marginTop="@dimen/_15sdp"
@@ -465,6 +466,7 @@
 
             <com.yulys.jobsearch.utils.MySpinner
                 android:id="@+id/spinnerVeteran"
+                android:visibility="gone"
                 android:layout_width="@dimen/_260sdp"
                 android:layout_height="@dimen/_40sdp"
                 android:layout_gravity="center"
@@ -481,6 +483,7 @@
 
             <ImageView
                 android:layout_width="@dimen/_12sdp"
+                android:visibility="gone"
                 android:layout_height="@dimen/_7sdp"
                 android:layout_marginEnd="@dimen/_14sdp"
                 android:src="@drawable/drop_down_icon_blue"
@@ -491,6 +494,7 @@
             <TextView
                 android:id="@+id/disabilityTitle"
                 android:layout_width="wrap_content"
+                android:visibility="gone"
                 android:layout_height="wrap_content"
                 android:text="@string/disability"
                 android:layout_marginTop="@dimen/_15sdp"
@@ -503,6 +507,7 @@
             <com.yulys.jobsearch.utils.MySpinner
                 android:id="@+id/spinnerDisability"
                 android:layout_width="@dimen/_260sdp"
+                android:visibility="gone"
                 android:layout_height="@dimen/_40sdp"
                 android:layout_gravity="center"
                 android:background="@drawable/edit_text_shadow"
@@ -519,6 +524,7 @@
             <ImageView
                 android:layout_width="@dimen/_12sdp"
                 android:layout_height="@dimen/_7sdp"
+                android:visibility="gone"
                 android:layout_marginEnd="@dimen/_14sdp"
                 android:src="@drawable/drop_down_icon_blue"
                 app:layout_constraintEnd_toEndOf="@id/spinnerDisability"

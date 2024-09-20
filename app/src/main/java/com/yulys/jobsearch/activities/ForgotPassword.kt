@@ -83,11 +83,14 @@ class ForgotPassword : AppCompatActivity(), OnClickListener {
             Toast.makeText(this, it.toString(), Toast.LENGTH_SHORT).show()
         }
 
-        viewModel.loading.observe(this) {
-            if (it) {
-                loadingDialog.show(supportFragmentManager, "LoadingDialog")
+        viewModel.loading.observe(this) {isLoading ->
+            val loadingDialog = supportFragmentManager.findFragmentByTag("LoadingDialogForgotPassword") as? LoadingDialog
+            if (isLoading) {
+                if (loadingDialog == null || !loadingDialog.isAdded) {
+                    LoadingDialog().show(supportFragmentManager, "LoadingDialogForgotPassword")
+                }
             } else {
-                loadingDialog.dismiss()
+                loadingDialog?.dismissAllowingStateLoss()
             }
         }
     }

@@ -191,7 +191,7 @@ class SavedJob : AppCompatActivity() {
 
         viewModel.loading.observe(this) {
             if (it) {
-                loadingDialog.show(supportFragmentManager, "LoadingDialog")
+                loadingDialog.show(supportFragmentManager, "LoadingDialogSavedJob")
             } else {
                 loadingDialog.dismiss()
             }

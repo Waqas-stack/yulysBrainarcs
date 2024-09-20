@@ -89,33 +89,64 @@ class SearchJob : AppCompatActivity(), OnClickListener {
         searchJobList = mutableListOf()
         binding.searchJobsRecycler.layoutManager = layoutManager
         binding.searchJobsRecycler.adapter = searchJobAdapter
-        searchJobAdapter.jobItemListener = object : JobItemListener {
+//        searchJobAdapter.jobItemListener = object : JobItemListener {
+//            override fun onItemClick(position: Int, model: JobData, type: JobItemClickType) {
+//                when(type){
+//                    JobItemClickType.BookMark ->{
+//                        val frags = BookMarkClass(sessionManager.getValue(SessionManager.tokenKey),
+//                            model.slug.toString(),
+//                            false,
+//                            object : StatusListener {
+//                                override fun onStatus(status: Pair<String, String>) {
+//                                    if (status.first == "200"){
+//                                        Toast.makeText(this@SearchJob, "${status.second}", Toast.LENGTH_SHORT).show()
+//                                    }else {
+//                                        Toast.makeText(this@SearchJob, "${status.second}", Toast.LENGTH_SHORT).show()
+//                                    }
+//                                }
+//                            })
+//                        frags.show(supportFragmentManager, "BookMark")
+//                    }
+//                    JobItemClickType.ItemClick ->{
+//                        val intent = Intent(this@SearchJob, JobDetail::class.java)
+//                        intent.putExtra("jobData", searchJobList[position])
+//                        startActivity(intent)
+//                    }
+//                    else ->{}
+//                }
+//            }
+//        }
+
+        searchJobAdapter.jobItemListener = object : JobItemListener {// crashes reports  firebase
             override fun onItemClick(position: Int, model: JobData, type: JobItemClickType) {
-                when(type){
-                    JobItemClickType.BookMark ->{
-                        val frags = BookMarkClass(sessionManager.getValue(SessionManager.tokenKey),
+                when (type) {
+                    JobItemClickType.BookMark -> {
+                        val frags = BookMarkClass(
+                            sessionManager.getValue(SessionManager.tokenKey),
                             model.slug.toString(),
                             false,
                             object : StatusListener {
                                 override fun onStatus(status: Pair<String, String>) {
-                                    if (status.first == "200"){
-                                        Toast.makeText(this@SearchJob, "${status.second}", Toast.LENGTH_SHORT).show()
-                                    }else {
-                                        Toast.makeText(this@SearchJob, "${status.second}", Toast.LENGTH_SHORT).show()
-                                    }
+                                    Toast.makeText(this@SearchJob, status.second, Toast.LENGTH_SHORT).show()
                                 }
-                            })
+                            }
+                        )
                         frags.show(supportFragmentManager, "BookMark")
                     }
-                    JobItemClickType.ItemClick ->{
-                        val intent = Intent(this@SearchJob, JobDetail::class.java)
-                        intent.putExtra("jobData", searchJobList[position])
-                        startActivity(intent)
+                    JobItemClickType.ItemClick -> {
+                        if (position in searchJobList.indices) {
+                            val intent = Intent(this@SearchJob, JobDetail::class.java)
+                            intent.putExtra("jobData", searchJobList[position])
+                            startActivity(intent)
+                        } else {
+                            Toast.makeText(this@SearchJob, "Invalid job position", Toast.LENGTH_SHORT).show()
+                        }
                     }
-                    else ->{}
+                    else -> {}
                 }
             }
         }
+
 
 
         binding.searchJobsRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -248,10 +279,10 @@ class SearchJob : AppCompatActivity(), OnClickListener {
 
         viewModel.loading.observe(this) {
             val fragmentManager = supportFragmentManager
-            val existingDialog = fragmentManager.findFragmentByTag("LoadingDialog") as LoadingDialog?
+            val existingDialog = fragmentManager.findFragmentByTag("LoadingDialogSearchJob") as LoadingDialog?
             if (existingDialog == null && it) {
                 val loadingDialog = LoadingDialog()
-                loadingDialog.show(fragmentManager, "LoadingDialog")
+                loadingDialog.show(fragmentManager, "LoadingDialogSearchJob")
             } else {
                 if (existingDialog != null) {
                     existingDialog.dismiss()
