@@ -44,8 +44,11 @@ class JobSeekerMain : AppCompatActivity() {
     private lateinit var deviceID: String
     @Inject
     lateinit var sessionManager: SessionManager
-    private var notificationMessageConversationId = ""
+    private var notificationMessageConversationId = 0
     private var notificationMessageSenderName = ""
+    private var notificationMessageType = ""
+    private var jobId = 0
+    private var job_applicant = 0
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -81,8 +84,14 @@ class JobSeekerMain : AppCompatActivity() {
         setContentView(binding.root)
 
         intent.extras?.let {
-            notificationMessageConversationId = it.getString("conversationId", "")
+            notificationMessageConversationId = it.getInt("conversationId", 0)
             notificationMessageSenderName = it.getString("title", "")
+            notificationMessageType = it.getString("type", "")
+            jobId = it.getInt("jobId", 0)
+            job_applicant = it.getInt("job_applicant", 0)
+            if (job_applicant == 0){
+                job_applicant = it.getInt("industry_id", 0)
+            }
         }
 
         FirebaseApp.initializeApp(this)
@@ -120,12 +129,53 @@ class JobSeekerMain : AppCompatActivity() {
             Constants.notificationCount = 0
             binding.bottomNavigationView.getOrCreateBadge(R.id.chatFragment).isVisible = true
         }
-        if (notificationMessageConversationId != ""){
-            val intent = Intent(this, ChatScreen::class.java)
-            intent.putExtra("title", notificationMessageSenderName)
-            intent.putExtra("conversationId", notificationMessageConversationId.toInt())
-            startActivity(intent)
-        }
+//        if (notificationMessageConversationId != ""){
+//            val intent = Intent(this, ChatScreen::class.java)
+//            intent.putExtra("title", notificationMessageSenderName)
+//            intent.putExtra("conversationId", notificationMessageConversationId.toInt())
+//            startActivity(intent)
+
+            when (notificationMessageType) {
+                "message" -> {
+                    val intent = Intent(this, ChatScreen::class.java)
+                    intent.putExtra("title", notificationMessageSenderName)
+                    intent.putExtra("conversationId", notificationMessageConversationId.toInt())
+                    startActivity(intent)
+                }
+                "job" -> {
+                    val intent = Intent(this, JobApplicantDetail::class.java)
+                    intent.putExtra("jobId", jobId.toInt())
+                    intent.putExtra("job_applicant", job_applicant.toInt())
+                    intent.putExtra("type", notificationMessageType)
+                    intent.putExtra("status", "New Job")
+                    startActivity(intent)
+                }
+                "industry_job" -> {
+                    val intent = Intent(this, JobDetail::class.java)
+                    intent.putExtra("jobId", jobId.toInt())
+                    intent.putExtra("job_applicant", job_applicant.toInt())
+                    intent.putExtra("type", notificationMessageType)
+                    intent.putExtra("status", "New Job")
+                    startActivity(intent)
+                }
+                "job_decision" -> {
+                    val intent = Intent(this, ApplicationStatus::class.java)
+                    intent.putExtra("jobId", jobId.toInt())
+                    intent.putExtra("job_applicant", job_applicant.toInt())
+                    intent.putExtra("type", notificationMessageType)
+                    intent.putExtra("status", "Update Job")
+                    startActivity(intent)
+                }
+                "meeting" -> {
+                    val intent = Intent(this, Meeting::class.java)
+                    intent.putExtra("jobId", jobId.toInt())
+                    intent.putExtra("status", "Meeting")
+                    intent.putExtra("type", notificationMessageType)
+                    startActivity(intent)
+                }
+                else -> {}
+            }
+//        }
 
     }
 

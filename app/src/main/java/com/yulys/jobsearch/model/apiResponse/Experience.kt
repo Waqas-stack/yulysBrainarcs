@@ -9,6 +9,7 @@ data class Experience(
     @SerializedName("id") var id: Int? = null,
     @SerializedName("company_name") var company_name: String? = null,
     @SerializedName("job_title") var job_title: String? = null,
+    @SerializedName("description") var description: String? = null,
     @SerializedName("country") var country: String? = null,
     @SerializedName("state") var state: String? = null,
     @SerializedName("decision") var decision: String? = null,

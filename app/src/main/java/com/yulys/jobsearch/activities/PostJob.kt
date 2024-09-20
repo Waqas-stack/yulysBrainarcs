@@ -865,16 +865,18 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         binding.jobPreviewLay.jobPreview.visibility = View.VISIBLE
         binding.jobFormLay.visibility = View.GONE
 
-        binding.jobPreviewLay.employmentType.text = selectedEmployment
+        binding.jobPreviewLay.employmentType.text = selectedEmployment ?: ""
         binding.jobPreviewLay.noOfEmployeesView.text = binding.noOfEmployees.text
-        binding.jobPreviewLay.country.text = selectedCountryName
-        binding.jobPreviewLay.workPlaceType.text = selectedWorkPlace
-        binding.jobPreviewLay.cityState.text = selectedStatesName
-        binding.jobPreviewLay.industry.text = selectedIndustry
-        if (selectedCurrency == "EURO"){
-            binding.jobPreviewLay.salary.text = "€${binding.editMinSalary.text} - €${binding.editMaxSalary.text}" + " ${selectedSalaryType.capitalize()}"
-        }else {
-            binding.jobPreviewLay.salary.text = "${selectedCurrency}${binding.editMinSalary.text} - ${selectedCurrency}${binding.editMaxSalary.text}" + " ${selectedSalaryType.capitalize()}"
+        binding.jobPreviewLay.country.text = selectedCountryName ?: ""
+        binding.jobPreviewLay.workPlaceType.text = selectedWorkPlace ?: ""
+        binding.jobPreviewLay.cityState.text = selectedStatesName ?: ""
+        binding.jobPreviewLay.industry.text = selectedIndustry ?: ""
+        if (selectedCurrency == "EURO") {
+            binding.jobPreviewLay.salary.text = "€${binding.editMinSalary.text} - €${binding.editMaxSalary.text}" +
+                    " ${selectedSalaryType?.capitalize() ?: ""}"
+        } else {
+            binding.jobPreviewLay.salary.text = "${selectedCurrency ?: ""}${binding.editMinSalary.text} - ${selectedCurrency ?: ""}${binding.editMaxSalary.text}" +
+                    " ${selectedSalaryType?.capitalize() ?: ""}"
         }
         binding.jobPreviewLay.detail.text = binding.editMotiLetter.text.toString()
     }

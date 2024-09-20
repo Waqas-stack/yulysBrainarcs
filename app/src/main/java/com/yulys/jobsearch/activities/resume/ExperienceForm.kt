@@ -4,11 +4,14 @@ import android.app.DatePickerDialog
 import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.text.Editable
+import android.text.Html
 import android.view.View
 import android.view.View.OnClickListener
 import android.widget.AdapterView
 import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.core.text.parseAsHtml
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.databinding.ActivityExperienceFormBinding
 import com.google.gson.Gson
@@ -120,6 +123,8 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
     private fun setEditData(){
         experience?.let {
             binding.editCompanyName.setText(it.company_name)
+            val descriptionHtml = it.description ?: ""
+            binding.editJobDescription.text = Html.fromHtml(descriptionHtml,Html.FROM_HTML_MODE_COMPACT) as Editable?
             binding.editJobTitle.setText(it.job_title)
             binding.startDateText.text = it.starting
             binding.endDateText.text = it.ending
@@ -369,6 +374,12 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
                 return
             }
 
+            if (binding.editJobDescription.text.isEmpty()){
+                binding.editJobDescription.error = "Please Enter Description"
+                binding.editJobDescription.requestFocus()
+                return
+            }
+
             if (binding.jobTitle.text.isEmpty()){
                 binding.jobTitle.error = "Please Enter job Title"
                 binding.jobTitle.requestFocus()
@@ -409,6 +420,7 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
             ExperienceParam(if (experience != null) experience?.id.toString() else "",
                 binding.editCompanyName.text.toString(),
                 binding.editJobTitle.text.toString(),
+                binding.editJobDescription.text.toString(),
                 selectedCountry,
                 selectedState,
                 selectedCity,

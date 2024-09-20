@@ -222,17 +222,32 @@ class ChatFragment : Fragment() {
         }
 
         viewModel.loading.observe(viewLifecycleOwner) { isLoading ->
-            val tag = "LoadingDialog"
+            val tag = "LoadingDialogChat"
             val fragment = childFragmentManager.findFragmentByTag(tag) as? LoadingDialog
 
             if (isLoading && messagerecievecheck == 0) {
                 if (fragment == null || !fragment.isAdded) {
-                    loadingDialog.show(childFragmentManager, tag)
+                    try {
+                        if (isAdded && !isStateSaved) {
+                            loadingDialog.show(childFragmentManager, tag)
+                        }
+                    } catch (e: IllegalStateException) {
+                        e.printStackTrace()  // Handle or log the error as needed
+                    }
                 }
-            } else {
-                fragment?.dismissAllowingStateLoss()
+            }else {
+                fragment?.let {
+                    try {
+                        if (it.isAdded) {
+                            it.dismiss()
+                        }
+                    } catch (e: IllegalStateException) {
+                        e.printStackTrace()  // Handle or log the error as needed
+                    }
+                }
                 messagerecievecheck = 0
             }
+
 //            if (isLoading && messagerecievecheck == 0) {
 //                if (!loadingDialog.isAdded) {
 //                    loadingDialog.show(childFragmentManager, "LoadingDialog")

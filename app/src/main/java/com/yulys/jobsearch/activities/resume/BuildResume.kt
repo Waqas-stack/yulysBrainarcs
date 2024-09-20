@@ -113,7 +113,12 @@ class BuildResume : AppCompatActivity(), OnClickListener {
                             myUser = userData
                             socialProfileList.clear()
                             socialProfileList = userData.profile as MutableList<Profile>
-                            profileAdapter.updateList(socialProfileList)
+                            if (socialProfileList.size > 0){
+                                profileAdapter.updateList(mutableListOf(socialProfileList[socialProfileList.size -1]))
+                            }else{
+                                profileAdapter.updateList(socialProfileList)
+                            }
+
                         }
                     }
                 }
@@ -288,7 +293,12 @@ class BuildResume : AppCompatActivity(), OnClickListener {
                             skillsAdapter.updateList(skillList)
                             languageAdapter.updateList(languageList)
                             hobbiesAdapter.updateList(hobbiesList)
-                            profileAdapter.updateList(socialProfileList)
+                            if (socialProfileList.size > 0){
+                                profileAdapter.updateList(mutableListOf(socialProfileList[socialProfileList.size -1]))
+                            }else{
+                                profileAdapter.updateList(socialProfileList)
+                            }
+//                            profileAdapter.updateList(socialProfileList)
                         }
                     }else {
                         Toast.makeText(this, "user list is empty", Toast.LENGTH_SHORT).show()

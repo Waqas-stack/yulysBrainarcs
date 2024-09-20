@@ -90,6 +90,7 @@ class JobDetail : AppCompatActivity(), OnClickListener {
         if (type == "industry_job" || type == "application_status") {
             viewModel.searchResponse.observe(this){
                 if (it.status == 200){
+                    it.data.also { jobData = it.first() }
                     it.data.first()?.let { jobData ->
                         binding.jobTitle.text = jobData.jobTitle
                         binding.companyName.text = jobData.jobCompany

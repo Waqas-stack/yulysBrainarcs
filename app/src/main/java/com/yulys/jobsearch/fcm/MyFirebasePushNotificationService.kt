@@ -51,12 +51,12 @@ class MyFirebasePushNotificationService: FirebaseMessagingService() {
             val data: Map<String, String> = remoteMessage.data
             val title: String? = data["title"]
             val body: String? = data["body"]
-            val metadata: String? = data["metadata"]
-            showNotification(title.toString(), body.toString(), metadata.toString())
+            val metadata: Map<String, String> = remoteMessage.data
+            showNotification(title.toString(), body.toString(), metadata)
         }
     }
 
-    private fun handleMetaData(metaData: String): Triple<String, String, String>?{
+    private fun handleMetaData(metaData: Map<String, String>): Triple<String, String, String>?{
         try {
             val json = JSONObject(metaData)
             Log.d(TAG, "message $json")
@@ -98,7 +98,7 @@ class MyFirebasePushNotificationService: FirebaseMessagingService() {
      * @param msg message to show in notification
      * @param data custom data if received
      * */
-    private fun showNotification(title: String, msg: String, data: String) {
+    private fun showNotification(title: String, msg: String, data: Map<String, String>) {
 
         val triple = handleMetaData(data)
 

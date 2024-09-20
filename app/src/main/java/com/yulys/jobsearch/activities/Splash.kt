@@ -18,6 +18,8 @@ class Splash : AppCompatActivity() {
     private var notificationMessageType = ""
     private var notificationMessageConversationId = ""
     private var notificationMessageSenderName = ""
+    private var jobId = ""
+    private var job_applicant = ""
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySplashBinding.inflate(layoutInflater)
@@ -27,6 +29,11 @@ class Splash : AppCompatActivity() {
             notificationMessageType = it.getString("type", "")
             notificationMessageConversationId = it.getString("conversationId", "")
             notificationMessageSenderName = it.getString("sender_name", "")
+            jobId = it.getString("job_id", "")
+            job_applicant = it.getString("job_applicant", "")
+            if (job_applicant == ""){
+                job_applicant = it.getString("industry_id", "")
+            }
         }
 
         init()
@@ -107,9 +114,36 @@ class Splash : AppCompatActivity() {
      * @return returning intent after adding values
      * */
     private fun handleNotificationIntent(intent: Intent): Intent{
-        if (notificationMessageType == "message"){
-            intent.putExtra("title", notificationMessageSenderName)
-            intent.putExtra("conversationId", notificationMessageConversationId)
+        when (notificationMessageType) {
+            "message" -> {
+                intent.putExtra("conversationId", notificationMessageConversationId.toInt())
+                intent.putExtra("title", notificationMessageSenderName)
+                intent.putExtra("type",notificationMessageType)
+            }
+            "job" -> {
+                intent.putExtra("jobId", jobId.toInt())
+                intent.putExtra("job_applicant", job_applicant.toInt())
+                intent.putExtra("status", "New Job")
+                intent.putExtra("type",notificationMessageType)
+            }
+            "industry_job" -> {
+                intent.putExtra("jobId", jobId.toInt())
+                intent.putExtra("job_applicant", job_applicant.toInt())
+                intent.putExtra("status", "New Job")
+                intent.putExtra("type",notificationMessageType)
+            }
+            "job_decision" -> {
+                intent.putExtra("jobId", jobId.toInt())
+                intent.putExtra("job_applicant", job_applicant.toInt())
+                intent.putExtra("status", "Update Job")
+                intent.putExtra("type",notificationMessageType)
+            }
+            "meeting" -> {
+                intent.putExtra("jobId", jobId.toInt())
+                intent.putExtra("status", "Meeting")
+                intent.putExtra("type",notificationMessageType)
+            }
+            else -> {}
         }
         return intent
     }
