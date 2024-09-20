@@ -242,7 +242,7 @@ class SavedJobFragment : Fragment() {
             Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
         }
 
-        viewModel.loading.observe(viewLifecycleOwner) { isLoading ->
+        viewModel.loading.observe(viewLifecycleOwner) { isLoading -> 
 //            val tag = "LoadingDialog"
 //            val fragment = childFragmentManager.findFragmentByTag(tag) as? LoadingDialog
 //
