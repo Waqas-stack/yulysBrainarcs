@@ -136,6 +136,7 @@
     <string name="languages">Languages</string>
     <string name="hobbies">Hobbies</string>
     <string name="socialProfiles">Social Profiles</string>
+    <string name="linkedIn">linkedIn</string>
     <string name="downloadResume">Download Resume</string>
     <string name="sendMessage">Send Message</string>
     <string name="hourPerWeek">Hour Per Week</string>
@@ -157,6 +158,7 @@
     <string name="employment">Employment</string>
     <string name="companyName">Company Name</string>
     <string name="jobTitle">Job Title</string>
+    <string name="jobDescription">Job Description</string>
     <string name="country">Country</string>
     <string name="jobType">Job Type</string>
     <string name="areYouCurrentlyWorkingHere">Are you currently working here?</string>

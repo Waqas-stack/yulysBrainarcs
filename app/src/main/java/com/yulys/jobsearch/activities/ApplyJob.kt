@@ -271,16 +271,38 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
             params["answer[resume]"] = updateResume
             params["id"] = jobId
             if (questionList.size > 0){
-                for (i in 0 until questionList.size) {
-                    val view: View = binding.questionRecycler.getChildAt(i)
-                    val editAnswer = view.findViewById(R.id.editAnswer) as EditText
-                    val answer = editAnswer.text.toString()
-                    Log.d("afafvafvaf", "$i: $answer")
+//                for (i in 0 until questionList.size) {
+//                    val view: View = binding.questionRecycler.getChildAt(i)
+//                    val editAnswer = view.findViewById(R.id.editAnswer) as EditText
+//                    val answer = editAnswer.text.toString()
+//                    Log.d("afafvafvaf", "$i: $answer")
+//
+//                    val id = questionList[i].id
+//
+//                    params["job_questions[{$id}}][question_id]"] = id.toString().toRequestBody("text/plain".toMediaTypeOrNull())
+//                    params["job_questions[{$id}}][body]"] = answer.toRequestBody("text/plain".toMediaTypeOrNull())
+//                }
+                val adapter = binding.questionRecycler.adapter
+                if (adapter != null) {
+                    for (i in questionList.indices) {
+                        // Check if the position is valid and the view is not null
+                        val viewHolder = binding.questionRecycler.findViewHolderForAdapterPosition(i)
+                        if (viewHolder != null) {
+                            val itemView = viewHolder.itemView
+                            val editAnswer = itemView.findViewById<EditText>(R.id.editAnswer)
+                            val answer = editAnswer?.text.toString()
+                            Log.d("answer ", "$i: $answer")
 
-                    val id = questionList[i].id
+                            val id = questionList[i].id
 
-                    params["job_questions[{$id}}][question_id]"] = id.toString().toRequestBody("text/plain".toMediaTypeOrNull())
-                    params["job_questions[{$id}}][body]"] = answer.toRequestBody("text/plain".toMediaTypeOrNull())
+                            params["job_questions[{$id}}][question_id]"] = id.toString().toRequestBody("text/plain".toMediaTypeOrNull())
+                            params["job_questions[{$id}}][body]"] = answer.toRequestBody("text/plain".toMediaTypeOrNull())
+                        } else {
+                            Log.e("ApplyJob", "ViewHolder at position $i is null")
+                        }
+                    }
+                } else {
+                    Log.e("ApplyJob", "Adapter is null")
                 }
             }
 
@@ -323,8 +345,10 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
 
         viewModel.loading.observe(this) {
             if (it) {
-                loadingDialog.show(supportFragmentManager, "LoadingDialog")
-            } else {
+                if (!loadingDialog.isAdded()) {
+                    loadingDialog.show(supportFragmentManager, "LoadingDialogApplyChat")
+                }
+            } else if (loadingDialog.isAdded()){
                 loadingDialog.dismiss()
             }
         }
@@ -389,12 +413,18 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
         }
 
         userViewModel.loading.observe(this) { isLoading ->
+//            if (isLoading) {
+//                loadingDialog.show(supportFragmentManager, "LoadingDialogApplyChat")
+//            } else {
+//                loadingDialog.dismiss()
+//            }
             if (isLoading) {
-                loadingDialog.show(supportFragmentManager, "LoadingDialogChat")
-            } else {
+                if (!loadingDialog.isAdded()) {
+                    loadingDialog.show(supportFragmentManager, "LoadingDialogApplyJob")
+                }
+            } else if (loadingDialog.isAdded()){
                 loadingDialog.dismiss()
             }
-
         }
 
         userViewModel.getUserDetail(sessionManager.getValue(SessionManager.tokenKey))
@@ -436,7 +466,7 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
     private fun getAnswerFromQuestionAdapter(): MutableMap<String, Any>{
         val newQuestionsMap: MutableMap<String, Any> = HashMap()
         if (questionList.size > 0){
-            for (i in 0 until questionList.size) {
+            for (i in 0 until questionList.size-1) {
                 val view: View = binding.questionRecycler.getChildAt(i)
                 val editAnswer = view.findViewById(R.id.editAnswer) as EditText
                 val answer = editAnswer.text.toString()

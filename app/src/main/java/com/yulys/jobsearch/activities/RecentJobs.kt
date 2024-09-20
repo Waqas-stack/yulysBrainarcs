@@ -239,10 +239,10 @@ class RecentJobs : AppCompatActivity() {
 
         viewModel.loading.observe(this) {
             val fragmentManager = supportFragmentManager
-            val existingDialog = fragmentManager.findFragmentByTag("LoadingDialog") as LoadingDialog?
+            val existingDialog = fragmentManager.findFragmentByTag("RecentJobLoadingDialog") as LoadingDialog?
             if (existingDialog == null && it) {
                 val loadingDialog = LoadingDialog()
-                loadingDialog.show(fragmentManager, "LoadingDialog")
+                loadingDialog.show(fragmentManager, "RecentJobLoadingDialog")
             } else {
                 if (existingDialog != null) {
                     existingDialog.dismiss()

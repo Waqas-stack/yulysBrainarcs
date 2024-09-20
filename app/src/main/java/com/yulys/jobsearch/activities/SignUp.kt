@@ -198,8 +198,10 @@ class SignUp : AppCompatActivity(), OnClickListener {
 
         viewModel.loading.observe(this) {
             if (it) {
-                loadingDialog.show(supportFragmentManager, "LoadingDialog")
-            } else {
+                if (!loadingDialog.isAdded()) {
+                    loadingDialog.show(supportFragmentManager, "LoadingDialogSignUp")
+                }
+            } else if (loadingDialog.isAdded()){
                 loadingDialog.dismiss()
             }
         }

@@ -773,8 +773,10 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
 
         viewModel.loading.observe(this) { isLoading ->
             if (isLoading) {
-                loadingDialog.show(supportFragmentManager, "LoadingDialog")
-            } else {
+                if (!loadingDialog.isAdded()) {
+                    loadingDialog.show(supportFragmentManager, "LoadingDialogPostJobResponse")
+                }
+            } else if (loadingDialog.isAdded()){
                 loadingDialog.dismiss()
             }
 
@@ -834,8 +836,10 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
 
         industryViewModel.loading.observe(this) {
             if (it) {
-                loadingDialog.show(supportFragmentManager, "LoadingDialog")
-            } else {
+                if (!loadingDialog.isAdded()) {
+                    loadingDialog.show(supportFragmentManager, "LoadingDialogIndustryPostJob")
+                }
+            } else if (loadingDialog.isAdded()){
                 loadingDialog.dismiss()
             }
         }
@@ -861,16 +865,18 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         binding.jobPreviewLay.jobPreview.visibility = View.VISIBLE
         binding.jobFormLay.visibility = View.GONE
 
-        binding.jobPreviewLay.employmentType.text = selectedEmployment
+        binding.jobPreviewLay.employmentType.text = selectedEmployment ?: ""
         binding.jobPreviewLay.noOfEmployeesView.text = binding.noOfEmployees.text
-        binding.jobPreviewLay.country.text = selectedCountryName
-        binding.jobPreviewLay.workPlaceType.text = selectedWorkPlace
-        binding.jobPreviewLay.cityState.text = selectedStatesName
-        binding.jobPreviewLay.industry.text = selectedIndustry
-        if (selectedCurrency == "EURO"){
-            binding.jobPreviewLay.salary.text = "€${binding.editMinSalary.text} - €${binding.editMaxSalary.text}" + " ${selectedSalaryType.capitalize()}"
-        }else {
-            binding.jobPreviewLay.salary.text = "${selectedCurrency}${binding.editMinSalary.text} - ${selectedCurrency}${binding.editMaxSalary.text}" + " ${selectedSalaryType.capitalize()}"
+        binding.jobPreviewLay.country.text = selectedCountryName ?: ""
+        binding.jobPreviewLay.workPlaceType.text = selectedWorkPlace ?: ""
+        binding.jobPreviewLay.cityState.text = selectedStatesName ?: ""
+        binding.jobPreviewLay.industry.text = selectedIndustry ?: ""
+        if (selectedCurrency == "EURO") {
+            binding.jobPreviewLay.salary.text = "€${binding.editMinSalary.text} - €${binding.editMaxSalary.text}" +
+                    " ${selectedSalaryType?.capitalize() ?: ""}"
+        } else {
+            binding.jobPreviewLay.salary.text = "${selectedCurrency ?: ""}${binding.editMinSalary.text} - ${selectedCurrency ?: ""}${binding.editMaxSalary.text}" +
+                    " ${selectedSalaryType?.capitalize() ?: ""}"
         }
         binding.jobPreviewLay.detail.text = binding.editMotiLetter.text.toString()
     }
@@ -950,8 +956,10 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
 
     override fun onLoading(isLoading: Boolean){
         if (isLoading) {
-            csLoadingDialog.show(supportFragmentManager, "LoadingDialog")
-        } else {
+            if (!csLoadingDialog.isAdded()) {
+                csLoadingDialog.show(supportFragmentManager, "LoadingDialogCountryPostJob")
+            }
+        } else if (csLoadingDialog.isAdded()){
             csLoadingDialog.dismiss()
         }
     }

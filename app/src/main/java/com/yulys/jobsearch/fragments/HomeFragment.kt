@@ -3,6 +3,7 @@ package com.yulys.jobsearch.fragments
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
@@ -10,6 +11,8 @@ import android.view.View.OnClickListener
 import android.view.ViewGroup
 import android.widget.PopupMenu
 import android.widget.Toast
+import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
@@ -257,13 +260,27 @@ class HomeFragment : Fragment(), OnClickListener {
             Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
         }
 
-        viewModel.loading.observe(viewLifecycleOwner) {
-            if (it) {
-                if (!loadingDialog.isAdded()) {
-                    loadingDialog.show(childFragmentManager, "LoadingDialog")
+        viewModel.loading.observe(viewLifecycleOwner) {isLoading ->
+            val tag = "LoadingDialog"
+            val fragment = childFragmentManager.findFragmentByTag(tag) as? LoadingDialog
+
+            try {
+                if (isLoading) {
+                    if (fragment == null || !fragment.isAdded) {
+                        val loadingDialog = LoadingDialog()
+                        loadingDialog.show(childFragmentManager, tag)
+                    }
+                } else {
+                    fragment?.let {
+                        if (it.isVisible) {
+                            it.dismissAllowingStateLoss()
+                        }
+                    }
                 }
-            } else if (loadingDialog.isAdded()){
-                loadingDialog.dismiss()
+            } catch (e: Exception) {
+                // Handle exceptions to avoid crashes
+                e.printStackTrace()
+                // Optionally log the exception or show a user-friendly message
             }
         }
 
@@ -375,14 +392,35 @@ class HomeFragment : Fragment(), OnClickListener {
                 popupMenu.show()
             }
             R.id.homeIntroPic -> {
+//                val intent = Intent(Intent.ACTION_VIEW)
+//                intent.data = Uri.parse(Constants.blogUrl)
+//                intent.setPackage("com.android.chrome") // Explicitly set Chrome package
+//                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+//                if (intent.resolveActivity(requireContext().packageManager) != null) {
+//                    startActivity(intent)
+//                } else {
+//                    // If Chrome is not installed, open the link in the default browser
+//                    intent.setPackage(null)
+//                    startActivity(intent)
+//                }
+
                 val intent = Intent(Intent.ACTION_VIEW)
                 intent.data = Uri.parse(Constants.blogUrl)
                 intent.setPackage("com.android.chrome") // Explicitly set Chrome package
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                if (intent.resolveActivity(requireContext().packageManager) != null) {
-                    startActivity(intent)
-                } else {
-                    // If Chrome is not installed, open the link in the default browser
+                try {
+                    if (intent.resolveActivity(requireContext().packageManager) != null) {
+                        startActivity(intent)
+                    } else {
+                        // If Chrome is not installed, open the link in the default browser
+                        intent.setPackage(null)
+                        startActivity(intent)
+                    }
+                } catch (e: SecurityException) {
+                    // Handle the security exception, possibly logging it or notifying the user
+                    Log.e("IntentError", "Permission Denied: ${e.message}")
+                    Toast.makeText(requireContext(), "Unable to open the link. Permission denied.", Toast.LENGTH_SHORT).show()
+                    // Optionally, open the URL in the default browser as a fallback
                     intent.setPackage(null)
                     startActivity(intent)
                 }

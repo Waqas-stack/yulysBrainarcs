@@ -85,6 +85,37 @@
                 app:layout_constraintTop_toBottomOf="@id/jobTitle" />
 
             <TextView
+                android:id="@+id/descriptionTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/jobDescription"
+                android:layout_marginTop="@dimen/_15sdp"
+                style="@style/value"
+                android:alpha="0.7"
+                android:fontFamily="@font/roboto_medium"
+                app:layout_constraintTop_toBottomOf="@id/editJobTitle"
+                app:layout_constraintStart_toStartOf="@id/editJobTitle" />
+
+            <EditText
+                android:id="@+id/editJobDescription"
+                android:layout_width="@dimen/_260sdp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:background="@drawable/edit_text_shadow"
+                android:lines="5"
+                android:gravity="top|start"
+                android:inputType="textMultiLine"
+                android:imeOptions="actionNext"
+                style="@style/value"
+                android:fontFamily="@font/roboto_regular"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:paddingStart="@dimen/_10sdp"
+                android:paddingEnd="@dimen/_10sdp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/descriptionTitle" />
+
+            <TextView
                 android:id="@+id/countryTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -93,7 +124,7 @@
                 style="@style/value"
                 android:alpha="0.7"
                 android:fontFamily="@font/roboto_medium"
-                app:layout_constraintTop_toBottomOf="@id/editJobTitle"
+                app:layout_constraintTop_toBottomOf="@id/editJobDescription"
                 app:layout_constraintStart_toStartOf="@id/spinnerCountry" />
 
             <com.yulys.jobsearch.utils.MySpinner
