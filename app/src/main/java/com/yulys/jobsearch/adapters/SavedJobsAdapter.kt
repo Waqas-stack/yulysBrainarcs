@@ -2,6 +2,7 @@ package com.yulys.jobsearch.adapters
 
 import android.annotation.SuppressLint
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
@@ -85,6 +86,10 @@ private fun bind(holder: SavedJobsViewHolder, savedJobData: SavedJobData){
 
     holder.bookMarkImage.setImageResource(R.drawable.book_mark_icon)
 
+    if (savedJobData.jobs.expired == true){
+        holder.jobExpired.visibility = View.VISIBLE
+    }
+
 //    holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time", "Part Time"))
     when(savedJobData.jobs.employmentType){
         "full_time" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time"))
@@ -129,6 +134,7 @@ class SavedJobsViewHolder(itemView: CustomRecommendedJobListViewBinding) : Recyc
     val city: TextView = itemView.city
     val salary: TextView = itemView.salary
     val employmentRecycler = itemView.employmentTypeRecycler
+    val jobExpired = itemView.expiredJob
     init {
         employmentRecycler.layoutManager = LinearLayoutManager(itemView.root.context, LinearLayoutManager.HORIZONTAL, false)
     }
