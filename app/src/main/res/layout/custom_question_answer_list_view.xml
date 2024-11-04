@@ -6,16 +6,18 @@
 
     <TextView
         android:id="@+id/question"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="Question"
+        android:text="gfgfdgdgfdg fsdfsdfsf s f  fsfd fdsf sf f fsd fdfd df f sf fsdfs sf  f"
         android:layout_marginTop="@dimen/_15sdp"
-        style="@style/value"
         android:alpha="0.7"
         android:fontFamily="@font/roboto_medium"
+        android:maxLines="4"
+        android:breakStrategy="high_quality"
+        style="@style/value"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="@id/editAnswer" />
-
+        app:layout_constraintStart_toStartOf="@id/editAnswer"
+        app:layout_constraintEnd_toEndOf="@id/editAnswer" />
     <EditText
         android:id="@+id/editAnswer"
         android:layout_width="@dimen/_260sdp"

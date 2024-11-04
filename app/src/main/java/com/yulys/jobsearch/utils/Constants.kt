@@ -35,7 +35,7 @@ object Constants {
     val veteranStatusTypes by lazy { listOf("None", "Yes", "No","I don't wish to answer") }
     val disabilityTypes by lazy { listOf("None", "Yes", "No","I don't wish to answer") }
     val employmentTypes by lazy { listOf("Full Time","Part Time", "Contract", "Temporary", "Internship", "Fresher") }
-    val currency by lazy { listOf("EURO", "POUND", "USD") }
+    val currency by lazy { listOf("USD","EURO", "POUND") }
     val industryTypes by lazy { listOf("IT") }
     val contractPeriod by lazy { listOf("Select Period","Days", "Weeks", "Months") }
     val country by lazy { listOf("Pakistan") }

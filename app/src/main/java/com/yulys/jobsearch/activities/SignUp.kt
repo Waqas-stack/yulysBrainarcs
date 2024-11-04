@@ -44,6 +44,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
 import org.json.JSONException
+import java.util.regex.Pattern
 import javax.inject.Inject
 
 
@@ -258,16 +259,47 @@ class SignUp : AppCompatActivity(), OnClickListener {
             binding.editPassword.requestFocus()
             return
         }
-        if (binding.editPassword.text.length < 6){
-            binding.editPassword.error = "password must greater than 6"
-            binding.editPassword.requestFocus()
-            return
+//        if (binding.editPassword.text.length < 8){
+//
+//            binding.editPassword.error = "password must greater than 8"
+//            binding.editPassword.requestFocus()
+//            return
+//        }
+        if (binding.editPassword.text.isNotEmpty()){
+            val capitalLetterPattern = Pattern.compile(".*[A-Z].*")
+            val numberPattern = Pattern.compile(".*[0-9].*")
+            val specialCharacterPattern = Pattern.compile(".*[@#$%^&+=!].*")
+
+            when {
+                binding.editPassword.text.length < 9 ->{
+                    binding.editPassword.error = "password must greater than 8"
+                    binding.editPassword.requestFocus()
+                    return
+                }
+                !capitalLetterPattern.matcher(binding.editPassword.text).matches() -> {
+                    binding.editPassword.error = "Please enter at least one capital letter"
+                    binding.editPassword.requestFocus()
+                    return
+                }
+                !numberPattern.matcher(binding.editPassword.text).matches() -> {
+                    binding.editPassword.error = "Please enter at least one number"
+                    binding.editPassword.requestFocus()
+                    return
+                }
+                !specialCharacterPattern.matcher(binding.editPassword.text).matches() -> {
+                    binding.editPassword.error = "Please enter at least one special character"
+                    binding.editPassword.requestFocus()
+                    return
+                }
+            }
         }
+
         if (binding.editPasswordConf.text.isEmpty()){
             binding.editPasswordConf.error = "Please enter password Confirmation"
             binding.editPasswordConf.requestFocus()
             return
         }
+
         if (binding.editPassword.text.toString() != binding.editPasswordConf.text.toString()){
             binding.editPasswordConf.error = "Password doesn't match with confirmation password"
             binding.editPasswordConf.requestFocus()
