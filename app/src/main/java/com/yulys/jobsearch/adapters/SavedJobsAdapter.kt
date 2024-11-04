@@ -2,6 +2,7 @@ package com.yulys.jobsearch.adapters
 
 import android.annotation.SuppressLint
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
@@ -85,8 +86,20 @@ private fun bind(holder: SavedJobsViewHolder, savedJobData: SavedJobData){
 
     holder.bookMarkImage.setImageResource(R.drawable.book_mark_icon)
 
-    holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time", "Part Time"))
+    if (savedJobData.jobs.expired == true){
+        holder.jobExpired.visibility = View.VISIBLE
+    }
 
+//    holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time", "Part Time"))
+    when(savedJobData.jobs.employmentType){
+        "full_time" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time"))
+        "part_time" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Part Time"))
+        "contract" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Contract"))
+        "temporary" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Temporary"))
+        "internship" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Internship"))
+        "fresher" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Fresher"))
+        else -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf(savedJobData.jobs.employmentType.toString()))
+    }
 }
 private fun buildSalaryRangeText(currency: String?, salaryType: String?, minSalary: Double, maxSalary: Double): String {
     val numberFormat = NumberFormat.getNumberInstance(Locale.getDefault())
@@ -121,6 +134,7 @@ class SavedJobsViewHolder(itemView: CustomRecommendedJobListViewBinding) : Recyc
     val city: TextView = itemView.city
     val salary: TextView = itemView.salary
     val employmentRecycler = itemView.employmentTypeRecycler
+    val jobExpired = itemView.expiredJob
     init {
         employmentRecycler.layoutManager = LinearLayoutManager(itemView.root.context, LinearLayoutManager.HORIZONTAL, false)
     }

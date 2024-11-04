@@ -2,6 +2,7 @@ package com.yulys.jobsearch.adapters
 
 import android.annotation.SuppressLint
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
@@ -75,6 +76,8 @@ class SearchJobAdapter : ListAdapter<JobData, SearchJobViewHolder>(DIFFUTIL_CALL
         getItem(position)?.let {
             bind(holder, it)
         }
+
+
     }
 
     override fun onBindViewHolder(
@@ -147,6 +150,10 @@ private fun bind(holder: SearchJobViewHolder, jobData: JobData){
         "fresher" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Fresher"))
         else -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf(jobData.employmentType.toString()))
     }
+
+    if(jobData.expired == true){
+        holder.expiredJob.visibility = View.VISIBLE
+    }
 }
 
 private fun buildSalaryRangeText(currency: String?, salaryType: String?, minSalary: Double, maxSalary: Double): String {
@@ -182,8 +189,11 @@ class SearchJobViewHolder(itemView: CustomRecommendedJobListViewBinding) : Recyc
     val city: TextView = itemView.city
     val salary: TextView = itemView.salary
     val employmentRecycler = itemView.employmentTypeRecycler
+    val expiredJob: TextView = itemView.expiredJob
     init {
         employmentRecycler.layoutManager = LinearLayoutManager(itemView.root.context, LinearLayoutManager.HORIZONTAL, false)
     }
+
+
 
 }

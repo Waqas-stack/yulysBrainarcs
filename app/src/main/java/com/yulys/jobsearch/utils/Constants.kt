@@ -7,8 +7,8 @@ import com.yulys.jobsearch.model.apiResponse.IndustriesFull
 
 object Constants {
 
-//    const val baseUrl = "http://192.168.1.31:3000/"
-//    const val actionCableUrl = "ws://192.168.0.106:3000/cable"
+//    const val baseUrl = "http://192.168.18.35:3000/"
+//    const val actionCableUrl = "ws://192.168.18.35:3000/cable"
 //    const val baseUrl = "https://yulys-backend.herokuapp.com/"  // staging
 //    const val actionCableUrl = "wss://yulys-backend.herokuapp.com/cable"   // staging
     const val baseUrl = "https://yulys.com/"   // live
@@ -35,7 +35,7 @@ object Constants {
     val veteranStatusTypes by lazy { listOf("None", "Yes", "No","I don't wish to answer") }
     val disabilityTypes by lazy { listOf("None", "Yes", "No","I don't wish to answer") }
     val employmentTypes by lazy { listOf("Full Time","Part Time", "Contract", "Temporary", "Internship", "Fresher") }
-    val currency by lazy { listOf("EURO", "POUND", "USD") }
+    val currency by lazy { listOf("USD","EURO", "POUND") }
     val industryTypes by lazy { listOf("IT") }
     val contractPeriod by lazy { listOf("Select Period","Days", "Weeks", "Months") }
     val country by lazy { listOf("Pakistan") }

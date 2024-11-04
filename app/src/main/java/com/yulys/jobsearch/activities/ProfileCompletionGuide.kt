@@ -49,13 +49,8 @@ class ProfileCompletionGuide: AppCompatActivity() {
                     "<p><br></p>\n" +
                     "<p><span style=\"font-size:11pt;\">Education*</span></p>\n" +
                     "<p><span style=\"font-size:11pt;\">Work Experience*</span></p>\n" +
-                    "<p><span style=\"font-size:11pt;\">Certificates</span></p>\n" +
-                    "<p><span style=\"font-size:11pt;\">Projects</span></p>\n" +
-                    "<p><span style=\"font-size:11pt;\">Awards &amp; Publications</span></p>\n" +
                     "<p><span style=\"font-size:11pt;\">Skills*</span></p>\n" +
-                    "<p><span style=\"font-size:11pt;\">Languages*</span></p>\n" +
-                    "<p><span style=\"font-size:11pt;\">Hobbies</span></p>\n" +
-                    "<p><span style=\"font-size:11pt;\">Social Profiles</span></p>\n" +
+                    "<p><span style=\"font-size:11pt;\">LinkedIn</span></p>\n" +
                     "<p><br></p>\n" +
                     "<p><span style=\"font-size:11pt;\">Once all details have been entered, simply tap the &lsquo;Download Resume&rsquo; button at the bottom.</span></p>\n" +
                     "<p><br></p>\n" +

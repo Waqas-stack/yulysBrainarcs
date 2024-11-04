@@ -229,17 +229,21 @@ class ChatFragment : Fragment() {
                 if (fragment == null || !fragment.isAdded) {
                     try {
                         if (isAdded && !isStateSaved) {
+                            // Dismiss any existing LoadingDialog before adding a new one
+                            fragment?.dismissAllowingStateLoss()
+
+                            // Show the new LoadingDialog
                             loadingDialog.show(childFragmentManager, tag)
                         }
                     } catch (e: IllegalStateException) {
                         e.printStackTrace()  // Handle or log the error as needed
                     }
                 }
-            }else {
+            } else {
                 fragment?.let {
                     try {
                         if (it.isAdded) {
-                            it.dismiss()
+                            it.dismissAllowingStateLoss()
                         }
                     } catch (e: IllegalStateException) {
                         e.printStackTrace()  // Handle or log the error as needed
