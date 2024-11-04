@@ -2,6 +2,7 @@ package com.yulys.jobsearch.activities
 
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.Color
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.text.Html
@@ -74,8 +75,14 @@ class JobDetail : AppCompatActivity(), OnClickListener {
             jobData?.apply {
                 this.isApplied = true
             }
+
             binding.btnApply.text = "Already applied"
             Constants.appliedJobID = 0
+        }
+        if(jobData?.expired ==true){
+            binding.btnApply.visibility= View.INVISIBLE
+            binding.expireJobBtn.visibility= View.VISIBLE
+
         }
     }
 
@@ -372,6 +379,12 @@ class JobDetail : AppCompatActivity(), OnClickListener {
                         Toast.makeText(this, "Already applied to this job", Toast.LENGTH_SHORT).show()
                         return
                     }
+
+                    if (it.expired == true) {
+                        Toast.makeText(this, "Job Is Expired", Toast.LENGTH_SHORT).show()
+                        return
+                    }
+
 
                     val intent = Intent(this, ApplyJob::class.java)
                     intent.putExtra("jobData", it)

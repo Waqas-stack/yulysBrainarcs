@@ -15,6 +15,7 @@ import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.OtpViewModel
 import com.yulys.jobsearch.viewModels.ResendOtpViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import `in`.aabhasjindal.otptextview.OtpTextView
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
 import javax.inject.Inject
@@ -114,6 +115,7 @@ class VerificationCode : AppCompatActivity(), OnClickListener {
         }
 
         viewModel.errorMessage.observe(this) {
+
             Toast.makeText(this, "$it", Toast.LENGTH_SHORT).show()
         }
 

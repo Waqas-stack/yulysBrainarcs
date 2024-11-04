@@ -97,6 +97,11 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
             holder.salary.visibility = android.view.View.INVISIBLE
         }
         holder.applicantCount.text = model.applicants.toString()
+        if(model.expired == true){
+            holder.editIcon.visibility = View.INVISIBLE
+            holder.matchingBtn.visibility = View.GONE
+            holder.expiredJob.visibility = View.VISIBLE
+        }
 
         when(model.employmentType){
             "full_time" -> holder.employmentRecycler.adapter = EmploymentTypeAdapter(arrayListOf("Full Time"))
@@ -138,6 +143,7 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
         val applicantCount: TextView = itemView.applicantCount
         val employmentRecycler = itemView.employmentTypeRecycler
         val matchingBtn: TextView = itemView.matchingBtn
+        val expiredJob: TextView = itemView.expiredJob
         init {
             editIcon.visibility = View.VISIBLE
             applicants.visibility = View.VISIBLE

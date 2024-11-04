@@ -104,13 +104,8 @@ class BottomSheetFragment : BottomSheetDialogFragment(), OnClickListener {
                         "<p><br></p>\n" +
                         "<p><span style=\"font-size:8pt;\">Education*</span></p>\n" +
                         "<p><span style=\"font-size:8pt;\">Work Experience*</span></p>\n" +
-                        "<p><span style=\"font-size:8pt;\">Certificates</span></p>\n" +
-                        "<p><span style=\"font-size:8pt;\">Projects</span></p>\n" +
-                        "<p><span style=\"font-size:8pt;\">Awards &amp; Publications</span></p>\n" +
                         "<p><span style=\"font-size:8pt;\">Skills*</span></p>\n" +
-                        "<p><span style=\"font-size:8pt;\">Languages*</span></p>\n" +
-                        "<p><span style=\"font-size:8pt;\">Hobbies</span></p>\n" +
-                        "<p><span style=\"font-size:8pt;\">Social Profiles</span></p>\n" +
+                        "<p><span style=\"font-size:8pt;\">LinkedIn</span></p>\n" +
                         "<p><br></p>\n" +
                         "<p><span style=\"font-size:8pt;\">Once all details have been entered, simply tap the &lsquo;Download Resume&rsquo; button at the bottom.</span></p>\n" +
                         "<p><br></p>\n" +
