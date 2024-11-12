@@ -367,4 +367,9 @@ interface ApiInterface {
     @GET("${Constants.apiV1}employer/jobs/{id}")
     suspend fun matchingProfiles(@Header("Authorization") auth: String,
                         @Path("id") id: String, @Query("page") page: Int): Response<UsersResponse>
+
+    @Headers("Accept: application/json")
+    @POST("${Constants.apiV1}jobs/report_job")
+    suspend fun reportJob(@Header("Authorization") auth: String,
+                        @Body postBody: RequestBody): Response<ReportJobResponse>
 }
