@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/titleproblem"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Choose a Problem"
+        android:textAppearance="@style/titleText"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="8dp" />
+
+    <!-- Title 1 -->
+    <TextView
+        android:id="@+id/title1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Title 1"
+        android:textAppearance="@style/titleText"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="8dp" />
+
+    <!-- Title 2 -->
+    <TextView
+        android:id="@+id/title2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Title 2"
+        android:textSize="18sp"
+        android:textAppearance="@style/titleText"
+        android:textStyle="bold"
+        android:layout_marginBottom="16dp" />
+
+    <!-- Single-select Checkboxes -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginTop="16dp">
+        <TextView
+            android:id="@+id/errorTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@android:color/holo_red_dark"
+            android:visibility="gone" />
+
+        <CheckBox
+            android:id="@+id/checkboxOffensive"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="It's offensive and harassing" />
+
+        <CheckBox
+            android:id="@+id/checkboxFakeJob"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Asking for money, seems like a fake job" />
+
+        <CheckBox
+            android:id="@+id/checkboxIncorrectDetails"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Incorrect company, location or job details" />
+
+        <CheckBox
+            android:id="@+id/checkboxNotAJob"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="I think it's not a job, but selling something" />
+
+        <CheckBox
+            android:id="@+id/checkboxOthers"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Others" />
+    </LinearLayout>
+
+    <!-- Multiline TextInputLayout -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Describe your problem here">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/editTextField"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textMultiLine"
+            android:minLines="3"
+            android:maxLines="5"
+            android:gravity="top|start" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Action Buttons -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal"
+        android:gravity="center">
+
+        <TextView
+            android:id="@+id/btnCancel"
+            android:layout_width="@dimen/_75sdp"
+            android:layout_height="@dimen/_30sdp"
+            android:gravity="center"
+            style="@style/BtnText"
+            android:fontFamily="@font/roboto_bold"
+            android:background="@drawable/button_report"
+            android:text="Cancel" />
+
+        <TextView
+            android:id="@+id/btnConfirm"
+            android:layout_marginStart="@dimen/_10sdp"
+            android:layout_width="@dimen/_75sdp"
+            android:layout_height="@dimen/_30sdp"
+            android:gravity="center"
+            style="@style/BtnText"
+            android:fontFamily="@font/roboto_bold"
+            android:background="@drawable/button_shadow"
+            android:text="Confirm" />
+    </LinearLayout>
+</LinearLayout>

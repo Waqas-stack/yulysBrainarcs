@@ -475,9 +475,40 @@
                 android:layout_marginVertical="@dimen/_5sdp"
                 android:layout_gravity="start" />
 
+            <TextView
+                android:id="@+id/btnReport"
+                android:layout_width="@dimen/_255sdp"
+                android:layout_height="@dimen/_45sdp"
+                android:gravity="center"
+                android:layout_marginStart="@dimen/_24sdp"
+                android:layout_marginEnd="@dimen/_8sdp"
+                android:layout_marginBottom="@dimen/_24sdp"
+                android:background="@drawable/button_report"
+                android:text="@string/reportJob"
+                android:fontFamily="@font/roboto_bold"
+                style="@style/BtnText"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent" />
+
+            <TextView
+                android:id="@+id/btnalreadyReport"
+                android:layout_width="@dimen/_255sdp"
+                android:layout_height="@dimen/_45sdp"
+                android:gravity="center"
+                android:layout_marginStart="@dimen/_24sdp"
+                android:layout_marginEnd="@dimen/_8sdp"
+                android:visibility="gone"
+                android:layout_marginBottom="@dimen/_24sdp"
+                android:background="@drawable/button_report"
+                android:text="@string/alreadyReportJob"
+                android:fontFamily="@font/roboto_bold"
+                style="@style/BtnText"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent" />
 
         </LinearLayout>
-
 
     </androidx.core.widget.NestedScrollView>
 
