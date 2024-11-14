@@ -67,6 +67,18 @@
         app:layout_constraintBottom_toBottomOf="@id/spinnerSignUpAs"
         app:layout_constraintTop_toTopOf="@id/spinnerSignUpAs"/>
 
+    <TextView
+        android:id="@+id/spinnerError"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@android:color/holo_red_dark"
+        android:text="Please Select Role!"
+        android:visibility="gone"
+        android:layout_marginEnd="@dimen/_14sdp"
+        android:layout_marginTop="@dimen/_5sdp"
+        app:layout_constraintTop_toBottomOf="@id/spinnerSignUpAs"
+        app:layout_constraintEnd_toEndOf="@id/spinnerSignUpAs" />
+
 
 
     <TextView

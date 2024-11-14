@@ -9,10 +9,10 @@ object Constants {
 
 //    const val baseUrl = "http://192.168.18.35:3000/"
 //    const val actionCableUrl = "ws://192.168.18.35:3000/cable"
-//    const val baseUrl = "https://yulys-backend.herokuapp.com/"  // staging
-//    const val actionCableUrl = "wss://yulys-backend.herokuapp.com/cable"   // staging
-    const val baseUrl = "https://yulys.com/"   // live
-    const val actionCableUrl = "wss://yulys.com/cable"   // live
+    const val baseUrl = "https://yulys-backend.herokuapp.com/"  // staging
+    const val actionCableUrl = "wss://yulys-backend.herokuapp.com/cable"   // staging
+//    const val baseUrl = "https://yulys.com/"   // live
+//    const val actionCableUrl = "wss://yulys.com/cable"   // live
     const val apiV1 = "api/v1/"
     const val blogUrl = "https://yulys.com/blog"
     const val contactUsUrl = "https://yulys.com/contact-us"
@@ -27,7 +27,7 @@ object Constants {
     const val VIEW_TYPE_PDF_SENT = 3
     const val VIEW_TYPE_PDF_RECEIVED = 4
 
-    val roleList by lazy { listOf("employer", "job seeker") }
+    val roleList by lazy { listOf("Select Role","job seeker", "employer") }
     val genderList by lazy { listOf("Male", "Female","None Binary") }
     val workPlaceTypes by lazy { listOf("On Site", "Remote","Hybrid") }
     val salaryTypes by lazy { listOf("Hourly", "Monthly","Yearly") }

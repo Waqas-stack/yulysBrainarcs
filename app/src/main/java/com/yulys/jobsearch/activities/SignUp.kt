@@ -93,7 +93,12 @@ class SignUp : AppCompatActivity(), OnClickListener {
 
                 if(binding.spinnerSignUpAs.selectedItemPosition >= 0){
                     selectedRole = Constants.roleList[p2]
+                    if (selectedRole != "Select Role") {
+                        binding.spinnerError.visibility = View.GONE
+                    }
                 }
+
+
 
             }
 
@@ -254,6 +259,10 @@ class SignUp : AppCompatActivity(), OnClickListener {
             binding.editEmail.requestFocus()
             return
         }
+        if (selectedRole == "" || selectedRole == "Select Role"){
+            binding.spinnerError.visibility = View.VISIBLE
+            return
+        }
         if (binding.editPassword.text.isEmpty()){
             binding.editPassword.error = "Please enter password"
             binding.editPassword.requestFocus()
@@ -305,6 +314,7 @@ class SignUp : AppCompatActivity(), OnClickListener {
             binding.editPasswordConf.requestFocus()
             return
         }
+
 
         val signUp = SignUpParams()
         val user = User().apply {
