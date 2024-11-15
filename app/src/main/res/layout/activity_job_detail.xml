@@ -22,7 +22,7 @@
         app:layout_constraintTop_toBottomOf="@id/toolbar"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/btnApply">
+        app:layout_constraintBottom_toTopOf="@id/btnId">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -480,8 +480,7 @@
                 android:layout_width="@dimen/_255sdp"
                 android:layout_height="@dimen/_45sdp"
                 android:gravity="center"
-                android:layout_marginStart="@dimen/_24sdp"
-                android:layout_marginEnd="@dimen/_8sdp"
+                android:layout_gravity="center"
                 android:layout_marginBottom="@dimen/_24sdp"
                 android:background="@drawable/button_report"
                 android:text="@string/reportJob"
@@ -496,14 +495,13 @@
                 android:layout_width="@dimen/_255sdp"
                 android:layout_height="@dimen/_45sdp"
                 android:gravity="center"
-                android:layout_marginStart="@dimen/_24sdp"
-                android:layout_marginEnd="@dimen/_8sdp"
-                android:visibility="gone"
+                android:layout_gravity="center"
                 android:layout_marginBottom="@dimen/_24sdp"
                 android:background="@drawable/button_report"
                 android:text="@string/alreadyReportJob"
                 android:fontFamily="@font/roboto_bold"
                 style="@style/BtnText"
+                android:visibility="gone"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent" />
@@ -512,37 +510,42 @@
 
     </androidx.core.widget.NestedScrollView>
 
-    <TextView
-        android:id="@+id/btnApply"
-        android:layout_width="@dimen/_260sdp"
-        android:layout_height="@dimen/_45sdp"
-        android:gravity="center"
-        android:layout_marginStart="@dimen/_8sdp"
-        android:layout_marginBottom="@dimen/_15sdp"
-        android:layout_marginEnd="@dimen/_8sdp"
-        android:background="@drawable/button_shadow"
-        android:text="@string/apply"
-        android:fontFamily="@font/roboto_bold"
-        style="@style/BtnText"
-        app:layout_constraintEnd_toEndOf="parent"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/btnId"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent" />
+        app:layout_constraintBottom_toBottomOf="parent">
 
-    <TextView
-        android:id="@+id/expireJobBtn"
-        android:layout_width="@dimen/_260sdp"
-        android:layout_height="@dimen/_45sdp"
-        android:gravity="center"
-        android:layout_marginStart="@dimen/_8sdp"
-        android:layout_marginBottom="@dimen/_15sdp"
-        android:layout_marginEnd="@dimen/_8sdp"
-        android:background="@drawable/red_dinen_bg"
-        android:text="Job Expired"
-        android:fontFamily="@font/roboto_bold"
-        style="@style/BtnText"
-        android:visibility="gone"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent" />
+        <TextView
+            android:id="@+id/btnApply"
+            android:layout_width="@dimen/_255sdp"
+            android:layout_height="@dimen/_45sdp"
+            android:gravity="center"
+            android:layout_marginBottom="@dimen/_15sdp"
+            android:background="@drawable/button_shadow"
+            android:text="@string/apply"
+            android:fontFamily="@font/roboto_bold"
+            style="@style/BtnText"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+        <TextView
+            android:id="@+id/expireJobBtn"
+            android:layout_width="@dimen/_255sdp"
+            android:layout_height="@dimen/_45sdp"
+            android:gravity="center"
+            android:layout_marginBottom="@dimen/_15sdp"
+            android:background="@drawable/red_dinen_bg"
+            android:text="Job Expired"
+            android:fontFamily="@font/roboto_bold"
+            style="@style/BtnText"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
