@@ -153,6 +153,8 @@ private fun bind(holder: SearchJobViewHolder, jobData: JobData){
 
     if(jobData.expired == true){
         holder.expiredJob.visibility = View.VISIBLE
+    }else{
+        holder.expiredJob.visibility = View.GONE
     }
 }
 

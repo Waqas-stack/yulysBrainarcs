@@ -62,11 +62,14 @@ class RecentJobs : AppCompatActivity() {
         initViewModel()
         setOnClick()
         pullToRefresh()
+        callSearchApi()
     }
 
     override fun onResume() {
         super.onResume()
-        callSearchApi()
+        if (currentPage < lastPage) {
+//            callSearchApi()
+        }
     }
 
     override fun onDestroy() {
