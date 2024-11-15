@@ -19,6 +19,7 @@ import com.google.gson.Gson
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.UserSkillsAdapter
 import com.yulys.jobsearch.databinding.ActivityJobDetailBinding
+import com.yulys.jobsearch.fragments.CustomReportJobFragment
 import com.yulys.jobsearch.importantFunctions.BookMarkClass
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.StatusListener
@@ -28,6 +29,7 @@ import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.utils.Utils
 import com.yulys.jobsearch.viewModels.MessengerViewModel
+import com.yulys.jobsearch.viewModels.ReportJobViewModel
 import com.yulys.jobsearch.viewModels.UserLikedIndustriesJobsViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -38,7 +40,7 @@ import java.util.Locale
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class JobDetail : AppCompatActivity(), OnClickListener {
+class JobDetail : AppCompatActivity(), OnClickListener, CustomReportJobFragment.DialogListener {
     private lateinit var binding: ActivityJobDetailBinding
     private lateinit var skillsAdapter: UserSkillsAdapter
     private lateinit var skillsList: MutableList<Skills>
@@ -48,6 +50,7 @@ class JobDetail : AppCompatActivity(), OnClickListener {
     @Inject
     lateinit var loadingDialog: LoadingDialog
     private val viewModel: UserLikedIndustriesJobsViewModel by viewModels()
+    private val reportJobviewModel: ReportJobViewModel by viewModels()
     var type: String? = ""
     private var jobID = 0
 
@@ -67,6 +70,7 @@ class JobDetail : AppCompatActivity(), OnClickListener {
         }
         init()
         setOnClick()
+        initViewModel()
     }
 
     override fun onResume() {
@@ -91,6 +95,7 @@ class JobDetail : AppCompatActivity(), OnClickListener {
 
         if (sessionManager.getValue(SessionManager.roleKey) == "employer"){
             binding.btnApply.visibility = View.GONE
+            binding.btnReport.visibility = View.GONE
         }
 
         skillsList = mutableListOf()
@@ -209,6 +214,11 @@ class JobDetail : AppCompatActivity(), OnClickListener {
                         }
 
                         binding.industry.text = jobData.industries.title
+                        if(jobData.isReported == true){
+                            binding.btnReport.visibility = View.GONE
+                            binding.btnalreadyReport.visibility = View.VISIBLE
+                            binding.btnApply.visibility = View.GONE
+                        }
                     }
                 }
             }
@@ -324,6 +334,12 @@ class JobDetail : AppCompatActivity(), OnClickListener {
                 }
 
                 binding.industry.text = jobData.industries.title
+
+                if(jobData.isReported == true){
+                    binding.btnReport.visibility = View.GONE
+                    binding.btnalreadyReport.visibility = View.VISIBLE
+                    binding.btnApply.visibility = View.GONE
+                }
             }
         }
 
@@ -348,6 +364,7 @@ class JobDetail : AppCompatActivity(), OnClickListener {
     private fun setOnClick(){
         binding.toolbar.backBtn.setOnClickListener(this)
         binding.btnApply.setOnClickListener(this)
+        binding.btnReport.setOnClickListener(this)
     }
 
     override fun onClick(p0: View?) {
@@ -394,8 +411,54 @@ class JobDetail : AppCompatActivity(), OnClickListener {
                 }
 
             }
+            R.id.btnReport -> {
+                val dialog = CustomReportJobFragment.newInstance("${jobData!!.jobTitle}", "${jobData!!.jobCompany}")
+                dialog.show(supportFragmentManager, "CustomDialog")
+            }
         }
     }
+
+    override fun onDialogConfirmed(input: String, reasons: String) {
+        val paramsMap: MutableMap<String, Any> = HashMap()
+        val reportJobs: MutableMap<String, Any> = HashMap()
+
+        reportJobs["report_type"] = "$reasons"
+        reportJobs["comments"] = "$input"
+        paramsMap["job_id"] = jobData!!.id.toString()
+        paramsMap["report_jobs"] = reportJobs
+
+        val json = Gson().toJson(paramsMap)
+        val request: RequestBody = RequestBody.create("application/json".toMediaTypeOrNull(), json)
+
+        reportJobviewModel.reportJob(sessionManager.getValue(SessionManager.tokenKey), request)
+    }
+
+    fun initViewModel(){
+        reportJobviewModel.reportJobdata.observe(this) {
+
+            if (it.status == 200) {
+                Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show()
+                binding.btnReport.visibility = View.GONE
+                binding.btnalreadyReport.visibility = View.VISIBLE
+                binding.btnApply.visibility = View.GONE
+            }
+        }
+
+        reportJobviewModel.errorMessage.observe(this) {
+            Toast.makeText(this, "$it", Toast.LENGTH_SHORT).show()
+        }
+
+        reportJobviewModel.loading.observe(this) {
+            if (it) {
+                if (!loadingDialog.isAdded()) {
+                    loadingDialog.show(supportFragmentManager, "LoadingDialogReportJob")
+                }
+            } else if (loadingDialog.isAdded()){
+                loadingDialog.dismiss()
+            }
+        }
+    }
+
     private fun buildSalaryRangeText(currency: String?, salaryType: String?, minSalary: Double, maxSalary: Double): String {
         val numberFormat = NumberFormat.getNumberInstance(Locale.getDefault())
 

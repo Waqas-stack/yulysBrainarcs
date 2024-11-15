@@ -55,6 +55,8 @@
     <string name="notFound">Not Found</string>
     <string name="filterOptions">Filter Options</string>
     <string name="apply">Apply</string>
+    <string name="reportJob">Report Job</string>
+    <string name="alreadyReportJob">Job is Reported</string>
     <string name="reset">Reset</string>
     <string name="savedJobs">Saved Jobs</string>
     <string name="likedIndustriesJobs">Liked Industries Jobs</string>
