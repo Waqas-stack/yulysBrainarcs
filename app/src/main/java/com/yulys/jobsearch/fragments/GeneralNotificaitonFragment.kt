@@ -34,13 +34,22 @@ class GeneralNotificaitonFragment : Fragment() {
          * @return A new instance of fragment GeneralNotificaitonFragment.
          */
         @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            GeneralNotificaitonFragment().apply {
+//        fun newInstance(param1: String, param2: String) =
+//            GeneralNotificaitonFragment().apply {
+//                arguments = Bundle().apply {
+//                    putString(ARG_PARAM1, param1)
+//                    putString(ARG_PARAM2, param2)
+//                }
+//            }
+
+        fun newInstance(param1: String, param2: String): GeneralNotificaitonFragment {
+            return GeneralNotificaitonFragment().apply {
                 arguments = Bundle().apply {
                     putString(ARG_PARAM1, param1)
                     putString(ARG_PARAM2, param2)
                 }
             }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

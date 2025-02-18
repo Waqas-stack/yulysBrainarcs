@@ -264,7 +264,8 @@ class SignUp : AppCompatActivity(), OnClickListener {
             return
         }
         if (binding.editPassword.text.isEmpty()){
-            binding.editPassword.error = "Please enter password"
+//            binding.editPassword.error = "Please enter password"
+            binding.editPassword.error = "Password must include at least 8 characters, a capital letter, a number, and a special character"
             binding.editPassword.requestFocus()
             return
         }
@@ -280,23 +281,27 @@ class SignUp : AppCompatActivity(), OnClickListener {
             val specialCharacterPattern = Pattern.compile(".*[@#$%^&+=!].*")
 
             when {
-                binding.editPassword.text.length < 9 ->{
-                    binding.editPassword.error = "password must greater than 8"
+                binding.editPassword.text.length < 8 ->{
+//                  binding.editPassword.error = "password must greater than 8"
+                    binding.editPassword.error = "Password must include at least 8 characters, a capital letter, a number, and a special character"
                     binding.editPassword.requestFocus()
                     return
                 }
                 !capitalLetterPattern.matcher(binding.editPassword.text).matches() -> {
-                    binding.editPassword.error = "Please enter at least one capital letter"
+//                  binding.editPassword.error = "Please enter at least one capital letter"
+                    binding.editPassword.error = "Password must include at least 8 characters, a capital letter, a number, and a special character"
                     binding.editPassword.requestFocus()
                     return
                 }
                 !numberPattern.matcher(binding.editPassword.text).matches() -> {
-                    binding.editPassword.error = "Please enter at least one number"
+//                  binding.editPassword.error = "Please enter at least one number"
+                    binding.editPassword.error = "Password must include at least 8 characters, a capital letter, a number, and a special character"
                     binding.editPassword.requestFocus()
                     return
                 }
                 !specialCharacterPattern.matcher(binding.editPassword.text).matches() -> {
-                    binding.editPassword.error = "Please enter at least one special character"
+//                  binding.editPassword.error = "Please enter at least one special character"
+                    binding.editPassword.error = "Password must include at least 8 characters, a capital letter, a number, and a special character"
                     binding.editPassword.requestFocus()
                     return
                 }
