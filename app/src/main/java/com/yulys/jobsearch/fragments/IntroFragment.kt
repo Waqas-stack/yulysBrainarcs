@@ -30,13 +30,22 @@ class IntroFragment : Fragment() {
          * @return A new instance of fragment IntroFragment.
          */
         @JvmStatic
-        fun newInstance(title: String, desc: String) =
-            IntroFragment().apply {
+//        fun newInstance(title: String, desc: String) =
+//            IntroFragment().apply {
+//                arguments = Bundle().apply {
+//                    putString(ARG_PARAM1, title)
+//                    putString(ARG_PARAM2, desc)
+//                }
+//            }
+
+        fun newInstance(title: String, desc: String):IntroFragment {
+            return IntroFragment().apply {
                 arguments = Bundle().apply {
                     putString(ARG_PARAM1, title)
                     putString(ARG_PARAM2, desc)
                 }
             }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

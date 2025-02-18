@@ -116,6 +116,7 @@ class VerificationCode : AppCompatActivity(), OnClickListener {
 
         viewModel.errorMessage.observe(this) {
 
+            binding.otpView.setOTP("")
             Toast.makeText(this, "$it", Toast.LENGTH_SHORT).show()
         }
 

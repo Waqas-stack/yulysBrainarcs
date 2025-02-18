@@ -69,6 +69,7 @@ import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
+import java.util.regex.Pattern
 import javax.inject.Inject
 
 
@@ -112,13 +113,22 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
          */
         // TODO: Rename and change types and number of parameters
         @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            ProfileFragment().apply {
+//        fun newInstance(param1: String, param2: String) =
+//            ProfileFragment().apply {
+//                arguments = Bundle().apply {
+//                    putString(ARG_PARAM1, param1)
+//                    putString(ARG_PARAM2, param2)
+//                }
+//            }
+
+        fun newInstance(param1: String, param2: String): ProfileFragment {
+            return ProfileFragment().apply {
                 arguments = Bundle().apply {
                     putString(ARG_PARAM1, param1)
                     putString(ARG_PARAM2, param2)
                 }
             }
+        }
     }
 
     private val pdfLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -608,6 +618,36 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                 conPass = reqBody
 
             }else {
+                if (binding.editNewPassword.text.isNotEmpty()){
+                    val capitalLetterPattern = Pattern.compile(".*[A-Z].*")
+                    val numberPattern = Pattern.compile(".*[0-9].*")
+                    val specialCharacterPattern = Pattern.compile(".*[@#$%^&+=!].*")
+
+                    when {
+
+                        binding.editNewPassword.text.length < 8 ->{
+                            binding.editNewPassword.error = "Password must include at least 8 characters, a capital letter, a number, and a special character"
+                            binding.editNewPassword.requestFocus()
+                            return
+                        }
+                        !capitalLetterPattern.matcher(binding.editNewPassword.text).matches() -> {
+                            binding.editNewPassword.error = "Password must include at least 8 characters, a capital letter, a number, and a special character"
+                            binding.editNewPassword.requestFocus()
+                            return
+                        }
+                        !numberPattern.matcher(binding.editNewPassword.text).matches() -> {
+                            binding.editNewPassword.error = "Password must include at least 8 characters, a capital letter, a number, and a special character"
+                            binding.editNewPassword.requestFocus()
+                            return
+                        }
+                        !specialCharacterPattern.matcher(binding.editNewPassword.text).matches() -> {
+                            binding.editNewPassword.error = "Password must include at least 8 characters, a capital letter, a number, and a special character"
+                            binding.editNewPassword.requestFocus()
+                            return
+                        }
+                    }
+                }
+
                 if (binding.editNewPassword.text.toString() != binding.editConfirmPassword.text.toString()){
                     binding.editConfirmPassword.error = "Password doesn't match with confirmation password"
                     binding.editConfirmPassword.requestFocus()

@@ -16,8 +16,8 @@ android {
         applicationId "com.yulys.jobsearch"
         minSdk 24
         targetSdk 34
-        versionCode 38
-        versionName "1.0.33"
+        versionCode 45
+        versionName "1.0.40"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -115,4 +115,6 @@ dependencies {
     implementation 'com.vinted:actioncable-client-kotlin:0.5.4'
     //lifecycle
     implementation "androidx.lifecycle:lifecycle-extensions:2.2.0"
+    implementation 'com.google.android.recaptcha:recaptcha:18.4.0'
+
 }

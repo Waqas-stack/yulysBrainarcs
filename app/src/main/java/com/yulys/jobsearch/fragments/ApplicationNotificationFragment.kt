@@ -34,13 +34,23 @@ class ApplicationNotificationFragment : Fragment() {
          * @return A new instance of fragment ApplicationNotificationFragment.
          */
         @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            ApplicationNotificationFragment().apply {
+//        fun newInstance(param1: String, param2: String) =
+//            ApplicationNotificationFragment().apply {
+//                arguments = Bundle().apply {
+//                    putString(ARG_PARAM1, param1)
+//                    putString(ARG_PARAM2, param2)
+//                }
+//            }
+
+
+        fun newInstance(param1: String, param2: String):ApplicationNotificationFragment{
+            return ApplicationNotificationFragment().apply {
                 arguments = Bundle().apply {
                     putString(ARG_PARAM1, param1)
                     putString(ARG_PARAM2, param2)
                 }
             }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

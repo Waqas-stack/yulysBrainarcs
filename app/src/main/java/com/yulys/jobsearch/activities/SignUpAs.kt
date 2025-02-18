@@ -28,7 +28,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class SignUpAs : AppCompatActivity() {
     private lateinit var binding: ActivitySignUpAsBinding
-    private lateinit var selectedRole: String
+    private var selectedRole: String = ""
     private lateinit var email: String
     private lateinit var name: String
     private lateinit var type: String
@@ -70,9 +70,15 @@ class SignUpAs : AppCompatActivity() {
 
                 if(binding.spinnerSignUpAs.selectedItemPosition >= 0){
                     if (Constants.roleList[p2] == "job seeker") { // as per requirement we have to show user job Seeker text but send user in api
+                        binding.spinnerError.visibility = View.GONE
                         selectedRole = "user"
-                    }else {
+                    }
+                    else if (Constants.roleList[p2] == "employer"){
+                        binding.spinnerError.visibility = View.GONE
                         selectedRole = Constants.roleList[p2]
+                    }
+                    else{
+                        selectedRole = ""
                     }
                 }
 
@@ -89,6 +95,12 @@ class SignUpAs : AppCompatActivity() {
     }
 
     private fun callRoleFunction(){
+
+        if(selectedRole=="" || selectedRole=="Select Role"){
+            binding.spinnerError.text = "Please Select Role!"
+            binding.spinnerError.visibility = View.VISIBLE
+            return
+        }
         val map: HashMap<String, Any> = HashMap()
         val user: HashMap<String, Any> = HashMap()
         user["role"] = selectedRole

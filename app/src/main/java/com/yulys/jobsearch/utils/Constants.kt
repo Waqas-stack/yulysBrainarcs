@@ -27,7 +27,7 @@ object Constants {
     const val VIEW_TYPE_PDF_SENT = 3
     const val VIEW_TYPE_PDF_RECEIVED = 4
 
-    val roleList by lazy { listOf("employer", "job seeker") }
+    val roleList by lazy { listOf("Select Role","job seeker", "employer") }
     val genderList by lazy { listOf("Male", "Female","None Binary") }
     val workPlaceTypes by lazy { listOf("On Site", "Remote","Hybrid") }
     val salaryTypes by lazy { listOf("Hourly", "Monthly","Yearly") }
