@@ -287,7 +287,11 @@ class LoginOption : AppCompatActivity(), OnClickListener {
                 finish()
             }
         })
-        frags.show(supportFragmentManager, "SocialLogin")
+//        frags.show(supportFragmentManager, "SocialLogin")
+
+        if (!supportFragmentManager.isStateSaved) {
+            frags.show(supportFragmentManager, "SocialLogin")
+        }
     }
 
     /**

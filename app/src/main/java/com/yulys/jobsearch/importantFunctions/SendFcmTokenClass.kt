@@ -6,23 +6,39 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.ViewModelProvider
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.interfaces.StatusListener
-import com.yulys.jobsearch.viewModels.MessengerViewModel
 import com.yulys.jobsearch.viewModels.SendFcmViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.RequestBody
+
 @AndroidEntryPoint
-class SendFcmTokenClass(private val token: String,
-                      private val requestBody: RequestBody,
-                      private val myStatusListener: StatusListener
-): DialogFragment() {
+//class SendFcmTokenClass(private val token: String,
+//                      private val requestBody: RequestBody,
+//                      private val myStatusListener: StatusListener
+//): DialogFragment() {
+//    private lateinit var viewModel: SendFcmViewModel
+//    private var statusListener: StatusListener? = null
+class SendFcmTokenClass : DialogFragment() {
     private lateinit var viewModel: SendFcmViewModel
     private var statusListener: StatusListener? = null
+    private var token: String? = null
+    private var requestBody: RequestBody? = null
 
+    companion object {
+        fun newInstance(token: String, requestBody: RequestBody, listener: StatusListener): SendFcmTokenClass {
+            val fragment = SendFcmTokenClass()
+            fragment.arguments = Bundle().apply {
+                putString("token", token)
+            }
+            fragment.statusListener = listener
+            fragment.token = token
+            fragment.requestBody = requestBody
+            return fragment
+        }
+    }
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -36,9 +52,10 @@ class SendFcmTokenClass(private val token: String,
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewModel = ViewModelProvider(this)[SendFcmViewModel::class.java]
-        this.statusListener = myStatusListener
+//        this.statusListener = myStatusListener
         initViewModel()
-        viewModel.sendFcmToken(token, requestBody)
+//        viewModel.sendFcmToken(token, requestBody)
+        token?.let { tk -> requestBody?.let { rb -> viewModel.sendFcmToken(tk, rb) } }
     }
 
     override fun onDestroyView() {
@@ -51,11 +68,11 @@ class SendFcmTokenClass(private val token: String,
      * */
     fun initViewModel(){
         viewModel.sendFcmResponse.observe(viewLifecycleOwner) {
-            if (it.status == 200){
+//            if (it.status == 200){
+//                statusListener?.onStatus(Pair(it.status.toString(), it.message.toString()))
+//            }else {
                 statusListener?.onStatus(Pair(it.status.toString(), it.message.toString()))
-            }else {
-                statusListener?.onStatus(Pair(it.status.toString(), it.message.toString()))
-            }
+//            }
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) {

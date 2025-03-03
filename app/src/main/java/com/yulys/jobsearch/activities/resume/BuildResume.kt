@@ -1,6 +1,7 @@
 package com.yulys.jobsearch.activities.resume
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -380,16 +381,30 @@ class BuildResume : AppCompatActivity(), OnClickListener {
             }
             R.id.btnDownloadResume -> {
                 if (this::myUser.isInitialized) {
-                    val intent = Intent(Intent.ACTION_VIEW)
-                    intent.data = Uri.parse("${Constants.baseUrl}/yulys_resume/${myUser.id}")
-                    intent.setPackage("com.android.chrome") // Explicitly set Chrome package
-                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+//                    val intent = Intent(Intent.ACTION_VIEW)
+//                    intent.data = Uri.parse("${Constants.baseUrl}/yulys_resume/${myUser.id}")
+//                    intent.setPackage("com.android.chrome") // Explicitly set Chrome package
+//                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+//                    if (intent.resolveActivity(packageManager) != null) {
+//                        startActivity(intent)
+//                    } else {
+//                        // If Chrome is not installed, open the link in the default browser
+//                        intent.setPackage(null)
+//                        startActivity(intent)
+//                    }
+
+                    val url = "${Constants.baseUrl}/yulys_resume/${myUser.id}"
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                    intent.setPackage("com.android.chrome")
                     if (intent.resolveActivity(packageManager) != null) {
                         startActivity(intent)
                     } else {
-                        // If Chrome is not installed, open the link in the default browser
                         intent.setPackage(null)
-                        startActivity(intent)
+                        try {
+                            startActivity(intent)
+                        } catch (e: ActivityNotFoundException) {
+                            Toast.makeText(this, "No browser found to open the link", Toast.LENGTH_SHORT).show()
+                        }
                     }
                 } else {
                     // Handle the case where myUser is not initialized
