@@ -85,6 +85,8 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         super.onCreate(savedInstanceState)
         binding = ActivityPostJobBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        selectedStates = "" // Initialize before use
+        selectedStatesName = ""
 
         intent?.let {
             jobData = it.getParcelableExtra("editModel") as JobData?

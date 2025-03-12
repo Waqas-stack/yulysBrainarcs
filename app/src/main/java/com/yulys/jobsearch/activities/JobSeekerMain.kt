@@ -8,7 +8,6 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import android.util.Log
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -38,6 +37,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class JobSeekerMain : AppCompatActivity() {
+
     private lateinit var binding: ActivityJobSeekerMainBinding
     private val tag = "JobSeekerMain"
     private lateinit var navController: NavController
@@ -49,6 +49,7 @@ class JobSeekerMain : AppCompatActivity() {
     private var notificationMessageType = ""
     private var jobId = 0
     private var job_applicant = 0
+
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -97,7 +98,10 @@ class JobSeekerMain : AppCompatActivity() {
         FirebaseApp.initializeApp(this)
         init()
         askNotificationPermission()
+
     }
+
+
 
     override fun onDestroy() {
         super.onDestroy()
@@ -244,4 +248,6 @@ class JobSeekerMain : AppCompatActivity() {
                 }).show(supportFragmentManager, "sendingFcm")
         }
     }
+
+
 }
