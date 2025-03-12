@@ -234,7 +234,8 @@ class JobSeekerMain : AppCompatActivity() {
 
             val json = Gson().toJson(paramsMap)
             val requestBody: RequestBody = json.toRequestBody("application/json".toMediaTypeOrNull())
-            SendFcmTokenClass(sessionManager.getValue(SessionManager.tokenKey),
+//            SendFcmTokenClass(sessionManager.getValue(SessionManager.tokenKey),
+            SendFcmTokenClass.newInstance(sessionManager.getValue(SessionManager.tokenKey),
                 requestBody,
                 object : StatusListener {
                     override fun onStatus(status: Pair<String, String>) {

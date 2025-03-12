@@ -209,12 +209,14 @@ class ApplicationFragment : Fragment() {
             try {
                 if (isLoading) {
                     if (fragment == null || !fragment.isAdded) {
-                        val loadingDialog = LoadingDialog()
-                        loadingDialog.show(childFragmentManager, tag)
+                        if (!childFragmentManager.isStateSaved) {
+                            val loadingDialog = LoadingDialog()
+                            loadingDialog.show(childFragmentManager, tag)
+                        }
                     }
                 } else {
                     fragment?.let {
-                        if (it.isVisible) {
+                        if (it.isVisible && !childFragmentManager.isStateSaved) {
                             it.dismissAllowingStateLoss()
                         }
                     }

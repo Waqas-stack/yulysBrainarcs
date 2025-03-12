@@ -3,12 +3,12 @@ package com.yulys.jobsearch.fragments
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AbsListView
 import android.widget.Toast
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -22,16 +22,13 @@ import com.yulys.jobsearch.adapters.MessengerAdapter
 import com.yulys.jobsearch.databinding.FragmentChatBinding
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.interfaces.ItemClickListener
-import com.yulys.jobsearch.model.apiResponse.ConversationData
 import com.yulys.jobsearch.model.apiResponse.MessengerData
 import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.MessengerViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.net.URI
 import javax.inject.Inject
 
@@ -91,6 +88,7 @@ class ChatFragment : Fragment() {
             }
         }
     }
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -251,7 +249,7 @@ class ChatFragment : Fragment() {
             } else {
                 fragment?.let {
                     try {
-                        if (it.isAdded) {
+                        if (it.isAdded && !isStateSaved) {
                             it.dismissAllowingStateLoss()
                         }
                     } catch (e: IllegalStateException) {
