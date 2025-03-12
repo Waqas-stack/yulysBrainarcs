@@ -11,11 +11,20 @@ import android.view.View.OnClickListener
 import android.view.ViewGroup
 import android.widget.PopupMenu
 import android.widget.Toast
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity.RESULT_OK
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.UpdateAvailability
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.activities.*
 import com.yulys.jobsearch.activities.resume.BuildResume
@@ -60,6 +69,7 @@ class HomeFragment : Fragment(), OnClickListener {
     private lateinit var jobTypeAdapter: JobTypeAdapter
     private var workPlaceType = ""
 
+    private lateinit var activityResultLauncher: ActivityResultLauncher<IntentSenderRequest>
     companion object {
         /**
          * Use this factory method to create a new instance of
@@ -95,6 +105,13 @@ class HomeFragment : Fragment(), OnClickListener {
             param1 = it.getString(ARG_PARAM1)
             param2 = it.getString(ARG_PARAM2)
         }
+        activityResultLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result: ActivityResult ->
+            // handle callback
+            if (result.resultCode != RESULT_OK) {
+                Toast.makeText(requireContext(),"Home Update flow failed! Result code: ${result.resultCode}", Toast.LENGTH_SHORT).show()
+                // If the update is canceled or fails, you can request to start the update again.
+            }
+        }
     }
 
     override fun onCreateView(
@@ -113,9 +130,47 @@ class HomeFragment : Fragment(), OnClickListener {
     }
 
     override fun onResume() {
+        // 🔹 Add this line to check for updates
+        checkForUpdates()
+
+
         super.onResume()
         callSearchApi()
     }
+
+    private fun checkForUpdates() {
+        val appUpdateManager = AppUpdateManagerFactory.create(requireContext())
+//        Toast.makeText(requireContext(), "Employer Update info 1.....", Toast.LENGTH_SHORT).show()
+
+        // Returns an intent object that you use to check for an update.
+        val appUpdateInfoTask = appUpdateManager.appUpdateInfo
+        appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
+//            Toast.makeText(requireContext(), "Home Update info 2.....", Toast.LENGTH_SHORT).show()
+            Log.d(tag, "Update availability: ${appUpdateInfo.updateAvailability()}")
+            Log.d(tag, "Is immediate update allowed: ${appUpdateInfo.isUpdateTypeAllowed(
+                AppUpdateType.IMMEDIATE)}")
+
+            if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
+                && appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
+            ) {
+//                Toast.makeText(requireContext(), "Home Update condition 3.....", Toast.LENGTH_SHORT).show()
+                // Request the update.
+                appUpdateManager.startUpdateFlowForResult(
+                    appUpdateInfo,
+                    activityResultLauncher,
+                    AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
+                )
+            } else {
+//                Toast.makeText(requireContext(), "Home Update not available or not allowed", Toast.LENGTH_SHORT).show()
+            }
+        }.addOnFailureListener { exception ->
+//            Toast.makeText(requireContext(), "Home Failed to check for updates: ${exception.message}", Toast.LENGTH_SHORT).show()
+//            Log.e(tag, "Failed to check for updates", exception)
+        }
+
+    }
+
+
 
     override fun onDestroyView() {
         super.onDestroyView()
@@ -210,7 +265,7 @@ class HomeFragment : Fragment(), OnClickListener {
                                         Toast.makeText(requireContext(), "${status.second}", Toast.LENGTH_SHORT).show()
                                     }
                                 }
-                        })
+                            })
                         frags.show(childFragmentManager, "BookMark")
                     }
                     JobItemClickType.ItemClick ->{

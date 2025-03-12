@@ -13,6 +13,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.Navigation
@@ -103,26 +104,33 @@ class EmployerMain : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        unregisterReceiver(notificationReceiver)
+//        unregisterReceiver(notificationReceiver)
+        LocalBroadcastManager.getInstance(this).unregisterReceiver(notificationReceiver)
     }
 
     private fun init(){
         val filter = IntentFilter()
         filter.addAction(Constants.NotificationAction)
-        if (Build.VERSION.SDK_INT >= 34 && application.getApplicationInfo().targetSdkVersion >= 34) {
-            registerReceiver(notificationReceiver, filter, Context.RECEIVER_EXPORTED)
-        }else{
-            registerReceiver(notificationReceiver, filter)
-        }
+//        if (Build.VERSION.SDK_INT >= 34 && application.getApplicationInfo().targetSdkVersion >= 34) {
+//            registerReceiver(notificationReceiver, filter, Context.RECEIVER_EXPORTED)
+//        }else{
+//            registerReceiver(notificationReceiver, filter)
+//        }
+        LocalBroadcastManager.getInstance(this).registerReceiver(notificationReceiver, filter)
 
         navController = Navigation.findNavController(this, R.id.employer_main_nav_host_fragment)
         binding.bottomNavigationView.setupWithNavController(navController)
-        navController.addOnDestinationChangedListener { controller, destination, arguments ->
-            when (destination.id) {
-                R.id.chatFragment -> {
-                    binding.bottomNavigationView.getOrCreateBadge(R.id.chatFragment).isVisible =
-                        false
-                }
+//        navController.addOnDestinationChangedListener { controller, destination, arguments ->
+//        when (destination.id) {
+//                R.id.chatFragment -> {
+//                    binding.bottomNavigationView.getOrCreateBadge(R.id.chatFragment).isVisible =
+//                        false
+//                }
+//            }
+//        }
+        navController.addOnDestinationChangedListener { _, destination, _ ->
+            if (destination.id == R.id.chatFragment) {
+                binding.bottomNavigationView.getOrCreateBadge(R.id.chatFragment).isVisible = false
             }
         }
 
@@ -144,7 +152,8 @@ class EmployerMain : AppCompatActivity() {
             "message" -> {
                 val intent = Intent(this, ChatScreen::class.java)
                 intent.putExtra("title", notificationMessageSenderName)
-                intent.putExtra("conversationId", notificationMessageConversationId.toInt())
+//                intent.putExtra("conversationId", notificationMessageConversationId.toInt())
+                intent.putExtra("conversationId", notificationMessageConversationId)
                 startActivity(intent)
             }
             "job" -> {

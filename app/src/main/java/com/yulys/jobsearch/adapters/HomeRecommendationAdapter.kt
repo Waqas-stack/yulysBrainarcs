@@ -69,7 +69,8 @@ class HomeRecommendationAdapter : ListAdapter<RecommendedJobModel, RecommendedVi
     ) {
         if (payloads.isEmpty()) {
             return super.onBindViewHolder(holder, position, payloads)
-        }else if (payloads.all { it is UpdatePayloads }) {
+        }
+        else if (payloads.all { it is UpdatePayloads }) {
             payloads.forEach { payload ->
                 if (payload is UpdatePayloads) {
                     when (payload){
