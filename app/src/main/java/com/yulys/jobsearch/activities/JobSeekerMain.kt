@@ -12,6 +12,7 @@ import android.util.Log
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.Navigation
 import androidx.navigation.ui.setupWithNavController
@@ -29,6 +30,8 @@ import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.utils.Utils
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -239,13 +242,23 @@ class JobSeekerMain : AppCompatActivity() {
             val json = Gson().toJson(paramsMap)
             val requestBody: RequestBody = json.toRequestBody("application/json".toMediaTypeOrNull())
 //            SendFcmTokenClass(sessionManager.getValue(SessionManager.tokenKey),
-            SendFcmTokenClass.newInstance(sessionManager.getValue(SessionManager.tokenKey),
+            val dialog = SendFcmTokenClass.newInstance(sessionManager.getValue(SessionManager.tokenKey),
                 requestBody,
                 object : StatusListener {
                     override fun onStatus(status: Pair<String, String>) {
                         Log.i(tag, status.second)
                     }
-                }).show(supportFragmentManager, "sendingFcm")
+                })
+//                .show(supportFragmentManager, "sendingFcm")
+            lifecycleScope.launch(Dispatchers.Main) {
+                if (!supportFragmentManager.isStateSaved) {
+                    dialog.show(supportFragmentManager, "sendingFcm")
+                } else {
+                    supportFragmentManager.beginTransaction()
+                        .add(dialog, "sendingFcm")
+                        .commitAllowingStateLoss()
+                }
+            }
         }
     }
 

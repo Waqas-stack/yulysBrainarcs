@@ -111,6 +111,8 @@ class MatchingProfileDetails : AppCompatActivity(), OnClickListener {
                 applicantPosition = it.getIntExtra("applicantPosition", 0)
                 jobID = it.getIntExtra("jobId", 0)
                 jobApplicantID = jobData?.let { jobData -> jobData.id }!!
+//                jobApplicantID = jobData?.id ?: 0
+
             }
         }
         init()

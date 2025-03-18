@@ -1,6 +1,7 @@
 package com.yulys.jobsearch.fragments
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -24,8 +25,11 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.InstallException
 import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.InstallErrorCode
 import com.google.android.play.core.install.model.UpdateAvailability
+import com.yulys.jobsearch.BuildConfig
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.activities.JobApplicants
 import com.yulys.jobsearch.activities.MatchingProfiles
@@ -116,6 +120,17 @@ class PostedJobs : Fragment(), OnClickListener {
         }
     }
 
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        // Move registration here
+        activityResultLauncher = registerForActivityResult(
+            ActivityResultContracts.StartIntentSenderForResult()
+        ) { result: ActivityResult ->
+            if (result.resultCode != RESULT_OK) {
+                Log.e("AppUpdate", "Home Update flow failed! Result code: ${result.resultCode}")
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -124,49 +139,48 @@ class PostedJobs : Fragment(), OnClickListener {
             param2 = it.getString(ARG_PARAM2)
         }
 
-        activityResultLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result: ActivityResult ->
-            // handle callback
-            if (result.resultCode != RESULT_OK) {
-//                Toast.makeText(requireContext(),"Employer Update flow failed! Result code: ${result.resultCode}", Toast.LENGTH_SHORT).show()
-                // If the update is canceled or fails, you can request to start the update again.
-            }
-        }
+//        activityResultLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result: ActivityResult ->
+//            // handle callback
+//            if (result.resultCode != RESULT_OK) {
+////                Toast.makeText(requireContext(),"Employer Update flow failed! Result code: ${result.resultCode}", Toast.LENGTH_SHORT).show()
+//                // If the update is canceled or fails, you can request to start the update again.
+//            }
+//        }
     }
     override fun onResume() {
+        super.onResume()
         // 🔹 Add this line to check for updates
         checkForUpdates()
-//
-        super.onResume()
     }
 
     private fun checkForUpdates() {
-        val appUpdateManager = AppUpdateManagerFactory.create(requireContext())
-//        Toast.makeText(requireContext(), "Employer Update info 1.....", Toast.LENGTH_SHORT).show()
 
-        // Returns an intent object that you use to check for an update.
+        val appUpdateManager = AppUpdateManagerFactory.create(requireContext())
         val appUpdateInfoTask = appUpdateManager.appUpdateInfo
         appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
-//            Toast.makeText(requireContext(), "Employer Update info 2.....", Toast.LENGTH_SHORT).show()
-            Log.d(tag, "Update availability: ${appUpdateInfo.updateAvailability()}")
-            Log.d(tag, "Is immediate update allowed: ${appUpdateInfo.isUpdateTypeAllowed(
-                AppUpdateType.IMMEDIATE)}")
-
             if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
                 && appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
             ) {
-//                Toast.makeText(requireContext(), "Employer Update condition 3.....", Toast.LENGTH_SHORT).show()
-//                 Request the update.
-                appUpdateManager.startUpdateFlowForResult(
-                    appUpdateInfo,
-                    activityResultLauncher,
-                    AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
-                )
+                try {
+                    appUpdateManager.startUpdateFlowForResult(
+                        appUpdateInfo,
+                        activityResultLauncher,
+                        AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
+                    )
+                } catch (e: Exception) {
+                    Log.e("AppUpdate", "Update check failed: "+ e.message);
+                }
+
             } else {
 //                Toast.makeText(requireContext(), "Employer Update not available or not allowed", Toast.LENGTH_SHORT).show()
             }
         }.addOnFailureListener { exception ->
 //            Toast.makeText(requireContext(), "Employer Failed to check for updates: ${exception.message}", Toast.LENGTH_SHORT).show()
-            Log.e(tag, "Failed to check for updates", exception)
+            if (exception is InstallException && exception.errorCode == InstallErrorCode.ERROR_APP_NOT_OWNED) {
+                Log.e("AppUpdate", "App is not installed from Play Store. Skipping update check.",  exception)
+            } else {
+                Log.e("AppUpdate", "Failed to check for updates", exception)
+            }
         }
 
     }

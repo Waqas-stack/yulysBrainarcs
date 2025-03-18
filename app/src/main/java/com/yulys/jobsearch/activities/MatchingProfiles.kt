@@ -39,7 +39,8 @@ import javax.inject.Inject
 class MatchingProfiles : AppCompatActivity(), OnClickListener {
     private lateinit var binding: ActivityMatchingProfilesBinding
     private val matchingProfilesAdapter by lazy { MatchingProfilesAdapter() }
-    private lateinit var usersList: MutableList<User>
+//    private lateinit var usersList: MutableList<User>
+    private  var usersList: MutableList<User> = mutableListOf()
     private val viewModel: MatchingProfilesViewModel by viewModels()
     private lateinit var jobTitle: String
     private var jobId: Int = 0
@@ -85,7 +86,13 @@ class MatchingProfiles : AppCompatActivity(), OnClickListener {
     }
 
     private fun init(){
-        binding.toolbar.title.text = jobTitle
+        if (!::jobTitle.isInitialized ) {
+//            Toast.makeText(this, "please select State & City", Toast.LENGTH_SHORT).show()
+            binding.toolbar.title.text = ""
+        }else{
+            binding.toolbar.title.text = jobTitle
+        }
+
 
         binding.applicantsJobRecycler.layoutManager = layoutManager
         usersList = mutableListOf()

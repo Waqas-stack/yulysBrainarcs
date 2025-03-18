@@ -1,5 +1,6 @@
 package com.yulys.jobsearch.fragments
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -23,8 +24,11 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.InstallException
 import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.InstallErrorCode
 import com.google.android.play.core.install.model.UpdateAvailability
+import com.yulys.jobsearch.BuildConfig
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.activities.*
 import com.yulys.jobsearch.activities.resume.BuildResume
@@ -68,8 +72,8 @@ class HomeFragment : Fragment(), OnClickListener {
     private val recentJobAdapter by lazy { SearchJobAdapter() }
     private lateinit var jobTypeAdapter: JobTypeAdapter
     private var workPlaceType = ""
-
     private lateinit var activityResultLauncher: ActivityResultLauncher<IntentSenderRequest>
+
     companion object {
         /**
          * Use this factory method to create a new instance of
@@ -99,19 +103,31 @@ class HomeFragment : Fragment(), OnClickListener {
         }
     }
 
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        // Move registration here
+        activityResultLauncher = registerForActivityResult(
+            ActivityResultContracts.StartIntentSenderForResult()
+        ) { result: ActivityResult ->
+            if (result.resultCode != RESULT_OK) {
+                Log.e("AppUpdate", "Home Update flow failed! Result code: ${result.resultCode}")
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         arguments?.let {
             param1 = it.getString(ARG_PARAM1)
             param2 = it.getString(ARG_PARAM2)
         }
-        activityResultLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result: ActivityResult ->
-            // handle callback
-            if (result.resultCode != RESULT_OK) {
-                Toast.makeText(requireContext(),"Home Update flow failed! Result code: ${result.resultCode}", Toast.LENGTH_SHORT).show()
-                // If the update is canceled or fails, you can request to start the update again.
-            }
-        }
+//        activityResultLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result: ActivityResult ->
+//            // handle callback
+//            if (result.resultCode != RESULT_OK) {
+////                Toast.makeText(requireContext(),"Home Update flow failed! Result code: ${result.resultCode}", Toast.LENGTH_SHORT).show()
+//                // If the update is canceled or fails, you can request to start the update again.
+//            }
+//        }
     }
 
     override fun onCreateView(
@@ -130,15 +146,17 @@ class HomeFragment : Fragment(), OnClickListener {
     }
 
     override fun onResume() {
+        super.onResume()
         // 🔹 Add this line to check for updates
         checkForUpdates()
-
-
-        super.onResume()
         callSearchApi()
     }
 
     private fun checkForUpdates() {
+//        if (BuildConfig.DEBUG) {
+//            Log.d("AppUpdate", "Debug build detected. Skipping update check.")
+//            return
+//        }
         val appUpdateManager = AppUpdateManagerFactory.create(requireContext())
 //        Toast.makeText(requireContext(), "Employer Update info 1.....", Toast.LENGTH_SHORT).show()
 
@@ -155,17 +173,27 @@ class HomeFragment : Fragment(), OnClickListener {
             ) {
 //                Toast.makeText(requireContext(), "Home Update condition 3.....", Toast.LENGTH_SHORT).show()
                 // Request the update.
-                appUpdateManager.startUpdateFlowForResult(
-                    appUpdateInfo,
-                    activityResultLauncher,
-                    AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
-                )
+                try {
+                    appUpdateManager.startUpdateFlowForResult(
+                        appUpdateInfo,
+                        activityResultLauncher,
+                        AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
+                    )
+                } catch (e: Exception) {
+                    Log.e("AppUpdate", "Update check failed: "+ e.message);
+                }
+
             } else {
 //                Toast.makeText(requireContext(), "Home Update not available or not allowed", Toast.LENGTH_SHORT).show()
             }
         }.addOnFailureListener { exception ->
 //            Toast.makeText(requireContext(), "Home Failed to check for updates: ${exception.message}", Toast.LENGTH_SHORT).show()
 //            Log.e(tag, "Failed to check for updates", exception)
+            if (exception is InstallException && exception.errorCode == InstallErrorCode.ERROR_APP_NOT_OWNED) {
+                Log.e("AppUpdate", "App is not installed from Play Store. Skipping update check.",  exception)
+            } else {
+                Log.e("AppUpdate", "Failed to check for updates", exception)
+            }
         }
 
     }

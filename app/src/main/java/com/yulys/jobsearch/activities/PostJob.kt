@@ -85,9 +85,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         super.onCreate(savedInstanceState)
         binding = ActivityPostJobBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        selectedStates = "" // Initialize before use
-        selectedStatesName = ""
-
+        selectedStates = "State1"
         intent?.let {
             jobData = it.getParcelableExtra("editModel") as JobData?
         }
@@ -678,6 +676,11 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
             return
         }
 
+//        if (!::selectedStates.isInitialized || !::selectedCity.isInitialized) {
+//            Toast.makeText(this, "please select State & City", Toast.LENGTH_SHORT).show()
+//            return
+//        }
+
         if (selectedStates == "00"){
             selectedStates = "N/A"
         }
@@ -884,6 +887,10 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
     }
 
     override fun onClick(p0: View?) {
+        if (!::selectedStates.isInitialized || !::selectedCity.isInitialized) {
+            Toast.makeText(this, "please select State & City", Toast.LENGTH_SHORT).show()
+            return
+        }
         when(p0?.id){
             R.id.btnLeft -> {
                 jobPreview()
