@@ -512,7 +512,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                     binding.spinnerState.setSelection(selectedStateIndex)
                 }
 
-                if (selectedStates == "N/A"){
+                if (::selectedStates.isInitialized && selectedStates == "N/A"){
                     Countries.cityList?.clear()
                     Countries.cityList?.add(0, CountryData("00","Select City"))
                     setCitySpinner()
@@ -600,7 +600,10 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                 return
             }
         }
-
+        if (!::selectedStates.isInitialized || !::selectedCity.isInitialized) {
+            Toast.makeText(requireContext(),"please select State & City",Toast.LENGTH_SHORT).show()
+            return
+        }
         if (selectedStates == "00"){
             selectedStates = "N/A"
         }

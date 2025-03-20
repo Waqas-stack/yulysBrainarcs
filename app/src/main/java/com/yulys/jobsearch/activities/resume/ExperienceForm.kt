@@ -269,8 +269,8 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
                     selectedStatesName = Countries.statesList!![selectedStateIndex].name
                     binding.spinnerState.setSelection(selectedStateIndex)
                 }
-
-                if (selectedState == "N/A"){
+                if (::selectedState.isInitialized && selectedState == "N/A"){
+//                if (selectedState == "N/A"){
                     Countries.cityList?.clear()
                     Countries.cityList?.add(0, CountryData("00","Select City"))
                     setCitySpinner()
@@ -398,6 +398,10 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
                     binding.endDateText.requestFocus()
                     return
                 }
+            }
+            if (!::selectedState.isInitialized || !::selectedCity.isInitialized) {
+                Toast.makeText(this, "please select State & City", Toast.LENGTH_SHORT).show()
+                return
             }
 
             if (selectedState == "00"){
