@@ -360,24 +360,44 @@ class BuildResume : AppCompatActivity(), OnClickListener {
                 startForEdit.launch(intent)
             }
             R.id.skillAddBtn -> {
-                val intent = Intent(this, SkillForm::class.java)
-                intent.putExtra("skills", myUser)
-                startForEdit.launch(intent)
+                if (this::myUser.isInitialized) {
+                    val intent = Intent(this, SkillForm::class.java)
+                    intent.putExtra("skills", myUser)
+                    startForEdit.launch(intent)
+                }else {
+                    // Handle the case where myUser is not initialized
+                    Toast.makeText(this, "User information not available", Toast.LENGTH_SHORT).show()
+                }
             }
             R.id.languageAddBtn -> {
-                val intent = Intent(this, LanguageForm::class.java)
-                intent.putExtra("language", myUser)
-                startForEdit.launch(intent)
+                if (this::myUser.isInitialized) {
+                    val intent = Intent(this, LanguageForm::class.java)
+                    intent.putExtra("language", myUser)
+                    startForEdit.launch(intent)
+                }else {
+                    // Handle the case where myUser is not initialized
+                    Toast.makeText(this, "User information not available", Toast.LENGTH_SHORT).show()
+                }
             }
             R.id.hobbiesAddBtn -> {
-                val intent = Intent(this, HobbiesForm::class.java)
-                intent.putExtra("hobbies", myUser)
-                startForEdit.launch(intent)
+                if (this::myUser.isInitialized) {
+                    val intent = Intent(this, HobbiesForm::class.java)
+                    intent.putExtra("hobbies", myUser)
+                    startForEdit.launch(intent)
+                }else {
+                    // Handle the case where myUser is not initialized
+                    Toast.makeText(this, "User information not available", Toast.LENGTH_SHORT).show()
+                }
             }
             R.id.socialAddBtn -> {
-                val intent = Intent(this, SocialProfileForm::class.java)
-                intent.putExtra("socialProfile", myUser)
-                startForEdit.launch(intent)
+                if (this::myUser.isInitialized) {
+                    val intent = Intent(this, SocialProfileForm::class.java)
+                    intent.putExtra("socialProfile", myUser)
+                    startForEdit.launch(intent)
+                }else {
+                    // Handle the case where myUser is not initialized
+                    Toast.makeText(this, "User information not available", Toast.LENGTH_SHORT).show()
+                }
             }
             R.id.btnDownloadResume -> {
                 if (this::myUser.isInitialized) {
@@ -396,15 +416,29 @@ class BuildResume : AppCompatActivity(), OnClickListener {
                     val url = "${Constants.baseUrl}/yulys_resume/${myUser.id}"
                     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                     intent.setPackage("com.android.chrome")
-                    if (intent.resolveActivity(packageManager) != null) {
-                        startActivity(intent)
-                    } else {
-                        intent.setPackage(null)
-                        try {
+//                    if (intent.resolveActivity(packageManager) != null) {
+//                        startActivity(intent)
+//                    } else {
+//                        intent.setPackage(null)
+//                        try {
+//                            startActivity(intent)
+//                        } catch (e: ActivityNotFoundException) {
+//                            Toast.makeText(this, "No browser found to open the link", Toast.LENGTH_SHORT).show()
+//                        }
+//                    }
+                    try {
+                        if (intent.resolveActivity(packageManager) != null) {
                             startActivity(intent)
-                        } catch (e: ActivityNotFoundException) {
-                            Toast.makeText(this, "No browser found to open the link", Toast.LENGTH_SHORT).show()
+                        } else{
+                            intent.setPackage(null)
+                            startActivity(intent)
                         }
+                    }catch (e: SecurityException) {
+                        Toast.makeText(this, "Permission denied to open the link", Toast.LENGTH_SHORT).show()
+                    } catch (e: IllegalArgumentException) {
+                        Toast.makeText(this, "Invalid URL", Toast.LENGTH_SHORT).show()
+                    } catch (e: Exception) {
+                        Toast.makeText(this, "Unable to open link", Toast.LENGTH_SHORT).show()
                     }
                 } else {
                     // Handle the case where myUser is not initialized
