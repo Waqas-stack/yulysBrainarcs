@@ -446,12 +446,21 @@ class HomeFragment : Fragment(), OnClickListener {
                             intent.data = Uri.parse(url)
                             intent.setPackage("com.android.chrome") // Explicitly set Chrome package
                             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                            if (intent.resolveActivity(requireContext().packageManager) != null) {
-                                startActivity(intent)
-                            } else {
-                                // If Chrome is not installed, open the link in the default browser
-                                intent.setPackage(null)
-                                startActivity(intent)
+                            try {
+                                if (intent.resolveActivity(requireContext().packageManager) != null) {
+                                    startActivity(intent)
+                                }
+                                else {
+                                    // If Chrome is not installed, open the link in the default browser
+                                    intent.setPackage(null)
+                                    startActivity(intent)
+                                }
+                            }catch (e: SecurityException) {
+                                    Toast.makeText(context, "Permission denied to open the link", Toast.LENGTH_SHORT).show()
+                            } catch (e: IllegalArgumentException) {
+                                    Toast.makeText(context, "Invalid URL", Toast.LENGTH_SHORT).show()
+                            } catch (e: Exception) {
+                                    Toast.makeText(context, "Unable to open link", Toast.LENGTH_SHORT).show()
                             }
                         }
                         "Profile Completion Guide" -> {
@@ -510,13 +519,12 @@ class HomeFragment : Fragment(), OnClickListener {
                         intent.setPackage(null)
                         startActivity(intent)
                     }
-                } catch (e: SecurityException) {
-                    // Handle the security exception, possibly logging it or notifying the user
-                    Log.e("IntentError", "Permission Denied: ${e.message}")
-                    Toast.makeText(requireContext(), "Unable to open the link. Permission denied.", Toast.LENGTH_SHORT).show()
-                    // Optionally, open the URL in the default browser as a fallback
-                    intent.setPackage(null)
-                    startActivity(intent)
+                }catch (e: SecurityException) {
+                    Toast.makeText(context, "Permission denied to open the link", Toast.LENGTH_SHORT).show()
+                } catch (e: IllegalArgumentException) {
+                    Toast.makeText(context, "Invalid URL", Toast.LENGTH_SHORT).show()
+                } catch (e: Exception) {
+                    Toast.makeText(context, "Unable to open link", Toast.LENGTH_SHORT).show()
                 }
             }
             R.id.bellBtn -> {

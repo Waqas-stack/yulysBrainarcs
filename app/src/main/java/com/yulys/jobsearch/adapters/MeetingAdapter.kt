@@ -58,26 +58,51 @@ class MeetingAdapter(private val sessionManager: SessionManager) : ListAdapter<M
                 intent.data = Uri.parse(url)
                 intent.setPackage("com.android.chrome") // Explicitly set Chrome package
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                if (intent.resolveActivity(holder.itemView.context.packageManager) != null) {
-                    holder.itemView.context.startActivity(intent)
-                } else {
-                    // If Chrome is not installed, open the link in the default browser
-                    intent.setPackage(null)
-                    holder.itemView.context.startActivity(intent)
+//                if (intent.resolveActivity(holder.itemView.context.packageManager) != null) {
+//                    holder.itemView.context.startActivity(intent)
+//                } else {
+//                    // If Chrome is not installed, open the link in the default browser
+//                    intent.setPackage(null)
+//                    holder.itemView.context.startActivity(intent)
+//                }
+                try {
+                    if (intent.resolveActivity(holder.itemView.context.packageManager) != null) {
+                        holder.itemView.context.startActivity(intent)
+                    } else {
+                        // If Chrome is not installed, open the link in the default browser
+                        intent.setPackage(null)
+                        holder.itemView.context.startActivity(intent)
+                    }
+                }catch (e: SecurityException) {
+                    Toast.makeText(holder.itemView.context, "Permission denied to open the link", Toast.LENGTH_SHORT).show()
+                } catch (e: IllegalArgumentException) {
+                    Toast.makeText(holder.itemView.context, "Invalid URL", Toast.LENGTH_SHORT).show()
+                } catch (e: Exception) {
+                    Toast.makeText(holder.itemView.context, "Unable to open link", Toast.LENGTH_SHORT).show()
                 }
+
             }else if (getItem(holder.adapterPosition)?.status == "pending" && sessionManager.getValue(SessionManager.roleKey) == "employer"){
                 val intent = Intent(Intent.ACTION_VIEW)
                 val url = Constants.baseUrl+"employer/meetings"
                 intent.data = Uri.parse(url)
                 intent.setPackage("com.android.chrome") // Explicitly set Chrome package
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                if (intent.resolveActivity(holder.itemView.context.packageManager) != null) {
-                    holder.itemView.context.startActivity(intent)
-                } else {
-                    // If Chrome is not installed, open the link in the default browser
-                    intent.setPackage(null)
-                    holder.itemView.context.startActivity(intent)
+                try {
+                    if (intent.resolveActivity(holder.itemView.context.packageManager) != null) {
+                        holder.itemView.context.startActivity(intent)
+                    } else {
+                        // If Chrome is not installed, open the link in the default browser
+                        intent.setPackage(null)
+                        holder.itemView.context.startActivity(intent)
+                    }
+                }catch (e: SecurityException) {
+                    Toast.makeText(holder.itemView.context, "Permission denied to open the link", Toast.LENGTH_SHORT).show()
+                } catch (e: IllegalArgumentException) {
+                    Toast.makeText(holder.itemView.context, "Invalid URL", Toast.LENGTH_SHORT).show()
+                } catch (e: Exception) {
+                    Toast.makeText(holder.itemView.context, "Unable to open link", Toast.LENGTH_SHORT).show()
                 }
+
             }else {
                 Toast.makeText(holder.itemView.context, "Meeting Link is not Available",Toast.LENGTH_SHORT ).show()
             }

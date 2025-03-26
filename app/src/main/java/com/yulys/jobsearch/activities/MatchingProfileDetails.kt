@@ -110,8 +110,8 @@ class MatchingProfileDetails : AppCompatActivity(), OnClickListener {
                 jobData = it.getParcelableExtra("userModel") as User?
                 applicantPosition = it.getIntExtra("applicantPosition", 0)
                 jobID = it.getIntExtra("jobId", 0)
-                jobApplicantID = jobData?.let { jobData -> jobData.id }!!
-//                jobApplicantID = jobData?.id ?: 0
+//                jobApplicantID = jobData?.let { jobData -> jobData.id }!!
+                jobApplicantID = jobData?.id ?: 0
 
             }
         }
@@ -314,13 +314,22 @@ class MatchingProfileDetails : AppCompatActivity(), OnClickListener {
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
 
                     // Verify that there is a browser app that can handle the intent
-                    if (intent.resolveActivity(packageManager) != null) {
-                        startActivity(intent)
-                    } else {
-                        // If Chrome is not installed, open the link in the default browser
-                        intent.setPackage(null)
-                        startActivity(intent)
+                    try {
+                        if (intent.resolveActivity(packageManager) != null) {
+                            startActivity(intent)
+                        } else {
+                            // If Chrome is not installed, open the link in the default browser
+                            intent.setPackage(null)
+                            startActivity(intent)
+                        }
+                    }catch (e: SecurityException) {
+                        Toast.makeText(this@MatchingProfileDetails, "Permission denied to open the link", Toast.LENGTH_SHORT).show()
+                    } catch (e: IllegalArgumentException) {
+                        Toast.makeText(this@MatchingProfileDetails, "Invalid URL", Toast.LENGTH_SHORT).show()
+                    } catch (e: Exception) {
+                        Toast.makeText(this@MatchingProfileDetails, "Unable to open link", Toast.LENGTH_SHORT).show()
                     }
+
                 }else {
                     Toast.makeText(this@MatchingProfileDetails, "resume link not found", Toast.LENGTH_SHORT).show()
                 }

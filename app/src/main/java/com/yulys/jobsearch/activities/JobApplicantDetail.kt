@@ -738,12 +738,21 @@ class JobApplicantDetail : AppCompatActivity(), OnClickListener {
                                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
 
                                 // Verify that there is a browser app that can handle the intent
-                                if (intent.resolveActivity(packageManager) != null) {
-                                    startActivity(intent)
-                                } else {
-                                    // If Chrome is not installed, open the link in the default browser
-                                    intent.setPackage(null)
-                                    startActivity(intent)
+                                try {
+                                    if (intent.resolveActivity(packageManager) != null) {
+                                        startActivity(intent)
+                                    } else {
+                                        // If Chrome is not installed, open the link in the default browser
+                                        intent.setPackage(null)
+                                        startActivity(intent)
+                                    }
+                                }
+                                catch (e: SecurityException) {
+                                    Toast.makeText(this@JobApplicantDetail, "Permission denied to open the link", Toast.LENGTH_SHORT).show()
+                                } catch (e: IllegalArgumentException) {
+                                    Toast.makeText(this@JobApplicantDetail, "Invalid URL", Toast.LENGTH_SHORT).show()
+                                } catch (e: Exception) {
+                                    Toast.makeText(this@JobApplicantDetail, "Unable to open link", Toast.LENGTH_SHORT).show()
                                 }
                             }else {
                                 Toast.makeText(this@JobApplicantDetail, "resume link not found", Toast.LENGTH_SHORT).show()

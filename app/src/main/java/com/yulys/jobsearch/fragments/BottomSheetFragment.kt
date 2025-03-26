@@ -10,6 +10,7 @@ import android.view.View
 import android.view.View.OnClickListener
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.Toast
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.databinding.FragmentApplicationBinding
@@ -173,13 +174,23 @@ class BottomSheetFragment : BottomSheetDialogFragment(), OnClickListener {
                 intent.data = Uri.parse(url)
                 intent.setPackage("com.android.chrome") // Explicitly set Chrome package
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                if (intent.resolveActivity(requireContext().packageManager) != null) {
-                    startActivity(intent)
-                } else {
-                    // If Chrome is not installed, open the link in the default browser
-                    intent.setPackage(null)
-                    startActivity(intent)
+                try {
+                    if (intent.resolveActivity(requireContext().packageManager) != null) {
+                        startActivity(intent)
+                    } else {
+                        // If Chrome is not installed, open the link in the default browser
+                        intent.setPackage(null)
+                        startActivity(intent)
+                    }
                 }
+                catch (e: SecurityException) {
+                    Toast.makeText(requireContext(), "Permission denied to open the link", Toast.LENGTH_SHORT).show()
+                } catch (e: IllegalArgumentException) {
+                    Toast.makeText(requireContext(), "Invalid URL", Toast.LENGTH_SHORT).show()
+                } catch (e: Exception) {
+                    Toast.makeText(requireContext(), "Unable to open link", Toast.LENGTH_SHORT).show()
+                }
+
             }
         }
 
