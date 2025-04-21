@@ -200,9 +200,15 @@ class SocialProfileForm : AppCompatActivity(), OnClickListener {
 
         viewModel.loading.observe(this) { isLoading ->
             if (isLoading) {
-                loadingDialog.show(supportFragmentManager, "LoadingDialogUpdateResume")
+                val existingDialog = supportFragmentManager.findFragmentByTag("LoadingDialogUpdateResume")
+                if (existingDialog == null) {
+                    loadingDialog.show(supportFragmentManager, "LoadingDialogUpdateResume")
+                }
+//                loadingDialog.show(supportFragmentManager, "LoadingDialogUpdateResume")
             } else {
-                loadingDialog.dismiss()
+                if (loadingDialog.isAdded) {
+                    loadingDialog.dismiss()
+                }
             }
 
         }

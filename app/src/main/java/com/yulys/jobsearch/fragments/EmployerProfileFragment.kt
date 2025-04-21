@@ -344,7 +344,9 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
             if (isLoading) {
                 loadingDialog.show(childFragmentManager, "LoadingDialogChat")
             } else {
-                loadingDialog.dismiss()
+                if (loadingDialog.isAdded) {
+                    loadingDialog.dismiss()
+                }
             }
 
         }

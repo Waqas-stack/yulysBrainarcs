@@ -317,9 +317,13 @@ class BuildResume : AppCompatActivity(), OnClickListener {
 
         viewModel.loading.observe(this) { isLoading ->
             if (isLoading) {
-                loadingDialog.show(supportFragmentManager, "LoadingDialogChatBuilds")
+                if (!loadingDialog.isAdded) {
+                    loadingDialog.show(supportFragmentManager, "LoadingDialogChatBuilds")
+                }
             } else {
-                loadingDialog.dismiss()
+                if (loadingDialog.isAdded) {
+                    loadingDialog.dismiss()
+                }
             }
 
         }

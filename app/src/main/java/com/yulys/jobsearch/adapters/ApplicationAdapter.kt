@@ -97,7 +97,16 @@ class ApplicationAdapter : ListAdapter<ApplicationData, ApplicationViewHolder>(D
 }
 
 private fun bind(holder: ApplicationViewHolder, applicationData: ApplicationData){
-    holder.name.text = applicationData.jobs?.jobTitle
+    val maxLength = 77
+    val truncatedTitle = applicationData.jobs?.jobTitle?.let {
+        if (it.length > maxLength) {
+            it.substring(0, maxLength) + "…"
+        } else {
+            it
+        }
+    } ?: ""
+    holder.name.text = truncatedTitle
+//    holder.name.text = applicationData.jobs?.jobTitle
     holder.companyName.text = applicationData.jobs?.jobCompany
 
     changeStatus(applicationData.status, holder)

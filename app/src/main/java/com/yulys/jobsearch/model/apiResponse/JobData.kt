@@ -40,4 +40,10 @@ data class JobData (
     @SerializedName("no_of_employees") var no_of_employees: String? = null,
     @SerializedName("salary_type") var salary_type: String? = null
 
-): Parcelable
+): Parcelable {
+
+    val jobTitletrun: String
+        get() = jobTitle?.let {
+            if (it.length > 80) it.take(77) + "..." else it
+        } ?: ""
+}

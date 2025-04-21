@@ -10,6 +10,7 @@ import android.view.inputmethod.EditorInfo
 import android.widget.AdapterView
 import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.flexbox.AlignItems
@@ -100,6 +101,20 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
             binding.btnRight.text = resources.getString(R.string.update)
             setOldData()
         }
+        binding.editJobTitle.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                if (s != null && s.length > 79) {
+                    binding.editJobTitle.error = "Maximum 80 characters allowed"
+                }
+                else {
+                    binding.editJobTitle.error = null
+                }
+            }
+
+            override fun afterTextChanged(s: Editable?) {}
+        })
     }
 
     fun initViewModel2() {
@@ -645,6 +660,13 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
             binding.editJobTitle.requestFocus()
             return
         }
+
+        if (binding.editJobTitle.text.length>79){
+            binding.editJobTitle.error = "Maximum 80 characters allowed"
+            binding.editJobTitle.requestFocus()
+            return
+        }
+
 
         if (binding.editCompanyName.text.isEmpty()){
             binding.editCompanyName.error = "Please Enter Company Name"

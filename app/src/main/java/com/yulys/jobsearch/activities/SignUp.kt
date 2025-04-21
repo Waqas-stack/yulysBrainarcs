@@ -422,7 +422,7 @@ class SignUp : AppCompatActivity(), OnClickListener {
         val json = Gson().toJson(map)
         val requestBody: RequestBody = RequestBody.create("application/json".toMediaTypeOrNull(), json)
 
-        val frags = SocialLogin(requestBody, object : StatusListener {
+        val frags = SocialLogin.newInstance(requestBody, object : StatusListener {
             override fun onStatus(status: Pair<String, String>) {
                 if (status.second == "true"){ // role selected
                     if (status.first == "user"){

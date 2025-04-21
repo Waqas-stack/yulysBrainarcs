@@ -66,7 +66,7 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
     override fun onBindViewHolder(holder: PostedJobViewHolder, position: Int) {
         val model = list[position]
 
-        holder.jobTitle.text = model.jobTitle
+        holder.jobTitle.text = model.jobTitletrun
         holder.companyName.text = model.jobCompany
         model.city?.let {
             if (it.isEmpty()){

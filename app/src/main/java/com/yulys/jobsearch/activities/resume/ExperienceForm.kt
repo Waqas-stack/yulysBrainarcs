@@ -348,9 +348,15 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
 
         viewModel.loading.observe(this) { isLoading ->
             if (isLoading) {
-                loadingDialog.show(supportFragmentManager, "LoadingDialogUpdateResume")
+                val existingDialog = supportFragmentManager.findFragmentByTag("LoadingDialogUpdateResume")
+                if (existingDialog == null) {
+                    loadingDialog.show(supportFragmentManager, "LoadingDialogUpdateResume")
+                }
+//                loadingDialog.show(supportFragmentManager, "LoadingDialogUpdateResume")
             } else {
-                loadingDialog.dismiss()
+                if (loadingDialog.isAdded) {
+                    loadingDialog.dismiss()
+                }
             }
 
         }
@@ -519,10 +525,23 @@ class ExperienceForm : AppCompatActivity(), OnClickListener, CountryListener {
     }
 
     override fun onLoading(isLoading: Boolean) {
+//        if (isLoading) {
+//            csLoadingDialog.show(supportFragmentManager, "LoadingDialogCountryExperience")
+//        } else {
+//            csLoadingDialog.dismiss()
+//        }
+
+        val tag = "LoadingDialogCountryExperience"
+        val existing = supportFragmentManager.findFragmentByTag(tag)
+
         if (isLoading) {
-            csLoadingDialog.show(supportFragmentManager, "LoadingDialogCountryExperience")
+            if (existing == null && !supportFragmentManager.isStateSaved) {
+                csLoadingDialog.show(supportFragmentManager, tag)
+            }
         } else {
-            csLoadingDialog.dismiss()
+            if (csLoadingDialog.isAdded) {
+                csLoadingDialog.dismiss()
+            }
         }
     }
 

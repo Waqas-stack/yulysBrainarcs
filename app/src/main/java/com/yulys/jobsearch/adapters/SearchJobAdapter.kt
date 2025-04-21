@@ -115,7 +115,17 @@ class SearchJobAdapter : ListAdapter<JobData, SearchJobViewHolder>(DIFFUTIL_CALL
 }
 
 private fun bind(holder: SearchJobViewHolder, jobData: JobData){
-    holder.jobTitle.text = jobData.jobTitle
+    val maxLength = 77
+    val truncatedTitle = jobData.jobTitle?.let {
+        if (it.length > maxLength) {
+            it.substring(0, maxLength) + "…"
+        } else {
+            it
+        }
+    } ?: "" // Fallback to empty string if null
+
+    holder.jobTitle.text = truncatedTitle
+//    holder.jobTitle.text = jobData.jobTitle
     holder.companyName.text = jobData.jobCompany
     if (jobData.state_name != null){
         holder.city.text = "${(jobData.state_name?: "")},  ${(jobData.country_name?: "")}"
@@ -185,6 +195,7 @@ private fun buildSalaryText(currency: String?, salaryType: String?, salary: Doub
 }
 
 class SearchJobViewHolder(itemView: CustomRecommendedJobListViewBinding) : RecyclerView.ViewHolder(itemView.root) {
+
     val jobTitle: TextView = itemView.jobTitle
     val companyName: TextView = itemView.companyName
     val bookMarkImage: ImageView = itemView.rightIcon
