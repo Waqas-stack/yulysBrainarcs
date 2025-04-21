@@ -17,11 +17,36 @@ import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.RequestBody
 
 @AndroidEntryPoint
-class SocialLogin(val requestBody: RequestBody, private val myStatusListener: StatusListener): DialogFragment() {
+// class SocialLogin(val requestBody: RequestBody, private val myStatusListener: StatusListener): DialogFragment() {
+class SocialLogin : DialogFragment() {
+
     private lateinit var viewModel: SocialLoginViewModel
     private var statusListener: StatusListener? = null
     var token = ""
     private val sessionManager by lazy { SessionManager(requireContext()) }
+
+
+
+    private lateinit var requestBody: RequestBody
+    companion object {
+        fun newInstance(
+            requestBody: RequestBody,
+            statusListener: StatusListener
+        ): SocialLogin {
+            val fragment = SocialLogin()
+            fragment.setArguments(requestBody, statusListener)
+            return fragment
+        }
+    }
+
+    private fun setArguments(requestBody: RequestBody, statusListener: StatusListener) {
+        this.requestBody = requestBody
+        this.statusListener = statusListener
+    }
+
+
+
+
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -36,7 +61,7 @@ class SocialLogin(val requestBody: RequestBody, private val myStatusListener: St
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewModel = ViewModelProvider(this)[SocialLoginViewModel::class.java]
-        this.statusListener = myStatusListener
+//        this.statusListener = myStatusListener
         initViewModel()
 
         viewModel.loginUser(requestBody)

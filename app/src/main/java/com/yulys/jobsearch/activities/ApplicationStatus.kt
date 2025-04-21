@@ -100,7 +100,16 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
                     binding.employmentTypeRecycler.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
                     applicationData = it.data.first()
                     it.data.first().jobs?.let {
-                        binding.jobTitle.text = it.jobTitle
+                        val maxLength = 77
+                        val truncatedTitle = it.jobTitle?.let {
+                            if (it.length > maxLength) {
+                                it.substring(0, maxLength) + "…"
+                            } else {
+                                it
+                            }
+                        } ?: ""
+                        binding.jobTitle.text = truncatedTitle
+//                        binding.jobTitle.text = it.jobTitle
                         binding.companyName.text = it.jobCompany
                         binding.city.text = "${it.state_name}, ${it.country_name}"
 //            binding.salary.text = "$ ${it.minSalary} - $ ${it.maxSalary}/hr"
@@ -143,7 +152,16 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
             binding.employmentTypeRecycler.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
 
             applicationData?.jobs?.let {
-                binding.jobTitle.text = it.jobTitle
+                val maxLength = 77
+                val truncatedTitle = it.jobTitle?.let {
+                    if (it.length > maxLength) {
+                        it.substring(0, maxLength) + "…"
+                    } else {
+                        it
+                    }
+                } ?: ""
+                binding.jobTitle.text = truncatedTitle
+//                binding.jobTitle.text = it.jobTitle
                 binding.companyName.text = it.jobCompany
                 binding.city.text = "${it.state_name}, ${it.country_name}"
 //            binding.salary.text = "$ ${it.minSalary} - $ ${it.maxSalary}/hr"

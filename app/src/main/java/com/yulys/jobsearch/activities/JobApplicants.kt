@@ -93,7 +93,10 @@ class JobApplicants : AppCompatActivity(), OnClickListener {
     }
 
     private fun init(){
-        binding.toolbar.title.text = jobTitle
+        val maxLength = 25
+        val truncatedTitle = if (jobTitle.length > maxLength) jobTitle.substring(0, maxLength) + "…" else jobTitle
+        binding.toolbar.title.text = truncatedTitle
+//        binding.toolbar.title.text = jobTitle
 
         binding.applicantsJobRecycler.layoutManager = layoutManager
         jobApplicantList = mutableListOf()

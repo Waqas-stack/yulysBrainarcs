@@ -68,7 +68,16 @@ class SavedJobsAdapter : ListAdapter<SavedJobData, SavedJobsViewHolder>(DIFFUTIL
 }
 
 private fun bind(holder: SavedJobsViewHolder, savedJobData: SavedJobData){
-    holder.jobTitle.text = savedJobData.jobs.jobTitle
+    val maxLength = 77
+    val truncatedTitle = savedJobData.jobs.jobTitle?.let {
+        if (it.length > maxLength) {
+            it.substring(0, maxLength) + "…"
+        } else {
+            it
+        }
+    } ?: "" // Fallback to empty string if null
+    holder.jobTitle.text = truncatedTitle
+//    holder.jobTitle.text = savedJobData.jobs.jobTitle
     holder.companyName.text = savedJobData.jobs.jobCompany
     holder.city.text = "${savedJobData.jobs.state_name}, ${savedJobData.jobs.country_name}"
 //    holder.salary.text = "$"+ savedJobData.jobs.minSalary +" - $"+ savedJobData.jobs.maxSalary +" /hr"

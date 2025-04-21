@@ -304,7 +304,9 @@ class ChatScreen : AppCompatActivity(), OnClickListener {
                     loadingDialog.show(supportFragmentManager, "LoadingDialogChatScreen")
                 }
             } else {
-                loadingDialog.dismiss()
+                if (loadingDialog.isAdded) {
+                    loadingDialog.dismiss()
+                }
             }
         }
 

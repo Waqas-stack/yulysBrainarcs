@@ -134,7 +134,17 @@ private fun bind(holder: MeetingViewHolder, meetingData: MeetingData, sessionMan
     holder.meetingtime.text = createStyledSpannableText( "Time: ", 5)
     holder.time.text = "${meetingData.start_time} - ${meetingData.end_time}"
     holder.date.text = createStyledSpannableText("Date: ${meetingData.date}", 5)
-    holder.jobTitle.text = createStyledSpannableText("Job Title: ${meetingData.job_name}", 10)
+    val maxLength = 77
+    val truncatedTitle = meetingData.job_name?.let {
+        if (it.length > maxLength) {
+            it.substring(0, maxLength) + "…"
+        } else {
+            it
+        }
+    } ?: ""
+    holder.jobTitle.text = createStyledSpannableText("Job Title: ${truncatedTitle}", 10)
+//    holder.jobTitle.text = createStyledSpannableText("Job Title: ${meetingData.job_name}", 10)
+
 
 }
 

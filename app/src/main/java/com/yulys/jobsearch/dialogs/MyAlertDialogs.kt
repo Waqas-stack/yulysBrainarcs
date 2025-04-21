@@ -36,7 +36,7 @@ object MyAlertDialogs {
         val btnCancel: TextView? = bottomSheetDialog.findViewById(R.id.btnCancel)
         val btnRemove: TextView? = bottomSheetDialog.findViewById(R.id.btnRemove)
 
-        jobTitle?.text = model.jobs.jobTitle
+        jobTitle?.text = model.jobs.jobTitletrun
         companyName?.text = model.jobs.jobCompany
         city?.text = "${model.jobs.city}, ${model.jobs.country}"
         salary?.text = "$"+ model.jobs.minSalary +" - $"+ model.jobs.maxSalary +" /month"
