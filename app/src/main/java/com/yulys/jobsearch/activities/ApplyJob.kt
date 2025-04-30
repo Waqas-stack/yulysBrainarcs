@@ -506,6 +506,8 @@ class ApplyJob : AppCompatActivity(), OnClickListener {
                     showNestedDetailLay()
                 }else {
                     val intent = Intent(this, BuildResume::class.java)
+                    intent.putExtra("downloadButton", "hide")
+                    intent.putExtra("jobData", jobData)
                     startActivity(intent)
                 }
             }

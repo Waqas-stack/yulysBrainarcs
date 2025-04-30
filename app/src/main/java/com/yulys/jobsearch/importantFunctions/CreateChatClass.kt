@@ -60,7 +60,7 @@ class CreateChatClass(private val token: String,
             if (it.status == 200){
                 Toast.makeText(context, it.message, Toast.LENGTH_SHORT).show()
                 var name = ""
-                if (sessionManager.getValue(SessionManager.roleKey) == "employer"){
+                if (::sessionManager.isInitialized && sessionManager.getValue(SessionManager.roleKey) == "employer"){
                     name = it.data?.name.toString()
                 }else {
                     name = it.data?.employerName.toString()

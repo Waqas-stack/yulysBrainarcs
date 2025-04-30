@@ -38,7 +38,11 @@ data class JobData (
     @SerializedName("skills") var skills: ArrayList<Skills> = arrayListOf(),
     @SerializedName("questions") var questions: ArrayList<Questions> = arrayListOf(),
     @SerializedName("no_of_employees") var no_of_employees: String? = null,
-    @SerializedName("salary_type") var salary_type: String? = null
+    @SerializedName("salary_type") var salary_type: String? = null,
+
+//    @SerializedName("job_status") var job_status: Boolean? = false,
+//    @SerializedName("urgent_hiring") var urgent_hiring: Boolean? = false,
+//    @SerializedName("job_type") var job_type: String? = null,
 
 ): Parcelable {
 

@@ -63,8 +63,13 @@ class SocialLogin : DialogFragment() {
         viewModel = ViewModelProvider(this)[SocialLoginViewModel::class.java]
 //        this.statusListener = myStatusListener
         initViewModel()
-
-        viewModel.loginUser(requestBody)
+        if(!::requestBody.isInitialized){
+            Toast.makeText(context, "Something went wrong! please try again", Toast.LENGTH_SHORT).show()
+            dismiss()
+            return
+        }else{
+            viewModel.loginUser(requestBody)
+        }
     }
 
     override fun onDestroyView() {

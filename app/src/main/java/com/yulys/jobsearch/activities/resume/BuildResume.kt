@@ -7,6 +7,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.view.View.OnClickListener
+import android.widget.Button
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -18,6 +20,7 @@ import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.activities.JobDetail
 import com.yulys.jobsearch.adapters.*
 import com.yulys.jobsearch.databinding.ActivityBuildResumeBinding
 import com.yulys.jobsearch.importantFunctions.LoadingDialog
@@ -57,6 +60,7 @@ class BuildResume : AppCompatActivity(), OnClickListener {
     @Inject
     lateinit var loadingDialog: LoadingDialog
     private val viewModel: UserViewModel by viewModels()
+    private var jobData: JobData? = null
 
     val startForEdit = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()) { result: ActivityResult ->
@@ -135,6 +139,16 @@ class BuildResume : AppCompatActivity(), OnClickListener {
         init()
         initViewModel()
         setOnClick()
+
+        val showDownloadButton = intent.getStringExtra("downloadButton")
+        jobData = intent.getParcelableExtra("jobData") as JobData?
+        if (showDownloadButton == "hide") {
+            val downloadButton = findViewById<TextView>(R.id.btnDownloadResume)
+            downloadButton.text = "Submit"
+//            downloadButton.isEnabled = false
+        }
+
+
     }
 
     override fun onDestroy() {
@@ -404,6 +418,25 @@ class BuildResume : AppCompatActivity(), OnClickListener {
                 }
             }
             R.id.btnDownloadResume -> {
+                val downloadButton = findViewById<TextView>(R.id.btnDownloadResume)
+                if( downloadButton.text=="Submit"){
+                    if (this::myUser.isInitialized) {
+                        if(myUser.is_completed!! && this::educationList.isInitialized && this::experienceList.isInitialized && this::skillList.isInitialized && this::socialProfileList.isInitialized  && educationList.size>0 && experienceList.size>0 && skillList.size>0 && socialProfileList.size>0){
+                            Toast.makeText(this, "Apply again", Toast.LENGTH_SHORT).show()
+                            val intent = Intent(this, JobDetail::class.java)
+                            intent.putExtra("jobData", jobData)
+                            startForEdit.launch(intent)
+                        }
+                        else if (this::educationList.isInitialized && this::experienceList.isInitialized && this::skillList.isInitialized && this::socialProfileList.isInitialized  && educationList.size>0 && experienceList.size>0 && skillList.size>0 && socialProfileList.size>0){
+                            Toast.makeText(this, "please complete your profile", Toast.LENGTH_SHORT).show()
+                        }
+                        else{
+                            Toast.makeText(this, "please complete your resume", Toast.LENGTH_SHORT).show()
+
+                        }
+                    }
+                    return
+                }
                 if (this::myUser.isInitialized) {
 //                    val intent = Intent(Intent.ACTION_VIEW)
 //                    intent.data = Uri.parse("${Constants.baseUrl}/yulys_resume/${myUser.id}")

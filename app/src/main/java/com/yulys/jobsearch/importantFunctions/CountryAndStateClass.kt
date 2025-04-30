@@ -35,6 +35,9 @@ class CountryAndStateClass {
      * function to initialize view model listeners
      * */
     fun initViewModel(){
+        if (!::countryAndStateViewModel.isInitialized) {
+            return
+        }
         countryAndStateViewModel.countryResponse.observe(context as LifecycleOwner) {
             if (it.status == 200){
                 Countries.countriesList?.clear()
