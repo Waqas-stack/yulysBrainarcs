@@ -103,6 +103,7 @@ private fun bind(holder: RecommendedViewHolder, recommendedJobModel: Recommended
     holder.city.text = recommendedJobModel.city
     holder.salary.text = recommendedJobModel.salary
 
+
     if (recommendedJobModel.bookMark!!){
         holder.bookMarkImage.setImageResource(R.drawable.book_mark_icon)
     }else {

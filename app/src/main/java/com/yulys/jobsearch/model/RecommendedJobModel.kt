@@ -1,5 +1,8 @@
 package com.yulys.jobsearch.model
 
+import com.google.gson.annotations.SerializedName
+import com.yulys.jobsearch.model.apiResponse.BoostJob
+
 class RecommendedJobModel {
 
     var jobId = 0
@@ -9,4 +12,6 @@ class RecommendedJobModel {
     var country: String? = ""
     var salary: String? = ""
     var bookMark: Boolean? = false
+    @SerializedName("boost_job")
+    var boostJob: BoostJob? = null
 }

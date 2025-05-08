@@ -144,7 +144,20 @@ private fun bind(holder: SearchJobViewHolder, jobData: JobData){
     } else {
         holder.salary.visibility = android.view.View.INVISIBLE
     }
-
+    val boostJob = jobData.boostJob
+    if (boostJob != null && boostJob.status=="resume") {
+        if (boostJob.badgeStatus == true){
+            holder.badgeIcon.visibility = View.VISIBLE
+            holder.boostIcon.visibility = View.GONE
+        }
+        else{
+            holder.boostIcon.visibility = View.VISIBLE
+            holder.badgeIcon.visibility = View.GONE
+        }
+    }else{
+        holder.boostIcon.visibility = View.GONE
+        holder.badgeIcon.visibility = View.GONE
+    }
 //    if (recommendedJobModel.bookMark!!){
 //        holder.bookMarkImage.setImageResource(R.drawable.book_mark_icon)
 //    }else {
@@ -203,6 +216,9 @@ class SearchJobViewHolder(itemView: CustomRecommendedJobListViewBinding) : Recyc
     val salary: TextView = itemView.salary
     val employmentRecycler = itemView.employmentTypeRecycler
     val expiredJob: TextView = itemView.expiredJob
+    val boostIcon: ImageView = itemView.boost
+    val badgeIcon: ImageView = itemView.urgent
+
     init {
         employmentRecycler.layoutManager = LinearLayoutManager(itemView.root.context, LinearLayoutManager.HORIZONTAL, false)
     }

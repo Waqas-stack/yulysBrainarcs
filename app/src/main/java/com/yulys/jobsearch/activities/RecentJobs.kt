@@ -270,7 +270,7 @@ class RecentJobs : AppCompatActivity() {
     }
 
     private fun submitList(){
-        val list = searchJobList.map { it.copy() }
+        val list = searchJobList.map { it.copy() }.distinct()
         recentJobAdapter.submitList(list)
     }
 

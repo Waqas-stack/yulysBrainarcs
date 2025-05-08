@@ -31,6 +31,7 @@ import com.google.android.play.core.install.model.InstallErrorCode
 import com.google.android.play.core.install.model.UpdateAvailability
 import com.yulys.jobsearch.BuildConfig
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.activities.CardActivity
 import com.yulys.jobsearch.activities.JobApplicants
 import com.yulys.jobsearch.activities.MatchingProfiles
 import com.yulys.jobsearch.activities.Meeting
@@ -396,9 +397,15 @@ class PostedJobs : Fragment(), OnClickListener {
                 popupMenu.menu.add(0, 1, 1, "Blog")
                 popupMenu.menu.add(1, 2, 2, "Contact Us")
                 popupMenu.menu.add(2, 3, 3, "Meetings")
+                popupMenu.menu.add(4, 5, 1, "Add Card")
                 popupMenu.menu.add(3, 4, 4, "Logout")
                 popupMenu.setOnMenuItemClickListener {
                     when(it.title){
+                        "Add Card" -> {
+                            val intent = Intent(requireContext(), CardActivity::class.java)
+                            startActivity(intent)
+                            Toast.makeText(context, it.title, Toast.LENGTH_SHORT).show()
+                        }
                         "Blog", "Contact Us" -> {
                             val intent = Intent(Intent.ACTION_VIEW)
                             val url = if (it.title == "Blog") Constants.blogUrl else Constants.contactUsUrl

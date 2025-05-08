@@ -372,4 +372,8 @@ interface ApiInterface {
     @POST("${Constants.apiV1}jobs/report_job")
     suspend fun reportJob(@Header("Authorization") auth: String,
                         @Body postBody: RequestBody): Response<ReportJobResponse>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}/employer/cards")
+    suspend fun getCards(@Header("Authorization") auth: String): Response<List<Card>>
 }

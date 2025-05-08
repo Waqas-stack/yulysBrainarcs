@@ -65,7 +65,7 @@ class LoginOption : AppCompatActivity(), OnClickListener {
     fun printHashKey() {
         try {
             val info: PackageInfo = packageManager.getPackageInfo(packageName, PackageManager.GET_SIGNATURES)
-            for (signature in info.signatures) {
+            for (signature in info.signatures?: emptyArray()) {
                 val md: MessageDigest = MessageDigest.getInstance("SHA")
                 md.update(signature.toByteArray())
                 val hashKey: String = String(android.util.Base64.encode(md.digest(), 0))

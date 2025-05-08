@@ -104,6 +104,16 @@ class JobDetail : AppCompatActivity(), OnClickListener, CustomReportJobFragment.
                 if (it.status == 200){
                     it.data.also { jobData = it.first() }
                     it.data.first()?.let { jobData ->
+                        val boostJob = jobData?.boostJob
+                        if (boostJob != null && boostJob.status=="resume") {
+
+                            if (boostJob.badgeStatus == true){
+                                binding.badgeIcon.visibility = View.VISIBLE
+                            }
+                            else{
+                                binding.boostIcon.visibility = View.VISIBLE
+                            }
+                        }
                         binding.jobTitle.text = jobData.jobTitle
                         binding.companyName.text = jobData.jobCompany
                         if (jobData.state_name != null) {
@@ -224,6 +234,15 @@ class JobDetail : AppCompatActivity(), OnClickListener, CustomReportJobFragment.
             }
         }else{
             jobData?.let { jobData ->
+                val boostJob = jobData?.boostJob
+                if (boostJob != null && boostJob.status=="resume") {
+                    if (boostJob.badgeStatus == true){
+                        binding.badgeIcon.visibility = View.VISIBLE
+                    }
+                    else{
+                        binding.boostIcon.visibility = View.VISIBLE
+                    }
+                }
                 binding.jobTitle.text = jobData.jobTitle
                 binding.companyName.text = jobData.jobCompany
                 if (jobData.state_name != null) {

@@ -64,4 +64,35 @@
         app:layout_constraintBottom_toBottomOf="@id/backBtn"
         app:layout_constraintEnd_toEndOf="parent"/>
 
+
+    <LinearLayout
+        android:id="@+id/addCardBtn"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/_20sdp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="@id/backBtn"
+        app:layout_constraintBottom_toBottomOf="@id/backBtn"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <ImageView
+            android:id="@+id/addCardIcon"
+            android:layout_width="@dimen/_22sdp"
+            android:layout_height="@dimen/_22sdp"
+            android:textColor="@color/lightGrey2"
+            android:src="@drawable/add_icon" />
+
+        <TextView
+            android:id="@+id/addCardText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Add Card"
+            android:textColor="@color/lightGrey2"
+            android:textSize="@dimen/_12sdp"
+            android:layout_marginStart="@dimen/_6sdp"/>
+    </LinearLayout>
+
+
 </androidx.constraintlayout.widget.ConstraintLayout>
