@@ -374,6 +374,19 @@ interface ApiInterface {
                         @Body postBody: RequestBody): Response<ReportJobResponse>
 
     @Headers("Accept: application/json")
-    @GET("${Constants.apiV1}/employer/cards")
-    suspend fun getCards(@Header("Authorization") auth: String): Response<List<Card>>
+    @GET("${Constants.apiV1}employer/cards")
+    suspend fun getCard(@Header("Authorization") auth: String): Response<CardList>
+
+
+    @Headers("Accept: application/json")
+    @DELETE("${Constants.apiV1}employer/cards/{id}")
+    suspend fun deleteCard(@Header("Authorization") auth: String,
+                           @Path("id") cardId: String): Response<CardList>
+
+
+
+
+
+
+
 }

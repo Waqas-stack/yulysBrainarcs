@@ -1,28 +1,71 @@
 package com.yulys.jobsearch.adapters
 
+import android.util.Log
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.databinding.ItemCardBinding
 import com.yulys.jobsearch.model.apiResponse.Card
+import com.yulys.jobsearch.R
+class CardAdapter(private val cardList: MutableList<Card>, private val onDeleteClick: (Card) -> Unit) : RecyclerView.Adapter<CardAdapter.CardViewHolder>() {
 
-class CardAdapter(private val cardList: List<Card>) : RecyclerView.Adapter<CardAdapter.CardViewHolder>() {
-
-    inner class CardViewHolder(private val binding: ItemCardBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(card: Card) {
-            binding.card = card  // Binding the card object to the layout
-//            binding.executePendingBindings()  // Triggering binding updates immediately
-        }
+    class CardViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val cardType: TextView = itemView.findViewById(R.id.cardType)
+        val last4: TextView = itemView.findViewById(R.id.last4)
+        val exp: TextView = itemView.findViewById(R.id.expDate)
+        val addedAtDate: TextView = itemView.findViewById(R.id.addedAtDate)
+        val deleteIcon: ImageView = itemView.findViewById(R.id.delete_icon)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CardViewHolder {
-        val binding = ItemCardBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        return CardViewHolder(binding)
+        val view = LayoutInflater.from(parent.context).inflate(R.layout.item_card, parent, false)
+        return CardViewHolder(view)
     }
 
     override fun onBindViewHolder(holder: CardViewHolder, position: Int) {
-        holder.bind(cardList[position])
+        val card = cardList[position]
+        holder.cardType.text = card.cardType
+        holder.addedAtDate.text = "${card.createdAt}"
+
+        if (card.cardType != "paypal"){
+            holder.last4.text = "**** **** **** ${card.last4}"
+        }
+        else{
+            holder.last4.text = "${card.last4}"
+        }
+
+        if (card.expMonth==null ){
+            holder.exp.visibility = View.GONE
+        }
+        else{
+            holder.exp.visibility = View.VISIBLE
+            holder.exp.text = "${card.expMonth}/${card.expYear}"
+        }
+
+        if (card.boostJob=="false" ){
+            holder.deleteIcon.visibility = View.GONE
+        }
+        else{
+            holder.deleteIcon.visibility = View.VISIBLE
+        }
+
+        holder.deleteIcon.setOnClickListener {
+            onDeleteClick(card)
+        }
+
+
     }
 
-    override fun getItemCount(): Int = cardList.size
+    override fun getItemCount() = cardList.size
+
+    fun removeCard(card: Card) {
+        val position = cardList.indexOf(card)
+        if (position != -1) {
+            cardList.removeAt(position)
+            notifyItemRemoved(position)
+        }
+    }
 }

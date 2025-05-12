@@ -1,11 +1,19 @@
 package com.yulys.jobsearch.repositories
 
 import com.yulys.jobsearch.interfaces.ApiInterface
+import com.yulys.jobsearch.model.apiResponse.CardList
 import dagger.hilt.android.scopes.ActivityRetainedScoped
+import retrofit2.Response
 import javax.inject.Inject
 
-@ActivityRetainedScoped
 class CardRepository @Inject constructor(private val apiInterface: ApiInterface) {
 
-    suspend fun getCard(token: String) = apiInterface.getCard(token)
+    suspend fun getCard(token: String): Response<CardList> {
+        return apiInterface.getCard(token)
+    }
+    suspend fun deleteCard(token: String, cardId: String): Response<CardList> {
+        return apiService.deleteCard(token, cardId)
+    }
+
+
 }

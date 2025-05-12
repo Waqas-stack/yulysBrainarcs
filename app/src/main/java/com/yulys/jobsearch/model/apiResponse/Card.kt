@@ -7,11 +7,13 @@ import kotlinx.parcelize.Parcelize
 @Parcelize
 data class Card(
     @SerializedName("id") var id: Int? = null,
-    @SerializedName("user_id") var user_id: Int? = null,
-    @SerializedName("stripe_payment_method") var stripe_payment_method: String? = null,
-    @SerializedName("last_4") var last_4: String? = null,
-    @SerializedName("card_type") var card_type: String? = null,
-    @SerializedName("exp_month") var exp_month: String? = null,
-    @SerializedName("exp_year") var exp_year: String? = null,
-    @SerializedName("stripe_customer") var stripe_customer: String? = null,
+    @SerializedName("user_id") var userId: Int? = null,
+    @SerializedName("stripe_payment_method") var stripePaymentMethod: String? = null,
+    @SerializedName("last_4") var last4: String? = null,
+    @SerializedName("card_type") var cardType: String? = null,
+    @SerializedName("exp_month") var expMonth: String? = null,
+    @SerializedName("exp_year") var expYear: String? = null,
+    @SerializedName("stripe_customer") var stripeCustomer: String? = null,
+    @SerializedName("boost_job") var boostJob: String? = null,
+    @SerializedName("created_at") var createdAt: String? = null
 ) : Parcelable

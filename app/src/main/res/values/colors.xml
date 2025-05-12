@@ -24,4 +24,6 @@
     <color name="green_application_pending">#FBCC16</color>
     <color name="green_application_rejected">#F85656</color>
     <color name="dim_red">#FFF2F2</color>
+    <color name="card_bg">#FF018786</color>
+
 </resources>
