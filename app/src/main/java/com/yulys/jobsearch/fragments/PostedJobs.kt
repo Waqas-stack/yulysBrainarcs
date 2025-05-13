@@ -35,6 +35,7 @@ import com.yulys.jobsearch.activities.CardActivity
 import com.yulys.jobsearch.activities.JobApplicants
 import com.yulys.jobsearch.activities.MatchingProfiles
 import com.yulys.jobsearch.activities.Meeting
+import com.yulys.jobsearch.activities.PaymentHistoryActivity
 import com.yulys.jobsearch.activities.PostJob
 import com.yulys.jobsearch.adapters.PostedJobsAdapter
 import com.yulys.jobsearch.databinding.FragmentPostedJobsBinding
@@ -395,16 +396,20 @@ class PostedJobs : Fragment(), OnClickListener {
             R.id.rightMostBtn -> {
                 val popupMenu = PopupMenu(requireContext(), binding.toolbar.rightMostBtn)
                 popupMenu.menu.add(0, 1, 1, "Blog")
+                popupMenu.menu.add(4, 5, 5, "Add Card")
+                popupMenu.menu.add(3, 4, 4, "Payment History")
                 popupMenu.menu.add(1, 2, 2, "Contact Us")
                 popupMenu.menu.add(2, 3, 3, "Meetings")
-                popupMenu.menu.add(4, 5, 1, "Add Card")
-                popupMenu.menu.add(3, 4, 4, "Logout")
+                popupMenu.menu.add(5, 6, 6, "Logout")
                 popupMenu.setOnMenuItemClickListener {
                     when(it.title){
                         "Add Card" -> {
                             val intent = Intent(requireContext(), CardActivity::class.java)
                             startActivity(intent)
-                            Toast.makeText(context, it.title, Toast.LENGTH_SHORT).show()
+                        }
+                        "Payment History" -> {
+                            val intent = Intent(requireContext(), PaymentHistoryActivity::class.java)
+                            startActivity(intent)
                         }
                         "Blog", "Contact Us" -> {
                             val intent = Intent(Intent.ACTION_VIEW)

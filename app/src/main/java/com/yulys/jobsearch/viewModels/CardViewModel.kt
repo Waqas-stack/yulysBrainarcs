@@ -8,6 +8,7 @@ import com.yulys.jobsearch.model.apiResponse.CardList
 import com.yulys.jobsearch.repositories.CardRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 import javax.inject.Inject
 
 @HiltViewModel
@@ -18,13 +19,15 @@ class CardViewModel @Inject constructor(
     val errorMessage = MutableLiveData<String>()
     val card = MutableLiveData<CardList>()
     val deleteResult = MutableLiveData<CardList>()
-
+    val loading = MutableLiveData<Boolean>()
     fun fetchCard(token: String) {
+        loading.value=true
         viewModelScope.launch {
             try {
                 val response = cardRepository.getCard(token)
                 if (response.isSuccessful) {
                     card.postValue(response.body())
+                    loading.value=false
                 } else {
                     errorMessage.value = "Error: ${response.code()} ${response.message()}"
 //                    errors.value = "Error: ${response.code()} ${response.message()}"
@@ -36,13 +39,20 @@ class CardViewModel @Inject constructor(
     }
 
     fun deleteCard(token: String, cardId: String) {
+        loading.value=true
         viewModelScope.launch {
             try {
                 val response = cardRepository.deleteCard(token, cardId)
                 if (response.isSuccessful) {
                     deleteResult.postValue(response.body())
+                    loading.value=false
+
                 } else {
-                    errorMessage.value = "Delete failed: ${response.code()} ${response.message()}"
+                    val errorBody = response.errorBody()?.string()
+                    val errorMessageFromServer = JSONObject(errorBody ?: "").optString("message")
+                    errorMessage.value = errorMessageFromServer
+                    loading.value = false
+//                    errorMessage.value = "Delete failed: ${response.code()} ${response.message()}"
                 }
             } catch (e: Exception) {
                 errorMessage.value = "Exception: ${e.message}"

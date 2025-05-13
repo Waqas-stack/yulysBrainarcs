@@ -3,6 +3,8 @@ package com.yulys.jobsearch.activities
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -29,7 +31,7 @@ class CardActivity : AppCompatActivity(){
 
 
     private lateinit var adapter: CardAdapter
-    private lateinit var token: String
+    private var token: String =""
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,17 +43,23 @@ class CardActivity : AppCompatActivity(){
         val addCardBtn = findViewById<View>(R.id.addCardBtn)
         addCardBtn.visibility = View.VISIBLE
 
+        val backBtn = findViewById<ImageView>(R.id.backBtn)
+        backBtn.setOnClickListener {
+            onBackPressed()
+        }
+
+        val header_title = findViewById<TextView>(R.id.title)
+        header_title.text = "Cards"
 
         val sessionManager = SessionManager(this)
         token = sessionManager.getValue(SessionManager.tokenKey)
         binding.cardRecyclerView.layoutManager = LinearLayoutManager(this)
+
+        showCards()
+    }
+
+    private fun showCards(){
         viewModel.fetchCard(token)
-//        viewModel.card.observe(this, Observer { cardList ->
-//            cardList?.let {
-//                val adapter = CardAdapter(it.data)
-//                binding.cardRecyclerView.adapter = adapter
-//            }
-//        })
         viewModel.card.observe(this, Observer { response ->
             response?.let {
                 adapter = CardAdapter(it.data.toMutableList()) { card ->
@@ -61,34 +69,25 @@ class CardActivity : AppCompatActivity(){
             }
         })
 
-
         // Observe error messages
         viewModel.errorMessage.observe(this, Observer { error ->
             error?.let {
                 Toast.makeText(this@CardActivity, it, Toast.LENGTH_SHORT).show()
             }
         })
-
     }
-
 
 
     private fun deleteCard(card: Card) {
         viewModel.deleteCard(token, card.id.toString())
-        Toast.makeText(this, "Deleting card...", Toast.LENGTH_SHORT).show()
 
         viewModel.deleteResult.observe(this) { result ->
             result?.let {
-                Toast.makeText(this, "Card deleted", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show()
                 adapter.removeCard(card)
             }
         }
 
-        viewModel.errorMessage.observe(this) { error ->
-            error?.let {
-                Toast.makeText(this, "Failed to delete: $it", Toast.LENGTH_SHORT).show()
-            }
-        }
     }
 
 

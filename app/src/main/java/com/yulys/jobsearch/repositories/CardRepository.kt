@@ -12,7 +12,7 @@ class CardRepository @Inject constructor(private val apiInterface: ApiInterface)
         return apiInterface.getCard(token)
     }
     suspend fun deleteCard(token: String, cardId: String): Response<CardList> {
-        return apiService.deleteCard(token, cardId)
+        return apiInterface.deleteCard(token, cardId)
     }
 
 

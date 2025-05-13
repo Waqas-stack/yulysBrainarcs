@@ -29,6 +29,9 @@
         android:theme="@style/Theme.Yulys"
         tools:targetApi="33">
         <activity
+            android:name=".activities.PaymentHistoryActivity"
+            android:exported="false" />
+        <activity
             android:name=".activities.CardActivity"
             android:exported="false" />
         <activity

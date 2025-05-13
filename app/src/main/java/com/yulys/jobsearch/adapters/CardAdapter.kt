@@ -18,6 +18,7 @@ class CardAdapter(private val cardList: MutableList<Card>, private val onDeleteC
         val exp: TextView = itemView.findViewById(R.id.expDate)
         val addedAtDate: TextView = itemView.findViewById(R.id.addedAtDate)
         val deleteIcon: ImageView = itemView.findViewById(R.id.delete_icon)
+        val expireDate: TextView = itemView.findViewById(R.id.expireDateLabel)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CardViewHolder {
@@ -27,7 +28,7 @@ class CardAdapter(private val cardList: MutableList<Card>, private val onDeleteC
 
     override fun onBindViewHolder(holder: CardViewHolder, position: Int) {
         val card = cardList[position]
-        holder.cardType.text = card.cardType
+        holder.cardType.text = card.cardType?.uppercase()
         holder.addedAtDate.text = "${card.createdAt}"
 
         if (card.cardType != "paypal"){
@@ -38,14 +39,16 @@ class CardAdapter(private val cardList: MutableList<Card>, private val onDeleteC
         }
 
         if (card.expMonth==null ){
+            holder.expireDate.visibility = View.GONE
             holder.exp.visibility = View.GONE
         }
         else{
             holder.exp.visibility = View.VISIBLE
+            holder.expireDate.visibility = View.VISIBLE
             holder.exp.text = "${card.expMonth}/${card.expYear}"
         }
 
-        if (card.boostJob=="false" ){
+        if (card.boostJob=="true" ){
             holder.deleteIcon.visibility = View.GONE
         }
         else{
