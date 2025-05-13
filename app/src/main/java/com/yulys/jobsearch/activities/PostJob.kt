@@ -529,7 +529,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                     binding.spinnerState.setSelection(selectedStateIndex)
                 }
             }
-            if (selectedStates == "N/A"){
+            if (::selectedStates.isInitialized && selectedStates == "N/A"){
                 Countries.cityList?.clear()
                 Countries.cityList?.add(0, CountryData("00","Select City"))
                 setCitySpinner()

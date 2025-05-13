@@ -245,14 +245,20 @@ class EmployerMain : AppCompatActivity() {
 //                }).show(supportFragmentManager, "sendingFcm")
 
 //            val dialog = SendFcmTokenClass.newInstance(
-            val dialog = SendFcmTokenClass.newInstance(
-                sessionManager.getValue(SessionManager.tokenKey),
-                requestBody,
-                object : StatusListener {
-                    override fun onStatus(status: Pair<String, String>) {
-                        Log.i(tag, status.second)
-                    }
-                })
+//            val dialog = SendFcmTokenClass.newInstance(
+//                sessionManager.getValue(SessionManager.tokenKey),
+//                requestBody,
+//                object : StatusListener {
+//                    override fun onStatus(status: Pair<String, String>) {
+//                        Log.i(tag, status.second)
+//                    }
+//                })
+            val dialog = SendFcmTokenClass.newInstance(sessionManager.getValue(SessionManager.tokenKey))
+            dialog.setRequestBodyAndListener(requestBody, object : StatusListener {
+                override fun onStatus(status: Pair<String, String>) {
+                    Log.i(tag, status.second)
+                }
+            })
 
             lifecycleScope.launch(Dispatchers.Main) {
                 if (!supportFragmentManager.isStateSaved) {

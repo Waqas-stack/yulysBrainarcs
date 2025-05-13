@@ -27,18 +27,33 @@ class SendFcmTokenClass : DialogFragment() {
     private var token: String? = null
     private var requestBody: RequestBody? = null
 
+//    companion object {
+//        fun newInstance(token: String, requestBody: RequestBody, listener: StatusListener): SendFcmTokenClass {
+//            val fragment = SendFcmTokenClass()
+//            fragment.arguments = Bundle().apply {
+//                putString("token", token)
+//            }
+//            fragment.statusListener = listener
+//            fragment.token = token
+//            fragment.requestBody = requestBody
+//            return fragment
+//        }
+//    }
+
     companion object {
-        fun newInstance(token: String, requestBody: RequestBody, listener: StatusListener): SendFcmTokenClass {
+        fun newInstance(token: String): SendFcmTokenClass {
             val fragment = SendFcmTokenClass()
-            fragment.arguments = Bundle().apply {
-                putString("token", token)
-            }
-            fragment.statusListener = listener
-            fragment.token = token
-            fragment.requestBody = requestBody
+            val bundle = Bundle()
+            bundle.putString("token", token)
+            fragment.arguments = bundle
             return fragment
         }
     }
+    fun setRequestBodyAndListener(requestBody: RequestBody, listener: StatusListener) {
+        this.requestBody = requestBody
+        this.statusListener = listener
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
