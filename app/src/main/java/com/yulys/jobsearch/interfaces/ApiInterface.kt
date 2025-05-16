@@ -216,7 +216,7 @@ interface ApiInterface {
 
     @Headers("Accept: application/json")
     @GET("${Constants.apiV1}employer/jobs")
-    suspend fun postedJobs(@Header("Authorization") auth: String, @Query("page") page: Int): Response<PostJobModel>
+    suspend fun postedJobs(@Header("Authorization") auth: String, @Query("page") page: Int,  @Query("job_type") job_type: String): Response<PostJobModel>
 
     @Headers("Accept: application/json")
     @PATCH("${Constants.apiV1}employer/jobs/{slug}")
@@ -377,16 +377,31 @@ interface ApiInterface {
     @GET("${Constants.apiV1}employer/cards")
     suspend fun getCard(@Header("Authorization") auth: String): Response<CardList>
 
-
     @Headers("Accept: application/json")
     @DELETE("${Constants.apiV1}employer/cards/{id}")
     suspend fun deleteCard(@Header("Authorization") auth: String,
                            @Path("id") cardId: String): Response<CardList>
 
+    @GET("${Constants.apiV1}employer/cards/boost_job")
+    suspend fun boostJob(
+        @Header("Authorization") auth: String,
+        @Query("date") dateRange: String,
+        @Query("card_id") cardId: Int,
+        @Query("job_id") jobId: Int
+    ): Response<BoostJobList>
 
+    @GET("${Constants.apiV1}employer/cards/boost_status")
+    suspend fun boostJobStatus(
+        @Header("Authorization") auth: String,
+        @Query("status") status: String,
+        @Query("boost_id") boostId: Int
+    ): Response<BoostJobList>
 
-
-
-
+    @GET("${Constants.apiV1}employer/cards/payment_history")
+    suspend fun getPaymentHistory(
+        @Header("Authorization") auth: String,
+        @Query("card_id") cardId: Int?,
+        @Query("page") page: Int
+    ): Response<PaymentHistoryList>
 
 }

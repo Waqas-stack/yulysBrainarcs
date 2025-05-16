@@ -16,12 +16,18 @@ import com.yulys.jobsearch.model.apiResponse.JobData
 import com.yulys.jobsearch.utils.JobItemClickType
 import java.text.NumberFormat
 import java.util.Locale
-
+enum class BoostStatus {
+    pause,
+    resume,
+    close,
+    badge
+}
 class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHolder>() {
 
     var list: MutableList<JobData> = mutableListOf()
     var itemListener: JobItemListener? = null
-
+    var onBoostClick: ((JobData) -> Unit)? = null
+    var onStatusBoostClick: ((JobData, BoostStatus) -> Unit)? = null
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PostedJobViewHolder {
         val view = CustomRecommendedJobListViewBinding.inflate(
@@ -60,6 +66,42 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
                     itemListener!!.onItemClick(position, list[position], JobItemClickType.Edit)
             }
         }
+
+        holder.boostJobBtn.setOnClickListener {
+            val position = holder.adapterPosition
+            if (position != RecyclerView.NO_POSITION) {
+                onBoostClick?.invoke(list[position])
+            }
+        }
+
+        holder.urgentHiringJob.setOnClickListener {
+            val position = holder.adapterPosition
+            if (position != RecyclerView.NO_POSITION) {
+                onStatusBoostClick?.invoke(list[position], BoostStatus.badge)
+            }
+        }
+
+        holder.closeJob.setOnClickListener {
+            val position = holder.adapterPosition
+            if (position != RecyclerView.NO_POSITION) {
+                onStatusBoostClick?.invoke(list[position], BoostStatus.close)
+            }
+        }
+
+        holder.pauseJob.setOnClickListener {
+            val position = holder.adapterPosition
+            if (position != RecyclerView.NO_POSITION) {
+                onStatusBoostClick?.invoke(list[position], BoostStatus.pause)
+            }
+        }
+
+        holder.resumeJob.setOnClickListener {
+            val position = holder.adapterPosition
+            if (position != RecyclerView.NO_POSITION) {
+                onStatusBoostClick?.invoke(list[position], BoostStatus.resume)
+            }
+        }
+
         return holder
     }
 
@@ -68,6 +110,8 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
 
         holder.jobTitle.text = model.jobTitletrun
         holder.companyName.text = model.jobCompany
+        holder.deleteIcon.visibility = View.VISIBLE
+
         model.city?.let {
             if (it.isEmpty()){
                 holder.city.text = "${(model.state?: "")}, ${(model.country_name?: "")}"
@@ -97,8 +141,55 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
             holder.salary.visibility = android.view.View.INVISIBLE
         }
         holder.applicantCount.text = model.applicants.toString()
+        if(model.job_type=="free"){
+            holder.editIcon.visibility = View.VISIBLE
+            holder.boostJobBtn.visibility = View.VISIBLE
+            holder.urgentHiringJob.visibility = View.GONE
+            holder.closeJob.visibility = View.GONE
+            holder.pauseJob.visibility = View.GONE
+            holder.resumeJob.visibility = View.GONE
+            holder.matchingBtn.visibility = View.VISIBLE
+            holder.expiredJob.visibility = View.GONE
+        }
+        else if(model.job_type=="boost"){
+            holder.editIcon.visibility = View.VISIBLE
+            holder.boostJobBtn.visibility = View.GONE
+            holder.deleteIcon.visibility = View.GONE
+            if(model.job_status==true){
+                holder.closeJob.visibility = View.VISIBLE
+                holder.pauseJob.visibility = View.VISIBLE
+                holder.resumeJob.visibility = View.GONE
+            }else{
+                holder.closeJob.visibility = View.VISIBLE
+                holder.pauseJob.visibility = View.GONE
+                holder.resumeJob.visibility = View.VISIBLE
+            }
+//            var b_job = model.boostJob
+            if (model.job_type=="boost" && model.badgeStatus==false){
+                holder.urgentHiringJob.visibility = View.VISIBLE
+            }
+
+            holder.matchingBtn.visibility = View.VISIBLE
+            holder.expiredJob.visibility = View.GONE
+        }
+        else if(model.job_type=="close"){
+            holder.editIcon.visibility = View.GONE
+            holder.boostJobBtn.visibility = View.GONE
+            holder.closeJob.visibility = View.GONE
+            holder.pauseJob.visibility = View.GONE
+            holder.resumeJob.visibility = View.GONE
+            holder.urgentHiringJob.visibility = View.GONE
+            holder.expiredJob.visibility = View.GONE
+            holder.matchingBtn.visibility = View.VISIBLE
+        }
+
         if(model.expired == true){
             holder.editIcon.visibility = View.INVISIBLE
+            holder.boostJobBtn.visibility = View.GONE
+            holder.urgentHiringJob.visibility = View.GONE
+            holder.closeJob.visibility = View.GONE
+            holder.pauseJob.visibility = View.GONE
+            holder.resumeJob.visibility = View.GONE
             holder.matchingBtn.visibility = View.GONE
             holder.expiredJob.visibility = View.VISIBLE
         }
@@ -144,12 +235,20 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
         val employmentRecycler = itemView.employmentTypeRecycler
         val matchingBtn: TextView = itemView.matchingBtn
         val expiredJob: TextView = itemView.expiredJob
+        val closeJob: TextView = itemView.closeJob
+        val pauseJob: TextView = itemView.pauseJob
+        val resumeJob: TextView = itemView.resumeJob
+        val urgentHiringJob: TextView = itemView.urgentHiringJob
+        val boostJobBtn: TextView = itemView.boostJobBtn
+
+
         init {
             editIcon.visibility = View.VISIBLE
             applicants.visibility = View.VISIBLE
             applicantCount.visibility = View.VISIBLE
             deleteIcon.setImageResource(R.drawable.delete_icon)
             employmentRecycler.layoutManager = LinearLayoutManager(itemView.root.context, LinearLayoutManager.HORIZONTAL, false)
+//            deleteIcon.visibility = View.GONE
         }
     }
 

@@ -139,40 +139,106 @@
 
         </androidx.recyclerview.widget.RecyclerView>
 
-        
-        <TextView
-            android:id="@+id/matchingBtn"
-            style="@style/accBtnText"
-            android:layout_width="@dimen/_100sdp"
-            android:layout_height="@dimen/_30sdp"
+        <com.google.android.flexbox.FlexboxLayout
+            android:id="@+id/jobActionButtons"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_10sdp"
             android:layout_marginBottom="@dimen/_10sdp"
-            android:background="@drawable/blue_dim_bg"
-            android:fontFamily="@font/roboto_medium"
-            android:gravity="center"
-            android:text="Matching Skills"
-            android:textColor="@color/blue_btn"
-            android:visibility="visible"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="@id/view1"
-            app:layout_constraintTop_toBottomOf="@id/employmentTypeRecycler" />
-
-        <TextView
-            android:id="@+id/expiredJob"
-            style="@style/accBtnText"
-            android:layout_width="@dimen/_80sdp"
-            android:layout_height="@dimen/_20sdp"
-            android:layout_marginTop="@dimen/_9sdp"
-            android:layout_marginRight="@dimen/_20sdp"
-            android:layout_marginBottom="@dimen/_10sdp"
-            android:background="@drawable/red_dinen_bg"
-            android:fontFamily="@font/roboto_medium"
-            android:gravity="center"
-            android:text="Job Expired"
-            android:textColor="@color/white"
-            android:visibility="gone"
-            app:layout_constraintEnd_toEndOf="@+id/employmentTypeRecycler"
+            app:layout_constraintTop_toBottomOf="@id/employmentTypeRecycler"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/salary" />
+            app:layout_constraintEnd_toEndOf="parent"
+            app:flexWrap="wrap"
+            app:justifyContent="flex_start">
+
+            <TextView
+                android:id="@+id/boostJobBtn"
+                android:visibility="gone"
+                style="@style/accBtnText"
+                android:layout_width="@dimen/_130sdp"
+                android:layout_height="@dimen/_30sdp"
+                android:layout_margin="@dimen/_5sdp"
+                android:background="@drawable/click_tab"
+                android:gravity="center"
+                android:text="Boost Job"
+                android:fontFamily="@font/roboto_medium" />
+
+            <TextView
+                android:id="@+id/urgentHiringJob"
+                android:visibility="gone"
+                style="@style/accBtnText"
+                android:layout_width="@dimen/_130sdp"
+                android:layout_height="@dimen/_30sdp"
+                android:layout_margin="@dimen/_5sdp"
+                android:background="@drawable/click_tab"
+                android:gravity="center"
+                android:text="Get Hiring Badge"
+                android:fontFamily="@font/roboto_medium" />
+
+            <TextView
+                android:id="@+id/closeJob"
+                android:visibility="gone"
+                style="@style/accBtnText"
+                android:layout_width="@dimen/_100sdp"
+                android:layout_height="@dimen/_30sdp"
+                android:layout_margin="@dimen/_5sdp"
+                android:background="@drawable/red_dinen_bg"
+                android:gravity="center"
+                android:text="Close Boost"
+                android:fontFamily="@font/roboto_medium" />
+
+            <TextView
+                android:id="@+id/pauseJob"
+                android:visibility="gone"
+                style="@style/accBtnText"
+                android:layout_width="@dimen/_100sdp"
+                android:layout_height="@dimen/_30sdp"
+                android:layout_margin="@dimen/_5sdp"
+                android:background="@drawable/pause_button"
+                android:gravity="center"
+                android:text="Pause Boost"
+                android:fontFamily="@font/roboto_medium" />
+            <TextView
+                android:id="@+id/resumeJob"
+                android:visibility="gone"
+                style="@style/accBtnText"
+                android:layout_width="@dimen/_100sdp"
+                android:layout_height="@dimen/_30sdp"
+                android:layout_margin="@dimen/_5sdp"
+                android:background="@drawable/pause_button"
+                android:gravity="center"
+                android:text="Resume Boost"
+                android:fontFamily="@font/roboto_medium" />
+
+            <TextView
+                android:id="@+id/matchingBtn"
+                android:visibility="gone"
+                style="@style/accBtnText"
+                android:layout_width="@dimen/_100sdp"
+                android:layout_height="@dimen/_30sdp"
+                android:layout_margin="@dimen/_5sdp"
+                android:background="@drawable/blue_dim_bg"
+                android:gravity="center"
+                android:text="Matching Skills"
+                android:textColor="@color/blue_btn"
+                android:fontFamily="@font/roboto_medium" />
+
+            <TextView
+                android:id="@+id/expiredJob"
+                android:visibility="gone"
+                style="@style/accBtnText"
+                android:layout_width="@dimen/_100sdp"
+                android:layout_height="@dimen/_30sdp"
+                android:layout_margin="@dimen/_5sdp"
+                android:background="@drawable/red_dinen_bg"
+                android:gravity="center"
+                android:text="Job Expired"
+                android:textColor="@color/white"
+                android:fontFamily="@font/roboto_medium" />
+
+        </com.google.android.flexbox.FlexboxLayout>
+
+
 
 
         <ImageView

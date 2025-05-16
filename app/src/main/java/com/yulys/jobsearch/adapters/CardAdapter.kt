@@ -48,7 +48,7 @@ class CardAdapter(private val cardList: MutableList<Card>, private val onDeleteC
             holder.exp.text = "${card.expMonth}/${card.expYear}"
         }
 
-        if (card.boostJob=="true" ){
+        if (card.boostJob==true ){
             holder.deleteIcon.visibility = View.GONE
         }
         else{

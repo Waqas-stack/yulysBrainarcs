@@ -1,5 +1,6 @@
 package com.yulys.jobsearch.activities
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -79,15 +80,21 @@ class CardActivity : AppCompatActivity(){
 
 
     private fun deleteCard(card: Card) {
-        viewModel.deleteCard(token, card.id.toString())
-
-        viewModel.deleteResult.observe(this) { result ->
-            result?.let {
-                Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show()
-                adapter.removeCard(card)
+        AlertDialog.Builder(this)
+            .setTitle("Confirmation")
+            .setMessage("Do you want to delete Card ")
+            .setPositiveButton("Yes") { _, _ ->
+                // Call the function only after confirmation
+                viewModel.deleteCard(token, card.id.toString())
+                viewModel.deleteResult.observe(this) { result ->
+                    result?.let {
+                        Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show()
+                        adapter.removeCard(card)
+                    }
+                }
             }
-        }
-
+            .setNegativeButton("No", null)
+            .show()
     }
 
 

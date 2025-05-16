@@ -45,11 +45,11 @@ class PostJobViewModel @Inject constructor(private val postJobRepository: PostJo
 
     }
 
-    fun postedJobs(token: String, page: Int) {
+    fun postedJobs(token: String, page: Int, job_type: String) {
         loading.value = true
         job = viewModelScope.launch {
             try {
-                val response = postJobRepository.postedJob(token, page)
+                val response = postJobRepository.postedJob(token, page, job_type)
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {
                         postJobResponse.postValue(response.body())

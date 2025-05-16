@@ -1,6 +1,7 @@
 package com.yulys.jobsearch.fragments
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -11,18 +12,28 @@ import android.view.View
 import android.view.View.OnClickListener
 import android.view.ViewGroup
 import android.widget.AbsListView
+import android.widget.ArrayAdapter
+import android.widget.EditText
 import android.widget.PopupMenu
+import android.widget.Spinner
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity.RESULT_OK
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.datepicker.CalendarConstraints
+import com.google.android.material.datepicker.DateValidatorPointForward
+import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.appupdate.AppUpdateOptions
 import com.google.android.play.core.install.InstallException
@@ -37,6 +48,7 @@ import com.yulys.jobsearch.activities.MatchingProfiles
 import com.yulys.jobsearch.activities.Meeting
 import com.yulys.jobsearch.activities.PaymentHistoryActivity
 import com.yulys.jobsearch.activities.PostJob
+import com.yulys.jobsearch.adapters.CardAdapter
 import com.yulys.jobsearch.adapters.PostedJobsAdapter
 import com.yulys.jobsearch.databinding.FragmentPostedJobsBinding
 import com.yulys.jobsearch.importantFunctions.DeletePostedJob
@@ -48,10 +60,18 @@ import com.yulys.jobsearch.model.apiResponse.JobData
 import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.JobItemClickType
 import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.viewModels.BoostJobViewModel
+import com.yulys.jobsearch.viewModels.CardViewModel
 import com.yulys.jobsearch.viewModels.PostJobViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.util.Calendar
+import java.util.Date
+import java.time.temporal.ChronoUnit
+import java.util.Locale
 import javax.inject.Inject
 
 private const val ARG_PARAM1 = "param1"
@@ -74,8 +94,17 @@ class PostedJobs : Fragment(), OnClickListener {
     private var currentPage = 1
     private var lastPage = 1
     private var editPosition = 0
-
+    private var job_type = "free"
     private lateinit var activityResultLauncher: ActivityResultLauncher<IntentSenderRequest>
+
+
+    private val carModel: CardViewModel by viewModels()
+    private val boostModel: BoostJobViewModel by viewModels()
+    private var token: String =""
+    val cardList = mutableListOf("Select Card")
+    val cardIdMap = mutableMapOf<String, Int>()
+    private var isCardLoaded = false
+
     companion object {
         /**
          * Use this factory method to create a new instance of
@@ -141,22 +170,15 @@ class PostedJobs : Fragment(), OnClickListener {
             param2 = it.getString(ARG_PARAM2)
         }
 
-//        activityResultLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result: ActivityResult ->
-//            // handle callback
-//            if (result.resultCode != RESULT_OK) {
-////                Toast.makeText(requireContext(),"Employer Update flow failed! Result code: ${result.resultCode}", Toast.LENGTH_SHORT).show()
-//                // If the update is canceled or fails, you can request to start the update again.
-//            }
-//        }
     }
-    override fun onResume() {
+
+   override fun onResume() {
         super.onResume()
         // 🔹 Add this line to check for updates
         checkForUpdates()
     }
 
     private fun checkForUpdates() {
-
         val appUpdateManager = AppUpdateManagerFactory.create(requireContext())
         val appUpdateInfoTask = appUpdateManager.appUpdateInfo
         appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
@@ -207,6 +229,8 @@ class PostedJobs : Fragment(), OnClickListener {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         initViewModel()
+
+
     }
 
     override fun onDestroyView() {
@@ -215,6 +239,72 @@ class PostedJobs : Fragment(), OnClickListener {
     }
 
     private fun init(){
+        val sessionManager = SessionManager(requireContext())
+        token = sessionManager.getValue(SessionManager.tokenKey)
+        cardList.clear()
+        cardIdMap.clear()
+        carModel.fetchCard(token)
+        carModel.card.observe(viewLifecycleOwner, Observer { response ->
+            response?.let {
+                cardList.clear()
+                val uniqueLabels = mutableSetOf<String>()
+                uniqueLabels.add("Select Card")
+                it.data.forEach { card ->
+                    var cardLabel = ""
+                    if (card.cardType=="paypal"){
+                        cardLabel = "${card.last4}"
+                    }else{
+                        cardLabel = "**** **** **** ${card.last4}"
+                    }
+                    if (!cardIdMap.containsKey(cardLabel)) {
+                        uniqueLabels.add(cardLabel)
+                        cardIdMap[cardLabel] = card.id ?: 0
+                    }
+                    uniqueLabels.add(cardLabel)
+                    isCardLoaded = true
+                }
+
+                cardList.clear()
+                cardList.addAll(uniqueLabels)
+            }
+        })
+
+        postedJobsAdapter.onBoostClick = { jobData ->
+            if (isCardLoaded) {
+                showBoostDialog(jobData)
+            } else {
+                Toast.makeText(requireContext(), "Loading cards, please wait...", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        postedJobsAdapter.onStatusBoostClick = { jobData, BoostStatus ->
+
+            val boost = jobData.id ?: 0
+
+            // Confirmation Dialog
+            val message = TextView(requireContext()).apply {
+                if(BoostStatus.name=="badge"){
+                    text = "Adding a hiring badge will cost $1 per day. Do you want to proceed?"
+                }
+                else{
+                    text = "Do you want to ${BoostStatus.name?.replaceFirstChar { it.uppercaseChar() }} Boost?"
+                }
+                textAlignment = View.TEXT_ALIGNMENT_CENTER
+                setPadding(40, 80, 80, 30)
+                textSize = 16f
+            }
+            AlertDialog.Builder(requireContext())
+                .setTitle("Confirmation")
+                .setView(message)
+                .setPositiveButton("Yes") { _, _ ->
+                    // Call the function only after confirmation
+                    boostModel.boostJobStatus(token, BoostStatus.name, boost)
+                }
+                .setNegativeButton("No", null)
+                .show()
+
+        }
+
         binding.toolbar.backBtn.setImageResource(R.drawable.yulys_icon)
         binding.toolbar.title.text = resources.getString(R.string.postedJobs)
         binding.toolbar.rightMostBtn.visibility = View.VISIBLE
@@ -229,19 +319,28 @@ class PostedJobs : Fragment(), OnClickListener {
             override fun onItemClick(position: Int, model: JobData, type: JobItemClickType) {
                 when(type){
                     JobItemClickType.Delete ->{
-                        val frags = DeletePostedJob(sessionManager.getValue(SessionManager.tokenKey),
-                            model.slug.toString(),
-                            object : StatusListener{
-                                override fun onStatus(status: Pair<String, String>) {
-                                    if (status.first == "200"){
-                                        postedJobList.removeAt(position)
-                                        postedJobsAdapter.removeItemList(position)
-                                    }else {
-                                        Toast.makeText(requireContext(), "${status.second}", Toast.LENGTH_SHORT).show()
+                        AlertDialog.Builder(requireContext())
+                            .setTitle("Confirmation")
+                            .setMessage("Do you want to Delete this Job")
+                            .setPositiveButton("Yes") { _, _ ->
+                                // Call the function only after confirmation
+
+                            val frags = DeletePostedJob(sessionManager.getValue(SessionManager.tokenKey),
+                                model.slug.toString(),
+                                object : StatusListener{
+                                    override fun onStatus(status: Pair<String, String>) {
+                                        if (status.first == "200"){
+                                            postedJobList.removeAt(position)
+                                            postedJobsAdapter.removeItemList(position)
+                                        }else {
+                                            Toast.makeText(requireContext(), "${status.second}", Toast.LENGTH_SHORT).show()
+                                        }
                                     }
+                                })
+                            frags.show(childFragmentManager, "DeletePostedJob")
                                 }
-                            })
-                        frags.show(childFragmentManager, "DeletePostedJob")
+                        .setNegativeButton("No", null)
+                        .show()
                     }
                     JobItemClickType.Edit ->{
                         editPosition = position
@@ -286,7 +385,7 @@ class PostedJobs : Fragment(), OnClickListener {
                         currentPage++
                         lifecycleScope.launch {
                             delay(1000)
-                            postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), currentPage)
+                            postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), currentPage, job_type)
                         }
                     }
                 }
@@ -295,7 +394,12 @@ class PostedJobs : Fragment(), OnClickListener {
     }
 
     private fun setOnClick(){
+        highlightSelectedTab()
         binding.toolbar.rightMostBtn.setOnClickListener(this)
+        binding.freeTab.setOnClickListener(this)
+        binding.boostTab.setOnClickListener(this)
+        binding.closTab.setOnClickListener(this)
+        binding.expireTab.setOnClickListener(this)
     }
 
     /**
@@ -305,13 +409,13 @@ class PostedJobs : Fragment(), OnClickListener {
         binding.swipeRefresh.setOnRefreshListener {
             binding.swipeRefresh.isRefreshing = false
             currentPage = 1
-            postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), currentPage)
+            postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), currentPage, job_type)
         }
     }
 
     override fun onStart() {
         super.onStart()
-        postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), 1)
+        postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), 1, job_type)
     }
 
     /**
@@ -336,6 +440,12 @@ class PostedJobs : Fragment(), OnClickListener {
                 postedJobsAdapter.updateList(postedJobList)
             } else {
                 binding.NoDataFoundLay.visibility = View.VISIBLE
+                var messageShow = job_type
+                if(job_type=="close" || job_type=="expire" ){
+                    messageShow = messageShow + "d"
+                }
+                binding.noHeading.text = "No ${messageShow?.replaceFirstChar { it.uppercaseChar() }} Job Found!"
+                binding.noSubHeading.visibility = View.GONE
                 binding.postedJobRecycler.visibility = View.GONE
             }
         }
@@ -378,8 +488,17 @@ class PostedJobs : Fragment(), OnClickListener {
                 // Optionally log the exception or show a user-friendly message
             }
         }
+        postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), currentPage, job_type)
 
-        postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), currentPage)
+
+        boostModel.boostJobsResponse.observe(viewLifecycleOwner, Observer { response ->
+            Toast.makeText(requireContext(), "${response.message}", Toast.LENGTH_SHORT).show()
+            postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), 1, job_type)
+        })
+
+        boostModel.errorMessage.observe(viewLifecycleOwner, Observer { response ->
+            Toast.makeText(requireContext(), "${response}", Toast.LENGTH_SHORT).show()
+        })
     }
 
     /**
@@ -396,10 +515,10 @@ class PostedJobs : Fragment(), OnClickListener {
             R.id.rightMostBtn -> {
                 val popupMenu = PopupMenu(requireContext(), binding.toolbar.rightMostBtn)
                 popupMenu.menu.add(0, 1, 1, "Blog")
-                popupMenu.menu.add(4, 5, 5, "Add Card")
+                popupMenu.menu.add(1, 2, 2, "Meetings")
+                popupMenu.menu.add(2, 3, 3, "Add Card")
                 popupMenu.menu.add(3, 4, 4, "Payment History")
-                popupMenu.menu.add(1, 2, 2, "Contact Us")
-                popupMenu.menu.add(2, 3, 3, "Meetings")
+                popupMenu.menu.add(4, 5, 5, "Contact Us")
                 popupMenu.menu.add(5, 6, 6, "Logout")
                 popupMenu.setOnMenuItemClickListener {
                     when(it.title){
@@ -462,6 +581,119 @@ class PostedJobs : Fragment(), OnClickListener {
                 }
                 popupMenu.show()
             }
+            R.id.freeTab ->{
+                if (job_type != "free"){
+                    job_type="free"
+                    highlightSelectedTab()
+                    postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), 1, job_type)
+                }
+            }
+            R.id.boostTab ->{
+                if (job_type != "boost"){
+                    job_type="boost"
+                    highlightSelectedTab()
+                    postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), 1, job_type)
+                }
+            }
+            R.id.closTab ->{
+                if (job_type != "close"){
+                    job_type="close"
+                    highlightSelectedTab()
+                    postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), 1, job_type)
+                }
+            }
+            R.id.expireTab ->{
+                if (job_type != "expire"){
+                    job_type="expire"
+                    highlightSelectedTab()
+                    postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), 1, job_type)
+                }
+            }
         }
     }
+
+    private fun highlightSelectedTab() {
+        val defaultBg = R.drawable.blue_dim_bg
+        val defaultTextColor = ContextCompat.getColor(requireContext(), R.color.blue_btn)
+        val activeBg = R.drawable.click_tab
+        val activeTextColor = ContextCompat.getColor(requireContext(), R.color.white)
+
+        val tabs = listOf(
+            binding.freeTab,
+            binding.boostTab,
+            binding.closTab,
+            binding.expireTab
+        )
+
+        for (tab in tabs) {
+            tab.setBackgroundResource(defaultBg)
+            tab.setTextColor(defaultTextColor)
+        }
+
+        val selectedTab = when (job_type) {
+            "boost" -> binding.boostTab
+            "close" -> binding.closTab
+            "expire" -> binding.expireTab
+            else -> binding.freeTab
+        }
+        selectedTab.setBackgroundResource(activeBg)
+        selectedTab.setTextColor(activeTextColor)
+    }
+
+
+    private fun showBoostDialog(jobData: JobData) {
+        val dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_boost_job, null)
+        val cardSpinner = dialogView.findViewById<Spinner>(R.id.select_card_spinner)
+        val dateRangeEditText = dialogView.findViewById<EditText>(R.id.boost_date_range)
+
+        // set Card select
+        val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, cardList)
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        cardSpinner.adapter = adapter
+
+        // set calender
+        val calendar = Calendar.getInstance()
+        calendar.time = Date()
+        val constraintsBuilder = CalendarConstraints.Builder()
+            .setStart(calendar.timeInMillis) // Disallow past dates
+            .setValidator(DateValidatorPointForward.now()) // Allow only future dates
+
+        // Date Range Picker
+        val dateRangePicker = MaterialDatePicker.Builder.dateRangePicker()
+            .setTitleText("Start date - End date")
+            .setCalendarConstraints(constraintsBuilder.build())
+            .build()
+
+        dateRangeEditText.setOnClickListener {
+            dateRangePicker.show(parentFragmentManager, "date_range_picker")
+        }
+
+        dateRangePicker.addOnPositiveButtonClickListener { selection ->
+            val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+            val startDate = formatter.format(Date(selection.first))
+            val endDate = formatter.format(Date(selection.second))
+            dateRangeEditText.setText("$startDate to $endDate")
+        }
+
+        // Show modal
+        AlertDialog.Builder(requireContext())
+//            .setTitle("Boost Job: ${jobData.jobTitletrun}")
+            .setTitle("Boost Job")
+            .setView(dialogView)
+            .setPositiveButton("Boost Job") { _, _ ->
+                val selectedCard = cardSpinner.selectedItem.toString()
+                val dateRange = dateRangeEditText.text.toString()
+                if (selectedCard != "Select Card" && dateRange.isNotBlank()) {
+
+                    val cardId = cardIdMap[selectedCard]?: 0
+                    val jobId = jobData.id?: 0
+                    boostModel.boostJob(token, dateRange, cardId, jobId )
+                } else {
+                    Toast.makeText(requireContext(), "Please select a Card & Date", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
 }

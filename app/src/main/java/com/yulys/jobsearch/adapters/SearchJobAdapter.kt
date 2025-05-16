@@ -144,9 +144,9 @@ private fun bind(holder: SearchJobViewHolder, jobData: JobData){
     } else {
         holder.salary.visibility = android.view.View.INVISIBLE
     }
-    val boostJob = jobData.boostJob
-    if (boostJob != null && boostJob.status=="resume") {
-        if (boostJob.badgeStatus == true){
+//    val boostJob = jobData.boostJob
+    if (jobData.job_type=="boost" && jobData.job_status==true) {
+        if (jobData.badgeStatus == true){
             holder.badgeIcon.visibility = View.VISIBLE
             holder.boostIcon.visibility = View.GONE
         }

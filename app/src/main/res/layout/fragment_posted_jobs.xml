@@ -1,37 +1,100 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     tools:context=".fragments.PostedJobs">
 
     <include
         android:id="@+id/toolbar"
         layout="@layout/toolbar2"
-        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
 
+    <com.google.android.flexbox.FlexboxLayout
+        android:id="@+id/tabActionButtons"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_10sdp"
+        android:layout_marginBottom="@dimen/_10sdp"
+        app:flexWrap="wrap"
+        app:justifyContent="flex_start"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbar">
+
+        <TextView
+            android:id="@+id/freeTab"
+            style="@style/accBtnText"
+            android:layout_width="@dimen/_65sdp"
+            android:layout_height="@dimen/_30sdp"
+            android:layout_marginTop="@dimen/_5sdp"
+            android:layout_marginLeft="@dimen/_5sdp"
+            android:background="@drawable/blue_dim_bg"
+            android:fontFamily="@font/roboto_medium"
+            android:gravity="center"
+            android:text="Free Jobs"
+            android:textColor="@color/blue_btn" />
+
+        <TextView
+            android:id="@+id/boostTab"
+            style="@style/accBtnText"
+            android:layout_width="@dimen/_70sdp"
+            android:layout_height="@dimen/_30sdp"
+            android:layout_marginTop="@dimen/_5sdp"
+            android:background="@drawable/blue_dim_bg"
+            android:fontFamily="@font/roboto_medium"
+            android:gravity="center"
+            android:text="Boost Jobs"
+            android:textColor="@color/blue_btn" />
+
+        <TextView
+            android:id="@+id/closTab"
+            style="@style/accBtnText"
+            android:layout_width="@dimen/_75sdp"
+            android:layout_height="@dimen/_30sdp"
+            android:layout_marginTop="@dimen/_5sdp"
+            android:background="@drawable/blue_dim_bg"
+            android:fontFamily="@font/roboto_medium"
+            android:gravity="center"
+            android:text="Closed Jobs"
+            android:textColor="@color/blue_btn" />
+
+        <TextView
+            android:id="@+id/expireTab"
+            style="@style/accBtnText"
+            android:layout_width="@dimen/_80sdp"
+            android:layout_height="@dimen/_30sdp"
+            android:layout_marginTop="@dimen/_5sdp"
+            android:background="@drawable/blue_dim_bg"
+            android:fontFamily="@font/roboto_medium"
+            android:gravity="center"
+            android:text="Expired Jobs"
+            android:textColor="@color/blue_btn" />
+
+
+    </com.google.android.flexbox.FlexboxLayout>
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipeRefresh"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/toolbar">
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tabActionButtons">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/postedJobRecycler"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toTopOf="parent"/>
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
@@ -39,13 +102,13 @@
         android:id="@+id/NoDataFoundLay"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:orientation="vertical"
         android:gravity="center"
+        android:orientation="vertical"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/toolbar"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent">
+        app:layout_constraintTop_toBottomOf="@id/toolbar">
 
         <ImageView
             android:layout_width="wrap_content"
@@ -53,21 +116,27 @@
             android:src="@drawable/empty_notification_placeholder" />
 
         <TextView
+            android:id="@+id/noHeading"
+            style="@style/homeTitleText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/startHiringNow"
             android:layout_marginTop="@dimen/_20sdp"
-            style="@style/homeTitleText"
-            android:textSize="@dimen/_22sdp"/>
+            android:text="@string/startHiringNow"
+            android:textSize="@dimen/_22sdp" />
 
         <TextView
+            android:id="@+id/noSubHeading"
+            style="@style/value"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/postYoutFirstJob"
             android:layout_marginTop="@dimen/_5sdp"
-            style="@style/value" />
+            android:text="@string/postYoutFirstJob" />
 
     </LinearLayout>
 
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

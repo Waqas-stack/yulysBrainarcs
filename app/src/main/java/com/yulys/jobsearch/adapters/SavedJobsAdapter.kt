@@ -80,8 +80,8 @@ private fun bind(holder: SavedJobsViewHolder, savedJobData: SavedJobData){
     holder.jobTitle.text = truncatedTitle
 //    holder.jobTitle.text = savedJobData.jobs.jobTitle
     holder.companyName.text = savedJobData.jobs.jobCompany
-    val boostJob = savedJobData.jobs?.boostJob
-    if (boostJob != null && boostJob.status=="resume") {
+    val boostJob = savedJobData.jobs
+    if (boostJob.job_type=="boost" && boostJob.job_status==true) {
         if (boostJob.badgeStatus == true){
             holder.badgeIcon.visibility = View.VISIBLE
         }

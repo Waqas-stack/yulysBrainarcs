@@ -33,6 +33,7 @@
             android:layout_alignParentTop="true"
             android:layout_alignParentEnd="true"
             android:src="@drawable/delete_icon"
+            android:tint="#000000"
             android:contentDescription="Visa logo" />
 
         <!-- Last 4 Digits -->
