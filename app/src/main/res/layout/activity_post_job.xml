@@ -843,6 +843,75 @@
 
                 </LinearLayout>
 
+                <CheckBox
+                    android:id="@+id/boostCheckBox"
+                    android:layout_width="@dimen/_20sdp"
+                    android:layout_height="@dimen/_20sdp"
+                    android:layout_marginStart="@dimen/_16sdp"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:background="@drawable/checkbox_bg"
+                    android:button="@null"
+                    android:gravity="center"
+                    android:padding="4dp"
+                    android:text=""
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/questionLay" />
+
+                <TextView
+                    android:id="@+id/boostCheckBoxTitle"
+                    style="@style/value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_8sdp"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:alpha="0.7"
+                    android:fontFamily="@font/roboto_medium"
+                    android:text="Do you want to boost this job?"
+                    app:layout_constraintStart_toEndOf="@id/boostCheckBox"
+                    app:layout_constraintTop_toTopOf="@id/boostCheckBox" />
+
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/filterRowLayout"
+                    android:visibility="gone"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_12sdp"
+                    app:layout_constraintTop_toBottomOf="@id/boostCheckBox"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent">
+
+                    <Spinner
+                        android:id="@+id/selectCardOption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_16sdp"
+                        android:layout_marginEnd="@dimen/_8sdp"
+                        android:padding="@dimen/_8sdp"
+                        android:background="@drawable/edit_text_shadow"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toStartOf="@id/dateRangePicker" />
+
+                    <TextView
+                        android:id="@+id/dateRangePicker"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/_16sdp"
+                        android:text="Start date - End date"
+                        android:gravity="center_vertical"
+                        android:drawablePadding="8dp"
+                        android:background="@drawable/edit_text_shadow"
+                        android:padding="@dimen/_8sdp"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toEndOf="@id/selectCardOption"
+                        app:layout_constraintEnd_toEndOf="parent" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+
 
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/bottomBtnLay"
@@ -852,7 +921,7 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/questionLay">
+                    app:layout_constraintTop_toBottomOf="@id/filterRowLayout">
 
                     <TextView
                         android:id="@+id/btnRight"

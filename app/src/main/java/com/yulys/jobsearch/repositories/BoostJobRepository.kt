@@ -13,7 +13,7 @@ class BoostJobRepository @Inject constructor(private val apiInterface: ApiInterf
         return apiInterface.boostJob(token, dateRange, cardId, jobId)
     }
 
-    suspend fun boostJobStatus(token: String, status: String, boostId: Int): Response<BoostJobList> {
-        return apiInterface.boostJobStatus(token, status, boostId)
+    suspend fun boostJobStatus(token: String, status: String, jobId: Int): Response<BoostJobList> {
+        return apiInterface.boostJobStatus(token, status, jobId)
     }
 }

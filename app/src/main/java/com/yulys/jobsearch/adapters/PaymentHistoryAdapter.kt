@@ -29,10 +29,23 @@ class PaymentHistoryAdapter(
         val payment = paymentList[position]
 
 //        holder.tvJobTitle.text = payment.jobs.firstOrNull()?.title ?: "Unknown Job"
-        holder.tvJobTitle.text = "Lorem Ipsum is simply industry industry industry."
-        holder.tvAmount.text = "$${payment.totalAmount ?: 0}"
+        holder.tvJobTitle.text = "${payment.jobTitle}"
+        val maxLength = 45
+        val title = payment.jobTitle ?: "Unknown Job"
+        holder.tvJobTitle.text = if (title.length > maxLength) {
+            "${title.take(maxLength)}.."
+        } else {
+            title
+        }
+        holder.tvAmount.text = "$${(payment.totalAmount ?: 0)/100}"
         holder.tvDays.text = "Boost: ${payment.boostDays ?: 0} days | Badge: ${payment.badgeDays ?: 0} days"
-        holder.tvLast4.text = "Visa **** 1234"
+        if (payment.cardType=="paypal"){
+            holder.tvLast4.text = "${payment.cardType?.uppercase()} -> ${payment.cardNumber}"
+        }else{
+            holder.tvLast4.text = "${payment.cardType?.uppercase()} **** ${payment.cardNumber}"
+
+        }
+
     }
 
     override fun getItemCount(): Int = paymentList.size

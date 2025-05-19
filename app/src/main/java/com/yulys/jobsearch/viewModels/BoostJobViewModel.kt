@@ -44,10 +44,10 @@ class BoostJobViewModel @Inject constructor(
         }
     }
 
-    fun boostJobStatus(auth: String, status: String, boostId: Int) {
+    fun boostJobStatus(auth: String, status: String, jobId: Int) {
         viewModelScope.launch {
             try {
-                val response = repository.boostJobStatus(auth, status, boostId)
+                val response = repository.boostJobStatus(auth, status, jobId)
                 if (response.isSuccessful) {
                     boostJobs.postValue(response.body())
                 } else {

@@ -21,10 +21,10 @@ class PaymentHistoryViewModel @Inject constructor(
     private val _errorMessage = MutableLiveData<String>()
     val errorMessage: LiveData<String> = _errorMessage
 
-    fun getPaymentHistory(auth: String, cardId: Int?, page: Int) {
+    fun getPaymentHistory(auth: String, q: String?, page: Int) {
         viewModelScope.launch {
             try {
-                val response = repository.getPaymentHistory(auth, cardId, page)
+                val response = repository.getPaymentHistory(auth, q, page)
                 if (response.isSuccessful) {
                     _paymentHistory.postValue(response.body())
                 } else {

@@ -8,5 +8,5 @@ import javax.inject.Inject
 @ActivityRetainedScoped
 class PaymentHistoryRepository @Inject constructor(private val apiInterface: ApiInterface) {
 
-    suspend fun getPaymentHistory(token: String, cardID: Int?, page: Int) = apiInterface.getPaymentHistory(token, cardID, page)
+    suspend fun getPaymentHistory(token: String, q: String?, page: Int) = apiInterface.getPaymentHistory(token, q, page)
 }

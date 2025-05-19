@@ -159,15 +159,15 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
                 holder.closeJob.visibility = View.VISIBLE
                 holder.pauseJob.visibility = View.VISIBLE
                 holder.resumeJob.visibility = View.GONE
+                if (model.job_type=="boost" && model.badgeStatus==false){
+                    holder.urgentHiringJob.visibility = View.VISIBLE
+                }
             }else{
                 holder.closeJob.visibility = View.VISIBLE
                 holder.pauseJob.visibility = View.GONE
                 holder.resumeJob.visibility = View.VISIBLE
             }
-//            var b_job = model.boostJob
-            if (model.job_type=="boost" && model.badgeStatus==false){
-                holder.urgentHiringJob.visibility = View.VISIBLE
-            }
+
 
             holder.matchingBtn.visibility = View.VISIBLE
             holder.expiredJob.visibility = View.GONE

@@ -394,13 +394,13 @@ interface ApiInterface {
     suspend fun boostJobStatus(
         @Header("Authorization") auth: String,
         @Query("status") status: String,
-        @Query("boost_id") boostId: Int
+        @Query("job_id") jobId: Int
     ): Response<BoostJobList>
 
     @GET("${Constants.apiV1}employer/cards/payment_history")
     suspend fun getPaymentHistory(
         @Header("Authorization") auth: String,
-        @Query("card_id") cardId: Int?,
+        @Query("q") q: String?,
         @Query("page") page: Int
     ): Response<PaymentHistoryList>
 

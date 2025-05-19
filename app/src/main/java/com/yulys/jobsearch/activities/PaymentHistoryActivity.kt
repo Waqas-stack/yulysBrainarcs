@@ -2,6 +2,7 @@ package com.yulys.jobsearch.activities
 
 import android.os.Bundle
 import android.util.Log
+import android.view.inputmethod.EditorInfo
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.viewModels
@@ -27,6 +28,7 @@ class PaymentHistoryActivity : AppCompatActivity() {
     private var isLoading = false
     private var isLastPage = false
     private val PAGE_SIZE = 10
+    private var searchQuery: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,6 +47,23 @@ class PaymentHistoryActivity : AppCompatActivity() {
         adapter = PaymentHistoryAdapter(mutableListOf())
         binding.paymentHistoryRecyclerView.adapter = adapter
         binding.paymentHistoryRecyclerView.layoutManager = LinearLayoutManager(this)
+
+
+        // Enter key search
+        binding.searchEditText.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                searchQuery = binding.searchEditText.text.toString().trim()
+                Log.d("SEARCH_QUERY", "User searched: $searchQuery")
+
+                currentPage = 1
+                isLastPage = false
+                adapter = PaymentHistoryAdapter(mutableListOf())
+                binding.paymentHistoryRecyclerView.adapter = adapter
+                loadPage(currentPage)
+                true
+            } else false
+        }
+
 
         loadPage(currentPage)
 
@@ -90,6 +109,6 @@ class PaymentHistoryActivity : AppCompatActivity() {
 
     private fun loadPage(page: Int) {
         isLoading = true
-        viewModel.getPaymentHistory(token, null, page)
+        viewModel.getPaymentHistory(token, searchQuery, page)
     }
 }

@@ -8,15 +8,24 @@ import android.view.View
 import android.view.View.OnClickListener
 import android.view.inputmethod.EditorInfo
 import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.CheckBox
+import android.widget.Spinner
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.flexbox.AlignItems
 import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
+import com.google.android.material.datepicker.CalendarConstraints
+import com.google.android.material.datepicker.DateValidatorPointForward
+import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.gson.Gson
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.MySpinnerAdapter
@@ -35,12 +44,17 @@ import com.yulys.jobsearch.model.apiResponse.Questions
 import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.Countries
 import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.viewModels.BoostJobViewModel
+import com.yulys.jobsearch.viewModels.CardViewModel
 import com.yulys.jobsearch.viewModels.IndustryAndQuestionViewModel
 import com.yulys.jobsearch.viewModels.PostJobViewModel
 import com.yulys.jobsearch.viewModels.SkillViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import javax.inject.Inject
 
 
@@ -82,6 +96,20 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
     private var jobData: JobData? = null
     private lateinit var searchDropdownAdapter: SearchDropdownAdapter
 
+
+
+    private val carModel: CardViewModel by viewModels()
+    private var token: String =""
+    val cardList = mutableListOf("Select Card")
+    val cardIdMap = mutableMapOf<String, Int>()
+    private var isCardLoaded = false
+    private lateinit var adapter: ArrayAdapter<String>
+
+    private var boost_on = "off"
+    private var date_4_boost = ""
+    private var cardId_4_boost: Int = 0
+
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityPostJobBinding.inflate(layoutInflater)
@@ -89,6 +117,32 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         selectedStates = "State1"
         intent?.let {
             jobData = it.getParcelableExtra("editModel") as JobData?
+        }
+        val boostCheckBox: CheckBox = findViewById(R.id.boostCheckBox)
+        val boostCheckBoxTitle: TextView = findViewById(R.id.boostCheckBoxTitle)
+
+        if(jobData==null){
+            boostCheckBox.visibility = View.VISIBLE
+            boostCheckBoxTitle.visibility = View.VISIBLE
+        }
+        else{
+            if(jobData?.job_type=="boost"){
+                boostCheckBox.visibility = View.GONE
+                boostCheckBoxTitle.visibility = View.GONE
+            }else{
+                boostCheckBox.visibility = View.VISIBLE
+                boostCheckBoxTitle.visibility = View.VISIBLE
+            }
+        }
+
+        boostCheckBox.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                boost_on = "on"
+                binding.filterRowLayout.visibility = View.VISIBLE
+            } else {
+                boost_on = "off"
+                binding.filterRowLayout.visibility = View.GONE
+            }
         }
 
         init()
@@ -136,7 +190,10 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         countriesAndState.removeViewModelListener()
     }
 
+
     private fun init(){
+
+        showCardListInSelectOption()
         binding.toolbar.title.text = resources.getString(R.string.postAFreeJob)
 
         skillsList = mutableListOf()
@@ -725,6 +782,9 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         jobMap["no_of_employees"] = binding.noOfEmployees.text.toString()
         jobMap["country"] = selectedCountry
         jobMap["state"] = selectedStates
+
+
+
         if (selectedWorkPlace == "remote"){
             jobMap["city"] = ""
         }else {
@@ -767,6 +827,9 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
 
         paramsMap["job"] = jobMap
         paramsMap["job_questions"] = newQuestionsMap
+        paramsMap["card_id"]= cardId_4_boost
+        paramsMap["boost"]= boost_on
+        paramsMap["date"]= date_4_boost
         val json = Gson().toJson(paramsMap)
         val requestBody: RequestBody = RequestBody.create("application/json".toMediaTypeOrNull(), json)
         if (jobData != null) { // set old data for update
@@ -994,4 +1057,95 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
             csLoadingDialog.dismiss()
         }
     }
+
+    private fun showCardListInSelectOption(){
+        val sessionManager = SessionManager(this)
+        token = sessionManager.getValue(SessionManager.tokenKey)
+        cardList.clear()
+        cardIdMap.clear()
+        // Set up Spinner adapter
+        val spinner: Spinner = findViewById(R.id.selectCardOption)
+        adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_item,
+            cardList
+        )
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinner.adapter = adapter
+
+        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
+                val selectedLabel = parent.getItemAtPosition(position) as String
+                cardId_4_boost = cardIdMap[selectedLabel] ?: 0
+
+//                Toast.makeText(this@PostJob, "Selected: $selectedLabel (ID: $cardId_4_boost)",Toast.LENGTH_SHORT).show()
+
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>) {
+                // Optional: handle when no item is selected
+            }
+        }
+
+
+        carModel.fetchCard(token)
+        carModel.card.observe(this, Observer { response ->
+            response?.let {
+                cardList.clear()
+                val uniqueLabels = mutableSetOf<String>()
+                it.data.forEach { card ->
+                    var cardLabel = ""
+                    if (card.cardType=="paypal"){
+                        cardLabel = "${card.last4}"
+                    }else{
+                        cardLabel = "**** ${card.last4}"
+                    }
+                    if (!cardIdMap.containsKey(cardLabel)) {
+                        uniqueLabels.add(cardLabel)
+                        cardIdMap[cardLabel] = card.id ?: 0
+                    }
+                    uniqueLabels.add(cardLabel)
+                    isCardLoaded = true
+                    setupDateRangePicker()
+                }
+
+                cardList.clear()
+                cardList.addAll(uniqueLabels)
+                adapter.notifyDataSetChanged()
+            }
+        })
+
+
+
+//
+
+    }
+
+    private fun setupDateRangePicker() {
+        val constraintsBuilder = CalendarConstraints.Builder()
+            .setValidator(DateValidatorPointForward.now()) // disables all dates before today
+
+        val dateRangePicker = MaterialDatePicker.Builder.dateRangePicker()
+            .setTitleText("Start date - End date")
+            .setCalendarConstraints(constraintsBuilder.build())
+            .build()
+
+        val dateRangePickerText: TextView = findViewById(R.id.dateRangePicker)
+        dateRangePickerText.setOnClickListener {
+            if (!dateRangePicker.isAdded) {
+                dateRangePicker.show(supportFragmentManager, "date_range_picker")
+            }
+        }
+
+        dateRangePicker.addOnPositiveButtonClickListener { selection ->
+            val formatter = SimpleDateFormat("YYYY-MM-dd", Locale.US)
+            val startDate = formatter.format(Date(selection.first))
+            val endDate = formatter.format(Date(selection.second))
+            dateRangePickerText.text = "$startDate to $endDate"
+            date_4_boost = "$startDate to $endDate"
+        }
+    }
+
+
+
 }

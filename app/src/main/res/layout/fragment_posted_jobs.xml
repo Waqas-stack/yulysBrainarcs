@@ -31,48 +31,47 @@
             style="@style/accBtnText"
             android:layout_width="@dimen/_65sdp"
             android:layout_height="@dimen/_30sdp"
-            android:layout_marginTop="@dimen/_5sdp"
-            android:layout_marginLeft="@dimen/_5sdp"
+            android:layout_margin="@dimen/_5sdp"
             android:background="@drawable/blue_dim_bg"
             android:fontFamily="@font/roboto_medium"
             android:gravity="center"
-            android:text="Free Jobs"
+            android:text="Free"
             android:textColor="@color/blue_btn" />
 
         <TextView
             android:id="@+id/boostTab"
             style="@style/accBtnText"
-            android:layout_width="@dimen/_70sdp"
+            android:layout_width="@dimen/_65sdp"
             android:layout_height="@dimen/_30sdp"
-            android:layout_marginTop="@dimen/_5sdp"
+            android:layout_margin="@dimen/_5sdp"
             android:background="@drawable/blue_dim_bg"
             android:fontFamily="@font/roboto_medium"
             android:gravity="center"
-            android:text="Boost Jobs"
+            android:text="Boost"
             android:textColor="@color/blue_btn" />
 
         <TextView
             android:id="@+id/closTab"
             style="@style/accBtnText"
-            android:layout_width="@dimen/_75sdp"
+            android:layout_width="@dimen/_65sdp"
             android:layout_height="@dimen/_30sdp"
-            android:layout_marginTop="@dimen/_5sdp"
+            android:layout_margin="@dimen/_5sdp"
             android:background="@drawable/blue_dim_bg"
             android:fontFamily="@font/roboto_medium"
             android:gravity="center"
-            android:text="Closed Jobs"
+            android:text="Closed"
             android:textColor="@color/blue_btn" />
 
         <TextView
             android:id="@+id/expireTab"
             style="@style/accBtnText"
-            android:layout_width="@dimen/_80sdp"
+            android:layout_width="@dimen/_65sdp"
             android:layout_height="@dimen/_30sdp"
-            android:layout_marginTop="@dimen/_5sdp"
+            android:layout_margin="@dimen/_5sdp"
             android:background="@drawable/blue_dim_bg"
             android:fontFamily="@font/roboto_medium"
             android:gravity="center"
-            android:text="Expired Jobs"
+            android:text="Expired"
             android:textColor="@color/blue_btn" />
 
 
