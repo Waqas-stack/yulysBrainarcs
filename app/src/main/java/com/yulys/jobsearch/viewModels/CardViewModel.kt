@@ -20,11 +20,11 @@ class CardViewModel @Inject constructor(
     val card = MutableLiveData<CardList>()
     val deleteResult = MutableLiveData<CardList>()
     val loading = MutableLiveData<Boolean>()
-    fun fetchCard(token: String) {
+    fun fetchCard(token: String, page: Int?) {
         loading.value=true
         viewModelScope.launch {
             try {
-                val response = cardRepository.getCard(token)
+                val response = cardRepository.getCard(token, page)
                 if (response.isSuccessful) {
                     card.postValue(response.body())
                     loading.value=false
@@ -37,6 +37,25 @@ class CardViewModel @Inject constructor(
             }
         }
     }
+
+    fun getCardForSelect(token: String) {
+        loading.value=true
+        viewModelScope.launch {
+            try {
+                val response = cardRepository.getCardForSelect(token)
+                if (response.isSuccessful) {
+                    card.postValue(response.body())
+                    loading.value=false
+                } else {
+                    errorMessage.value = "Error: ${response.code()} ${response.message()}"
+//                    errors.value = "Error: ${response.code()} ${response.message()}"
+                }
+            } catch (e: Exception) {
+                errorMessage.value = "Exception: ${e.message}"
+            }
+        }
+    }
+
 
     fun deleteCard(token: String, cardId: String) {
         loading.value=true

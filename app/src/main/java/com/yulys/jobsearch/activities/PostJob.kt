@@ -49,10 +49,12 @@ import com.yulys.jobsearch.viewModels.CardViewModel
 import com.yulys.jobsearch.viewModels.IndustryAndQuestionViewModel
 import com.yulys.jobsearch.viewModels.PostJobViewModel
 import com.yulys.jobsearch.viewModels.SkillViewModel
+import com.yulys.jobsearch.viewModels.UserDefaulterViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
@@ -78,6 +80,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
     private val viewModel: PostJobViewModel by viewModels()
     private val skillViewModel: SkillViewModel by viewModels()
     private val industryViewModel: IndustryAndQuestionViewModel by viewModels()
+    private val userDefaulterViewModel: UserDefaulterViewModel by viewModels()
     @Inject
     lateinit var loadingDialog: LoadingDialog
     private val csLoadingDialog by lazy { LoadingDialog() }
@@ -109,7 +112,6 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
     private var date_4_boost = ""
     private var cardId_4_boost: Int = 0
 
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityPostJobBinding.inflate(layoutInflater)
@@ -118,24 +120,10 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         intent?.let {
             jobData = it.getParcelableExtra("editModel") as JobData?
         }
-        val boostCheckBox: CheckBox = findViewById(R.id.boostCheckBox)
-        val boostCheckBoxTitle: TextView = findViewById(R.id.boostCheckBoxTitle)
 
-        if(jobData==null){
-            boostCheckBox.visibility = View.VISIBLE
-            boostCheckBoxTitle.visibility = View.VISIBLE
-        }
-        else{
-            if(jobData?.job_type=="boost"){
-                boostCheckBox.visibility = View.GONE
-                boostCheckBoxTitle.visibility = View.GONE
-            }else{
-                boostCheckBox.visibility = View.VISIBLE
-                boostCheckBoxTitle.visibility = View.VISIBLE
-            }
-        }
+        showCardListInSelectOption()
 
-        boostCheckBox.setOnCheckedChangeListener { _, isChecked ->
+        binding.boostCheckBox.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
                 boost_on = "on"
                 binding.filterRowLayout.visibility = View.VISIBLE
@@ -149,6 +137,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         initViewModel()
         initViewModel2()
         initIndustryViewModel()
+
         industryViewModel.industryAndQuestion(sessionManager.getValue(SessionManager.tokenKey))
         setOnClick()
         if (jobData != null){ // set old data for update
@@ -184,18 +173,35 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         }
     }
 
+    fun initUserDefaulterViewModel(hideBoostCheckbox: Boolean){
+        userDefaulterViewModel.checkIfUserIsDefaulter(sessionManager.getValue(SessionManager.tokenKey))
+        userDefaulterViewModel.userDeaulter.observe(this) { response ->
+            response?.let {
+
+                if (it.isDefaulter == true || jobData?.job_type=="boost"|| jobData?.card==false || hideBoostCheckbox==true){
+                    Toast.makeText(this,"IF", Toast.LENGTH_SHORT).show()
+                    binding.boostCheckBox.visibility = View.GONE
+                    binding.boostCheckBoxTitle.visibility = View.GONE
+                }
+                else{
+                    binding.boostCheckBox.visibility = View.VISIBLE
+                    binding.boostCheckBoxTitle.visibility = View.VISIBLE
+                }
+            }
+        }
+        viewModel.errorMessage.observe(this) {
+            Toast.makeText(this, it, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         removeViewModelListeners()
         countriesAndState.removeViewModelListener()
     }
 
-
     private fun init(){
-
-        showCardListInSelectOption()
         binding.toolbar.title.text = resources.getString(R.string.postAFreeJob)
-
         skillsList = mutableListOf()
         val layoutManager = FlexboxLayoutManager(this)
         layoutManager.flexDirection = FlexDirection.ROW
@@ -969,6 +975,26 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                     " ${selectedSalaryType?.capitalize() ?: ""}"
         }
         binding.jobPreviewLay.detail.text = binding.editMotiLetter.text.toString()
+
+        if(boost_on=="on"){
+            binding.jobPreviewLay.badgeId.visibility = View.VISIBLE
+            binding.jobPreviewLay.duratiobSection.visibility = View.VISIBLE
+            if(date_4_boost.isNotEmpty()){
+                binding.jobPreviewLay.DurationLabel2.text = date_4_boost
+            }
+            else{
+                val today = Calendar.getInstance().time
+                val dateFormat = SimpleDateFormat("YYYY-MM-dd", Locale.getDefault())
+                val formattedDate = dateFormat.format(today)
+                binding.jobPreviewLay.DurationLabel2.text ="${formattedDate} - continue"
+            }
+        }
+        else{
+            binding.jobPreviewLay.badgeId.visibility = View.GONE
+            binding.jobPreviewLay.duratiobSection.visibility = View.GONE
+        }
+
+
     }
 
     override fun onClick(p0: View?) {
@@ -1088,7 +1114,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         }
 
 
-        carModel.fetchCard(token)
+        carModel.getCardForSelect(token)
         carModel.card.observe(this, Observer { response ->
             response?.let {
                 cardList.clear()
@@ -1096,10 +1122,17 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                 it.data.forEach { card ->
                     var cardLabel = ""
                     if (card.cardType=="paypal"){
-                        cardLabel = "${card.last4}"
+                        if(card.paypalType=="" || card.paypalType==null){
+                            cardLabel = "${card.last4} (${card.cardType?.replaceFirstChar { it.uppercase() }})"
+                        }
+                        else{
+                            cardLabel = "**** **** **** ${card.last4}  (${card.paypalType?.replaceFirstChar { it.uppercase() }} - ${card.cardType?.replaceFirstChar { it.uppercase() }})"
+                        }
                     }else{
-                        cardLabel = "**** ${card.last4}"
+                        cardLabel = "**** **** **** ${card.last4}  (${card.cardType?.replaceFirstChar { it.uppercase() }})"
                     }
+
+
                     if (!cardIdMap.containsKey(cardLabel)) {
                         uniqueLabels.add(cardLabel)
                         cardIdMap[cardLabel] = card.id ?: 0
@@ -1112,6 +1145,15 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                 cardList.clear()
                 cardList.addAll(uniqueLabels)
                 adapter.notifyDataSetChanged()
+                var hideBoostCheckbox = false
+                if (uniqueLabels.isEmpty() || uniqueLabels.size == 0) {
+                    hideBoostCheckbox=true
+                    initUserDefaulterViewModel(hideBoostCheckbox)
+                }
+                else{
+                    hideBoostCheckbox=false
+                    initUserDefaulterViewModel(hideBoostCheckbox)
+                }
             }
         })
 

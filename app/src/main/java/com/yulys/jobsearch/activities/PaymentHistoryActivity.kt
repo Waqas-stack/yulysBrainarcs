@@ -5,6 +5,7 @@ import android.util.Log
 import android.view.inputmethod.EditorInfo
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
@@ -13,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.PaymentHistoryAdapter
 import com.yulys.jobsearch.databinding.ActivityPaymentHistoryBinding
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.PaymentHistoryViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -83,6 +85,7 @@ class PaymentHistoryActivity : AppCompatActivity() {
                         && totalItemCount >= PAGE_SIZE
                     ) {
                         loadPage(++currentPage)
+
                     }
                 }
             }
@@ -94,21 +97,51 @@ class PaymentHistoryActivity : AppCompatActivity() {
                     adapter.addPayments(it.data)
                 }
 
-                if (it.data.size < PAGE_SIZE) {
+                if (it.data.size <= PAGE_SIZE  && it.pages?.nextPage == null) {
                     isLastPage = true
                 }
 
                 isLoading = false
+                showloader()
             }
         })
 
         viewModel.errorMessage.observe(this) { error ->
-            Log.e("PAYMENT_HISTORY_ERROR", error)
+            error?.let {
+                isLoading = false
+                showloader()
+                Toast.makeText(this, it, Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
     private fun loadPage(page: Int) {
         isLoading = true
+        showloader()
         viewModel.getPaymentHistory(token, searchQuery, page)
+    }
+
+    private fun showloader(){
+        val tag = "LoadingDialog"
+        val fragment = supportFragmentManager.findFragmentByTag(tag) as? LoadingDialog
+        try {
+            if (isLoading) {
+                if (fragment == null || !fragment.isAdded) {
+                    if (!supportFragmentManager.isStateSaved) {
+                        val loadingDialog = LoadingDialog()
+                        loadingDialog.show(supportFragmentManager, tag)
+                    }
+                }
+            } else {
+                fragment?.let {
+                    if (it.isVisible && !supportFragmentManager.isStateSaved) {
+                        it.dismissAllowingStateLoss()
+                    }
+                }
+            }
+        }
+        catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 }

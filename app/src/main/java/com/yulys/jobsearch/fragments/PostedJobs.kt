@@ -13,6 +13,7 @@ import android.view.View.OnClickListener
 import android.view.ViewGroup
 import android.widget.AbsListView
 import android.widget.ArrayAdapter
+import android.widget.Button
 import android.widget.EditText
 import android.widget.PopupMenu
 import android.widget.Spinner
@@ -48,6 +49,7 @@ import com.yulys.jobsearch.activities.MatchingProfiles
 import com.yulys.jobsearch.activities.Meeting
 import com.yulys.jobsearch.activities.PaymentHistoryActivity
 import com.yulys.jobsearch.activities.PostJob
+import com.yulys.jobsearch.activities.StripeActivity
 import com.yulys.jobsearch.adapters.CardAdapter
 import com.yulys.jobsearch.adapters.PostedJobsAdapter
 import com.yulys.jobsearch.databinding.FragmentPostedJobsBinding
@@ -170,6 +172,7 @@ class PostedJobs : Fragment(), OnClickListener {
             param2 = it.getString(ARG_PARAM2)
         }
 
+
     }
 
    override fun onResume() {
@@ -209,8 +212,6 @@ class PostedJobs : Fragment(), OnClickListener {
 
     }
 
-
-
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -243,7 +244,7 @@ class PostedJobs : Fragment(), OnClickListener {
         token = sessionManager.getValue(SessionManager.tokenKey)
         cardList.clear()
         cardIdMap.clear()
-        carModel.fetchCard(token)
+        carModel.getCardForSelect(token)
         carModel.card.observe(viewLifecycleOwner, Observer { response ->
             response?.let {
                 cardList.clear()
@@ -252,9 +253,14 @@ class PostedJobs : Fragment(), OnClickListener {
                 it.data.forEach { card ->
                     var cardLabel = ""
                     if (card.cardType=="paypal"){
-                        cardLabel = "${card.last4}"
+                        if(card.paypalType=="" || card.paypalType==null){
+                            cardLabel = "${card.last4} (${card.cardType?.replaceFirstChar { it.uppercase() }})"
+                        }
+                        else{
+                            cardLabel = "**** **** **** ${card.last4}  (${card.paypalType?.replaceFirstChar { it.uppercase() }} - ${card.cardType?.replaceFirstChar { it.uppercase() }})"
+                        }
                     }else{
-                        cardLabel = "**** **** **** ${card.last4}"
+                        cardLabel = "**** **** **** ${card.last4}  (${card.cardType?.replaceFirstChar { it.uppercase() }})"
                     }
                     if (!cardIdMap.containsKey(cardLabel)) {
                         uniqueLabels.add(cardLabel)
@@ -277,6 +283,12 @@ class PostedJobs : Fragment(), OnClickListener {
             }
         }
 
+        postedJobsAdapter.onBoostRedirectClick = { jobData ->
+            val intent = Intent(requireContext(), StripeActivity::class.java)
+            intent.putExtra("job_id", jobData?.id)
+            startActivity(intent)
+        }
+
         postedJobsAdapter.onStatusBoostClick = { jobData, BoostStatus ->
 
             val boost = jobData.id ?: 0
@@ -285,6 +297,9 @@ class PostedJobs : Fragment(), OnClickListener {
             val message = TextView(requireContext()).apply {
                 if(BoostStatus.name=="badge"){
                     text = "Adding a hiring badge will cost $1 per day. Do you want to proceed?"
+                }
+                else if(BoostStatus.name=="close" && jobData?.closeConfirmation== true){
+                    text = "Closing this job now will still charge for 2 full days of boosting. Do you want to proceed?"
                 }
                 else{
                     text = "Do you want to ${BoostStatus.name?.replaceFirstChar { it.uppercaseChar() }} Boost?"

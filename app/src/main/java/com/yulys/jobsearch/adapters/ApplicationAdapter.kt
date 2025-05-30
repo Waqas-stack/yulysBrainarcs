@@ -108,7 +108,20 @@ private fun bind(holder: ApplicationViewHolder, applicationData: ApplicationData
     holder.name.text = truncatedTitle
 //    holder.name.text = applicationData.jobs?.jobTitle
     holder.companyName.text = applicationData.jobs?.jobCompany
-
+    if(applicationData.jobs?.job_type=="boost"){
+        if(applicationData.jobs?.badgeStatus==true){
+            holder.boost.visibility = View.GONE
+            holder.hiring.visibility = View.VISIBLE
+        }
+        else{
+            holder.boost.visibility = View.VISIBLE
+            holder.hiring.visibility = View.GONE
+        }
+    }
+    else{
+        holder.boost.visibility = View.GONE
+        holder.hiring.visibility = View.GONE
+    }
     changeStatus(applicationData.status, holder)
 }
 
@@ -154,6 +167,8 @@ class ApplicationViewHolder(itemView: CustomApplicationNotificationListViewBindi
     val companyName: TextView = itemView.companyName
     val name: TextView = itemView.name
     val status: TextView = itemView.status
+    val boost: ImageView = itemView.boostpic
+    val hiring: ImageView = itemView.hiringbadepic
     val nextBtn: ImageView = itemView.nextBtn
 
 }

@@ -29,7 +29,7 @@
         <TextView
             android:id="@+id/freeTab"
             style="@style/accBtnText"
-            android:layout_width="@dimen/_65sdp"
+            android:layout_width="@dimen/_60sdp"
             android:layout_height="@dimen/_30sdp"
             android:layout_margin="@dimen/_5sdp"
             android:background="@drawable/blue_dim_bg"
@@ -41,7 +41,7 @@
         <TextView
             android:id="@+id/boostTab"
             style="@style/accBtnText"
-            android:layout_width="@dimen/_65sdp"
+            android:layout_width="@dimen/_60sdp"
             android:layout_height="@dimen/_30sdp"
             android:layout_margin="@dimen/_5sdp"
             android:background="@drawable/blue_dim_bg"

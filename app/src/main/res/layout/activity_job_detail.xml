@@ -45,6 +45,7 @@
                     android:layout_margin="@dimen/_15sdp"
                     android:justificationMode="none"
                     android:text="UI/UX Designer"
+                    android:paddingTop="@dimen/_10sdp"
                     android:textAlignment="center"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"

@@ -18,7 +18,8 @@
             android:layout_height="wrap_content"
             android:text="UI/UX Designer"
             style="@style/homeTitleText"
-            android:layout_marginTop="@dimen/_5sdp"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:paddingTop="@dimen/_10sdp"
             android:layout_marginStart="@dimen/_10sdp"
             android:layout_gravity="center"
             app:layout_constraintTop_toTopOf="parent"
@@ -72,6 +73,18 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"/>
+
+        <ImageView
+            android:id="@+id/hiringbadepic"
+            android:layout_width="@dimen/_55sdp"
+            android:layout_height="@dimen/_30sdp"
+            app:srcCompat="@drawable/badge" />
+
+        <ImageView
+            android:id="@+id/boostpic"
+            android:layout_width="@dimen/_55sdp"
+            android:layout_height="@dimen/_30sdp"
+            app:srcCompat="@drawable/boost" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

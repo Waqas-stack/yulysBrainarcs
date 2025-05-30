@@ -375,7 +375,11 @@ interface ApiInterface {
 
     @Headers("Accept: application/json")
     @GET("${Constants.apiV1}employer/cards")
-    suspend fun getCard(@Header("Authorization") auth: String): Response<CardList>
+    suspend fun getCard(@Header("Authorization") auth: String, @Query("page") page: Int?): Response<CardList>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}employer/cards/card_select")
+    suspend fun getCardForSelect(@Header("Authorization") auth: String): Response<CardList>
 
     @Headers("Accept: application/json")
     @DELETE("${Constants.apiV1}employer/cards/{id}")
@@ -403,5 +407,19 @@ interface ApiInterface {
         @Query("q") q: String?,
         @Query("page") page: Int
     ): Response<PaymentHistoryList>
+
+    @GET("${Constants.apiV1}employer/is_defaulter")
+    suspend fun checkIfUserIsDefaulter(
+        @Header("Authorization") auth: String,
+    ): Response<UserDefaulter>
+
+    @FormUrlEncoded
+    @POST("${Constants.apiV1}employer/cards")
+    suspend fun createCard(
+        @Header("Authorization") auth: String,
+        @Field("payment_method_id") paymentMethodId: String,
+        @Field("job_id") jobId: Int?,
+        @Field("date") dateRange: String?
+    ): Response<CardList>
 
 }

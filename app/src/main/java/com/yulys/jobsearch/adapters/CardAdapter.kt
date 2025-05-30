@@ -71,4 +71,11 @@ class CardAdapter(private val cardList: MutableList<Card>, private val onDeleteC
             notifyItemRemoved(position)
         }
     }
+
+    fun addCards(newCards: List<Card>) {
+        val oldSize = cardList.size
+        cardList.addAll(newCards)
+        notifyItemRangeInserted(oldSize, newCards.size)
+    }
+
 }
