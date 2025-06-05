@@ -16,6 +16,12 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.braintreepayments.api.BraintreeClient
+import com.braintreepayments.api.PayPalAccountNonce
+import com.braintreepayments.api.PayPalClient
+import com.braintreepayments.api.PayPalListener
+import com.braintreepayments.api.PayPalVaultRequest
+import com.braintreepayments.api.UserCanceledException
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.CardAdapter
 import com.yulys.jobsearch.databinding.ActivityCardBinding
@@ -25,14 +31,20 @@ import com.yulys.jobsearch.viewModels.CardViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import com.yulys.jobsearch.model.apiResponse.Card
+import com.yulys.jobsearch.viewModels.ClientToken
+import com.yulys.jobsearch.viewModels.PaypalViewModel
 
 @AndroidEntryPoint
 class CardActivity : AppCompatActivity(){
 
     private lateinit var binding: ActivityCardBinding
     private val viewModel: CardViewModel by viewModels()
+    private val clientViewModel: ClientToken by viewModels()
+    private val paypalViewModel: PaypalViewModel by viewModels()
     private lateinit var adapter: CardAdapter
 
+
+    private var paypalClientToken: String = ""
     private var token: String = ""
     private var d_card: Card? = null
     private var currentPage = 1
@@ -92,6 +104,53 @@ class CardActivity : AppCompatActivity(){
                 }
             }
         })
+
+
+//        binding.toolbar.paypalbutton.setOnClickListener {
+//            if (paypalClientToken.isEmpty()) {
+//                Toast.makeText(this, "Client token is not ready yet", Toast.LENGTH_SHORT).show()
+//                return@setOnClickListener
+//            }
+//
+//            val braintreeClient = BraintreeClient(this, paypalClientToken)
+//            val payPalClient = PayPalClient(this, braintreeClient)
+//
+//            // ✅ Set the listener before starting the flow
+//            payPalClient.setListener(object : PayPalListener {
+//                override fun onPayPalSuccess(payPalAccountNonce: PayPalAccountNonce) {
+//                    val nonce = payPalAccountNonce.string
+//                    val payerId = payPalAccountNonce.payerId
+//                    Log.e("--SEX--", "Nonce: $nonce, Payer ID: $payerId")
+//                    paypalViewModel.createPaypal(token, nonce, payerId)
+//
+//                    Toast.makeText(this@CardActivity, "PayPal linked successfully", Toast.LENGTH_SHORT).show()
+//                }
+//
+//                override fun onPayPalFailure(error: Exception) {
+//                    if (error is UserCanceledException) {
+//                        Toast.makeText(this@CardActivity, "PayPal flow canceled", Toast.LENGTH_SHORT).show()
+//                    } else {
+//                        Toast.makeText(this@CardActivity, "PayPal error: ${error.message}", Toast.LENGTH_SHORT).show()
+//                        Log.e("***ERRor***", "${error}")
+//                        error.printStackTrace()
+//                    }
+//                }
+//            })
+//
+//            // ✅ Now start the PayPal Vault flow
+//            val request = PayPalVaultRequest()
+//            payPalClient.tokenizePayPalAccount(this, request)
+//        }
+
+        binding.toolbar.paypalbutton.setOnClickListener {
+            if (!paypalClientToken.isNullOrEmpty()) {
+                startPayPalVaultFlow(paypalClientToken)
+            } else {
+                Toast.makeText(this, "PayPal client token is not available yet. Please try again shortly.", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+
     }
 
     private fun initViewModel() {
@@ -126,12 +185,52 @@ class CardActivity : AppCompatActivity(){
                 Toast.makeText(this@CardActivity, it, Toast.LENGTH_SHORT).show()
             }
         }
+
+
+        // For paypal token
+        clientViewModel.paypalToken.observe(this) { response ->
+            response?.let {
+                paypalClientToken = it.clientTok ?: ""
+                isLoading = false
+                showloader()
+                Log.e("-------------------------------------------------",paypalClientToken)
+            }
+        }
+        clientViewModel.errorMessage.observe(this) { error ->
+            error?.let {
+                isLoading = false
+                 showloader()
+                Toast.makeText(this@CardActivity, it, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        // create paypalAccount
+        paypalViewModel.paypalCreate.observe(this) { response ->
+            response?.let {
+//                if (it.data.isNotEmpty()) {
+//                    adapter.addCards(it.data)
+//                }
+                isLoading = false
+                showloader()
+            }
+        }
+        paypalViewModel.errorMessage.observe(this) { error ->
+            error?.let {
+                isLoading = false
+                showloader()
+                Toast.makeText(this@CardActivity, it, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+
+
     }
 
     private fun showCards(page: Int) {
         isLoading = true
         showloader()
         viewModel.fetchCard(token, page)
+        clientViewModel.getClientToken(token)
     }
 
     private fun deleteCard(card: Card) {
@@ -170,4 +269,38 @@ class CardActivity : AppCompatActivity(){
             e.printStackTrace()
         }
     }
+
+
+    private fun startPayPalVaultFlow(clientToken: String) {
+        val braintreeClient = BraintreeClient(this, clientToken)
+        val payPalClient = PayPalClient(this, braintreeClient)
+
+        payPalClient.setListener(object : PayPalListener {
+            override fun onPayPalSuccess(payPalAccountNonce: PayPalAccountNonce) {
+                val nonce = payPalAccountNonce.string
+                val payerId = payPalAccountNonce.payerId
+                Log.d("PayPal", "Nonce: $nonce, PayerID: $payerId")
+
+                // Submit to backend
+                paypalViewModel.createPaypal(token, nonce, payerId)
+                Toast.makeText(this@CardActivity, "PayPal linked successfully", Toast.LENGTH_SHORT).show()
+            }
+
+            override fun onPayPalFailure(error: Exception) {
+                if (error is UserCanceledException) {
+                    Toast.makeText(this@CardActivity, "PayPal flow canceled", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this@CardActivity, "Error: ${error.message}", Toast.LENGTH_SHORT).show()
+                    Log.e("PayPalError", error.toString())
+                }
+            }
+        })
+
+        val request = PayPalVaultRequest().apply {
+            billingAgreementDescription = "Save your PayPal account for future payments"
+        }
+        payPalClient.tokenizePayPalAccount(this, request)
+    }
+
+
 }

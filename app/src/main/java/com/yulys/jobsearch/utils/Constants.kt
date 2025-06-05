@@ -6,10 +6,10 @@ import com.yulys.jobsearch.model.apiResponse.CountryData
 import com.yulys.jobsearch.model.apiResponse.IndustriesFull
 
 object Constants {
-    const val baseUrl =  "https://apis-pipline-pr-366.herokuapp.com/"
-    const val actionCableUrl = "https://apis-pipline-pr-366.herokuapp.com/cable"
-//    const val baseUrl = "http://192.168.18.35:3000/"
-//    const val actionCableUrl = "ws://192.168.18.35:3000/cable"
+//    const val baseUrl =  "https://apis-pipline-pr-366.herokuapp.com/"
+//    const val actionCableUrl = "https://apis-pipline-pr-366.herokuapp.com/cable"
+    const val baseUrl = "http://192.168.18.35:3000/"
+    const val actionCableUrl = "ws://192.168.18.35:3000/cable"
 //    const val baseUrl = "https://yulys-backend.herokuapp.com/"  // staging
 //    const val actionCableUrl = "wss://yulys-backend.herokuapp.com/cable"   // staging
 //    const val baseUrl = "https://yulys.com/"   // live

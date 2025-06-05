@@ -422,4 +422,17 @@ interface ApiInterface {
         @Field("date") dateRange: String?
     ): Response<CardList>
 
+    @GET("${Constants.apiV1}employer/cards/generate_client_token")
+    suspend fun getClientToken(
+        @Header("Authorization") auth: String,
+    ): Response<ClientTokenResponse>
+
+    @FormUrlEncoded
+    @POST("${Constants.apiV1}employer/cards/save_billing_token")
+    suspend fun createPaypal(
+        @Header("Authorization") auth: String,
+        @Field("payment_method_nonce") nonce: String,
+        @Field("payer_id") payerId: String,
+    ): Response<PaypalList>
+
 }
