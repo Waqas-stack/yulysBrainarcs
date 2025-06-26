@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.InputFilter
 import android.text.TextWatcher
+import android.util.Log
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -16,6 +17,11 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
+import com.braintreepayments.api.BraintreeClient
+import com.braintreepayments.api.PayPalAccountNonce
+import com.braintreepayments.api.PayPalClient
+import com.braintreepayments.api.PayPalVaultRequest
+import com.braintreepayments.api.UserCanceledException
 import com.google.android.material.datepicker.CalendarConstraints
 import com.google.android.material.datepicker.DateValidatorPointForward
 import com.google.android.material.datepicker.MaterialDatePicker
@@ -30,6 +36,7 @@ import com.stripe.android.model.PaymentMethod
 import com.stripe.android.model.PaymentMethodCreateParams
 //import com.stripe.android.view.CardInputWidget
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.activities.CardActivity
 import com.yulys.jobsearch.databinding.ActivityCardBinding
 import com.yulys.jobsearch.databinding.ActivityStripeBinding
 import com.yulys.jobsearch.fragments.PostedJobs
@@ -38,6 +45,8 @@ import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.viewModels.StripeViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import com.yulys.jobsearch.utils.Constants
+import com.yulys.jobsearch.viewModels.ClientToken
+import com.yulys.jobsearch.viewModels.PaypalViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -46,13 +55,19 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.regex.Pattern
+import com.braintreepayments.api.PayPalListener
+
 
 @AndroidEntryPoint
 class StripeActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityStripeBinding
+
     private val viewModel: StripeViewModel by viewModels()
+    private val clientViewModel: ClientToken by viewModels()
+
     private lateinit var stripe: Stripe
+    private var token: String = ""
     private var isLoading = false
     private var date_4_boost = ""
     private var jobId = 0
@@ -62,6 +77,10 @@ class StripeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityStripeBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        val sessionManager = SessionManager(this)
+        token = sessionManager.getValue(SessionManager.tokenKey)
+
         jobId = intent.getIntExtra("job_id", 0)
         // for stripe initialize
         PaymentConfiguration.init(applicationContext, Constants.publishableKey)
@@ -74,13 +93,15 @@ class StripeActivity : AppCompatActivity() {
 
 
         if (jobId>0) {
-
+            clientViewModel.getClientToken(token)
             binding.dateRangePicker.visibility = View.VISIBLE
             binding.dateRangePickerTitle.visibility = View.VISIBLE
         }
         else {
             binding.dateRangePickerTitle.visibility = View.GONE
             binding.dateRangePicker.visibility = View.GONE
+            binding.paypalButton.visibility= View.GONE
+            binding.orText.visibility= View.GONE
         }
 
         setupDateRangePicker()
@@ -201,8 +222,6 @@ class StripeActivity : AppCompatActivity() {
         val cardNumber = binding.etCardNumber.text.toString().trim()
         val expiryDate = binding.etExpiryDate.text.toString().trim()
         val cvc = binding.etCVC.text.toString().trim()
-        val sessionManager = SessionManager(this)
-        val token = sessionManager.getValue(SessionManager.tokenKey)
 
 
         // Parse expiryDate "MM/YY"
@@ -264,18 +283,6 @@ class StripeActivity : AppCompatActivity() {
                 showloader()
                 Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show()
                 onBackPressed()
-
-//                if (jobId>0) {
-//                    val intent = Intent(this, EmployerMain::class.java)
-//                    startActivity(intent)
-//                }
-//                else{
-//                    onBackPressed()
-//                }
-
-
-
-
             }
         })
 
@@ -335,4 +342,6 @@ class StripeActivity : AppCompatActivity() {
             e.printStackTrace()
         }
     }
+
+
 }

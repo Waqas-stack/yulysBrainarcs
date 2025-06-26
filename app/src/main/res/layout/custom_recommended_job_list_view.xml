@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     style="@style/rootLayoutBg"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
@@ -11,6 +12,7 @@
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/_15sdp"
         android:background="@drawable/job_item_list_border_bg"
+        android:paddingTop="0dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -21,13 +23,39 @@
             style="@style/homeTitleText"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_margin="@dimen/_15sdp"
-            android:layout_marginTop="@dimen/_10sdp"
+            android:layout_marginStart="@dimen/_15sdp"
+            android:layout_marginTop="@dimen/_22sdp"
+            android:layout_marginEnd="@dimen/_10sdp"
+            android:ellipsize="end"
+            android:maxLines="3"
             android:text="UI/UX Designer"
-            app:layout_constraintEnd_toStartOf="@id/rightIcon"
+            app:layout_constraintEnd_toStartOf="@id/leftIcon"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
+
+
+        <ImageView
+            android:id="@+id/leftIcon"
+            android:layout_width="@dimen/_18sdp"
+            android:layout_height="@dimen/_20sdp"
+            android:layout_marginEnd="@dimen/_10sdp"
+            android:src="@drawable/edit_icon"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@id/jobTitle"
+            app:layout_constraintEnd_toStartOf="@id/rightIcon"
+            app:layout_constraintStart_toEndOf="@id/jobTitle"
+            app:layout_constraintTop_toTopOf="@id/jobTitle" />
+
+        <ImageView
+            android:id="@+id/rightIcon"
+            android:layout_width="@dimen/_18sdp"
+            android:layout_height="@dimen/_20sdp"
+            android:layout_marginEnd="@dimen/_15sdp"
+            android:src="@drawable/saved_job_icon"
+            app:layout_constraintBottom_toBottomOf="@id/jobTitle"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/leftIcon"
+            app:layout_constraintTop_toTopOf="@id/jobTitle" />
 
         <TextView
             android:id="@+id/companyName"
@@ -65,26 +93,6 @@
             app:layout_constraintStart_toEndOf="@id/applicants"
             app:layout_constraintTop_toTopOf="@id/applicants" />
 
-        <ImageView
-            android:id="@+id/rightIcon"
-            android:layout_width="@dimen/_18sdp"
-            android:layout_height="@dimen/_20sdp"
-            android:layout_marginEnd="@dimen/_15sdp"
-            android:src="@drawable/saved_job_icon"
-            app:layout_constraintBottom_toBottomOf="@id/view1"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <ImageView
-            android:id="@+id/leftIcon"
-            android:layout_width="@dimen/_18sdp"
-            android:layout_height="@dimen/_20sdp"
-            android:layout_marginEnd="@dimen/_10sdp"
-            android:src="@drawable/edit_icon"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="@id/view1"
-            app:layout_constraintEnd_toStartOf="@id/rightIcon"
-            app:layout_constraintTop_toTopOf="parent" />
 
         <View
             android:id="@+id/view1"
@@ -152,11 +160,27 @@
             app:layout_constraintTop_toBottomOf="@id/employmentTypeRecycler">
 
             <TextView
-                android:id="@+id/boostJobBtn"
+                android:id="@+id/matchingBtn"
                 style="@style/accBtnText"
-                android:layout_width="@dimen/_120sdp"
+                android:layout_width="match_parent"
                 android:layout_height="@dimen/_30sdp"
                 android:layout_marginLeft="@dimen/_10sdp"
+                android:layout_marginRight="@dimen/_10sdp"
+                android:layout_marginBottom="@dimen/_10sdp"
+                android:background="@drawable/blue_dim_bg"
+                android:fontFamily="@font/roboto_medium"
+                android:gravity="center"
+                android:text="Recommended Profiles"
+                android:textColor="@color/blue_btn"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/boostJobBtn"
+                style="@style/accBtnText"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_30sdp"
+                android:layout_marginLeft="@dimen/_10sdp"
+                android:layout_marginRight="@dimen/_10sdp"
                 android:layout_marginBottom="@dimen/_10sdp"
                 android:background="@drawable/boost_btn"
                 android:fontFamily="@font/roboto_medium"
@@ -168,9 +192,10 @@
             <TextView
                 android:id="@+id/redirectPage"
                 style="@style/accBtnText"
-                android:layout_width="@dimen/_120sdp"
+                android:layout_width="match_parent"
                 android:layout_height="@dimen/_30sdp"
                 android:layout_marginLeft="@dimen/_10sdp"
+                android:layout_marginRight="@dimen/_10sdp"
                 android:layout_marginBottom="@dimen/_10sdp"
                 android:background="@drawable/boost_btn"
                 android:fontFamily="@font/roboto_medium"
@@ -181,23 +206,24 @@
 
             <TextView
                 android:id="@+id/scheduleJob"
-                android:layout_width="@dimen/_120sdp"
+                android:layout_width="match_parent"
                 android:layout_height="@dimen/_30sdp"
                 android:layout_marginLeft="@dimen/_10sdp"
+                android:layout_marginRight="@dimen/_10sdp"
                 android:layout_marginBottom="@dimen/_10sdp"
                 android:background="@drawable/schedule_btn"
                 android:fontFamily="@font/roboto_medium"
                 android:gravity="center"
                 android:text="Schedule Job"
-                android:textColor="@color/black"
                 android:visibility="gone" />
 
             <TextView
                 android:id="@+id/urgentHiringJob"
                 style="@style/accBtnText"
-                android:layout_width="@dimen/_120sdp"
+                android:layout_width="match_parent"
                 android:layout_height="@dimen/_30sdp"
                 android:layout_marginLeft="@dimen/_10sdp"
+                android:layout_marginRight="@dimen/_10sdp"
                 android:layout_marginBottom="@dimen/_10sdp"
                 android:background="@drawable/click_tab"
                 android:fontFamily="@font/roboto_medium"
@@ -247,26 +273,14 @@
                 android:textColor="@color/pause_resume_text"
                 android:visibility="gone" />
 
-            <TextView
-                android:id="@+id/matchingBtn"
-                style="@style/accBtnText"
-                android:layout_width="@dimen/_120sdp"
-                android:layout_height="@dimen/_30sdp"
-                android:layout_marginLeft="@dimen/_10sdp"
-                android:layout_marginBottom="@dimen/_10sdp"
-                android:background="@drawable/blue_dim_bg"
-                android:fontFamily="@font/roboto_medium"
-                android:gravity="center"
-                android:text="Matching Skills"
-                android:textColor="@color/blue_btn"
-                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/expiredJob"
                 style="@style/accBtnText"
-                android:layout_width="@dimen/_120sdp"
+                android:layout_width="match_parent"
                 android:layout_height="@dimen/_30sdp"
                 android:layout_marginLeft="@dimen/_10sdp"
+                android:layout_marginRight="@dimen/_10sdp"
                 android:layout_marginBottom="@dimen/_10sdp"
                 android:background="@drawable/red_dinen_bg"
                 android:fontFamily="@font/roboto_medium"
@@ -280,22 +294,26 @@
 
         <ImageView
             android:id="@+id/boost"
-            android:layout_width="@dimen/_55sdp"
-            android:layout_height="@dimen/_30sdp"
-            android:layout_marginBottom="@dimen/_20sdp"
+            android:layout_width="@dimen/_70sdp"
+            android:layout_height="@dimen/_31sdp"
+            android:layout_marginStart="0dp"
+            android:layout_marginTop="0dp"
             android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
-
+            app:layout_constraintTop_toTopOf="parent"
             app:srcCompat="@drawable/boost" />
 
         <ImageView
             android:id="@+id/urgent"
-            android:layout_width="@dimen/_55sdp"
-            android:layout_height="@dimen/_30sdp"
-            android:layout_marginBottom="@dimen/_20sdp"
+            android:layout_width="@dimen/_70sdp"
+            android:layout_height="@dimen/_31sdp"
+            android:layout_marginStart="0dp"
+            android:layout_marginTop="0dp"
             android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
             app:srcCompat="@drawable/badge" />
+
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

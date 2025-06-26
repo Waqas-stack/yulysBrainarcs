@@ -21,7 +21,8 @@
             android:id="@+id/jobDetailImg"
             android:layout_width="@dimen/_22sdp"
             android:layout_height="@dimen/_20sdp"
-            android:layout_margin="@dimen/_22sdp"
+            android:layout_marginLeft="@dimen/_20sdp"
+            android:layout_marginTop="@dimen/_10sdp"
             android:src="@drawable/bag_blue_filled"
             app:layout_constraintBottom_toBottomOf="@id/view1"
             app:layout_constraintStart_toStartOf="parent"
@@ -43,6 +44,7 @@
             android:id="@+id/editIcon"
             android:layout_width="@dimen/_22sdp"
             android:layout_height="@dimen/_22sdp"
+            android:layout_marginTop="@dimen/_15sdp"
             android:layout_marginEnd="@dimen/_15sdp"
             android:src="@drawable/edit_icon"
             app:layout_constraintBottom_toBottomOf="@id/view1"
@@ -292,8 +294,8 @@
 
         <ImageView
             android:id="@+id/badgeId"
-            android:layout_width="@dimen/_55sdp"
-            android:layout_height="@dimen/_30sdp"
+            android:layout_width="@dimen/_70sdp"
+            android:layout_height="@dimen/_31sdp"
             app:srcCompat="@drawable/badge"
             tools:layout_editor_absoluteY="1dp" />
 
@@ -475,12 +477,12 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/duratiobSection"
-        android:visibility="gone"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/_15sdp"
         android:background="@drawable/job_item_list_border_bg"
         android:padding="@dimen/_20sdp"
+        android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/applicantOption">
@@ -494,8 +496,8 @@
             android:fontFamily="@font/roboto_medium"
             android:gravity="center_vertical"
             android:text="Bost Duration: "
-            android:textStyle="bold"
             android:textSize="14sp"
+            android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -504,13 +506,13 @@
         <TextView
             android:id="@+id/DurationLabel2"
             style="@style/homeTitleText"
-            android:textSize="14sp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_weight="1.9"
             android:fontFamily="@font/roboto_regular"
             android:gravity="center_vertical"
             android:text="Label2"
-            android:layout_weight="1.9"
+            android:textSize="14sp"
             app:layout_constraintBottom_toBottomOf="@id/DurationLabel1"
             app:layout_constraintStart_toEndOf="@id/DurationLabel1"
             app:layout_constraintTop_toTopOf="@id/DurationLabel1" />

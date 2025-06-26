@@ -30,7 +30,7 @@ class PaymentHistoryAdapter(
 
 //        holder.tvJobTitle.text = payment.jobs.firstOrNull()?.title ?: "Unknown Job"
         holder.tvJobTitle.text = "${payment.jobTitle}"
-        val maxLength = 45
+        val maxLength = 44
         val title = payment.jobTitle ?: "Unknown Job"
         holder.tvJobTitle.text = if (title.length > maxLength) {
             "${title.take(maxLength)}.."
@@ -39,12 +39,12 @@ class PaymentHistoryAdapter(
         }
         holder.tvAmount.text = "$${(payment.totalAmount ?: 0)/100}"
         holder.tvDays.text = "Boost: ${payment.boostDays ?: 0} days | Badge: ${payment.badgeDays ?: 0} days"
-        if (payment.cardType=="paypal"){
-            holder.tvLast4.text = "${payment.cardType?.uppercase()} -> ${payment.cardNumber}"
-        }else{
-            holder.tvLast4.text = "${payment.cardType?.uppercase()} **** ${payment.cardNumber}"
+//        if (payment.cardType=="paypal"){
+//            holder.tvLast4.text = "${payment.cardType?.uppercase()} -> ${payment.cardNumber}"
+//        }else{
+            holder.tvLast4.text = "**** **** ${payment.cardNumber} ( ${payment.cardType?.uppercase()} )"
 
-        }
+//        }
 
     }
 

@@ -15,6 +15,7 @@ data class Card(
     @SerializedName("exp_month") var expMonth: String? = null,
     @SerializedName("exp_year") var expYear: String? = null,
     @SerializedName("stripe_customer") var stripeCustomer: String? = null,
+    @SerializedName("paypal_email") var paypalEmail: String? = null,
     @SerializedName("boost_job") var boostJob: Boolean? = false,
     @SerializedName("created_at") var createdAt: String? = null
 ) : Parcelable

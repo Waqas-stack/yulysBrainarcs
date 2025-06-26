@@ -119,16 +119,16 @@
 
         <ImageView
             android:id="@+id/urgenthiringpic"
-            android:layout_width="@dimen/_55sdp"
-            android:layout_height="@dimen/_30sdp"
+            android:layout_width="@dimen/_77sdp"
+            android:layout_height="@dimen/_34sdp"
             app:srcCompat="@drawable/badge"
             android:visibility="gone"
             tools:layout_editor_absoluteX="2dp"
             tools:layout_editor_absoluteY="1dp" />
         <ImageView
             android:id="@+id/boostpic"
-            android:layout_width="@dimen/_55sdp"
-            android:layout_height="@dimen/_30sdp"
+            android:layout_width="@dimen/_77sdp"
+            android:layout_height="@dimen/_34sdp"
             android:visibility="gone"
             app:srcCompat="@drawable/boost"
             tools:layout_editor_absoluteX="2dp"

@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.View.OnClickListener
@@ -257,10 +258,10 @@ class PostedJobs : Fragment(), OnClickListener {
                             cardLabel = "${card.last4} (${card.cardType?.replaceFirstChar { it.uppercase() }})"
                         }
                         else{
-                            cardLabel = "**** **** **** ${card.last4}  (${card.paypalType?.replaceFirstChar { it.uppercase() }} - ${card.cardType?.replaceFirstChar { it.uppercase() }})"
+                            cardLabel = "**** ${card.last4}  (${card.paypalType?.replaceFirstChar { it.uppercase() }} - ${card.cardType?.replaceFirstChar { it.uppercase() }})"
                         }
                     }else{
-                        cardLabel = "**** **** **** ${card.last4}  (${card.cardType?.replaceFirstChar { it.uppercase() }})"
+                        cardLabel = "**** ${card.last4}  (${card.cardType?.replaceFirstChar { it.uppercase() }})"
                     }
                     if (!cardIdMap.containsKey(cardLabel)) {
                         uniqueLabels.add(cardLabel)
@@ -304,8 +305,9 @@ class PostedJobs : Fragment(), OnClickListener {
                 else{
                     text = "Do you want to ${BoostStatus.name?.replaceFirstChar { it.uppercaseChar() }} Boost?"
                 }
-                textAlignment = View.TEXT_ALIGNMENT_CENTER
-                setPadding(40, 80, 80, 30)
+                gravity = Gravity.START  // Ensure text is aligned to the left inside the TextView
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+                setPadding(40, 70, 70, 40)
                 textSize = 16f
             }
             AlertDialog.Builder(requireContext())
@@ -336,7 +338,7 @@ class PostedJobs : Fragment(), OnClickListener {
                     JobItemClickType.Delete ->{
                         AlertDialog.Builder(requireContext())
                             .setTitle("Confirmation")
-                            .setMessage("Do you want to Delete this Job")
+                            .setMessage("Do you want to Delete this Job?")
                             .setPositiveButton("Yes") { _, _ ->
                                 // Call the function only after confirmation
 
@@ -458,6 +460,9 @@ class PostedJobs : Fragment(), OnClickListener {
                 var messageShow = job_type
                 if(job_type=="close" || job_type=="expire" ){
                     messageShow = messageShow + "d"
+                }
+                else if(job_type=="boost"){
+                    messageShow = messageShow + "ed"
                 }
                 binding.noHeading.text = "No ${messageShow?.replaceFirstChar { it.uppercaseChar() }} Job Found!"
                 binding.noSubHeading.visibility = View.GONE
@@ -698,13 +703,13 @@ class PostedJobs : Fragment(), OnClickListener {
             .setPositiveButton("Boost Job") { _, _ ->
                 val selectedCard = cardSpinner.selectedItem.toString()
                 val dateRange = dateRangeEditText.text.toString()
-                if (selectedCard != "Select Card" && dateRange.isNotBlank()) {
-
+                if (selectedCard != "Select Card") {
+//                    && dateRange.isNotBlank()
                     val cardId = cardIdMap[selectedCard]?: 0
                     val jobId = jobData.id?: 0
                     boostModel.boostJob(token, dateRange, cardId, jobId )
                 } else {
-                    Toast.makeText(requireContext(), "Please select a Card & Date", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "Please select Card", Toast.LENGTH_SHORT).show()
                 }
             }
             .setNegativeButton("Cancel", null)

@@ -14,13 +14,26 @@
         android:layout_marginBottom="4dp" />
 
     <!-- Select Card Spinner -->
-    <Spinner
-        android:id="@+id/select_card_spinner"
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/edit_text_shadow"
-        android:padding="@dimen/_10sdp"
-        android:spinnerMode="dropdown" />
+        android:layout_height="wrap_content">
+
+        <Spinner
+            android:id="@+id/select_card_spinner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/edit_text_shadow"
+            android:padding="@dimen/_10sdp"
+            android:spinnerMode="dropdown" />
+
+        <ImageView
+            android:id="@+id/selectCardOptionIcon"
+            android:layout_width="@dimen/_12sdp"
+            android:layout_height="@dimen/_7sdp"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="@dimen/_14sdp"
+            android:src="@drawable/drop_down_icon_blue" />
+    </FrameLayout>
 
     <!-- Label for Date Range Picker -->
     <TextView

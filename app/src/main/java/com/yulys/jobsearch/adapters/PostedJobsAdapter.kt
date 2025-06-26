@@ -210,6 +210,7 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
                 holder.resumeJob.visibility = View.GONE
                 holder.urgentHiringJob.visibility = View.GONE
                 holder.scheduleJobBtn.visibility = View.VISIBLE
+                holder.deleteIcon.visibility = View.VISIBLE
             }
             else if(model.job_status==true){
                 holder.closeJob.visibility = View.VISIBLE
@@ -218,8 +219,13 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
                 if (model.job_type=="boost" && model.badgeStatus==false){
                     holder.urgentHiringJob.visibility = View.VISIBLE
                 }
+                else{
+                    holder.urgentHiringJob.visibility = View.GONE
+                }
             }
             else{
+
+                holder.urgentHiringJob.visibility = View.GONE
                 holder.closeJob.visibility = View.VISIBLE
                 holder.pauseJob.visibility = View.GONE
                 holder.resumeJob.visibility = View.VISIBLE

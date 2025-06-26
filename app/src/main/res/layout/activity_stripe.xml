@@ -62,7 +62,8 @@
                     android:background="@android:color/transparent"
                     android:hint="1234 1234 1234 1234"
                     android:inputType="number"
-                    android:maxLength="19" />
+                    android:maxLength="19"
+                    android:textColorHint="@android:color/darker_gray" />
             </LinearLayout>
 
             <!-- Expiry Date -->
@@ -83,7 +84,8 @@
                 android:hint="MM/YY"
                 android:inputType="number"
                 android:maxLength="5"
-                android:padding="10dp" />
+                android:padding="10dp"
+                android:textColorHint="@android:color/darker_gray" />
 
             <!-- CVC -->
             <TextView
@@ -102,18 +104,19 @@
                 android:background="@drawable/stripe_border_color"
                 android:hint="CVC"
                 android:inputType="numberPassword"
-                android:padding="10dp" />
+                android:padding="10dp"
+                android:textColorHint="@android:color/darker_gray" />
 
 
             <!-- checkbox and title -->
             <LinearLayout
                 android:id="@+id/boostCheckBoxLayout"
-                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_25sdp"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:visibility="gone">
 
                 <CheckBox
                     android:id="@+id/boostCheckBox"
@@ -141,23 +144,47 @@
                 android:layout_marginBottom="@dimen/_5sdp"
                 android:text="Select Date:"
                 android:textStyle="bold" />
+
             <TextView
                 android:id="@+id/dateRangePicker"
-                android:visibility="visible"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/stripe_border_color"
                 android:padding="@dimen/_8sdp"
+                android:text="Start date - End date"
                 android:textSize="18sp"
-                android:text="Start date - End date" />
+                android:visibility="visible" />
 
             <!-- Pay Button -->
             <Button
                 android:id="@+id/payBtn"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_25sdp"
-                android:text="Add Card" />
+                android:layout_margin="@dimen/_25sdp"
+                android:text="Submit" />
+
+            <TextView
+                android:id="@+id/orText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="OR"
+                android:textAlignment="center"
+                android:textStyle="bold|italic"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/paypalButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="@dimen/_25sdp"
+                android:background="@drawable/paypal_btn"
+                android:padding="@dimen/_5sdp"
+                android:text="Paypal"
+                android:textAlignment="center"
+                android:textColor="@color/blue_btn"
+                android:textSize="@dimen/_12sdp"
+                android:textStyle="bold"
+                android:visibility="gone" />
 
 
         </LinearLayout>

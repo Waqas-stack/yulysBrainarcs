@@ -849,52 +849,56 @@
 
                 </LinearLayout>
 
-                <CheckBox
-                    android:id="@+id/boostCheckBox"
-                    android:layout_width="@dimen/_20sdp"
-                    android:layout_height="@dimen/_20sdp"
-                    android:layout_marginStart="@dimen/_16sdp"
-                    android:layout_marginTop="@dimen/_10sdp"
-                    android:background="@drawable/checkbox_bg"
-                    android:button="@null"
-                    android:gravity="center"
-                    android:padding="4dp"
-                    android:text=""
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/questionLay" />
-
-                <TextView
-                    android:id="@+id/boostCheckBoxTitle"
-                    style="@style/value"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:id="@+id/boostCheckBoxContainer"
+                    android:layout_width="@dimen/_260sdp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/_8sdp"
-                    android:layout_marginTop="@dimen/_5sdp"
-                    android:alpha="0.7"
-                    android:fontFamily="@font/roboto_medium"
-                    android:text="Do you want to boost this job?"
-                    app:layout_constraintStart_toEndOf="@id/boostCheckBox"
-                    app:layout_constraintTop_toTopOf="@id/boostCheckBox" />
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:orientation="horizontal"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/questionLay">
+
+                    <CheckBox
+                        android:id="@+id/boostCheckBox"
+                        android:layout_width="@dimen/_20sdp"
+                        android:layout_height="@dimen/_20sdp"
+                        android:background="@drawable/checkbox_bg"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:padding="4dp"
+                        android:text="" />
+
+                    <TextView
+                        android:id="@+id/boostCheckBoxTitle"
+                        style="@style/value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical"
+                        android:layout_marginStart="@dimen/_8sdp"
+                        android:alpha="0.7"
+                        android:fontFamily="@font/roboto_medium"
+                        android:text="Do you want to boost this job?" />
+                </LinearLayout>
+
 
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/filterRowLayout"
-                    android:layout_width="0dp"
+                    android:layout_width="@dimen/_260sdp"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/_12sdp"
                     android:visibility="gone"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/boostCheckBox">
+                    app:layout_constraintTop_toBottomOf="@id/boostCheckBoxContainer">
 
                     <!-- Label for Spinner -->
                     <TextView
                         android:id="@+id/selectCardLabel"
                         style="@style/value"
-                        android:alpha="0.7"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/_16sdp"
-                        android:layout_marginEnd="@dimen/_16sdp"
+                        android:alpha="0.7"
                         android:fontFamily="@font/roboto_medium"
                         android:text="Select Card"
                         app:layout_constraintEnd_toEndOf="parent"
@@ -906,26 +910,36 @@
                         android:id="@+id/selectCardOption"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/_16sdp"
                         android:layout_marginTop="4dp"
-                        android:layout_marginEnd="@dimen/_16sdp"
                         android:background="@drawable/edit_text_shadow"
-                        android:padding="@dimen/_8sdp"
+                        android:paddingLeft="@dimen/_8sdp"
+                        android:paddingTop="@dimen/_10sdp"
+                        android:paddingRight="@dimen/_8sdp"
+                        android:paddingBottom="@dimen/_10sdp"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toBottomOf="@id/selectCardLabel" />
+
+                    <ImageView
+                        android:id="@+id/selectCardOptionIcon"
+                        android:layout_width="@dimen/_12sdp"
+                        android:layout_height="@dimen/_7sdp"
+                        android:layout_marginEnd="@dimen/_14sdp"
+                        android:src="@drawable/drop_down_icon_blue"
+                        app:layout_constraintBottom_toBottomOf="@id/selectCardOption"
+                        app:layout_constraintEnd_toEndOf="@id/selectCardOption"
+                        app:layout_constraintTop_toTopOf="@id/selectCardOption" />
+
 
                     <!-- Label for Date Picker -->
                     <TextView
                         android:id="@+id/dateRangeLabel"
                         style="@style/value"
-                        android:alpha="0.7"
-                        android:fontFamily="@font/roboto_medium"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/_16sdp"
-                        android:layout_marginTop="@dimen/_12sdp"
-                        android:layout_marginEnd="@dimen/_16sdp"
+                        android:layout_marginTop="@dimen/_15sdp"
+                        android:alpha="0.7"
+                        android:fontFamily="@font/roboto_medium"
                         android:text="Select Duration"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
@@ -934,16 +948,16 @@
                     <!-- Date Picker -->
                     <TextView
                         android:id="@+id/dateRangePicker"
+                        style="@style/value"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/_16sdp"
                         android:layout_marginTop="4dp"
-                        android:layout_marginEnd="@dimen/_16sdp"
                         android:background="@drawable/edit_text_shadow"
                         android:drawablePadding="8dp"
                         android:gravity="center_vertical"
-                        android:padding="@dimen/_8sdp"
+                        android:padding="@dimen/_10sdp"
                         android:text="Start date - End date"
+                        android:textSize="16sp"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toBottomOf="@id/dateRangeLabel" />

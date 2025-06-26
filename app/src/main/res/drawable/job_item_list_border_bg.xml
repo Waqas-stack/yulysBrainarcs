@@ -3,5 +3,5 @@
     <solid android:color="@color/white" />
     <stroke android:color="@color/lightGrey"
         android:width="@dimen/_1sdp"/>
-    <corners android:radius="@dimen/_16sdp" />
+    <corners android:radius="@dimen/_18sdp" />
 </shape>

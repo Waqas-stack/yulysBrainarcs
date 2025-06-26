@@ -42,7 +42,7 @@ data class JobData (
 
     @SerializedName("job_status") var job_status: Boolean? = false,
     @SerializedName("job_type") var job_type: String? = null,
-    @SerializedName("boost_job") var boostJob: Boolean? = false,
+//    @SerializedName("boost_job") var boostJob: Boolean? = false,
     @SerializedName("badge_status") var badgeStatus: Boolean? = false,
     @SerializedName("close_confirmation") var closeConfirmation: Boolean? = false,
     @SerializedName("card") var card: Boolean? = false,

@@ -179,7 +179,6 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
             response?.let {
 
                 if (it.isDefaulter == true || jobData?.job_type=="boost"|| jobData?.card==false || hideBoostCheckbox==true){
-                    Toast.makeText(this,"IF", Toast.LENGTH_SHORT).show()
                     binding.boostCheckBox.visibility = View.GONE
                     binding.boostCheckBoxTitle.visibility = View.GONE
                 }

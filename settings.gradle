@@ -11,6 +11,8 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         maven { url 'https://jitpack.io' }
+        maven { url 'https://cardinalcommerceprod.jfrog.io/artifactory/android' }
+        maven { url 'https://braintree.github.io/braintree_android_maven_repo' }
     }
 }
 rootProject.name = "Yulys"

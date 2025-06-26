@@ -137,8 +137,8 @@
 
                 <ImageView
                     android:id="@+id/badgeIcon"
-                    android:layout_width="@dimen/_55sdp"
-                    android:layout_height="@dimen/_30sdp"
+                    android:layout_width="@dimen/_77sdp"
+                    android:layout_height="@dimen/_34sdp"
                     android:visibility="gone"
                     app:srcCompat="@drawable/badge"
                     tools:layout_editor_absoluteX="0dp"
@@ -147,8 +147,8 @@
                 <ImageView
                     android:visibility="gone"
                     android:id="@+id/boostIcon"
-                    android:layout_width="@dimen/_48sdp"
-                    android:layout_height="@dimen/_27sdp"
+                    android:layout_width="@dimen/_77sdp"
+                    android:layout_height="@dimen/_34sdp"
                     app:srcCompat="@drawable/boost"
                     tools:layout_editor_absoluteX="0dp"
                     tools:layout_editor_absoluteY="0dp" />

@@ -2,6 +2,7 @@ package com.yulys.jobsearch.activities
 
 import android.os.Bundle
 import android.util.Log
+import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.ImageView
 import android.widget.TextView
@@ -95,6 +96,9 @@ class PaymentHistoryActivity : AppCompatActivity() {
             response?.let {
                 if (it.data.isNotEmpty()) {
                     adapter.addPayments(it.data)
+                    binding.noDataFound.visibility = View.GONE
+                }else{
+                    binding.noDataFound.visibility = View.VISIBLE
                 }
 
                 if (it.data.size <= PAGE_SIZE  && it.pages?.nextPage == null) {

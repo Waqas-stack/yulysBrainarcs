@@ -17,8 +17,10 @@ android {
         minSdk 29
 //        minSdk 24
         targetSdk 34
-        versionCode 59
-        versionName "1.0.54"
+//        versionCode 59
+//        versionName "1.0.54"
+        versionCode 62
+        versionName "1.0.57"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders = [braintreeRedirectScheme: "com.yulys.jobsearch.braintree"]
@@ -149,11 +151,13 @@ dependencies {
 //    stripe
     implementation 'com.stripe:stripe-android:20.45.0'
 //    paypal
-    implementation "com.braintreepayments.api:braintree-core:4.49.1"
-    implementation "com.braintreepayments.api:paypal:4.49.1"
-//    implementation "com.braintreepayments.api:browser-switch:4.49.1"
+    implementation "com.braintreepayments.api:braintree-core:4.50.0"
+    implementation "com.braintreepayments.api:paypal:4.50.0"
+
+
 
 
 
 
 }
+
