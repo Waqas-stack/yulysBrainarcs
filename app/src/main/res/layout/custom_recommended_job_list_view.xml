@@ -214,7 +214,7 @@
                 android:background="@drawable/schedule_btn"
                 android:fontFamily="@font/roboto_medium"
                 android:gravity="center"
-                android:text="Schedule Job"
+                android:text="Scheduled Job"
                 android:visibility="gone" />
 
             <TextView

@@ -70,6 +70,16 @@ class PaymentHistoryActivity : AppCompatActivity() {
 
         loadPage(currentPage)
 
+        binding.swipeRefreshLayout.setOnRefreshListener {
+            currentPage = 1
+            isLastPage = false
+            adapter = PaymentHistoryAdapter(mutableListOf())
+            binding.swipeRefreshLayout.isRefreshing = true
+            binding.paymentHistoryRecyclerView.adapter = adapter
+            loadPage(currentPage)
+        }
+
+
         binding.paymentHistoryRecyclerView.addOnScrollListener(object :
             RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
@@ -126,6 +136,7 @@ class PaymentHistoryActivity : AppCompatActivity() {
     }
 
     private fun showloader(){
+        binding.swipeRefreshLayout.isRefreshing = false
         val tag = "LoadingDialog"
         val fragment = supportFragmentManager.findFragmentByTag(tag) as? LoadingDialog
         try {

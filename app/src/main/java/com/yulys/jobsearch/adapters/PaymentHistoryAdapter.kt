@@ -1,12 +1,17 @@
 package com.yulys.jobsearch.adapters
 
+import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.R
+import com.yulys.jobsearch.fragments.RequestRefund
+import com.yulys.jobsearch.fragments.RequestRefund.OnRefundSubmittedListener
 import com.yulys.jobsearch.model.apiResponse.PaymentHistory
+
 
 class PaymentHistoryAdapter(
     private val paymentList: MutableList<PaymentHistory>
@@ -17,6 +22,11 @@ class PaymentHistoryAdapter(
         val tvAmount: TextView = itemView.findViewById(R.id.tvAmount)
         val tvDays: TextView = itemView.findViewById(R.id.tvDays)
         val tvLast4: TextView = itemView.findViewById(R.id.tvLast4)
+        val getRefundBtn: TextView = itemView.findViewById(R.id.getRefund)
+        val requestedBtn: TextView = itemView.findViewById(R.id.requested)
+        val refundedBtn: TextView = itemView.findViewById(R.id.refunded)
+        val rejectedBtn: TextView = itemView.findViewById(R.id.getRejected)
+        val acceptedBtn: TextView = itemView.findViewById(R.id.getAccepted)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PaymentViewHolder {
@@ -27,8 +37,6 @@ class PaymentHistoryAdapter(
 
     override fun onBindViewHolder(holder: PaymentViewHolder, position: Int) {
         val payment = paymentList[position]
-
-//        holder.tvJobTitle.text = payment.jobs.firstOrNull()?.title ?: "Unknown Job"
         holder.tvJobTitle.text = "${payment.jobTitle}"
         val maxLength = 44
         val title = payment.jobTitle ?: "Unknown Job"
@@ -37,14 +45,69 @@ class PaymentHistoryAdapter(
         } else {
             title
         }
-        holder.tvAmount.text = "$${(payment.totalAmount ?: 0)/100}"
-        holder.tvDays.text = "Boost: ${payment.boostDays ?: 0} days | Badge: ${payment.badgeDays ?: 0} days"
-//        if (payment.cardType=="paypal"){
-//            holder.tvLast4.text = "${payment.cardType?.uppercase()} -> ${payment.cardNumber}"
-//        }else{
-            holder.tvLast4.text = "**** **** ${payment.cardNumber} ( ${payment.cardType?.uppercase()} )"
 
-//        }
+        if(payment.refundStatus=="Refunded"){
+            holder.tvAmount.text = "+ $${(payment.totalAmount ?: 0)/100}"
+        }else{
+            holder.tvAmount.text = "- $${(payment.totalAmount ?: 0)/100}"
+        }
+        holder.tvDays.text = "Boost: ${payment.boostDays ?: 0} days | Badge: ${payment.badgeDays ?: 0} days ${payment.refundStatus}"
+        holder.tvLast4.text = "**** ${payment.cardNumber} ( ${payment.cardType?.uppercase()} )"
+
+        holder.getRefundBtn.visibility = View.GONE
+        holder.refundedBtn.visibility = View.GONE
+        holder.requestedBtn.visibility = View.GONE
+        holder.rejectedBtn.visibility = View.GONE
+        holder.acceptedBtn.visibility = View.GONE
+        when (payment.refundStatus) {
+            "Refunded" -> holder.refundedBtn.visibility = View.VISIBLE
+            "Rejected" -> holder.rejectedBtn.visibility = View.VISIBLE
+            "Accepted" -> holder.acceptedBtn.visibility = View.VISIBLE
+            "Not Requested" -> holder.getRefundBtn.visibility = View.VISIBLE
+            "Requested" -> holder.requestedBtn.visibility = View.VISIBLE
+        }
+
+
+        holder.getRefundBtn.setOnClickListener {
+            val context = holder.itemView.context
+            val fragment = RequestRefund()
+            val bundle = Bundle().apply {
+                putString("action", "Refund Reason")
+                putString("payment_id", payment.id.toString())
+            }
+            fragment.arguments = bundle
+
+            fragment.setOnRefundSubmittedListener(object : RequestRefund.OnRefundSubmittedListener {
+                override fun onRefundSubmitted(paymentId: String) {
+                    val index = paymentList.indexOfFirst { it.id.toString() == paymentId }
+                    if (index != -1) {
+                        paymentList[index].refundStatus = "Requested"
+                        notifyItemChanged(index)
+                    }
+                }
+            })
+
+            val activity = context as? AppCompatActivity
+            activity?.supportFragmentManager?.let { fm ->
+                fragment.show(fm, fragment.tag)
+            }
+        }
+
+        holder.rejectedBtn.setOnClickListener {
+            val context = holder.itemView.context
+            val fragment = RequestRefund()
+            val bundle = Bundle().apply {
+                putString("action", "Rejection Reason")
+                putString("payment_id", payment.id.toString())
+                putString("response", payment.responseDes.toString())
+            }
+            fragment.arguments = bundle
+
+            val activity = context as? AppCompatActivity
+            activity?.supportFragmentManager?.let { fm ->
+                fragment.show(fm, fragment.tag)
+            }
+        }
 
     }
 

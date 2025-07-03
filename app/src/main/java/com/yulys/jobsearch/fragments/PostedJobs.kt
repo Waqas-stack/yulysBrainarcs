@@ -20,6 +20,7 @@ import android.widget.PopupMenu
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
@@ -218,7 +219,6 @@ class PostedJobs : Fragment(), OnClickListener {
         savedInstanceState: Bundle?
     ): View {
 //        return inflater.inflate(R.layout.fragment_posted_jobs, container, false)
-
         binding = FragmentPostedJobsBinding.inflate(inflater, container, false)
         val view = binding.root
 
@@ -230,6 +230,12 @@ class PostedJobs : Fragment(), OnClickListener {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                requireActivity().finishAffinity() // 🔒 Properly closes the app
+            }
+        })
+
         initViewModel()
 
 
@@ -274,6 +280,7 @@ class PostedJobs : Fragment(), OnClickListener {
                 cardList.clear()
                 cardList.addAll(uniqueLabels)
             }
+            showLoader(false)
         })
 
         postedJobsAdapter.onBoostClick = { jobData ->
@@ -315,6 +322,7 @@ class PostedJobs : Fragment(), OnClickListener {
                 .setView(message)
                 .setPositiveButton("Yes") { _, _ ->
                     // Call the function only after confirmation
+                    showLoader(true)
                     boostModel.boostJobStatus(token, BoostStatus.name, boost)
                 }
                 .setNegativeButton("No", null)
@@ -402,6 +410,7 @@ class PostedJobs : Fragment(), OnClickListener {
                         currentPage++
                         lifecycleScope.launch {
                             delay(1000)
+                            showLoader(true)
                             postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), currentPage, job_type)
                         }
                     }
@@ -426,12 +435,14 @@ class PostedJobs : Fragment(), OnClickListener {
         binding.swipeRefresh.setOnRefreshListener {
             binding.swipeRefresh.isRefreshing = false
             currentPage = 1
+            showLoader(true)
             postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), currentPage, job_type)
         }
     }
 
     override fun onStart() {
         super.onStart()
+        showLoader(true)
         postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), 1, job_type)
     }
 
@@ -468,56 +479,55 @@ class PostedJobs : Fragment(), OnClickListener {
                 binding.noSubHeading.visibility = View.GONE
                 binding.postedJobRecycler.visibility = View.GONE
             }
+
+            showLoader(false)
+
         }
 
         postedViewModel.errorMessage.observe(viewLifecycleOwner) {
             Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+            showLoader(false)
         }
 
         postedViewModel.loading.observe(viewLifecycleOwner) { isLoading ->
-//            if (it) {
-//                if (!loadingDialog.isAdded()) {
-//                    loadingDialog.show(childFragmentManager, "LoadingDialogPostedJob")
+//            val tag = "LoadingDialog"
+//            val fragment = childFragmentManager.findFragmentByTag(tag) as? LoadingDialog
+//
+//            try {
+//                if (isLoading) {
+//                    if (fragment == null || !fragment.isAdded) {
+//                        if (!childFragmentManager.isStateSaved) {
+//                            val loadingDialog = LoadingDialog()
+//                            loadingDialog.show(childFragmentManager, tag)
+//                        }
+//                    }
+//                } else {
+//                    fragment?.let {
+//                        if (it.isVisible && !childFragmentManager.isStateSaved) {
+//                            it.dismissAllowingStateLoss()
+//                        }
+//                    }
 //                }
-//            } else if (loadingDialog.isAdded()){
-//                loadingDialog.dismiss()
+//            } catch (e: Exception) {
+//                // Handle exceptions to avoid crashes
+//                e.printStackTrace()
+//                // Optionally log the exception or show a user-friendly message
 //            }
-
-
-            val tag = "LoadingDialog"
-            val fragment = childFragmentManager.findFragmentByTag(tag) as? LoadingDialog
-
-            try {
-                if (isLoading) {
-                    if (fragment == null || !fragment.isAdded) {
-                        if (!childFragmentManager.isStateSaved) {
-                            val loadingDialog = LoadingDialog()
-                            loadingDialog.show(childFragmentManager, tag)
-                        }
-                    }
-                } else {
-                    fragment?.let {
-                        if (it.isVisible && !childFragmentManager.isStateSaved) {
-                            it.dismissAllowingStateLoss()
-                        }
-                    }
-                }
-            } catch (e: Exception) {
-                // Handle exceptions to avoid crashes
-                e.printStackTrace()
-                // Optionally log the exception or show a user-friendly message
-            }
         }
-        postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), currentPage, job_type)
+//        showLoader(true)
+//        postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), currentPage, job_type)
 
 
         boostModel.boostJobsResponse.observe(viewLifecycleOwner, Observer { response ->
             Toast.makeText(requireContext(), "${response.message}", Toast.LENGTH_SHORT).show()
+//            showLoader(true)
             postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), 1, job_type)
+
         })
 
         boostModel.errorMessage.observe(viewLifecycleOwner, Observer { response ->
             Toast.makeText(requireContext(), "${response}", Toast.LENGTH_SHORT).show()
+            showLoader(false)
         })
     }
 
@@ -604,6 +614,7 @@ class PostedJobs : Fragment(), OnClickListener {
             R.id.freeTab ->{
                 if (job_type != "free"){
                     job_type="free"
+                    showLoader(true)
                     highlightSelectedTab()
                     postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), 1, job_type)
                 }
@@ -611,6 +622,7 @@ class PostedJobs : Fragment(), OnClickListener {
             R.id.boostTab ->{
                 if (job_type != "boost"){
                     job_type="boost"
+                    showLoader(true)
                     highlightSelectedTab()
                     postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), 1, job_type)
                 }
@@ -618,6 +630,7 @@ class PostedJobs : Fragment(), OnClickListener {
             R.id.closTab ->{
                 if (job_type != "close"){
                     job_type="close"
+                    showLoader(true)
                     highlightSelectedTab()
                     postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), 1, job_type)
                 }
@@ -625,6 +638,7 @@ class PostedJobs : Fragment(), OnClickListener {
             R.id.expireTab ->{
                 if (job_type != "expire"){
                     job_type="expire"
+                    showLoader(true)
                     highlightSelectedTab()
                     postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), 1, job_type)
                 }
@@ -707,6 +721,7 @@ class PostedJobs : Fragment(), OnClickListener {
 //                    && dateRange.isNotBlank()
                     val cardId = cardIdMap[selectedCard]?: 0
                     val jobId = jobData.id?: 0
+                    showLoader(true)
                     boostModel.boostJob(token, dateRange, cardId, jobId )
                 } else {
                     Toast.makeText(requireContext(), "Please select Card", Toast.LENGTH_SHORT).show()
@@ -714,6 +729,32 @@ class PostedJobs : Fragment(), OnClickListener {
             }
             .setNegativeButton("Cancel", null)
             .show()
+    }
+
+    private fun showLoader(show: Boolean) {
+        val tag = "LoadingDialog"
+        val fragmentManager = childFragmentManager
+        val existingFragment = fragmentManager.findFragmentByTag(tag) as? LoadingDialog
+        try {
+            if (show) {
+                if (existingFragment == null || !existingFragment.isAdded) {
+                    if (!fragmentManager.isStateSaved) {
+//                        Toast.makeText(requireContext(), "show .", Toast.LENGTH_SHORT).show()
+                        loadingDialog.show(fragmentManager, tag)
+                    }
+                }
+            } else {
+                existingFragment?.let {
+                    if (it.isVisible && !fragmentManager.isStateSaved) {
+//                        Toast.makeText(requireContext(), "hide.", Toast.LENGTH_SHORT).show()
+                        it.dismissAllowingStateLoss()
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Log.e("showLoader", "Failed to show/hide loader: ${e.message}")
+        }
     }
 
 }

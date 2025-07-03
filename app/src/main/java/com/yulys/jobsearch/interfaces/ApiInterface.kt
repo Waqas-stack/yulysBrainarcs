@@ -435,4 +435,13 @@ interface ApiInterface {
         @Field("payer_id") payerId: String,
     ): Response<PaypalList>
 
+
+    @GET("${Constants.apiV1}employer/cards/refund_request")
+    suspend fun refundRequest(
+        @Header("Authorization") auth: String,
+        @Query("payment_history_id") paymentHistoryId: String,
+        @Query("refund_reason") refundReason: String,
+    ): Response<RefundPayment>
+
+
 }

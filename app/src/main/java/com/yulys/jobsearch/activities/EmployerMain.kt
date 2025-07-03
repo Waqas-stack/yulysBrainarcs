@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -25,6 +26,7 @@ import com.google.gson.Gson
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.databinding.ActivityEmployerMainBinding
 import com.yulys.jobsearch.dialogs.MyAlertDialogs
+import com.yulys.jobsearch.importantFunctions.LoadingDialog
 import com.yulys.jobsearch.importantFunctions.SendFcmTokenClass
 import com.yulys.jobsearch.interfaces.AlertDialogListener
 import com.yulys.jobsearch.interfaces.StatusListener
@@ -54,6 +56,7 @@ class EmployerMain : AppCompatActivity() {
     private var notificationMessageType = ""
     private var jobId = 0
     private var job_applicant = 0
+    lateinit var loadingDialog: LoadingDialog
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
@@ -262,14 +265,17 @@ class EmployerMain : AppCompatActivity() {
 
             lifecycleScope.launch(Dispatchers.Main) {
                 if (!supportFragmentManager.isStateSaved) {
-                    dialog.show(supportFragmentManager, "sendingFcm")
+//                    dialog.show(supportFragmentManager, "sendingFcm")
                 } else {
                     supportFragmentManager.beginTransaction()
                         .add(dialog, "sendingFcm")
                         .commitAllowingStateLoss()
                 }
             }
+
         }
     }
+
+
 
 }
