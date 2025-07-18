@@ -137,8 +137,8 @@
 
                 <ImageView
                     android:id="@+id/badgeIcon"
-                    android:layout_width="@dimen/_77sdp"
-                    android:layout_height="@dimen/_34sdp"
+                    android:layout_width="@dimen/_67sdp"
+                    android:layout_height="@dimen/_15sdp"
                     android:visibility="gone"
                     app:srcCompat="@drawable/badge"
                     tools:layout_editor_absoluteX="0dp"

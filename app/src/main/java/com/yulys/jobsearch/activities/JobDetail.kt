@@ -111,7 +111,7 @@ class JobDetail : AppCompatActivity(), OnClickListener, CustomReportJobFragment.
                                 binding.badgeIcon.visibility = View.VISIBLE
                             }
                             else{
-                                binding.boostIcon.visibility = View.VISIBLE
+//                                binding.boostIcon.visibility = View.VISIBLE
                             }
                         }
                         binding.jobTitle.text = jobData.jobTitle
@@ -241,7 +241,7 @@ class JobDetail : AppCompatActivity(), OnClickListener, CustomReportJobFragment.
                         binding.badgeIcon.visibility = View.VISIBLE
                     }
                     else{
-                        binding.boostIcon.visibility = View.VISIBLE
+//                        binding.boostIcon.visibility = View.VISIBLE
                     }
                 }
                 binding.jobTitle.text = jobData.jobTitle

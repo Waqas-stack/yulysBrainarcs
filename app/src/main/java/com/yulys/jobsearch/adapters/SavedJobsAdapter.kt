@@ -86,7 +86,7 @@ private fun bind(holder: SavedJobsViewHolder, savedJobData: SavedJobData){
             holder.badgeIcon.visibility = View.VISIBLE
         }
         else{
-            holder.boostIcon.visibility = View.VISIBLE
+//            holder.boostIcon.visibility = View.VISIBLE
         }
     }
     holder.city.text = "${savedJobData.jobs.state_name}, ${savedJobData.jobs.country_name}"

@@ -151,7 +151,7 @@ private fun bind(holder: SearchJobViewHolder, jobData: JobData){
             holder.boostIcon.visibility = View.GONE
         }
         else{
-            holder.boostIcon.visibility = View.VISIBLE
+//            holder.boostIcon.visibility = View.VISIBLE
             holder.badgeIcon.visibility = View.GONE
         }
     }else{

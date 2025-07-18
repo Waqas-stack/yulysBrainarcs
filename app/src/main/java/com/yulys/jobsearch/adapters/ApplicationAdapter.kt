@@ -114,7 +114,7 @@ private fun bind(holder: ApplicationViewHolder, applicationData: ApplicationData
             holder.hiring.visibility = View.VISIBLE
         }
         else{
-            holder.boost.visibility = View.VISIBLE
+            holder.boost.visibility = View.GONE
             holder.hiring.visibility = View.GONE
         }
     }

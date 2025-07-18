@@ -118,7 +118,7 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
                                 binding.boostpic.visibility = View.GONE
                                 binding.urgenthiringpic.visibility = View.VISIBLE
                             }else{
-                                binding.boostpic.visibility = View.VISIBLE
+//                                binding.boostpic.visibility = View.VISIBLE
                                 binding.urgenthiringpic.visibility = View.GONE
                             }
 
@@ -185,7 +185,7 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
                         binding.boostpic.visibility = View.GONE
                         binding.urgenthiringpic.visibility = View.VISIBLE
                     }else{
-                        binding.boostpic.visibility = View.VISIBLE
+//                        binding.boostpic.visibility = View.VISIBLE
                         binding.urgenthiringpic.visibility = View.GONE
                     }
 

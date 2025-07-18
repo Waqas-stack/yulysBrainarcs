@@ -106,6 +106,7 @@
             android:textAlignment="center"
             android:textColor="@color/blue_btn"
             android:textSize="@dimen/_12sdp"
+            android:visibility="gone"
             android:textStyle="bold" />
     </LinearLayout>
 

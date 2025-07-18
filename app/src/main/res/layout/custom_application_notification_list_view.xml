@@ -76,8 +76,8 @@
 
         <ImageView
             android:id="@+id/hiringbadepic"
-            android:layout_width="@dimen/_70sdp"
-            android:layout_height="@dimen/_31sdp"
+            android:layout_width="@dimen/_67sdp"
+            android:layout_height="@dimen/_15sdp"
             app:srcCompat="@drawable/badge" />
 
         <ImageView

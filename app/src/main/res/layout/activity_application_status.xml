@@ -119,8 +119,8 @@
 
         <ImageView
             android:id="@+id/urgenthiringpic"
-            android:layout_width="@dimen/_77sdp"
-            android:layout_height="@dimen/_34sdp"
+            android:layout_width="@dimen/_67sdp"
+            android:layout_height="@dimen/_15sdp"
             app:srcCompat="@drawable/badge"
             android:visibility="gone"
             tools:layout_editor_absoluteX="2dp"
