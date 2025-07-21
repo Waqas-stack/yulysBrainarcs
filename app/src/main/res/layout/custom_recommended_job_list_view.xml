@@ -190,6 +190,21 @@
                 android:visibility="gone" />
 
             <TextView
+                android:id="@+id/boostJobDefaulterBtn"
+                style="@style/accBtnText"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_30sdp"
+                android:layout_marginLeft="@dimen/_10sdp"
+                android:layout_marginRight="@dimen/_10sdp"
+                android:layout_marginBottom="@dimen/_10sdp"
+                android:background="@drawable/boost_btn"
+                android:fontFamily="@font/roboto_medium"
+                android:gravity="center"
+                android:text="Boost Job"
+                android:textColor="@color/black"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/redirectPage"
                 style="@style/accBtnText"
                 android:layout_width="match_parent"

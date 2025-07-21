@@ -965,6 +965,7 @@
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
 
+
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/bottomBtnLay"
                     android:layout_width="match_parent"
@@ -975,36 +976,56 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/filterRowLayout">
 
+                    <!-- 🔵 hireUrgrntlyButton Job Button (Full Width) -->
                     <TextView
-                        android:id="@+id/btnRight"
-                        style="@style/BtnText"
-                        android:layout_width="@dimen/_135sdp"
-                        android:layout_height="@dimen/_45sdp"
-                        android:layout_marginVertical="@dimen/_15sdp"
-                        android:background="@drawable/button_shadow"
+                        android:id="@+id/hireUrgrntlyButton"
+                        style="@style/accBtnText"
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/_35sdp"
+                        android:layout_marginStart="@dimen/_10sdp"
+                        android:layout_marginEnd="@dimen/_10sdp"
+                        android:layout_marginTop="@dimen/_10sdp"
+                        android:background="@drawable/boost_btn"
                         android:fontFamily="@font/roboto_medium"
                         android:gravity="center"
-                        android:text="@string/postJob"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toEndOf="@id/btnLeft"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        android:text="Hire Quickly with Job Boost"
+                        android:textColor="@color/black"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"/>
 
+                    <!-- 🔵 Left Button -->
                     <TextView
                         android:id="@+id/btnLeft"
                         style="@style/BtnText"
                         android:layout_width="@dimen/_135sdp"
-                        android:layout_height="@dimen/_45sdp"
-                        android:layout_marginVertical="@dimen/_15sdp"
+                        android:layout_height="@dimen/_35sdp"
+                        android:layout_marginTop="@dimen/_15sdp"
+                        android:layout_marginBottom="@dimen/_10sdp"
                         android:background="@drawable/blue_dim_bg"
                         android:fontFamily="@font/roboto_medium"
                         android:gravity="center"
                         android:text="@string/preview"
                         android:textColor="@color/blue_btn"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toStartOf="@id/btnRight"
+                        app:layout_constraintTop_toBottomOf="@id/hireUrgrntlyButton"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        app:layout_constraintEnd_toStartOf="@id/btnRight"/>
+
+                    <!-- 🔵 Right Button -->
+                    <TextView
+                        android:id="@+id/btnRight"
+                        style="@style/BtnText"
+                        android:layout_width="@dimen/_135sdp"
+                        android:layout_height="@dimen/_35sdp"
+                        android:layout_marginTop="@dimen/_15sdp"
+                        android:layout_marginBottom="@dimen/_10sdp"
+                        android:background="@drawable/button_shadow"
+                        android:fontFamily="@font/roboto_medium"
+                        android:gravity="center"
+                        android:text="@string/postJob"
+                        app:layout_constraintTop_toBottomOf="@id/hireUrgrntlyButton"
+                        app:layout_constraintStart_toEndOf="@id/btnLeft"
+                        app:layout_constraintEnd_toEndOf="parent"/>
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 

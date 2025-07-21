@@ -80,6 +80,14 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
             }
         }
 
+        holder.boostJobDefaulterBtn.setOnClickListener {
+            val position = holder.adapterPosition
+            if (position != RecyclerView.NO_POSITION) {
+                val context = holder.itemView.context
+                Toast.makeText(context, "You can't Boost your job. kindly check your card's issue", Toast.LENGTH_SHORT).show()
+            }
+        }
+
         holder.urgentHiringJob.setOnClickListener {
             val position = holder.adapterPosition
             if (position != RecyclerView.NO_POSITION) {
@@ -116,6 +124,7 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
             }
         }
 
+
 //        holder.redirectJobBtn.setOnClickListener {
 //            val position = holder.adapterPosition
 //            if (position != RecyclerView.NO_POSITION) {
@@ -147,7 +156,7 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
         holder.deleteIcon.visibility = View.VISIBLE
         holder.scheduleJobBtn.visibility = View.GONE
         holder.redirectJobBtn.visibility = View.GONE
-
+        holder.boostJobDefaulterBtn.visibility = View.GONE
 
         model.city?.let {
             if (it.isEmpty()){
@@ -191,7 +200,12 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
             else{
                 holder.boostJobBtn.visibility = View.GONE
                 holder.redirectJobBtn.visibility = View.VISIBLE
+            }
 
+            if(model.userDefaulter==true){
+                holder.boostJobBtn.visibility = View.GONE
+                holder.redirectJobBtn.visibility = View.GONE
+                holder.boostJobDefaulterBtn.visibility = View.VISIBLE
             }
             holder.urgentHiringJob.visibility = View.GONE
             holder.closeJob.visibility = View.GONE
@@ -306,6 +320,7 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
         val boostJobBtn: TextView = itemView.boostJobBtn
         val scheduleJobBtn: TextView = itemView.scheduleJob
         val redirectJobBtn: TextView = itemView.redirectPage
+        val boostJobDefaulterBtn: TextView = itemView.boostJobDefaulterBtn
 
 
         init {

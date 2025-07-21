@@ -1,15 +1,24 @@
 package com.yulys.jobsearch.activities
 
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Bundle
 import android.text.Editable
+import android.text.Spannable
+import android.text.SpannableString
+import android.text.SpannableStringBuilder
+import android.text.Spanned
 import android.text.TextWatcher
+import android.text.style.BulletSpan
+import android.text.style.StyleSpan
 import android.view.View
 import android.view.View.OnClickListener
 import android.view.inputmethod.EditorInfo
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.CheckBox
+import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
@@ -106,6 +115,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
     val cardList = mutableListOf("Select Card")
     val cardIdMap = mutableMapOf<String, Int>()
     private var isCardLoaded = false
+    var userDeafulter: Boolean? = null
     private lateinit var adapter: ArrayAdapter<String>
 
     private var boost_on = "off"
@@ -124,7 +134,11 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         showCardListInSelectOption()
 
         binding.boostCheckBox.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked) {
+            if (userDeafulter == true){
+                binding.boostCheckBox.isChecked = false
+                Toast.makeText(this, "You can't Boost your job. kindly check your card's issue", Toast.LENGTH_SHORT).show()
+            }
+            else if (isChecked) {
                 boost_on = "on"
                 binding.filterRowLayout.visibility = View.VISIBLE
             } else {
@@ -177,12 +191,14 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         userDefaulterViewModel.checkIfUserIsDefaulter(sessionManager.getValue(SessionManager.tokenKey))
         userDefaulterViewModel.userDeaulter.observe(this) { response ->
             response?.let {
-
-                if (it.isDefaulter == true || jobData?.job_type=="boost"|| jobData?.card==false || hideBoostCheckbox==true){
+                userDeafulter = it.isDefaulter?: false
+                if (it.isDefaulter == true){
+                    binding.boostCheckBox.visibility = View.VISIBLE
+                    binding.boostCheckBoxTitle.visibility = View.VISIBLE
+                }else if(jobData?.job_type=="boost"|| jobData?.card==false || hideBoostCheckbox==true){
                     binding.boostCheckBox.visibility = View.GONE
                     binding.boostCheckBoxTitle.visibility = View.GONE
-                }
-                else{
+                }else{
                     binding.boostCheckBox.visibility = View.VISIBLE
                     binding.boostCheckBoxTitle.visibility = View.VISIBLE
                 }
@@ -218,6 +234,11 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                 previewSkillsAdapter.notifyItemRangeChanged(position, skillsList.size)
             }
         }
+
+        binding.hireUrgrntlyButton.setOnClickListener {
+            showBoostJobTermsDialog()
+        }
+
 
         val layoutManager2 = FlexboxLayoutManager(this)
         layoutManager2.flexDirection = FlexDirection.ROW
@@ -1187,6 +1208,108 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         }
     }
 
+    private fun showBoostJobTermsDialog() {
+        val introText = "Sponsor your job to quickly find and hire the right fit for your organization. " +
+                "Boosting your job means your job listing will get better visibility and show up more often in search results, " +
+                "making it easier for job seekers to find and apply.\n\n"
+
+        val boldHeader = "Quickly review our terms for a sponsored job:\n\n"
+
+        val bulletPoints = listOf(
+            "Boosting a job puts your opening at the top of relevant job search pages.",
+            "You can boost a job for a minimum of 2 days.",
+            "We charge a minimal amount of \$3 per day for a job boost.",
+            "You can use “Urgently Hiring” badge for free for the first 2 days.",
+            "We will charge only \$1 per day after 2 days of continuous usage of “Urgently Hiring” badge.",
+            "You can always update amount, pause or close your boosted job from your employer dashboard.",
+            "Adding a valid credit card or PayPal is mandatory before boosting a job."
+        )
+
+        val builder = SpannableStringBuilder()
+
+        // Add intro paragraph
+        builder.append(introText)
+
+        // Add bold header
+        val startBold = builder.length
+        builder.append(boldHeader)
+        builder.setSpan(
+            StyleSpan(Typeface.BOLD),
+            startBold,
+            builder.length,
+            Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+
+        // Bold keywords logic
+        val boldOnce = mutableSetOf<String>() // for one-time-bold phrases
+        val phrasesToBoldOnce = listOf("2 days")
+        val phrasesToBoldAlways = listOf("\$3 per day", "Urgently Hiring")
+
+        bulletPoints.forEach { point ->
+            val bulletText = SpannableString("$point\n")
+
+            // Custom bold bullet
+            bulletText.setSpan(
+                BulletSpan(20, Color.BLACK, 6), // gap = 20px, bullet = black, radius = 12px
+                0,
+                bulletText.length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+
+            // Bold "once" phrases (like "2 days") only first time
+            phrasesToBoldOnce.forEach { phrase ->
+                if (!boldOnce.contains(phrase)) {
+                    val start = point.indexOf(phrase)
+                    if (start >= 0) {
+                        bulletText.setSpan(
+                            StyleSpan(Typeface.BOLD),
+                            start,
+                            start + phrase.length,
+                            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                        )
+                        boldOnce.add(phrase)
+                    }
+                }
+            }
+
+            // Bold "always" phrases
+            phrasesToBoldAlways.forEach { phrase ->
+                var searchStart = 0
+                while (true) {
+                    val start = point.indexOf(phrase, searchStart)
+                    if (start == -1) break
+                    bulletText.setSpan(
+                        StyleSpan(Typeface.BOLD),
+                        start,
+                        start + phrase.length,
+                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                    )
+                    searchStart = start + phrase.length
+                }
+            }
+
+            builder.append(bulletText)
+        }
+
+        // Scrollable TextView
+        val scrollView = ScrollView(this)
+        val textView = TextView(this).apply {
+            text = builder
+            textSize = 15f
+            typeface = Typeface.SANS_SERIF
+            setLineSpacing(10f, 1.1f)
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            setPadding(48, 48, 48, 48)
+        }
+        scrollView.addView(textView)
+
+        // Show the AlertDialog
+        AlertDialog.Builder(this)
+            .setTitle("Boost Job Terms")
+            .setView(scrollView)
+            .setPositiveButton("Okay") { dialog, _ -> dialog.dismiss() }
+            .show()
+    }
 
 
 }
