@@ -90,7 +90,12 @@ class MatchingProfiles : AppCompatActivity(), OnClickListener {
 //            Toast.makeText(this, "please select State & City", Toast.LENGTH_SHORT).show()
             binding.toolbar.title.text = ""
         }else{
-            binding.toolbar.title.text = jobTitle
+            val limitedTitle = if (jobTitle.length > 25) {
+                jobTitle.substring(0, 25) + ".."
+            } else {
+                jobTitle
+            }
+            binding.toolbar.title.text = limitedTitle
         }
 
 

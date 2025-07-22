@@ -265,7 +265,7 @@ class SearchJob : AppCompatActivity(), OnClickListener {
 //                    binding.itemFoundText.text = "${searchJobList.size} Found"
                 }else {
                     binding.NoDataFoundLay.visibility = View.VISIBLE
-                    binding.itemFoundText.text = "${searchJobList.size} Found"
+//                    binding.itemFoundText.text = "${searchJobList.size} Found"
                 }
                 submitList()
             }else {
@@ -297,7 +297,7 @@ class SearchJob : AppCompatActivity(), OnClickListener {
     }
 
     private fun submitList(){
-        val list = searchJobList.map { it.copy() }
+        val list = searchJobList.map { it.copy() }.distinct()
         searchJobAdapter.submitList(list)
     }
 

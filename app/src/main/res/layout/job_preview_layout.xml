@@ -1,75 +1,77 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/jobPreview"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:visibility="gone"
-    android:id="@+id/jobPreview">
+    android:visibility="gone">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/detailLay"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/job_item_list_border_bg"
         android:layout_margin="@dimen/_15sdp"
-        app:layout_constraintTop_toTopOf="parent"
+        android:background="@drawable/job_item_list_border_bg"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
             android:id="@+id/jobDetailImg"
             android:layout_width="@dimen/_22sdp"
-            android:layout_height="@dimen/_22sdp"
+            android:layout_height="@dimen/_20sdp"
+            android:layout_marginLeft="@dimen/_20sdp"
+            android:layout_marginTop="@dimen/_10sdp"
             android:src="@drawable/bag_blue_filled"
-            android:layout_margin="@dimen/_15sdp"
-            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="@id/view1"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintBottom_toBottomOf="@id/view1"/>
+            app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             android:id="@+id/jobDetailTitle"
+            style="@style/homeTitleText"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="Job Detail"
-            style="@style/homeTitleText"
-            android:layout_marginHorizontal="@dimen/_5sdp"
             android:layout_gravity="center"
-            app:layout_constraintTop_toTopOf="@id/jobDetailImg"
+            android:layout_marginHorizontal="@dimen/_5sdp"
+            android:text="Job Detail"
+            app:layout_constraintEnd_toStartOf="@id/editIcon"
             app:layout_constraintStart_toEndOf="@id/jobDetailImg"
-            app:layout_constraintEnd_toStartOf="@id/editIcon"/>
+            app:layout_constraintTop_toTopOf="@id/jobDetailImg" />
 
         <ImageView
             android:id="@+id/editIcon"
             android:layout_width="@dimen/_22sdp"
             android:layout_height="@dimen/_22sdp"
-            android:src="@drawable/edit_icon"
+            android:layout_marginTop="@dimen/_15sdp"
             android:layout_marginEnd="@dimen/_15sdp"
-            app:layout_constraintTop_toTopOf="parent"
+            android:src="@drawable/edit_icon"
+            app:layout_constraintBottom_toBottomOf="@id/view1"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toBottomOf="@id/view1"/>
+            app:layout_constraintTop_toTopOf="parent" />
 
         <View
             android:id="@+id/view1"
             android:layout_width="0dp"
             android:layout_height="1dp"
-            android:background="@color/lightGrey"
             android:layout_marginTop="@dimen/_10sdp"
+            android:background="@color/lightGrey"
             app:layout_constraintEnd_toEndOf="@id/editIcon"
             app:layout_constraintStart_toStartOf="@id/jobDetailImg"
-            app:layout_constraintTop_toBottomOf="@id/jobDetailTitle"/>
+            app:layout_constraintTop_toBottomOf="@id/jobDetailTitle" />
 
 
         <LinearLayout
             android:id="@+id/lay1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
             android:layout_margin="@dimen/_15sdp"
+            android:orientation="horizontal"
             android:weightSum="4"
-            app:layout_constraintTop_toBottomOf="@id/view1"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+            app:layout_constraintTop_toBottomOf="@id/view1">
 
             <ImageView
                 android:layout_width="@dimen/_22sdp"
@@ -80,38 +82,38 @@
 
             <TextView
                 android:id="@+id/employmentType"
+                style="@style/homeTitleText"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="Full Time"
-                android:maxLines="1"
-                android:layout_weight="1.9"
                 android:layout_gravity="center"
-                android:ellipsize="end"
                 android:layout_marginStart="@dimen/_2sdp"
-                style="@style/homeTitleText"
+                android:layout_weight="1.9"
+                android:ellipsize="end"
                 android:fontFamily="@font/roboto_regular"
-                android:textSize="@dimen/_14sdp"/>
+                android:maxLines="1"
+                android:text="Full Time"
+                android:textSize="@dimen/_14sdp" />
 
             <ImageView
                 android:layout_width="@dimen/_22sdp"
                 android:layout_height="@dimen/_22sdp"
-                android:src="@drawable/world_icon"
+                android:layout_marginStart="@dimen/_2sdp"
                 android:layout_weight="0.1"
-                android:layout_marginStart="@dimen/_2sdp" />
+                android:src="@drawable/world_icon" />
 
             <TextView
                 android:id="@+id/country"
+                style="@style/homeTitleText"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1.9"
-                android:text="United States"
-                android:maxLines="1"
-                android:ellipsize="end"
-                style="@style/homeTitleText"
-                android:fontFamily="@font/roboto_regular"
-                android:textSize="@dimen/_14sdp"
+                android:layout_gravity="center"
                 android:layout_marginStart="@dimen/_2sdp"
-                android:layout_gravity="center" />
+                android:layout_weight="1.9"
+                android:ellipsize="end"
+                android:fontFamily="@font/roboto_regular"
+                android:maxLines="1"
+                android:text="United States"
+                android:textSize="@dimen/_14sdp" />
 
         </LinearLayout>
 
@@ -119,12 +121,12 @@
             android:id="@+id/lay2"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
             android:layout_margin="@dimen/_15sdp"
+            android:orientation="horizontal"
             android:weightSum="4"
-            app:layout_constraintTop_toBottomOf="@id/lay1"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+            app:layout_constraintTop_toBottomOf="@id/lay1">
 
             <ImageView
                 android:layout_width="@dimen/_22sdp"
@@ -134,38 +136,38 @@
 
             <TextView
                 android:id="@+id/workPlaceType"
+                style="@style/homeTitleText"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="On Site"
-                android:layout_weight="1.9"
                 android:layout_gravity="center"
-                android:maxLines="1"
-                android:ellipsize="end"
                 android:layout_marginStart="@dimen/_2sdp"
-                style="@style/homeTitleText"
+                android:layout_weight="1.9"
+                android:ellipsize="end"
                 android:fontFamily="@font/roboto_regular"
+                android:maxLines="1"
+                android:text="On Site"
                 android:textSize="@dimen/_14sdp" />
 
             <ImageView
                 android:layout_width="@dimen/_22sdp"
                 android:layout_height="@dimen/_22sdp"
-                android:src="@drawable/location_point_icon"
+                android:layout_marginStart="@dimen/_2sdp"
                 android:layout_weight="0.1"
-                android:layout_marginStart="@dimen/_2sdp" />
+                android:src="@drawable/location_point_icon" />
 
             <TextView
                 android:id="@+id/cityState"
+                style="@style/homeTitleText"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1.9"
-                android:text="Lahore, Punjab"
-                android:maxLines="1"
-                android:ellipsize="end"
-                style="@style/homeTitleText"
-                android:fontFamily="@font/roboto_regular"
-                android:textSize="@dimen/_14sdp"
+                android:layout_gravity="center"
                 android:layout_marginStart="@dimen/_2sdp"
-                android:layout_gravity="center" />
+                android:layout_weight="1.9"
+                android:ellipsize="end"
+                android:fontFamily="@font/roboto_regular"
+                android:maxLines="1"
+                android:text="Lahore, Punjab"
+                android:textSize="@dimen/_14sdp" />
 
         </LinearLayout>
 
@@ -173,12 +175,12 @@
             android:id="@+id/lay3"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
             android:layout_margin="@dimen/_15sdp"
+            android:orientation="horizontal"
             android:weightSum="4"
-            app:layout_constraintTop_toBottomOf="@id/lay2"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+            app:layout_constraintTop_toBottomOf="@id/lay2">
 
             <ImageView
                 android:layout_width="@dimen/_22sdp"
@@ -188,38 +190,38 @@
 
             <TextView
                 android:id="@+id/industry"
+                style="@style/homeTitleText"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="IT Services"
-                android:maxLines="1"
-                android:layout_weight="1.9"
                 android:layout_gravity="center"
-                android:ellipsize="end"
                 android:layout_marginStart="@dimen/_2sdp"
-                style="@style/homeTitleText"
+                android:layout_weight="1.9"
+                android:ellipsize="end"
                 android:fontFamily="@font/roboto_regular"
+                android:maxLines="1"
+                android:text="IT Services"
                 android:textSize="@dimen/_14sdp" />
 
             <ImageView
                 android:layout_width="@dimen/_22sdp"
                 android:layout_height="@dimen/_22sdp"
-                android:src="@drawable/person_icon"
+                android:layout_marginStart="@dimen/_11sdp"
                 android:layout_weight="0.1"
-                android:layout_marginStart="@dimen/_11sdp" />
+                android:src="@drawable/person_icon" />
 
             <TextView
                 android:id="@+id/noOfEmployeesView"
+                style="@style/homeTitleText"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1.9"
-                android:text="23"
-                android:maxLines="1"
-                android:ellipsize="end"
-                style="@style/homeTitleText"
-                android:fontFamily="@font/roboto_regular"
-                android:textSize="@dimen/_14sdp"
+                android:layout_gravity="center"
                 android:layout_marginStart="@dimen/_2sdp"
-                android:layout_gravity="center" />
+                android:layout_weight="1.9"
+                android:ellipsize="end"
+                android:fontFamily="@font/roboto_regular"
+                android:maxLines="1"
+                android:text="23"
+                android:textSize="@dimen/_14sdp" />
 
         </LinearLayout>
 
@@ -227,12 +229,12 @@
             android:id="@+id/lay4"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
             android:layout_margin="@dimen/_15sdp"
+            android:orientation="horizontal"
             android:weightSum="2"
-            app:layout_constraintTop_toBottomOf="@id/lay3"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+            app:layout_constraintTop_toBottomOf="@id/lay3">
 
             <ImageView
                 android:layout_width="@dimen/_22sdp"
@@ -242,16 +244,16 @@
 
             <TextView
                 android:id="@+id/salary"
+                style="@style/homeTitleText"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="$ 50,000 - 60,000"
-                android:maxLines="1"
-                android:layout_weight="1.9"
                 android:layout_gravity="center"
-                android:ellipsize="end"
                 android:layout_marginStart="@dimen/_4sdp"
-                style="@style/homeTitleText"
+                android:layout_weight="1.9"
+                android:ellipsize="end"
                 android:fontFamily="@font/roboto_regular"
+                android:maxLines="1"
+                android:text="$ 50,000 - 60,000"
                 android:textSize="@dimen/_14sdp" />
 
         </LinearLayout>
@@ -260,13 +262,13 @@
             android:id="@+id/lay5"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
             android:layout_margin="@dimen/_15sdp"
+            android:orientation="horizontal"
             android:weightSum="2"
-            app:layout_constraintTop_toBottomOf="@id/lay4"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent">
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/lay4">
 
             <ImageView
                 android:layout_width="@dimen/_22sdp"
@@ -276,19 +278,26 @@
 
             <TextView
                 android:id="@+id/detail"
+                style="@style/homeTitleText"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:maxLines="5"
-                android:isScrollContainer="true"
-                android:text="Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s,"
-                android:layout_weight="1.9"
                 android:layout_gravity="center"
                 android:layout_marginStart="@dimen/_4sdp"
-                style="@style/homeTitleText"
+                android:layout_weight="1.9"
                 android:fontFamily="@font/roboto_regular"
+                android:isScrollContainer="true"
+                android:maxLines="5"
+                android:text="Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s,"
                 android:textSize="@dimen/_14sdp" />
 
         </LinearLayout>
+
+        <ImageView
+            android:id="@+id/badgeId"
+            android:layout_width="@dimen/_67sdp"
+            android:layout_height="@dimen/_15sdp"
+            app:srcCompat="@drawable/badge"
+            tools:layout_editor_absoluteY="1dp" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>
@@ -297,64 +306,64 @@
         android:id="@+id/applicantOption"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/job_item_list_border_bg"
         android:layout_margin="@dimen/_15sdp"
-        app:layout_constraintTop_toBottomOf="@id/detailLay"
+        android:background="@drawable/job_item_list_border_bg"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/detailLay">
 
         <ImageView
             android:id="@+id/userImg"
             android:layout_width="@dimen/_22sdp"
             android:layout_height="@dimen/_22sdp"
-            android:src="@drawable/person_icon_blue"
             android:layout_margin="@dimen/_15sdp"
-            app:layout_constraintTop_toTopOf="parent"
+            android:src="@drawable/person_icon_blue"
+            app:layout_constraintBottom_toBottomOf="@id/view2"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintBottom_toBottomOf="@id/view2"/>
+            app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             android:id="@+id/applicantOptionTitle"
+            style="@style/homeTitleText"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="Applicant Options"
-            style="@style/homeTitleText"
-            android:layout_marginHorizontal="@dimen/_5sdp"
             android:layout_gravity="center"
-            app:layout_constraintTop_toTopOf="@id/userImg"
+            android:layout_marginHorizontal="@dimen/_5sdp"
+            android:text="Applicant Options"
+            app:layout_constraintEnd_toStartOf="@id/applicantEditIcon"
             app:layout_constraintStart_toEndOf="@id/userImg"
-            app:layout_constraintEnd_toStartOf="@id/applicantEditIcon"/>
+            app:layout_constraintTop_toTopOf="@id/userImg" />
 
         <ImageView
             android:id="@+id/applicantEditIcon"
             android:layout_width="@dimen/_22sdp"
             android:layout_height="@dimen/_22sdp"
-            android:src="@drawable/edit_icon"
             android:layout_marginEnd="@dimen/_15sdp"
-            app:layout_constraintTop_toTopOf="parent"
+            android:src="@drawable/edit_icon"
+            app:layout_constraintBottom_toBottomOf="@id/view2"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toBottomOf="@id/view2"/>
+            app:layout_constraintTop_toTopOf="parent" />
 
         <View
             android:id="@+id/view2"
             android:layout_width="0dp"
             android:layout_height="1dp"
-            android:background="@color/lightGrey"
             android:layout_marginTop="@dimen/_10sdp"
+            android:background="@color/lightGrey"
             app:layout_constraintEnd_toEndOf="@id/applicantEditIcon"
             app:layout_constraintStart_toStartOf="@id/userImg"
-            app:layout_constraintTop_toBottomOf="@id/applicantOptionTitle"/>
+            app:layout_constraintTop_toBottomOf="@id/applicantOptionTitle" />
 
         <LinearLayout
             android:id="@+id/lay6"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
             android:layout_margin="@dimen/_15sdp"
+            android:orientation="horizontal"
             android:weightSum="2"
-            app:layout_constraintTop_toBottomOf="@id/view2"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+            app:layout_constraintTop_toBottomOf="@id/view2">
 
             <ImageView
                 android:layout_width="@dimen/_22sdp"
@@ -364,13 +373,13 @@
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/skillRecycler"
+                style="@style/JobListItemCity"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="Human Resource"
-                android:layout_weight="1.9"
                 android:layout_marginStart="@dimen/_4sdp"
+                android:layout_weight="1.9"
                 android:fontFamily="@font/roboto_medium"
-                style="@style/JobListItemCity" />
+                android:text="Human Resource" />
 
         </LinearLayout>
 
@@ -378,13 +387,13 @@
             android:id="@+id/lay7"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
             android:layout_margin="@dimen/_15sdp"
-            android:weightSum="2"
+            android:orientation="horizontal"
             android:visibility="gone"
-            app:layout_constraintTop_toBottomOf="@id/lay6"
+            android:weightSum="2"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+            app:layout_constraintTop_toBottomOf="@id/lay6">
 
             <ImageView
                 android:layout_width="@dimen/_22sdp"
@@ -394,16 +403,16 @@
 
             <TextView
                 android:id="@+id/hr"
+                style="@style/homeTitleText"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="Human Resource"
-                android:maxLines="1"
-                android:layout_weight="1.9"
                 android:layout_gravity="center"
-                android:ellipsize="end"
                 android:layout_marginStart="@dimen/_4sdp"
-                style="@style/homeTitleText"
+                android:layout_weight="1.9"
+                android:ellipsize="end"
                 android:fontFamily="@font/roboto_regular"
+                android:maxLines="1"
+                android:text="Human Resource"
                 android:textSize="@dimen/_14sdp" />
 
         </LinearLayout>
@@ -412,13 +421,13 @@
             android:id="@+id/lay8"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
             android:layout_margin="@dimen/_15sdp"
-            android:weightSum="2"
+            android:orientation="horizontal"
             android:visibility="gone"
-            app:layout_constraintTop_toBottomOf="@id/lay7"
+            android:weightSum="2"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+            app:layout_constraintTop_toBottomOf="@id/lay7">
 
             <ImageView
                 android:layout_width="@dimen/_22sdp"
@@ -428,57 +437,100 @@
 
             <TextView
                 android:id="@+id/email"
+                style="@style/homeTitleText"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="hr@yulys.com"
-                android:maxLines="1"
-                android:layout_weight="1.9"
                 android:layout_gravity="center"
-                android:ellipsize="end"
                 android:layout_marginStart="@dimen/_4sdp"
-                style="@style/homeTitleText"
+                android:layout_weight="1.9"
+                android:ellipsize="end"
                 android:fontFamily="@font/roboto_regular"
+                android:maxLines="1"
+                android:text="hr@yulys.com"
                 android:textSize="@dimen/_14sdp" />
 
         </LinearLayout>
 
         <TextView
             android:id="@+id/previewScreeningTitle"
+            style="@style/homeTitleText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/screenQuestion"
             android:layout_margin="@dimen/_15sdp"
-            style="@style/homeTitleText"
             android:fontFamily="@font/roboto_medium"
-            app:layout_constraintTop_toBottomOf="@id/lay8"
-            app:layout_constraintStart_toStartOf="parent" />
+            android:text="@string/screenQuestion"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/lay8" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/previewQuestionRecycler"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="@dimen/_15sdp"
-            app:layout_constraintTop_toBottomOf="@id/previewScreeningTitle"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"/>
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/previewScreeningTitle" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <TextView
-        android:id="@+id/postJobPreview"
-        android:layout_width="@dimen/_260sdp"
-        android:layout_height="@dimen/_45sdp"
-        android:gravity="center"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/duratiobSection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:layout_margin="@dimen/_15sdp"
-        android:background="@drawable/button_shadow"
-        android:text="@string/postJob"
-        android:fontFamily="@font/roboto_medium"
-        style="@style/BtnText"
+        android:background="@drawable/job_item_list_border_bg"
+        android:padding="@dimen/_20sdp"
+        android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/applicantOption"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        app:layout_constraintTop_toBottomOf="@id/applicantOption">
+
+        <!-- First TextView -->
+        <TextView
+            android:id="@+id/DurationLabel1"
+            style="@style/homeTitleText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/roboto_medium"
+            android:gravity="center_vertical"
+            android:text="Bost Duration: "
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- Second TextView -->
+        <TextView
+            android:id="@+id/DurationLabel2"
+            style="@style/homeTitleText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.9"
+            android:fontFamily="@font/roboto_regular"
+            android:gravity="center_vertical"
+            android:text="Label2"
+            android:textSize="14sp"
+            app:layout_constraintBottom_toBottomOf="@id/DurationLabel1"
+            app:layout_constraintStart_toEndOf="@id/DurationLabel1"
+            app:layout_constraintTop_toTopOf="@id/DurationLabel1" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <TextView
+        android:id="@+id/postJobPreview"
+        style="@style/BtnText"
+        android:layout_width="@dimen/_260sdp"
+        android:layout_height="@dimen/_45sdp"
+        android:layout_margin="@dimen/_15sdp"
+        android:background="@drawable/button_shadow"
+        android:fontFamily="@font/roboto_medium"
+        android:gravity="center"
+        android:text="@string/postJob"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/duratiobSection" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

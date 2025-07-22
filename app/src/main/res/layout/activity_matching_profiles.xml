@@ -65,7 +65,7 @@
             android:layout_marginTop="@dimen/_15sdp"
             android:layout_gravity="center"
             android:layout_marginStart="@dimen/_15sdp"
-            android:text="Matching Profiles"
+            android:text="Recommended Profiles"
             style="@style/homeTitleText"
             android:textSize="@dimen/_16sdp"
             app:layout_constraintTop_toTopOf="parent"

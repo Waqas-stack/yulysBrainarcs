@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    style="@style/rootLayoutBg"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    style="@style/rootLayoutBg"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     tools:context=".activities.PostJob">
 
     <include
         android:id="@+id/toolbar"
         layout="@layout/toolbar"
-        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/nestedScrollView2"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintTop_toBottomOf="@id/toolbar"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbar">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -154,6 +154,7 @@
                     app:layout_constraintTop_toBottomOf="@id/workPlaceTypeTitle" />
 
                 <ImageView
+                    android:id="@+id/imageView"
                     android:layout_width="@dimen/_12sdp"
                     android:layout_height="@dimen/_7sdp"
                     android:layout_marginEnd="@dimen/_14sdp"
@@ -190,6 +191,7 @@
                     app:layout_constraintTop_toBottomOf="@id/employmentTypeTitle" />
 
                 <ImageView
+                    android:id="@+id/imageView2"
                     android:layout_width="@dimen/_12sdp"
                     android:layout_height="@dimen/_7sdp"
                     android:layout_marginEnd="@dimen/_14sdp"
@@ -226,6 +228,7 @@
                     app:layout_constraintTop_toBottomOf="@id/currencyTitle" />
 
                 <ImageView
+                    android:id="@+id/imageView3"
                     android:layout_width="@dimen/_12sdp"
                     android:layout_height="@dimen/_7sdp"
                     android:layout_marginEnd="@dimen/_14sdp"
@@ -262,6 +265,7 @@
                     app:layout_constraintTop_toBottomOf="@id/salaryTypeTitle" />
 
                 <ImageView
+                    android:id="@+id/imageView4"
                     android:layout_width="@dimen/_12sdp"
                     android:layout_height="@dimen/_7sdp"
                     android:layout_marginEnd="@dimen/_14sdp"
@@ -327,7 +331,6 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/maxSalaryTitle" />
-
 
 
                 <androidx.constraintlayout.widget.ConstraintLayout
@@ -473,6 +476,7 @@
                     app:layout_constraintTop_toBottomOf="@id/industryTitle" />
 
                 <ImageView
+                    android:id="@+id/imageView5"
                     android:layout_width="@dimen/_12sdp"
                     android:layout_height="@dimen/_7sdp"
                     android:layout_marginEnd="@dimen/_14sdp"
@@ -509,6 +513,7 @@
                     app:layout_constraintTop_toBottomOf="@id/countryTitle" />
 
                 <ImageView
+                    android:id="@+id/imageView6"
                     android:layout_width="@dimen/_12sdp"
                     android:layout_height="@dimen/_7sdp"
                     android:layout_marginEnd="@dimen/_14sdp"
@@ -546,6 +551,7 @@
                     app:layout_constraintTop_toBottomOf="@id/stateTitle" />
 
                 <ImageView
+                    android:id="@+id/imageView7"
                     android:layout_width="@dimen/_12sdp"
                     android:layout_height="@dimen/_7sdp"
                     android:layout_marginEnd="@dimen/_14sdp"
@@ -617,16 +623,16 @@
                     style="@style/value"
                     android:layout_width="@dimen/_260sdp"
                     android:layout_height="wrap_content"
-                    android:minHeight="@dimen/_100sdp"
                     android:layout_marginTop="@dimen/_5sdp"
                     android:background="@drawable/edit_text_shadow"
                     android:fontFamily="@font/roboto_regular"
                     android:gravity="start"
                     android:imeOptions="actionNext"
-                    android:scrollHorizontally="false"
-                    android:scrollbars="none"
                     android:inputType="textMultiLine"
+                    android:minHeight="@dimen/_100sdp"
                     android:padding="@dimen/_10sdp"
+                    android:scrollbars="none"
+                    android:scrollHorizontally="false"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/motivationLetterTitle" />
@@ -675,16 +681,16 @@
                         android:layout_gravity="center"
                         android:background="@color/transparent"
                         android:fontFamily="@font/roboto_regular"
+                        android:hint="Type to search..."
                         android:imeOptions="actionDone"
                         android:inputType="text"
-                        android:hint="Type to search..."
+                        android:padding="8dp"
                         android:paddingStart="@dimen/_10sdp"
                         android:paddingEnd="@dimen/_10sdp"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toStartOf="@id/addSkillBtn"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        android:padding="8dp"/>
+                        app:layout_constraintTop_toTopOf="parent" />
 
 
                     <ImageView
@@ -843,47 +849,184 @@
 
                 </LinearLayout>
 
+                <LinearLayout
+                    android:id="@+id/boostCheckBoxContainer"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:orientation="horizontal"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/questionLay">
+
+                    <CheckBox
+                        android:id="@+id/boostCheckBox"
+                        android:layout_width="@dimen/_20sdp"
+                        android:layout_height="@dimen/_20sdp"
+                        android:background="@drawable/checkbox_bg"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:padding="4dp"
+                        android:text="" />
+
+                    <TextView
+                        android:id="@+id/boostCheckBoxTitle"
+                        style="@style/value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical"
+                        android:layout_marginStart="@dimen/_8sdp"
+                        android:alpha="0.7"
+                        android:fontFamily="@font/roboto_medium"
+                        android:text="Do you want to boost this job?" />
+                </LinearLayout>
+
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/filterRowLayout"
+                    android:layout_width="@dimen/_260sdp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_12sdp"
+                    android:visibility="gone"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/boostCheckBoxContainer">
+
+                    <!-- Label for Spinner -->
+                    <TextView
+                        android:id="@+id/selectCardLabel"
+                        style="@style/value"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:alpha="0.7"
+                        android:fontFamily="@font/roboto_medium"
+                        android:text="Select Card"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <!-- Spinner for card selection -->
+                    <Spinner
+                        android:id="@+id/selectCardOption"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:background="@drawable/edit_text_shadow"
+                        android:paddingLeft="@dimen/_8sdp"
+                        android:paddingTop="@dimen/_10sdp"
+                        android:paddingRight="@dimen/_8sdp"
+                        android:paddingBottom="@dimen/_10sdp"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/selectCardLabel" />
+
+                    <ImageView
+                        android:id="@+id/selectCardOptionIcon"
+                        android:layout_width="@dimen/_12sdp"
+                        android:layout_height="@dimen/_7sdp"
+                        android:layout_marginEnd="@dimen/_14sdp"
+                        android:src="@drawable/drop_down_icon_blue"
+                        app:layout_constraintBottom_toBottomOf="@id/selectCardOption"
+                        app:layout_constraintEnd_toEndOf="@id/selectCardOption"
+                        app:layout_constraintTop_toTopOf="@id/selectCardOption" />
+
+
+                    <!-- Label for Date Picker -->
+                    <TextView
+                        android:id="@+id/dateRangeLabel"
+                        style="@style/value"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_15sdp"
+                        android:alpha="0.7"
+                        android:fontFamily="@font/roboto_medium"
+                        android:text="Select Duration"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/selectCardOption" />
+
+                    <!-- Date Picker -->
+                    <TextView
+                        android:id="@+id/dateRangePicker"
+                        style="@style/value"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:background="@drawable/edit_text_shadow"
+                        android:drawablePadding="8dp"
+                        android:gravity="center_vertical"
+                        android:padding="@dimen/_10sdp"
+                        android:text="Start date - End date"
+                        android:textSize="16sp"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/dateRangeLabel" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+
 
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/bottomBtnLay"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/_20sdp"
+                    android:layout_marginBottom="@dimen/_10sdp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/questionLay">
+                    app:layout_constraintTop_toBottomOf="@id/filterRowLayout">
 
+                    <!-- 🔵 hireUrgrntlyButton Job Button (Full Width) -->
                     <TextView
-                        android:id="@+id/btnRight"
-                        style="@style/BtnText"
-                        android:layout_width="@dimen/_135sdp"
-                        android:layout_height="@dimen/_45sdp"
-                        android:layout_marginVertical="@dimen/_15sdp"
-                        android:background="@drawable/button_shadow"
+                        android:id="@+id/hireUrgrntlyButton"
+                        style="@style/accBtnText"
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/_35sdp"
+                        android:layout_marginStart="@dimen/_10sdp"
+                        android:layout_marginEnd="@dimen/_10sdp"
+                        android:layout_marginTop="@dimen/_10sdp"
+                        android:background="@drawable/boost_btn"
                         android:fontFamily="@font/roboto_medium"
                         android:gravity="center"
-                        android:text="@string/postJob"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toEndOf="@id/btnLeft"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        android:text="Hire Quickly with Job Boost"
+                        android:textColor="@color/black"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"/>
 
+                    <!-- 🔵 Left Button -->
                     <TextView
                         android:id="@+id/btnLeft"
                         style="@style/BtnText"
                         android:layout_width="@dimen/_135sdp"
-                        android:layout_height="@dimen/_45sdp"
-                        android:layout_marginVertical="@dimen/_15sdp"
+                        android:layout_height="@dimen/_35sdp"
+                        android:layout_marginTop="@dimen/_15sdp"
+                        android:layout_marginBottom="@dimen/_10sdp"
                         android:background="@drawable/blue_dim_bg"
                         android:fontFamily="@font/roboto_medium"
                         android:gravity="center"
                         android:text="@string/preview"
                         android:textColor="@color/blue_btn"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toStartOf="@id/btnRight"
+                        app:layout_constraintTop_toBottomOf="@id/hireUrgrntlyButton"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        app:layout_constraintEnd_toStartOf="@id/btnRight"/>
+
+                    <!-- 🔵 Right Button -->
+                    <TextView
+                        android:id="@+id/btnRight"
+                        style="@style/BtnText"
+                        android:layout_width="@dimen/_135sdp"
+                        android:layout_height="@dimen/_35sdp"
+                        android:layout_marginTop="@dimen/_15sdp"
+                        android:layout_marginBottom="@dimen/_10sdp"
+                        android:background="@drawable/button_shadow"
+                        android:fontFamily="@font/roboto_medium"
+                        android:gravity="center"
+                        android:text="@string/postJob"
+                        app:layout_constraintTop_toBottomOf="@id/hireUrgrntlyButton"
+                        app:layout_constraintStart_toEndOf="@id/btnLeft"
+                        app:layout_constraintEnd_toEndOf="parent"/>
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 

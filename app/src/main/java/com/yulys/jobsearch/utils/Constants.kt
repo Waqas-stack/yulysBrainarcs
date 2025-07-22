@@ -6,11 +6,15 @@ import com.yulys.jobsearch.model.apiResponse.CountryData
 import com.yulys.jobsearch.model.apiResponse.IndustriesFull
 
 object Constants {
-
+//    const val baseUrl =  "https://apis-pipline-pr-366.herokuapp.com/"
+//    const val actionCableUrl = "https://apis-pipline-pr-366.herokuapp.com/cable"
+//   const val publishableKey = "pk_test_51QgopUGCdnjrlQXiNjAnezrGxQjTtnvpyXbtc7GRRQCCPLKGELpgEIha4R2br3oPvX7poetIhSFUJ2RYMOxdMMxz00BQXuF4HQ"
 //    const val baseUrl = "http://192.168.18.35:3000/"
 //    const val actionCableUrl = "ws://192.168.18.35:3000/cable"
 //    const val baseUrl = "https://yulys-backend.herokuapp.com/"  // staging
-//    const val actionCableUrl = "wss://yulys-backend.herokuapp.com/cable"   // staging
+ //   const val actionCableUrl = "wss://yulys-backend.herokuapp.com/cable"   // staging
+
+    const val publishableKey = "pk_live_51QgopUGCdnjrlQXiZ86yfav4vT67sBYUpwRiLS04WrYuiPKYzjoAOiNv02r3CH1DbrCYJ2JjmxpWTkC8ysasmK7s00Nv0NZ60v"
     const val baseUrl = "https://yulys.com/"   // live
     const val actionCableUrl = "wss://yulys.com/cable"   // live
     const val apiV1 = "api/v1/"
@@ -20,7 +24,6 @@ object Constants {
     var appliedJobID = 0
     var notificationCount = 0
     var NotificationAction = "notificationAction"
-
     // chat view types
     const val VIEW_TYPE_MESSAGE_SENT = 1
     const val VIEW_TYPE_MESSAGE_RECEIVED = 2

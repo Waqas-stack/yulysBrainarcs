@@ -9,6 +9,8 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -84,9 +86,13 @@ class JobSeekerMain : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                finishAffinity()
+            }
+        })
         binding = ActivityJobSeekerMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
         intent.extras?.let {
             notificationMessageConversationId = it.getInt("conversationId", 0)
             notificationMessageSenderName = it.getString("title", "")
@@ -259,7 +265,7 @@ class JobSeekerMain : AppCompatActivity() {
             })
             lifecycleScope.launch(Dispatchers.Main) {
                 if (!supportFragmentManager.isStateSaved) {
-                    dialog.show(supportFragmentManager, "sendingFcm")
+//                    dialog.show(supportFragmentManager, "sendingFcm")
                 } else {
                     supportFragmentManager.beginTransaction()
                         .add(dialog, "sendingFcm")

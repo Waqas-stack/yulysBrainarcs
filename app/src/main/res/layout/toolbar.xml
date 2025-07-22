@@ -1,67 +1,114 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     style="@style/rootLayoutBg"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
 
 
     <ImageView
         android:id="@+id/backBtn"
-        android:layout_height="@dimen/_22sdp"
         android:layout_width="@dimen/_22sdp"
-        android:src="@drawable/arrow_left_icon"
+        android:layout_height="@dimen/_22sdp"
         android:layout_margin="@dimen/_20sdp"
         android:padding="@dimen/_2sdp"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"/>
+        android:src="@drawable/arrow_left_icon"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/title"
-        android:layout_height="wrap_content"
-        android:layout_width="wrap_content"
-        android:layout_marginStart="@dimen/_10sdp"
-        android:layout_gravity="center"
-        android:text="Title"
         style="@style/homeTitleText"
-        app:layout_constraintTop_toTopOf="@id/backBtn"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginStart="@dimen/_10sdp"
+        android:text="Title"
+        app:layout_constraintBottom_toBottomOf="@id/backBtn"
         app:layout_constraintStart_toEndOf="@id/backBtn"
-        app:layout_constraintBottom_toBottomOf="@id/backBtn" />
+        app:layout_constraintTop_toTopOf="@id/backBtn" />
 
     <ImageView
         android:id="@+id/rightBtn"
-        android:layout_height="@dimen/_22sdp"
         android:layout_width="@dimen/_22sdp"
-        android:src="@drawable/search_icon"
-        app:tint="@color/lightGrey2"
-        android:visibility="gone"
+        android:layout_height="@dimen/_22sdp"
         android:layout_gravity="center"
         android:layout_marginEnd="@dimen/_10sdp"
-        app:layout_constraintTop_toTopOf="@id/backBtn"
+        android:src="@drawable/search_icon"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@id/backBtn"
-        app:layout_constraintEnd_toStartOf="@id/rightMostBtn"/>
+        app:layout_constraintEnd_toStartOf="@id/rightMostBtn"
+        app:layout_constraintTop_toTopOf="@id/backBtn"
+        app:tint="@color/lightGrey2" />
 
     <ImageView
         android:id="@+id/rightMostBtn"
-        android:layout_height="@dimen/_22sdp"
         android:layout_width="@dimen/_22sdp"
-        android:src="@drawable/send_icon"
-        android:visibility="gone"
+        android:layout_height="@dimen/_22sdp"
         android:layout_gravity="center"
         android:layout_marginEnd="@dimen/_20sdp"
-        app:layout_constraintTop_toTopOf="@id/backBtn"
+        android:src="@drawable/send_icon"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@id/backBtn"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/backBtn" />
 
     <ImageView
         android:id="@+id/rightCrossIcon"
-        android:layout_height="@dimen/_22sdp"
         android:layout_width="@dimen/_22sdp"
-        android:src="@drawable/cross_icon"
+        android:layout_height="@dimen/_22sdp"
         android:layout_gravity="center"
+        android:src="@drawable/cross_icon"
         android:visibility="gone"
-        app:layout_constraintTop_toTopOf="@id/backBtn"
         app:layout_constraintBottom_toBottomOf="@id/backBtn"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/backBtn" />
+
+
+    <LinearLayout
+        android:id="@+id/addCardBtn"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/_20sdp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/backBtn"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/backBtn">
+
+        <ImageView
+            android:id="@+id/addCardIcon"
+            android:layout_width="@dimen/_22sdp"
+            android:layout_height="@dimen/_22sdp"
+            android:src="@drawable/add_icon"
+            android:tint="@color/blue_btn"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/addCardText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="@dimen/_5sdp"
+            android:text="+ Add Card"
+            android:textColor="@color/blue_btn"
+            android:textSize="@dimen/_12sdp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/paypalbutton"
+            android:layout_width="@dimen/_60sdp"
+            android:layout_height="wrap_content"
+            android:background="@drawable/paypal_btn"
+            android:padding="@dimen/_5sdp"
+            android:text="Paypal"
+            android:textAlignment="center"
+            android:textColor="@color/blue_btn"
+            android:textSize="@dimen/_12sdp"
+            android:visibility="gone"
+            android:textStyle="bold" />
+    </LinearLayout>
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

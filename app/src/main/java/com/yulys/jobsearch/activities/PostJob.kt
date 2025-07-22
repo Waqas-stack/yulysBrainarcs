@@ -1,22 +1,40 @@
 package com.yulys.jobsearch.activities
 
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Bundle
 import android.text.Editable
+import android.text.Spannable
+import android.text.SpannableString
+import android.text.SpannableStringBuilder
+import android.text.Spanned
 import android.text.TextWatcher
+import android.text.style.BulletSpan
+import android.text.style.StyleSpan
 import android.view.View
 import android.view.View.OnClickListener
 import android.view.inputmethod.EditorInfo
 import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.CheckBox
+import android.widget.ScrollView
+import android.widget.Spinner
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.flexbox.AlignItems
 import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
+import com.google.android.material.datepicker.CalendarConstraints
+import com.google.android.material.datepicker.DateValidatorPointForward
+import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.gson.Gson
 import com.yulys.jobsearch.R
 import com.yulys.jobsearch.adapters.MySpinnerAdapter
@@ -35,12 +53,19 @@ import com.yulys.jobsearch.model.apiResponse.Questions
 import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.Countries
 import com.yulys.jobsearch.utils.SessionManager
+import com.yulys.jobsearch.viewModels.BoostJobViewModel
+import com.yulys.jobsearch.viewModels.CardViewModel
 import com.yulys.jobsearch.viewModels.IndustryAndQuestionViewModel
 import com.yulys.jobsearch.viewModels.PostJobViewModel
 import com.yulys.jobsearch.viewModels.SkillViewModel
+import com.yulys.jobsearch.viewModels.UserDefaulterViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 import javax.inject.Inject
 
 
@@ -64,6 +89,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
     private val viewModel: PostJobViewModel by viewModels()
     private val skillViewModel: SkillViewModel by viewModels()
     private val industryViewModel: IndustryAndQuestionViewModel by viewModels()
+    private val userDefaulterViewModel: UserDefaulterViewModel by viewModels()
     @Inject
     lateinit var loadingDialog: LoadingDialog
     private val csLoadingDialog by lazy { LoadingDialog() }
@@ -82,6 +108,20 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
     private var jobData: JobData? = null
     private lateinit var searchDropdownAdapter: SearchDropdownAdapter
 
+
+
+    private val carModel: CardViewModel by viewModels()
+    private var token: String =""
+    val cardList = mutableListOf("Select Card")
+    val cardIdMap = mutableMapOf<String, Int>()
+    private var isCardLoaded = false
+    var userDeafulter: Boolean? = null
+    private lateinit var adapter: ArrayAdapter<String>
+
+    private var boost_on = "off"
+    private var date_4_boost = ""
+    private var cardId_4_boost: Int = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityPostJobBinding.inflate(layoutInflater)
@@ -91,10 +131,27 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
             jobData = it.getParcelableExtra("editModel") as JobData?
         }
 
+        showCardListInSelectOption()
+
+        binding.boostCheckBox.setOnCheckedChangeListener { _, isChecked ->
+            if (userDeafulter == true){
+                binding.boostCheckBox.isChecked = false
+                Toast.makeText(this, "You can't Boost your job. kindly check your card's issue", Toast.LENGTH_SHORT).show()
+            }
+            else if (isChecked) {
+                boost_on = "on"
+                binding.filterRowLayout.visibility = View.VISIBLE
+            } else {
+                boost_on = "off"
+                binding.filterRowLayout.visibility = View.GONE
+            }
+        }
+
         init()
         initViewModel()
         initViewModel2()
         initIndustryViewModel()
+
         industryViewModel.industryAndQuestion(sessionManager.getValue(SessionManager.tokenKey))
         setOnClick()
         if (jobData != null){ // set old data for update
@@ -130,6 +187,28 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         }
     }
 
+    fun initUserDefaulterViewModel(hideBoostCheckbox: Boolean){
+        userDefaulterViewModel.checkIfUserIsDefaulter(sessionManager.getValue(SessionManager.tokenKey))
+        userDefaulterViewModel.userDeaulter.observe(this) { response ->
+            response?.let {
+                userDeafulter = it.isDefaulter?: false
+                if (it.isDefaulter == true){
+                    binding.boostCheckBox.visibility = View.VISIBLE
+                    binding.boostCheckBoxTitle.visibility = View.VISIBLE
+                }else if(jobData?.job_type=="boost"|| jobData?.card==false || hideBoostCheckbox==true){
+                    binding.boostCheckBox.visibility = View.GONE
+                    binding.boostCheckBoxTitle.visibility = View.GONE
+                }else{
+                    binding.boostCheckBox.visibility = View.VISIBLE
+                    binding.boostCheckBoxTitle.visibility = View.VISIBLE
+                }
+            }
+        }
+        viewModel.errorMessage.observe(this) {
+            Toast.makeText(this, it, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         removeViewModelListeners()
@@ -138,7 +217,6 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
 
     private fun init(){
         binding.toolbar.title.text = resources.getString(R.string.postAFreeJob)
-
         skillsList = mutableListOf()
         val layoutManager = FlexboxLayoutManager(this)
         layoutManager.flexDirection = FlexDirection.ROW
@@ -156,6 +234,11 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                 previewSkillsAdapter.notifyItemRangeChanged(position, skillsList.size)
             }
         }
+
+        binding.hireUrgrntlyButton.setOnClickListener {
+            showBoostJobTermsDialog()
+        }
+
 
         val layoutManager2 = FlexboxLayoutManager(this)
         layoutManager2.flexDirection = FlexDirection.ROW
@@ -725,6 +808,9 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         jobMap["no_of_employees"] = binding.noOfEmployees.text.toString()
         jobMap["country"] = selectedCountry
         jobMap["state"] = selectedStates
+
+
+
         if (selectedWorkPlace == "remote"){
             jobMap["city"] = ""
         }else {
@@ -767,6 +853,9 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
 
         paramsMap["job"] = jobMap
         paramsMap["job_questions"] = newQuestionsMap
+        paramsMap["card_id"]= cardId_4_boost
+        paramsMap["boost"]= boost_on
+        paramsMap["date"]= date_4_boost
         val json = Gson().toJson(paramsMap)
         val requestBody: RequestBody = RequestBody.create("application/json".toMediaTypeOrNull(), json)
         if (jobData != null) { // set old data for update
@@ -906,6 +995,26 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                     " ${selectedSalaryType?.capitalize() ?: ""}"
         }
         binding.jobPreviewLay.detail.text = binding.editMotiLetter.text.toString()
+
+        if(boost_on=="on"){
+            binding.jobPreviewLay.badgeId.visibility = View.VISIBLE
+            binding.jobPreviewLay.duratiobSection.visibility = View.VISIBLE
+            if(date_4_boost.isNotEmpty()){
+                binding.jobPreviewLay.DurationLabel2.text = date_4_boost
+            }
+            else{
+                val today = Calendar.getInstance().time
+                val dateFormat = SimpleDateFormat("YYYY-MM-dd", Locale.getDefault())
+                val formattedDate = dateFormat.format(today)
+                binding.jobPreviewLay.DurationLabel2.text ="${formattedDate} - continue"
+            }
+        }
+        else{
+            binding.jobPreviewLay.badgeId.visibility = View.GONE
+            binding.jobPreviewLay.duratiobSection.visibility = View.GONE
+        }
+
+
     }
 
     override fun onClick(p0: View?) {
@@ -994,4 +1103,213 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
             csLoadingDialog.dismiss()
         }
     }
+
+    private fun showCardListInSelectOption(){
+        val sessionManager = SessionManager(this)
+        token = sessionManager.getValue(SessionManager.tokenKey)
+        cardList.clear()
+        cardIdMap.clear()
+        // Set up Spinner adapter
+        val spinner: Spinner = findViewById(R.id.selectCardOption)
+        adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_item,
+            cardList
+        )
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinner.adapter = adapter
+
+        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
+                val selectedLabel = parent.getItemAtPosition(position) as String
+                cardId_4_boost = cardIdMap[selectedLabel] ?: 0
+
+//                Toast.makeText(this@PostJob, "Selected: $selectedLabel (ID: $cardId_4_boost)",Toast.LENGTH_SHORT).show()
+
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>) {
+                // Optional: handle when no item is selected
+            }
+        }
+
+
+        carModel.getCardForSelect(token)
+        carModel.card.observe(this, Observer { response ->
+            response?.let {
+                cardList.clear()
+                val uniqueLabels = mutableSetOf<String>()
+                it.data.forEach { card ->
+                    var cardLabel = ""
+                    if (card.cardType=="paypal"){
+                        if(card.paypalType=="" || card.paypalType==null){
+                            cardLabel = "${card.last4} (${card.cardType?.replaceFirstChar { it.uppercase() }})"
+                        }
+                        else{
+                            cardLabel = "**** **** **** ${card.last4}  (${card.paypalType?.replaceFirstChar { it.uppercase() }} - ${card.cardType?.replaceFirstChar { it.uppercase() }})"
+                        }
+                    }else{
+                        cardLabel = "**** **** **** ${card.last4}  (${card.cardType?.replaceFirstChar { it.uppercase() }})"
+                    }
+
+
+                    if (!cardIdMap.containsKey(cardLabel)) {
+                        uniqueLabels.add(cardLabel)
+                        cardIdMap[cardLabel] = card.id ?: 0
+                    }
+                    uniqueLabels.add(cardLabel)
+                    isCardLoaded = true
+                    setupDateRangePicker()
+                }
+
+                cardList.clear()
+                cardList.addAll(uniqueLabels)
+                adapter.notifyDataSetChanged()
+                var hideBoostCheckbox = false
+                if (uniqueLabels.isEmpty() || uniqueLabels.size == 0) {
+                    hideBoostCheckbox=true
+                    initUserDefaulterViewModel(hideBoostCheckbox)
+                }
+                else{
+                    hideBoostCheckbox=false
+                    initUserDefaulterViewModel(hideBoostCheckbox)
+                }
+            }
+        })
+
+
+
+//
+
+    }
+
+    private fun setupDateRangePicker() {
+        val constraintsBuilder = CalendarConstraints.Builder()
+            .setValidator(DateValidatorPointForward.now()) // disables all dates before today
+
+        val dateRangePicker = MaterialDatePicker.Builder.dateRangePicker()
+            .setTitleText("Start date - End date")
+            .setCalendarConstraints(constraintsBuilder.build())
+            .build()
+
+        val dateRangePickerText: TextView = findViewById(R.id.dateRangePicker)
+        dateRangePickerText.setOnClickListener {
+            if (!dateRangePicker.isAdded) {
+                dateRangePicker.show(supportFragmentManager, "date_range_picker")
+            }
+        }
+
+        dateRangePicker.addOnPositiveButtonClickListener { selection ->
+            val formatter = SimpleDateFormat("YYYY-MM-dd", Locale.US)
+            val startDate = formatter.format(Date(selection.first))
+            val endDate = formatter.format(Date(selection.second))
+            dateRangePickerText.text = "$startDate to $endDate"
+            date_4_boost = "$startDate to $endDate"
+        }
+    }
+
+    private fun showBoostJobTermsDialog() {
+        val introText = "Sponsor your job to quickly find and hire the right fit for your organization. " +
+                "Boosting your job means your job listing will get better visibility and show up more often in search results, " +
+                "making it easier for job seekers to find and apply.\n\n"
+
+        val boldHeader = "Quickly review our terms for a sponsored job:\n\n"
+
+        val bulletPoints = listOf(
+            "Boosting a job puts your opening at the top of relevant job search pages.",
+            "You can boost a job for a minimum of 2 days.",
+            "We charge a minimal amount of \$3 per day for a job boost.",
+            "You can use “Urgently Hiring” badge for free for the first 2 days.",
+            "We will charge only \$1 per day after 2 days of continuous usage of “Urgently Hiring” badge.",
+            "You can always update amount, pause or close your boosted job from your employer dashboard.",
+            "Adding a valid credit card or PayPal is mandatory before boosting a job."
+        )
+
+        val builder = SpannableStringBuilder()
+
+        // Add intro paragraph
+        builder.append(introText)
+
+        // Add bold header
+        val startBold = builder.length
+        builder.append(boldHeader)
+        builder.setSpan(
+            StyleSpan(Typeface.BOLD),
+            startBold,
+            builder.length,
+            Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+
+        // Bold keywords logic
+        val boldOnce = mutableSetOf<String>() // for one-time-bold phrases
+        val phrasesToBoldOnce = listOf("2 days")
+        val phrasesToBoldAlways = listOf("\$3 per day", "Urgently Hiring")
+
+        bulletPoints.forEach { point ->
+            val bulletText = SpannableString("$point\n")
+
+            // Custom bold bullet
+            bulletText.setSpan(
+                BulletSpan(20, Color.BLACK, 6), // gap = 20px, bullet = black, radius = 12px
+                0,
+                bulletText.length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+
+            // Bold "once" phrases (like "2 days") only first time
+            phrasesToBoldOnce.forEach { phrase ->
+                if (!boldOnce.contains(phrase)) {
+                    val start = point.indexOf(phrase)
+                    if (start >= 0) {
+                        bulletText.setSpan(
+                            StyleSpan(Typeface.BOLD),
+                            start,
+                            start + phrase.length,
+                            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                        )
+                        boldOnce.add(phrase)
+                    }
+                }
+            }
+
+            // Bold "always" phrases
+            phrasesToBoldAlways.forEach { phrase ->
+                var searchStart = 0
+                while (true) {
+                    val start = point.indexOf(phrase, searchStart)
+                    if (start == -1) break
+                    bulletText.setSpan(
+                        StyleSpan(Typeface.BOLD),
+                        start,
+                        start + phrase.length,
+                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                    )
+                    searchStart = start + phrase.length
+                }
+            }
+
+            builder.append(bulletText)
+        }
+
+        // Scrollable TextView
+        val scrollView = ScrollView(this)
+        val textView = TextView(this).apply {
+            text = builder
+            textSize = 15f
+            typeface = Typeface.SANS_SERIF
+            setLineSpacing(10f, 1.1f)
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            setPadding(48, 48, 48, 48)
+        }
+        scrollView.addView(textView)
+
+        // Show the AlertDialog
+        AlertDialog.Builder(this)
+            .setTitle("Boost Job Terms")
+            .setView(scrollView)
+            .setPositiveButton("Okay") { dialog, _ -> dialog.dismiss() }
+            .show()
+    }
+
+
 }

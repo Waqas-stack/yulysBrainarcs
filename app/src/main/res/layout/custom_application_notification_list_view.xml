@@ -8,70 +8,83 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/_15sdp"
-        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
         <TextView
             android:id="@+id/name"
+            style="@style/homeTitleText"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="UI/UX Designer"
-            style="@style/homeTitleText"
-            android:layout_marginTop="@dimen/_5sdp"
-            android:layout_marginStart="@dimen/_10sdp"
             android:layout_gravity="center"
-            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginStart="@dimen/_10sdp"
+            android:layout_marginTop="@dimen/_15sdp"
+            android:paddingTop="@dimen/_10sdp"
+            android:text="UI/UX Designer"
+            app:layout_constraintEnd_toStartOf="@id/nextBtn"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/nextBtn"/>
+            app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             android:id="@+id/companyName"
+            style="@style/JobListItemCity"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="Google Inc"
             android:fontFamily="@font/roboto_regular"
-            style="@style/JobListItemCity"
+            android:text="Google Inc"
             android:textSize="@dimen/_12sdp"
-            app:layout_constraintTop_toBottomOf="@id/name"
+            app:layout_constraintEnd_toEndOf="@id/name"
             app:layout_constraintStart_toStartOf="@id/name"
-            app:layout_constraintEnd_toEndOf="@id/name"/>
+            app:layout_constraintTop_toBottomOf="@id/name" />
 
         <TextView
             android:id="@+id/status"
+            style="@style/JobListItemCity"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Application Sent"
-            style="@style/JobListItemCity"
-            android:background="@drawable/border_only"
-            android:paddingVertical="@dimen/_3sdp"
-            android:paddingHorizontal="@dimen/_8sdp"
-            android:textSize="@dimen/_10sdp"
-            android:layout_marginVertical="@dimen/_12sdp"
             android:layout_gravity="center"
-            app:layout_constraintTop_toBottomOf="@id/companyName"
+            android:layout_marginVertical="@dimen/_12sdp"
+            android:background="@drawable/border_only"
+            android:paddingHorizontal="@dimen/_8sdp"
+            android:paddingVertical="@dimen/_3sdp"
+            android:text="Application Sent"
+            android:textSize="@dimen/_10sdp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="@id/companyName" />
+            app:layout_constraintStart_toStartOf="@id/companyName"
+            app:layout_constraintTop_toBottomOf="@id/companyName" />
 
         <ImageView
             android:id="@+id/nextBtn"
             android:layout_width="@dimen/_22sdp"
             android:layout_height="@dimen/_22sdp"
             android:src="@drawable/arrow_next_without_tail"
-            app:layout_constraintTop_toTopOf="@id/name"
+            app:layout_constraintBottom_toBottomOf="@id/name"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toBottomOf="@id/name"/>
+            app:layout_constraintTop_toTopOf="@id/name" />
 
 
         <View
             android:id="@+id/view1"
             android:layout_width="0dp"
             android:layout_height="1dp"
-            android:background="@color/lightGrey"
             android:layout_marginTop="@dimen/_10sdp"
+            android:background="@color/lightGrey"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"/>
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <ImageView
+            android:id="@+id/hiringbadepic"
+            android:layout_width="@dimen/_67sdp"
+            android:layout_height="@dimen/_15sdp"
+            app:srcCompat="@drawable/badge" />
+
+        <ImageView
+            android:id="@+id/boostpic"
+            android:layout_width="@dimen/_70sdp"
+            android:layout_height="@dimen/_31sdp"
+            app:srcCompat="@drawable/boost" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

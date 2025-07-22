@@ -113,6 +113,20 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
                         binding.companyName.text = it.jobCompany
                         binding.city.text = "${it.state_name}, ${it.country_name}"
 //            binding.salary.text = "$ ${it.minSalary} - $ ${it.maxSalary}/hr"
+                        if(it.job_type=="boost"){
+                            if(it.badgeStatus==true){
+                                binding.boostpic.visibility = View.GONE
+                                binding.urgenthiringpic.visibility = View.VISIBLE
+                            }else{
+//                                binding.boostpic.visibility = View.VISIBLE
+                                binding.urgenthiringpic.visibility = View.GONE
+                            }
+
+                        }else{
+                            binding.boostpic.visibility = View.GONE
+                            binding.urgenthiringpic.visibility = View.GONE
+                        }
+
 
                         if (it.minSalary != null && it.maxSalary != null) {
                             binding.salary.text = buildSalaryRangeText(it.currency, it.salary_type,
@@ -165,6 +179,21 @@ class ApplicationStatus : AppCompatActivity(), OnClickListener {
                 binding.companyName.text = it.jobCompany
                 binding.city.text = "${it.state_name}, ${it.country_name}"
 //            binding.salary.text = "$ ${it.minSalary} - $ ${it.maxSalary}/hr"
+
+                if(it.job_type=="boost"){
+                    if(it.badgeStatus==true){
+                        binding.boostpic.visibility = View.GONE
+                        binding.urgenthiringpic.visibility = View.VISIBLE
+                    }else{
+//                        binding.boostpic.visibility = View.VISIBLE
+                        binding.urgenthiringpic.visibility = View.GONE
+                    }
+
+                }else{
+                    binding.boostpic.visibility = View.GONE
+                    binding.urgenthiringpic.visibility = View.GONE
+                }
+
 
                 if (it.minSalary != null && it.maxSalary != null) {
                     binding.salary.text = buildSalaryRangeText(it.currency, it.salary_type,

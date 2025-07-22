@@ -187,7 +187,7 @@
     <string name="noChatsYet">No Chats Yet!</string>
     <string name="postFirstFreeJobAndChat">Post your first free job and start scheduling interviews with instant chats.</string>
     <string name="messages">Messages</string>
-    <string name="postAFreeJob">Post A Free Job</string>
+    <string name="postAFreeJob">Post a Job</string>
     <string name="greetings">Greetings!</string>
     <string name="recommendations">Recommendations</string>
     <string name="nothingFound">Nothing Found!</string>
@@ -196,4 +196,6 @@
     <string name="reviewYourApplication">Review your application</string>
     <string name="upload">Upload</string>
     <string name="createANewCV">Review and Submit</string>
+    <string name="rejected_underlined"><u>Rejected</u></string>
+
 </resources>

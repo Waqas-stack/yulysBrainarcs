@@ -216,7 +216,7 @@ interface ApiInterface {
 
     @Headers("Accept: application/json")
     @GET("${Constants.apiV1}employer/jobs")
-    suspend fun postedJobs(@Header("Authorization") auth: String, @Query("page") page: Int): Response<PostJobModel>
+    suspend fun postedJobs(@Header("Authorization") auth: String, @Query("page") page: Int,  @Query("job_type") job_type: String): Response<PostJobModel>
 
     @Headers("Accept: application/json")
     @PATCH("${Constants.apiV1}employer/jobs/{slug}")
@@ -372,4 +372,76 @@ interface ApiInterface {
     @POST("${Constants.apiV1}jobs/report_job")
     suspend fun reportJob(@Header("Authorization") auth: String,
                         @Body postBody: RequestBody): Response<ReportJobResponse>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}employer/cards")
+    suspend fun getCard(@Header("Authorization") auth: String, @Query("page") page: Int?): Response<CardList>
+
+    @Headers("Accept: application/json")
+    @GET("${Constants.apiV1}employer/cards/card_select")
+    suspend fun getCardForSelect(@Header("Authorization") auth: String): Response<CardList>
+
+    @Headers("Accept: application/json")
+    @DELETE("${Constants.apiV1}employer/cards/{id}")
+    suspend fun deleteCard(@Header("Authorization") auth: String,
+                           @Path("id") cardId: String): Response<CardList>
+
+    @GET("${Constants.apiV1}employer/cards/boost_job")
+    suspend fun boostJob(
+        @Header("Authorization") auth: String,
+        @Query("date") dateRange: String,
+        @Query("card_id") cardId: Int,
+        @Query("job_id") jobId: Int
+    ): Response<BoostJobList>
+
+    @GET("${Constants.apiV1}employer/cards/boost_status")
+    suspend fun boostJobStatus(
+        @Header("Authorization") auth: String,
+        @Query("status") status: String,
+        @Query("job_id") jobId: Int
+    ): Response<BoostJobList>
+
+    @GET("${Constants.apiV1}employer/cards/payment_history")
+    suspend fun getPaymentHistory(
+        @Header("Authorization") auth: String,
+        @Query("q") q: String?,
+        @Query("page") page: Int
+    ): Response<PaymentHistoryList>
+
+    @GET("${Constants.apiV1}employer/is_defaulter")
+    suspend fun checkIfUserIsDefaulter(
+        @Header("Authorization") auth: String,
+    ): Response<UserDefaulter>
+
+    @FormUrlEncoded
+    @POST("${Constants.apiV1}employer/cards")
+    suspend fun createCard(
+        @Header("Authorization") auth: String,
+        @Field("payment_method_id") paymentMethodId: String,
+        @Field("job_id") jobId: Int?,
+        @Field("date") dateRange: String?
+    ): Response<CardList>
+
+    @GET("${Constants.apiV1}employer/cards/generate_client_token")
+    suspend fun getClientToken(
+        @Header("Authorization") auth: String,
+    ): Response<ClientTokenResponse>
+
+    @FormUrlEncoded
+    @POST("${Constants.apiV1}employer/cards/save_billing_token")
+    suspend fun createPaypal(
+        @Header("Authorization") auth: String,
+        @Field("payment_method_nonce") nonce: String,
+        @Field("payer_id") payerId: String,
+    ): Response<PaypalList>
+
+
+    @GET("${Constants.apiV1}employer/cards/refund_request")
+    suspend fun refundRequest(
+        @Header("Authorization") auth: String,
+        @Query("payment_history_id") paymentHistoryId: String,
+        @Query("refund_reason") refundReason: String,
+    ): Response<RefundPayment>
+
+
 }

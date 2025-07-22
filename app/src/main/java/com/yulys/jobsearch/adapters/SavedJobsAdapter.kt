@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
@@ -79,6 +80,15 @@ private fun bind(holder: SavedJobsViewHolder, savedJobData: SavedJobData){
     holder.jobTitle.text = truncatedTitle
 //    holder.jobTitle.text = savedJobData.jobs.jobTitle
     holder.companyName.text = savedJobData.jobs.jobCompany
+    val boostJob = savedJobData.jobs
+    if (boostJob.job_type=="boost" && boostJob.job_status==true) {
+        if (boostJob.badgeStatus == true){
+            holder.badgeIcon.visibility = View.VISIBLE
+        }
+        else{
+//            holder.boostIcon.visibility = View.VISIBLE
+        }
+    }
     holder.city.text = "${savedJobData.jobs.state_name}, ${savedJobData.jobs.country_name}"
 //    holder.salary.text = "$"+ savedJobData.jobs.minSalary +" - $"+ savedJobData.jobs.maxSalary +" /hr"
     if (savedJobData.jobs.minSalary != null && savedJobData.jobs.maxSalary != null) {
@@ -144,6 +154,8 @@ class SavedJobsViewHolder(itemView: CustomRecommendedJobListViewBinding) : Recyc
     val salary: TextView = itemView.salary
     val employmentRecycler = itemView.employmentTypeRecycler
     val jobExpired = itemView.expiredJob
+    val boostIcon: ImageView = itemView.boost
+    val badgeIcon: ImageView = itemView.urgent
     init {
         employmentRecycler.layoutManager = LinearLayoutManager(itemView.root.context, LinearLayoutManager.HORIZONTAL, false)
     }

@@ -2,9 +2,11 @@ package com.yulys.jobsearch.adapters
 
 import android.annotation.SuppressLint
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
@@ -104,7 +106,6 @@ private fun bind(holder: RecentViewHolder, recommendedJobModel: RecommendedJobMo
     holder.companyName.text = recommendedJobModel.companyName
     holder.city.text = recommendedJobModel.city
     holder.salary.text = recommendedJobModel.salary
-
     if (recommendedJobModel.bookMark!!){
         holder.bookMarkImage.setImageResource(R.drawable.book_mark_icon)
     }else {
@@ -121,6 +122,7 @@ class RecentViewHolder(itemView: CustomRecommendedJobListViewBinding) : Recycler
     val city: TextView = itemView.city
     val salary: TextView = itemView.salary
     val employmentRecycler = itemView.employmentTypeRecycler
+
     init {
         employmentRecycler.layoutManager = LinearLayoutManager(itemView.root.context, LinearLayoutManager.HORIZONTAL, false)
     }

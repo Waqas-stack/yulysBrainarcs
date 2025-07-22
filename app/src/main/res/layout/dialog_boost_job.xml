@@ -1,0 +1,58 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <!-- Label for Select Card -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Select Card"
+        android:textStyle="bold"
+        android:textSize="14sp"
+        android:layout_marginBottom="4dp" />
+
+    <!-- Select Card Spinner -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <Spinner
+            android:id="@+id/select_card_spinner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/edit_text_shadow"
+            android:padding="@dimen/_10sdp"
+            android:spinnerMode="dropdown" />
+
+        <ImageView
+            android:id="@+id/selectCardOptionIcon"
+            android:layout_width="@dimen/_12sdp"
+            android:layout_height="@dimen/_7sdp"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="@dimen/_14sdp"
+            android:src="@drawable/drop_down_icon_blue" />
+    </FrameLayout>
+
+    <!-- Label for Date Range Picker -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Select Duration"
+        android:textStyle="bold"
+        android:textSize="14sp"
+        android:layout_marginTop="@dimen/_20sdp"
+        android:layout_marginBottom="4dp" />
+
+    <!-- Date Range Picker Field -->
+    <EditText
+        android:id="@+id/boost_date_range"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/edit_text_shadow"
+        android:hint="Start date - End date"
+        android:padding="@dimen/_10sdp"
+        android:focusable="false"
+        android:clickable="true" />
+</LinearLayout>
