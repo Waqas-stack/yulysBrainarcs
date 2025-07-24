@@ -12,7 +12,7 @@ object Constants {
 //    const val baseUrl = "http://192.168.18.35:3000/"
 //    const val actionCableUrl = "ws://192.168.18.35:3000/cable"
 //    const val baseUrl = "https://yulys-backend.herokuapp.com/"  // staging
- //   const val actionCableUrl = "wss://yulys-backend.herokuapp.com/cable"   // staging
+//    const val actionCableUrl = "wss://yulys-backend.herokuapp.com/cable"   // staging
 
     const val publishableKey = "pk_live_51QgopUGCdnjrlQXiZ86yfav4vT67sBYUpwRiLS04WrYuiPKYzjoAOiNv02r3CH1DbrCYJ2JjmxpWTkC8ysasmK7s00Nv0NZ60v"
     const val baseUrl = "https://yulys.com/"   // live
