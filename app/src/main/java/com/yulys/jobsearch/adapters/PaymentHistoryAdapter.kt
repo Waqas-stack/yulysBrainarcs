@@ -51,7 +51,8 @@ class PaymentHistoryAdapter(
         }else{
             holder.tvAmount.text = "- $${(payment.totalAmount ?: 0)/100}"
         }
-        holder.tvDays.text = "Boost: ${payment.boostDays ?: 0} days | Badge: ${payment.badgeDays ?: 0} days ${payment.refundStatus}"
+//        holder.tvDays.text = "Boost: ${payment.boostDays ?: 0} days | Badge: ${payment.badgeDays ?: 0} days ${payment.refundStatus}"
+        holder.tvDays.text = "Boost: ${payment.boostDays ?: 0} days | Badge: ${payment.badgeDays ?: 0} days "
         holder.tvLast4.text = "**** ${payment.cardNumber} ( ${payment.cardType?.uppercase()} )"
 
         holder.getRefundBtn.visibility = View.GONE

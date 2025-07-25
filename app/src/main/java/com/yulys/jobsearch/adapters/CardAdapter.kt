@@ -46,7 +46,7 @@ class CardAdapter(private val cardList: MutableList<Card>, private val onDeleteC
         }
         else{
 //            holder.last4.text = "**** **** **** ${card.last4} (${card.paypalType})"
-            holder.last4.text = "Paypal"
+            holder.last4.text = "${card.last4}"
         }
 
         if (card.expMonth==null ){
