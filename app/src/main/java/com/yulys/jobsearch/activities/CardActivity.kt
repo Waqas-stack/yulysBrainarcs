@@ -82,7 +82,7 @@ class CardActivity : AppCompatActivity(), PayPalListener {
 
         val sessionManager = SessionManager(this)
         token = sessionManager.getValue(SessionManager.tokenKey)
-        userDefaulterViewModel.checkIfUserIsDefaulter(sessionManager.getValue(SessionManager.tokenKey))
+        userDefaulterViewModel.checkIfUserIsDefaulter(token)
 
 
 
@@ -121,21 +121,17 @@ class CardActivity : AppCompatActivity(), PayPalListener {
         binding.toolbar.paypalbutton.setOnClickListener {
             if (!paypalClientToken.isNullOrEmpty()) {
 
-                if (userDeafulter == true){
+                if (userDeafulter == false && adapter.paypalboost ==true){
                     val layout = layoutInflater.inflate(R.layout.custom_toast, null)
                     val text = layout.findViewById<TextView>(R.id.toast_text)
-
                     text.text = "Account cannot be switched because this PayPal account is currently linked to an active job boost."
-
                     val toast = Toast(applicationContext)
                     toast.duration = Toast.LENGTH_LONG
                     toast.view = layout
                     toast.setGravity(Gravity.BOTTOM, 0, 200) // You can adjust position if needed
                     toast.show()
-
-//                    Toast.makeText(this, "Account cannot be switched because this PayPal account is currently linked to an active job boost.", Toast.LENGTH_SHORT).show()
-
                 }else{
+
                     startPayPalVaultFlow()
                 }
 
@@ -228,15 +224,15 @@ class CardActivity : AppCompatActivity(), PayPalListener {
             response?.let {
                 userDeafulter = it.isDefaulter ?: false
 
-                if (userDeafulter == true) {
-                    // Change text, background, and text color
-//                    binding.toolbar.paypalbutton.text = "Disable"
-                    binding.toolbar.paypalbutton.setBackgroundResource(R.drawable.paypal_changen)
-                } else {
-//                    // Reset to normal PayPal button
-//                    binding.toolbar.paypalbutton.text = "Paypal"
-                    binding.toolbar.paypalbutton.setBackgroundResource(R.drawable.paypal_btn)
-                }
+//                if (userDeafulter == false && adapter.paypalboost ==true) {
+//
+//                    Toast.makeText(this,"${adapter.paypalboost} $userDeafulter",Toast.LENGTH_LONG).show()
+//                    binding.toolbar.paypalbutton.setBackgroundResource(R.drawable.paypal_changen)
+//                } else {
+//
+//                    Toast.makeText(this,"else ${adapter.paypalboost} $userDeafulter",Toast.LENGTH_LONG).show()
+//                    binding.toolbar.paypalbutton.setBackgroundResource(R.drawable.paypal_btn)
+//                }
             }
         }
 
@@ -256,7 +252,9 @@ class CardActivity : AppCompatActivity(), PayPalListener {
 //                    adapter.addCards(it.data)
 //                }
                 if (it.data.isNotEmpty()) {
-                    adapter.addCards(it.data)
+//                    adapter.addCards(it.data)
+                    adapter.clearCards()
+                    showCards(currentPage)
                     binding.noDataFound.visibility = View.GONE
                 }else{
                     binding.noDataFound.visibility = View.VISIBLE

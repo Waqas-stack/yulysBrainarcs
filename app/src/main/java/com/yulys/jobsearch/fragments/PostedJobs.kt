@@ -181,6 +181,11 @@ class PostedJobs : Fragment(), OnClickListener {
         super.onResume()
         // 🔹 Add this line to check for updates
         checkForUpdates()
+       val sessionManager = SessionManager(requireContext())
+       val tokenresume = sessionManager.getValue(SessionManager.tokenKey)
+       cardList.clear()
+       cardIdMap.clear()
+       carModel.getCardForSelect(tokenresume)
     }
 
     private fun checkForUpdates() {
