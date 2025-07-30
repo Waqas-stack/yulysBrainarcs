@@ -209,7 +209,7 @@ class StripeActivity : AppCompatActivity() {
     private fun getCardMaxLength(brand: CardBrand): Int {
         return when (brand) {
             CardBrand.UnionPay -> 23
-            CardBrand.AmericanExpress -> 17  // 15 digits + 2 spaces
+            CardBrand.AmericanExpress -> 18  // 15 digits + 2 spaces
             else -> 19                        // 16 digits + 3 spaces
         }
     }

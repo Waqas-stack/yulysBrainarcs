@@ -4,12 +4,14 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -33,6 +35,8 @@ import kotlinx.coroutines.flow.collectLatest
 import com.yulys.jobsearch.model.apiResponse.Card
 import com.yulys.jobsearch.viewModels.ClientToken
 import com.yulys.jobsearch.viewModels.PaypalViewModel
+import com.yulys.jobsearch.viewModels.UserDefaulterViewModel
+
 //import com.braintreepayments.api.PayPalFlowCallback
 
 
@@ -43,12 +47,16 @@ class CardActivity : AppCompatActivity(), PayPalListener {
     private val viewModel: CardViewModel by viewModels()
     private val clientViewModel: ClientToken by viewModels()
     private val paypalViewModel: PaypalViewModel by viewModels()
+    private val userDefaulterViewModel: UserDefaulterViewModel by viewModels()
     private lateinit var adapter: CardAdapter
 
 
     private var paypalClientToken: String = ""
     private var token: String = ""
     private var d_card: Card? = null
+    private var selectedCarda: Card? = null
+    var userDeafulter: Boolean? = null
+
     private var currentPage = 1
     private var isLoading = false
     private var isLastPage = false
@@ -60,6 +68,7 @@ class CardActivity : AppCompatActivity(), PayPalListener {
         super.onCreate(savedInstanceState)
         binding = ActivityCardBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
 
         binding.toolbar.addCardBtn.visibility = View.VISIBLE
         binding.toolbar.addCardBtn.setOnClickListener {
@@ -73,6 +82,10 @@ class CardActivity : AppCompatActivity(), PayPalListener {
 
         val sessionManager = SessionManager(this)
         token = sessionManager.getValue(SessionManager.tokenKey)
+        userDefaulterViewModel.checkIfUserIsDefaulter(sessionManager.getValue(SessionManager.tokenKey))
+
+
+
 
         // ✅ Initialize adapter here with an empty list
         adapter = CardAdapter(mutableListOf()) { card ->
@@ -80,6 +93,9 @@ class CardActivity : AppCompatActivity(), PayPalListener {
         }
         binding.cardRecyclerView.layoutManager = LinearLayoutManager(this)
         binding.cardRecyclerView.adapter = adapter
+
+
+
 
         initViewModel()
 //        showCards(currentPage)
@@ -104,11 +120,49 @@ class CardActivity : AppCompatActivity(), PayPalListener {
         })
         binding.toolbar.paypalbutton.setOnClickListener {
             if (!paypalClientToken.isNullOrEmpty()) {
-                startPayPalVaultFlow()
+
+                if (userDeafulter == true){
+                    val layout = layoutInflater.inflate(R.layout.custom_toast, null)
+                    val text = layout.findViewById<TextView>(R.id.toast_text)
+
+                    text.text = "Account cannot be switched because this PayPal account is currently linked to an active job boost."
+
+                    val toast = Toast(applicationContext)
+                    toast.duration = Toast.LENGTH_LONG
+                    toast.view = layout
+                    toast.setGravity(Gravity.BOTTOM, 0, 200) // You can adjust position if needed
+                    toast.show()
+
+//                    Toast.makeText(this, "Account cannot be switched because this PayPal account is currently linked to an active job boost.", Toast.LENGTH_SHORT).show()
+
+                }else{
+                    startPayPalVaultFlow()
+                }
+
             } else {
                 Toast.makeText(this, "PayPal client token is not available yet. Please try again shortly.", Toast.LENGTH_SHORT).show()
             }
         }
+
+
+
+//        binding.toolbar.paypalbutton.setOnClickListener {
+////            userDefaulterViewModel.checkIfUserIsDefaulter(sessionManager.getValue(SessionManager.tokenKey))
+//
+//            if (!paypalClientToken.isNullOrEmpty()) {
+//                if (userDeafulter == false) {
+//                    Toast.makeText(this, "account cannot be switched because this PayPal account is currently linked to an active job boost", Toast.LENGTH_SHORT).show()
+//
+//                } else {
+//                    startPayPalVaultFlow()
+////                    Toast.makeText(this, " ${userDeafulter}  switched because this PayPal account is currently linked to an active job boost.", Toast.LENGTH_SHORT).show()
+//
+//                }
+//            } else {
+//                Toast.makeText(this, "PayPal client token is not available yet. Please try again shortly.", Toast.LENGTH_SHORT).show()
+//            }
+//        }
+
     }
 
     override fun onResume() {
@@ -167,6 +221,26 @@ class CardActivity : AppCompatActivity(), PayPalListener {
                 showloader()
             }
         }
+
+
+
+        userDefaulterViewModel.userDeaulter.observe(this) { response ->
+            response?.let {
+                userDeafulter = it.isDefaulter ?: false
+
+                if (userDeafulter == true) {
+                    // Change text, background, and text color
+//                    binding.toolbar.paypalbutton.text = "Disable"
+                    binding.toolbar.paypalbutton.setBackgroundResource(R.drawable.paypal_changen)
+                } else {
+//                    // Reset to normal PayPal button
+//                    binding.toolbar.paypalbutton.text = "Paypal"
+                    binding.toolbar.paypalbutton.setBackgroundResource(R.drawable.paypal_btn)
+                }
+            }
+        }
+
+
         clientViewModel.errorMessage.observe(this) { error ->
             error?.let {
                 isLoading = false
