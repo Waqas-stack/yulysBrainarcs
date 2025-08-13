@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -521,24 +523,51 @@ class PostedJobs : Fragment(), OnClickListener {
 //            } catch (e: Exception) {
 //                // Handle exceptions to avoid crashes
 //                e.printStackTrace()
-//                // Optionally log the exception or show a user-friendly message
+//                // Optionally log the exception or show a u   ser-friendly message
 //            }
         }
 //        showLoader(true)
 //        postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), currentPage, job_type)
 
 
-        boostModel.boostJobsResponse.observe(viewLifecycleOwner, Observer { response ->
-            Toast.makeText(requireContext(), "${response.message}", Toast.LENGTH_SHORT).show()
-//            showLoader(true)
-            postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), 1, job_type)
+//        boostModel.boostJobsResponse.observe(viewLifecycleOwner, Observer { response ->
+//            Toast.makeText(requireContext(), "waqas ${response.message}", Toast.LENGTH_SHORT).show()
+////            showLoader(true)
+//            postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), 1, job_type)
+//
+//        })
+        boostModel.boostJobsResponse.observe(viewLifecycleOwner) { response ->
+            response?.let {
+                Toast.makeText(requireContext(), "${it.message}", Toast.LENGTH_SHORT).show()
 
-        })
+                // Clear LiveData so this message doesn’t show again after back-navigation
+                boostModel.clearBoostResponse()
 
-        boostModel.errorMessage.observe(viewLifecycleOwner, Observer { response ->
-            Toast.makeText(requireContext(), "${response}", Toast.LENGTH_SHORT).show()
-            showLoader(false)
-        })
+                postedViewModel.postedJobs(
+                    sessionManager.getValue(SessionManager.tokenKey), 1, job_type
+                )
+            }
+        }
+
+
+//        boostModel.errorMessage.observe(viewLifecycleOwner, Observer { response ->
+//            Toast.makeText(requireContext(), "${response}", Toast.LENGTH_SHORT).show()
+//            showLoader(false)
+//        })
+
+        boostModel.errorMessage.observe(viewLifecycleOwner) { response ->
+            response?.let {
+                val toast = Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT)
+                toast.show()
+                boostModel.clearErrorMessage()
+                Handler(Looper.getMainLooper()).postDelayed({
+                    toast.cancel()
+                }, 1000)
+
+                showLoader(false)
+            }
+        }
+
     }
 
     /**

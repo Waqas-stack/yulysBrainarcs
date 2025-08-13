@@ -36,6 +36,8 @@ import com.yulys.jobsearch.model.apiResponse.Card
 import com.yulys.jobsearch.viewModels.ClientToken
 import com.yulys.jobsearch.viewModels.PaypalViewModel
 import com.yulys.jobsearch.viewModels.UserDefaulterViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 //import com.braintreepayments.api.PayPalFlowCallback
 
@@ -83,6 +85,7 @@ class CardActivity : AppCompatActivity(), PayPalListener {
         val sessionManager = SessionManager(this)
         token = sessionManager.getValue(SessionManager.tokenKey)
         userDefaulterViewModel.checkIfUserIsDefaulter(token)
+        clientViewModel.getClientToken(token)
 
 
 
@@ -118,6 +121,19 @@ class CardActivity : AppCompatActivity(), PayPalListener {
                 }
             }
         })
+        userDefaulterViewModel.userDeaulter.observe(this) { response ->
+            response?.let {
+                userDeafulter = it.isDefaulter ?: false
+                lifecycleScope.launch {
+                    delay(100)
+                    if (userDeafulter == false && adapter.paypalboost == true) {
+                        binding.toolbar.paypalbutton.setBackgroundResource(R.drawable.paypal_changen)
+                    } else {
+                        binding.toolbar.paypalbutton.setBackgroundResource(R.drawable.paypal_btn)
+                    }
+                }
+            }
+        }
         binding.toolbar.paypalbutton.setOnClickListener {
             if (!paypalClientToken.isNullOrEmpty()) {
 
@@ -126,12 +142,11 @@ class CardActivity : AppCompatActivity(), PayPalListener {
                     val text = layout.findViewById<TextView>(R.id.toast_text)
                     text.text = "Account cannot be switched because this PayPal account is currently linked to an active job boost."
                     val toast = Toast(applicationContext)
-                    toast.duration = Toast.LENGTH_LONG
+                    toast.duration = Toast.LENGTH_SHORT
                     toast.view = layout
                     toast.setGravity(Gravity.BOTTOM, 0, 200) // You can adjust position if needed
                     toast.show()
                 }else{
-
                     startPayPalVaultFlow()
                 }
 
@@ -139,6 +154,8 @@ class CardActivity : AppCompatActivity(), PayPalListener {
                 Toast.makeText(this, "PayPal client token is not available yet. Please try again shortly.", Toast.LENGTH_SHORT).show()
             }
         }
+
+
 
 
 
@@ -220,21 +237,7 @@ class CardActivity : AppCompatActivity(), PayPalListener {
 
 
 
-        userDefaulterViewModel.userDeaulter.observe(this) { response ->
-            response?.let {
-                userDeafulter = it.isDefaulter ?: false
 
-//                if (userDeafulter == false && adapter.paypalboost ==true) {
-//
-//                    Toast.makeText(this,"${adapter.paypalboost} $userDeafulter",Toast.LENGTH_LONG).show()
-//                    binding.toolbar.paypalbutton.setBackgroundResource(R.drawable.paypal_changen)
-//                } else {
-//
-//                    Toast.makeText(this,"else ${adapter.paypalboost} $userDeafulter",Toast.LENGTH_LONG).show()
-//                    binding.toolbar.paypalbutton.setBackgroundResource(R.drawable.paypal_btn)
-//                }
-            }
-        }
 
 
         clientViewModel.errorMessage.observe(this) { error ->
@@ -281,7 +284,7 @@ class CardActivity : AppCompatActivity(), PayPalListener {
         isLoading = true
         showloader()
         viewModel.fetchCard(token, page)
-        clientViewModel.getClientToken(token)
+//        clientViewModel.getClientToken(token)
     }
 
     private fun deleteCard(card: Card) {
@@ -347,9 +350,4 @@ class CardActivity : AppCompatActivity(), PayPalListener {
             Log.e("PayPal", "❌ PayPal error: ${error.message}")
         }
     }
-
-
-
-
-
 }

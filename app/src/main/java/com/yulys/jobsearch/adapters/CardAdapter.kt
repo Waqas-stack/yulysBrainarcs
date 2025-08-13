@@ -69,9 +69,9 @@ class CardAdapter(private val cardList: MutableList<Card>, private val onDeleteC
         }
 
 
-        if (card.boostJob==true && card.cardType=="paypal"){
-            paypalboost=true
-        }
+//        if (card.boostJob==true && card.cardType=="paypal"){
+//            paypalboost=true
+//        }
 
         if (card.boostJob==true  ){
             holder.deleteIcon.visibility = View.GONE
@@ -106,6 +106,8 @@ class CardAdapter(private val cardList: MutableList<Card>, private val onDeleteC
     fun addCards(newCards: List<Card>) {
         val oldSize = cardList.size
         cardList.addAll(0,newCards)
+        paypalboost = newCards.any { it.boostJob == true && it.cardType == "paypal" }
+
         notifyItemRangeInserted(0, newCards.size)
     }
 
