@@ -2,6 +2,7 @@ package com.yulys.jobsearch.fragments
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.app.Dialog
 import android.content.Intent
 import android.graphics.Bitmap
@@ -14,6 +15,7 @@ import android.renderscript.Allocation
 import android.renderscript.Element
 import android.renderscript.RenderScript
 import android.renderscript.ScriptIntrinsicBlur
+import android.text.InputType
 import android.text.method.HideReturnsTransformationMethod
 import android.text.method.PasswordTransformationMethod
 import android.util.Log
@@ -23,6 +25,7 @@ import android.view.View.OnClickListener
 import android.view.ViewGroup
 import android.view.Window
 import android.widget.AdapterView
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -60,6 +63,7 @@ import com.yulys.jobsearch.utils.Constants
 import com.yulys.jobsearch.utils.Countries
 import com.yulys.jobsearch.utils.SessionManager
 import com.yulys.jobsearch.utils.Utils
+import com.yulys.jobsearch.viewModels.PostJobViewModel
 import com.yulys.jobsearch.viewModels.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import de.hdodenhof.circleimageview.CircleImageView
@@ -82,6 +86,7 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
     private var param1: String? = null
     private var param2: String? = null
     private val userViewModel: UserViewModel by viewModels()
+    private val postedViewModel: PostJobViewModel by viewModels()
     @Inject
     lateinit var sessionManager: SessionManager
     @Inject
@@ -878,6 +883,16 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
                         }
                     })
             }
+
+
+
+
+
+
+
+
+
+
             R.id.resumeName -> {
                 if (Utils.checkStoragePermissions(requireContext())) {
                     selectPDF()
@@ -987,6 +1002,37 @@ class ProfileFragment : Fragment(), OnClickListener, CountryListener {
             }
         }
     }
+
+
+
+
+    private fun showPasswordPrompt() {
+        val input = EditText(requireContext()).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            hint = "Enter your password"
+        }
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("Confirm Password")
+            .setView(input)
+            .setPositiveButton("Delete") { _, _ ->
+                val enteredPassword = input.text.toString()
+                if (enteredPassword.isNotEmpty()) {
+                    // TODO: verify password via API before deletion
+//                    userViewModel.verifyPasswordAndDeleteAccount(
+//                        token = sessionManager.getValue(SessionManager.tokenKey),
+//                        userId = sessionManager.getIntValue(SessionManager.userIdKey).toString(),
+//                        password = enteredPassword
+//                    )
+                } else {
+                    Toast.makeText(requireContext(), "Password cannot be empty", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+
 
     private fun showImageDialog() {
         val dialog = Dialog(requireContext())

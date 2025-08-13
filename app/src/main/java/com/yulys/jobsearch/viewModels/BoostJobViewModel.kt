@@ -18,10 +18,10 @@ import javax.inject.Inject
 class BoostJobViewModel @Inject constructor(
     private val repository: BoostJobRepository
 ) : ViewModel() {
-    private val boostJobs = MutableLiveData<BoostJobList>()
-    val boostJobsResponse: LiveData<BoostJobList> = boostJobs
-    private val _errorMessage = MutableLiveData<String>()
-    val errorMessage: LiveData<String> = _errorMessage
+    private val boostJobs = MutableLiveData<BoostJobList?>()
+    val boostJobsResponse: LiveData<BoostJobList?> = boostJobs
+    private val _errorMessage = MutableLiveData<String?>()
+    val errorMessage: LiveData<String?> = _errorMessage
 
     fun boostJob(auth: String, dateRange: String, cardId: Int, jobId: Int) {
         viewModelScope.launch {
@@ -63,5 +63,13 @@ class BoostJobViewModel @Inject constructor(
                 _errorMessage.postValue("Error: ${e.localizedMessage}")
             }
         }
+    }
+
+    fun clearBoostResponse() {
+        boostJobs.value = null
+    }
+
+    fun clearErrorMessage() {
+        _errorMessage.value = null
     }
 }

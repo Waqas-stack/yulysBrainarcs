@@ -1143,10 +1143,15 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
                     var cardLabel = ""
                     if (card.cardType=="paypal"){
                         if(card.paypalType=="" || card.paypalType==null){
-                            cardLabel = "${card.last4} (${card.cardType?.replaceFirstChar { it.uppercase() }})"
+//                            cardLabel = "${card.last4} (${card.cardType?.replaceFirstChar { it.uppercase() }})"
+                            cardLabel = "${card.last4} (Paypal)"
+//                            cardLabel = "Paypal"
                         }
                         else{
-                            cardLabel = "**** **** **** ${card.last4}  (${card.paypalType?.replaceFirstChar { it.uppercase() }} - ${card.cardType?.replaceFirstChar { it.uppercase() }})"
+//                            cardLabel = " ${card.last4}  (${card.paypalType?.replaceFirstChar { it.uppercase() }} - ${card.cardType?.replaceFirstChar { it.uppercase() }})"
+//                            cardLabel = "Paypal"
+                            cardLabel = "${card.last4} (Paypal)"
+
                         }
                     }else{
                         cardLabel = "**** **** **** ${card.last4}  (${card.cardType?.replaceFirstChar { it.uppercase() }})"

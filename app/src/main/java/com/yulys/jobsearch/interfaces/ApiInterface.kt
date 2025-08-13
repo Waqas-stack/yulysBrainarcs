@@ -47,7 +47,7 @@ interface ApiInterface {
     suspend fun userDetail(@Header("Authorization") auth: String): Response<LoginResponse>
 
     @Headers("Accept: application/json")
-    @DELETE("${Constants.apiV1}user/users/{userId}")
+    @DELETE("${Constants.apiV1}employer/users/{userId}")
     suspend fun deleteUserAccount(@Header("Authorization") auth: String,
                                   @Path("userId") slug: String): Response<LoginResponse>
 

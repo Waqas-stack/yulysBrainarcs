@@ -46,6 +46,7 @@ class ApplicantAdapter : ListAdapter<JobData, ApplicantViewHolder>(DIFFUTIL_CALL
                 if (position != RecyclerView.NO_POSITION)
                     itemClickListener!!.onClick(position)
             }
+
         }
         return holder
     }

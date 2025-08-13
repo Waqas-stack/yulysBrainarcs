@@ -28,6 +28,7 @@ class CardAdapter(private val cardList: MutableList<Card>, private val onDeleteC
         val view = LayoutInflater.from(parent.context).inflate(R.layout.item_card, parent, false)
         return CardViewHolder(view)
     }
+    var paypalboost:Boolean=false
 
     override fun onBindViewHolder(holder: CardViewHolder, position: Int) {
         val card = cardList[position]
@@ -45,7 +46,8 @@ class CardAdapter(private val cardList: MutableList<Card>, private val onDeleteC
 
         }
         else{
-            holder.last4.text = "**** **** **** ${card.last4} (${card.paypalType})"
+//            holder.last4.text = "**** **** **** ${card.last4} (${card.paypalType})"
+            holder.last4.text = "${card.last4}"
         }
 
         if (card.expMonth==null ){
@@ -66,8 +68,15 @@ class CardAdapter(private val cardList: MutableList<Card>, private val onDeleteC
             holder.exp.text = " ${card.expMonth}/${card.expYear}"
         }
 
-        if (card.boostJob==true ){
+
+//        if (card.boostJob==true && card.cardType=="paypal"){
+//            paypalboost=true
+//        }
+
+        if (card.boostJob==true  ){
             holder.deleteIcon.visibility = View.GONE
+
+
         }
         else{
             holder.deleteIcon.visibility = View.VISIBLE
@@ -97,7 +106,10 @@ class CardAdapter(private val cardList: MutableList<Card>, private val onDeleteC
     fun addCards(newCards: List<Card>) {
         val oldSize = cardList.size
         cardList.addAll(0,newCards)
+        paypalboost = newCards.any { it.boostJob == true && it.cardType == "paypal" }
+
         notifyItemRangeInserted(0, newCards.size)
     }
+
 
 }
