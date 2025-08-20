@@ -1,5 +1,6 @@
 package com.yulys.jobsearch.viewModels
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -52,11 +53,16 @@ class BoostJobViewModel @Inject constructor(
                     boostJobs.postValue(response.body())
                 } else {
                     val errorBody = response.errorBody()?.string()
+                    val statusCode = response.code()
                     val message = try {
                         JSONObject(errorBody).getString("message")
                     } catch (e: Exception) {
-                        "Unknown error"
+//                        "Unknown error"
+                        "you can't close your boost job.Kindly check your card's issue"
                     }
+                    Log.d("BoostJobStatus", "Error response: $errorBody")
+                    Log.d("BoostJobStatus", "Error response statusCode: $statusCode")
+
                     _errorMessage.postValue(message)
                 }
             } catch (e: Exception) {
