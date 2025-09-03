@@ -260,6 +260,32 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
             holder.matchingBtn.visibility = View.VISIBLE
         }
 
+        if (model.spamstatus != null) {   // check value aa rahi hai ya nahi
+            if (model.spamstatus == "unchecked" || model.spamstatus == "spam") {
+                holder.editIcon.visibility = View.VISIBLE
+                holder.boostJobBtn.visibility = View.GONE
+                holder.closeJob.visibility = View.GONE
+                holder.pauseJob.visibility = View.GONE
+                holder.resumeJob.visibility = View.GONE
+                holder.urgentHiringJob.visibility = View.GONE
+                holder.expiredJob.visibility = View.GONE
+                holder.matchingBtn.visibility = View.GONE
+                holder.deleteIcon.visibility = View.GONE
+            }
+        }
+
+//        else if(model.spamstatus=="unchecked" && model.spamstatus=="spam"){
+//            holder.editIcon.visibility = View.GONE
+//            holder.boostJobBtn.visibility = View.GONE
+//            holder.closeJob.visibility = View.GONE
+//            holder.pauseJob.visibility = View.GONE
+//            holder.resumeJob.visibility = View.GONE
+//            holder.urgentHiringJob.visibility = View.GONE
+//            holder.expiredJob.visibility = View.GONE
+//            holder.matchingBtn.visibility = View.GONE
+//        }
+
+
         if(model.expired == true){
             holder.editIcon.visibility = View.INVISIBLE
             holder.boostJobBtn.visibility = View.GONE
