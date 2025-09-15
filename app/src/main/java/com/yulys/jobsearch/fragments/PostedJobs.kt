@@ -438,6 +438,7 @@ class PostedJobs : Fragment(), OnClickListener {
         binding.boostTab.setOnClickListener(this)
         binding.closTab.setOnClickListener(this)
         binding.expireTab.setOnClickListener(this)
+        binding.inreview.setOnClickListener(this)
     }
 
     /**
@@ -682,6 +683,14 @@ class PostedJobs : Fragment(), OnClickListener {
                     postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), 1, job_type)
                 }
             }
+            R.id.inreview ->{
+                if (job_type != "review"){
+                    job_type="review"
+                    showLoader(true)
+                    highlightSelectedTab()
+                    postedViewModel.postedJobs(sessionManager.getValue(SessionManager.tokenKey), 1, job_type)
+                }
+            }
         }
     }
 
@@ -692,6 +701,7 @@ class PostedJobs : Fragment(), OnClickListener {
         val activeTextColor = ContextCompat.getColor(requireContext(), R.color.white)
 
         val tabs = listOf(
+            binding.inreview,
             binding.freeTab,
             binding.boostTab,
             binding.closTab,
@@ -707,6 +717,7 @@ class PostedJobs : Fragment(), OnClickListener {
             "boost" -> binding.boostTab
             "close" -> binding.closTab
             "expire" -> binding.expireTab
+            "review" -> binding.inreview
             else -> binding.freeTab
         }
         selectedTab.setBackgroundResource(activeBg)
