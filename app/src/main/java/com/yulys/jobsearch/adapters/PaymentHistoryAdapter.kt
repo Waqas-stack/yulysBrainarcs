@@ -1,6 +1,7 @@
 package com.yulys.jobsearch.adapters
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,6 +12,9 @@ import com.yulys.jobsearch.R
 import com.yulys.jobsearch.fragments.RequestRefund
 import com.yulys.jobsearch.fragments.RequestRefund.OnRefundSubmittedListener
 import com.yulys.jobsearch.model.apiResponse.PaymentHistory
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 
 
 class PaymentHistoryAdapter(
@@ -22,6 +26,7 @@ class PaymentHistoryAdapter(
         val tvAmount: TextView = itemView.findViewById(R.id.tvAmount)
         val tvDays: TextView = itemView.findViewById(R.id.tvDays)
         val tvLast4: TextView = itemView.findViewById(R.id.tvLast4)
+//        val tvTimeDate: TextView = itemView.findViewById(R.id.timetxt) // NEW
         val getRefundBtn: TextView = itemView.findViewById(R.id.getRefund)
         val requestedBtn: TextView = itemView.findViewById(R.id.requested)
         val refundedBtn: TextView = itemView.findViewById(R.id.refunded)
@@ -67,6 +72,55 @@ class PaymentHistoryAdapter(
             "Not Requested" -> holder.getRefundBtn.visibility = View.VISIBLE
             "Requested" -> holder.requestedBtn.visibility = View.VISIBLE
         }
+
+        Log.d("PAYMENT_DATE", "raw created_at: ${payment.timeDate}")
+
+
+
+
+//        payment.timeDate?.let { rawDate ->
+//            try {
+//                // Server format = MM/dd/yyyy HH:mm:ss
+//                val inputFormat = SimpleDateFormat("MM/dd/yyyy HH:mm:ss", Locale.getDefault())
+//                // ❌ yeh line hata do
+//                // inputFormat.timeZone = TimeZone.getTimeZone("UTC")
+//
+//                val date = inputFormat.parse(rawDate)
+//
+//                // Output in 12hr format without seconds
+//                val outputFormat = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())
+//                // ✅ Device ke timezone me hi rakho
+//                outputFormat.timeZone = TimeZone.getDefault()
+//
+//                holder.tvTimeDate.text = outputFormat.format(date ?: rawDate)
+//            } catch (e: Exception) {
+//                holder.tvTimeDate.text = rawDate
+//            }
+//        } ?: run {
+//            holder.tvTimeDate.text = "N/A"
+//        }
+
+
+
+//        payment.timeDate?.let { rawDate ->
+//            try {
+//                // Backend ka format (MM/dd/yyyy HH:mm:ss)
+////                val inputFormat = SimpleDateFormat("MM/dd/yyyy HH:mm:ss", Locale.getDefault())
+////                inputFormat.timeZone = TimeZone.getTimeZone("UTC")
+//
+//                val date = inputFormat.parse(rawDate)
+//
+//                // Output format (12hr without seconds)
+//                val outputFormat = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())
+//                outputFormat.timeZone = TimeZone.getDefault()
+//
+//                holder.tvTimeDate.text = outputFormat.format(date ?: rawDate)
+//            } catch (e: Exception) {
+//                holder.tvTimeDate.text = rawDate // fallback
+//            }
+//        } ?: run {
+//            holder.tvTimeDate.text = "N/A"
+//        }
 
 
         holder.getRefundBtn.setOnClickListener {

@@ -117,6 +117,8 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/view1" />
 
+
+
         <TextView
             android:id="@+id/salary"
             android:layout_width="0dp"
@@ -137,6 +139,8 @@
             app:layout_constraintTop_toBottomOf="@id/city" />
 
 
+
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/employmentTypeRecycler"
             android:layout_width="match_parent"
@@ -146,6 +150,27 @@
             app:layout_constraintTop_toBottomOf="@id/salary">
 
         </androidx.recyclerview.widget.RecyclerView>
+
+
+        <TextView
+            android:id="@+id/reviewtext"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:ellipsize="none"
+            android:fontFamily="@font/roboto_medium"
+            android:visibility="gone"
+            android:singleLine="false"
+            android:text="review text"
+            android:textColor="@color/green_application_rejected"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/employmentTypeRecycler" />
+
+
 
         <com.google.android.flexbox.FlexboxLayout
             android:id="@+id/jobActionButtons"
@@ -157,7 +182,7 @@
             app:justifyContent="flex_start"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/employmentTypeRecycler">
+            app:layout_constraintTop_toBottomOf="@id/reviewtext">
 
             <TextView
                 android:id="@+id/matchingBtn"

@@ -14,81 +14,93 @@
         app:layout_constraintTop_toTopOf="parent" />
 
 
-    <com.google.android.flexbox.FlexboxLayout
-        android:id="@+id/tabActionButtons"
+    <HorizontalScrollView
+        android:id="@+id/jobesss"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_10sdp"
-        android:layout_marginBottom="@dimen/_10sdp"
-        app:flexWrap="wrap"
-        app:justifyContent="flex_start"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:scrollbars="none"
+        app:layout_constraintTop_toBottomOf="@id/toolbar"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/toolbar">
+        app:layout_constraintEnd_toEndOf="parent">
+        <com.google.android.flexbox.FlexboxLayout
+            android:id="@+id/tabActionButtons"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:layout_marginBottom="@dimen/_10sdp"
+            app:flexWrap="wrap"
+            app:justifyContent="flex_start"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/toolbar">
 
 
-        <TextView
-            android:id="@+id/inreview"
-            style="@style/accBtnText"
-            android:layout_width="@dimen/_60sdp"
-            android:layout_height="@dimen/_30sdp"
-            android:layout_margin="@dimen/_5sdp"
-            android:background="@drawable/blue_dim_bg"
-            android:fontFamily="@font/roboto_medium"
-            android:gravity="center"
-            android:text="Review"
-            android:textColor="@color/blue_btn" />
+            <TextView
+                android:id="@+id/inreview"
+                style="@style/accBtnText"
+                android:layout_width="@dimen/_60sdp"
+                android:layout_height="@dimen/_30sdp"
+                android:layout_margin="@dimen/_5sdp"
+                android:background="@drawable/blue_dim_bg"
+                android:fontFamily="@font/roboto_medium"
+                android:gravity="center"
+                android:text="Review"
+                android:textColor="@color/blue_btn" />
 
-        <TextView
-            android:id="@+id/freeTab"
-            style="@style/accBtnText"
-            android:layout_width="@dimen/_60sdp"
-            android:layout_height="@dimen/_30sdp"
-            android:layout_margin="@dimen/_5sdp"
-            android:background="@drawable/blue_dim_bg"
-            android:fontFamily="@font/roboto_medium"
-            android:gravity="center"
-            android:text="Free"
-            android:textColor="@color/blue_btn" />
+            <TextView
+                android:id="@+id/freeTab"
+                style="@style/accBtnText"
+                android:layout_width="@dimen/_60sdp"
+                android:layout_height="@dimen/_30sdp"
+                android:layout_margin="@dimen/_5sdp"
+                android:background="@drawable/blue_dim_bg"
+                android:fontFamily="@font/roboto_medium"
+                android:gravity="center"
+                android:text="Free"
+                android:textColor="@color/blue_btn" />
 
-        <TextView
-            android:id="@+id/boostTab"
-            style="@style/accBtnText"
-            android:layout_width="@dimen/_65sdp"
-            android:layout_height="@dimen/_30sdp"
-            android:layout_margin="@dimen/_5sdp"
-            android:background="@drawable/blue_dim_bg"
-            android:fontFamily="@font/roboto_medium"
-            android:gravity="center"
-            android:text="Boosted"
-            android:textColor="@color/blue_btn" />
+            <TextView
+                android:id="@+id/boostTab"
+                style="@style/accBtnText"
+                android:layout_width="@dimen/_65sdp"
+                android:layout_height="@dimen/_30sdp"
+                android:layout_margin="@dimen/_5sdp"
+                android:background="@drawable/blue_dim_bg"
+                android:fontFamily="@font/roboto_medium"
+                android:gravity="center"
+                android:text="Boosted"
+                android:textColor="@color/blue_btn" />
 
-        <TextView
-            android:id="@+id/closTab"
-            style="@style/accBtnText"
-            android:layout_width="@dimen/_65sdp"
-            android:layout_height="@dimen/_30sdp"
-            android:layout_margin="@dimen/_5sdp"
-            android:background="@drawable/blue_dim_bg"
-            android:fontFamily="@font/roboto_medium"
-            android:gravity="center"
-            android:text="Closed"
-            android:textColor="@color/blue_btn" />
+            <TextView
+                android:id="@+id/closTab"
+                style="@style/accBtnText"
+                android:layout_width="@dimen/_65sdp"
+                android:layout_height="@dimen/_30sdp"
+                android:layout_margin="@dimen/_5sdp"
+                android:background="@drawable/blue_dim_bg"
+                android:fontFamily="@font/roboto_medium"
+                android:gravity="center"
+                android:text="Closed"
+                android:textColor="@color/blue_btn" />
 
-        <TextView
-            android:id="@+id/expireTab"
-            style="@style/accBtnText"
-            android:layout_width="@dimen/_65sdp"
-            android:layout_height="@dimen/_30sdp"
-            android:layout_margin="@dimen/_5sdp"
-            android:background="@drawable/blue_dim_bg"
-            android:fontFamily="@font/roboto_medium"
-            android:gravity="center"
-            android:text="Expired"
-            android:textColor="@color/blue_btn" />
+            <TextView
+                android:id="@+id/expireTab"
+                style="@style/accBtnText"
+                android:layout_width="@dimen/_65sdp"
+                android:layout_height="@dimen/_30sdp"
+                android:layout_margin="@dimen/_5sdp"
+                android:background="@drawable/blue_dim_bg"
+                android:fontFamily="@font/roboto_medium"
+                android:gravity="center"
+                android:text="Expired"
+                android:textColor="@color/blue_btn" />
 
 
-    </com.google.android.flexbox.FlexboxLayout>
+        </com.google.android.flexbox.FlexboxLayout>
+
+    </HorizontalScrollView>
+
+
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipeRefresh"
@@ -97,7 +109,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tabActionButtons">
+        app:layout_constraintTop_toBottomOf="@id/jobesss">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/postedJobRecycler"
