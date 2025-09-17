@@ -116,6 +116,7 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
     val cardIdMap = mutableMapOf<String, Int>()
     private var isCardLoaded = false
     var userDeafulter: Boolean? = null
+    var spamjob: Boolean? = null
     private lateinit var adapter: ArrayAdapter<String>
 
     private var boost_on = "off"
@@ -172,7 +173,50 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
 
             override fun afterTextChanged(s: Editable?) {}
         })
+
+        userDefaulterViewModel.checkIfUserIsDefaulter(sessionManager.getValue(SessionManager.tokenKey))
+//        userDefaulterViewModel.userDeaulter.observe(this) { response ->
+//            response?.let {
+//                userDeafulter = it.isDefaulter?: false
+//                spamjob = it.spam?: false
+//
+//
+//                if (it.spam == true) {
+//                    binding.jobLimitWarning.visibility = View.VISIBLE
+//                } else {
+//                    binding.jobLimitWarning.visibility = View.GONE
+//                }
+//
+//            }
+//        }
+
+        userDefaulterViewModel.userDeaulter.observe(this) { response ->
+            response?.let {
+                binding.jobLimitWarning.visibility = if (it.spam == true) View.VISIBLE else View.GONE
+                userDeafulter = it.isDefaulter ?: false
+                spamjob = it.spam ?: false
+            }
+        }
+
+
+
     }
+
+
+
+
+
+    override fun onResume() {
+        super.onResume()
+
+        if (spamjob == true) {
+            binding.jobLimitWarning.visibility = View.VISIBLE
+        } else {
+            binding.jobLimitWarning.visibility = View.GONE
+        }
+    }
+
+
 
     fun initViewModel2() {
         skillViewModel.skillsResponse.observe(this) {
@@ -192,6 +236,15 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
         userDefaulterViewModel.userDeaulter.observe(this) { response ->
             response?.let {
                 userDeafulter = it.isDefaulter?: false
+                spamjob = it.spam?: false
+
+
+                if (spamjob == true) {
+                    binding.jobLimitWarning.visibility = View.VISIBLE
+                } else {
+                    binding.jobLimitWarning.visibility = View.GONE
+                }
+
                 if (it.isDefaulter == true){
                     binding.boostCheckBox.visibility = View.VISIBLE
                     binding.boostCheckBoxTitle.visibility = View.VISIBLE
@@ -736,66 +789,134 @@ class PostJob : AppCompatActivity(), OnClickListener, CountryListener {
 
     }
 
-    private fun postJobValidator(){
+//    private fun postJobValidator(){
+//
+//        if (binding.editJobTitle.text.isEmpty()){
+//            binding.editJobTitle.error = "Please Enter JobTitle"
+//            binding.editJobTitle.requestFocus()
+//            return
+//        }
+//
+//        if (binding.editJobTitle.text.length>79){
+//            binding.editJobTitle.error = "Maximum 80 characters allowed"
+//            binding.editJobTitle.requestFocus()
+//            return
+//        }
+//
+//
+//        if (binding.editCompanyName.text.isEmpty()){
+//            binding.editCompanyName.error = "Please Enter Company Name"
+//            binding.editCompanyName.requestFocus()
+//            return
+//        }
+//
+//        if (selectedEmployment == "part_time"){
+//            if (binding.editHourPerWeek.text.trim().toString().isEmpty()){
+//                binding.editHourPerWeek.error = "please enter hour per week"
+//                binding.editHourPerWeek.requestFocus()
+//                return
+//            }
+//        }else if(selectedEmployment == "contract"){
+//            if (binding.editContractLength.text.trim().toString().isEmpty()){
+//                binding.editContractLength.error = "please enter contract Length"
+//                binding.editContractLength.requestFocus()
+//                return
+//            }
+//            if (selectedContractPeriod.isEmpty()){
+//                Toast.makeText(this, "please select contract Period", Toast.LENGTH_SHORT).show()
+//                return
+//            }
+//        }
+//
+//        if (binding.editMotiLetter.text.isEmpty()){
+//            binding.editMotiLetter.error = "Please Enter Job Description"
+//            binding.editMotiLetter.requestFocus()
+//            return
+//        }
+//
+////        if (!::selectedStates.isInitialized || !::selectedCity.isInitialized) {
+////            Toast.makeText(this, "please select State & City", Toast.LENGTH_SHORT).show()
+////            return
+////        }
+//
+//        if (selectedStates == "00"){
+//            selectedStates = "N/A"
+//        }
+//        if (selectedCity == "Select City"){
+//            selectedCity = "N/A"
+//        }
+//
+//
+//        postJob()
+//    }
 
-        if (binding.editJobTitle.text.isEmpty()){
+    private fun postJobValidator() {
+        if (spamjob == true) {   // yeh boolean aapko server ya session se milega
+
+            binding.jobLimitWarning.visibility=View.VISIBLE
+            AlertDialog.Builder(this)
+                .setTitle("Job Limit Reached")
+                .setMessage("Only 3 jobs can be posted per hour.Please try again later")
+                .setPositiveButton("OK") { dialog, _ ->
+                    dialog.dismiss()
+                }
+                .setCancelable(false)
+                .show()
+            return
+        }
+
+        if (binding.editJobTitle.text.isEmpty()) {
             binding.editJobTitle.error = "Please Enter JobTitle"
             binding.editJobTitle.requestFocus()
             return
         }
 
-        if (binding.editJobTitle.text.length>79){
+        if (binding.editJobTitle.text.length > 79) {
             binding.editJobTitle.error = "Maximum 80 characters allowed"
             binding.editJobTitle.requestFocus()
             return
         }
 
-
-        if (binding.editCompanyName.text.isEmpty()){
+        if (binding.editCompanyName.text.isEmpty()) {
             binding.editCompanyName.error = "Please Enter Company Name"
             binding.editCompanyName.requestFocus()
             return
         }
 
-        if (selectedEmployment == "part_time"){
-            if (binding.editHourPerWeek.text.trim().toString().isEmpty()){
+        if (selectedEmployment == "part_time") {
+            if (binding.editHourPerWeek.text.trim().toString().isEmpty()) {
                 binding.editHourPerWeek.error = "please enter hour per week"
                 binding.editHourPerWeek.requestFocus()
                 return
             }
-        }else if(selectedEmployment == "contract"){
-            if (binding.editContractLength.text.trim().toString().isEmpty()){
+        } else if (selectedEmployment == "contract") {
+            if (binding.editContractLength.text.trim().toString().isEmpty()) {
                 binding.editContractLength.error = "please enter contract Length"
                 binding.editContractLength.requestFocus()
                 return
             }
-            if (selectedContractPeriod.isEmpty()){
+            if (selectedContractPeriod.isEmpty()) {
                 Toast.makeText(this, "please select contract Period", Toast.LENGTH_SHORT).show()
                 return
             }
         }
 
-        if (binding.editMotiLetter.text.isEmpty()){
+        if (binding.editMotiLetter.text.isEmpty()) {
             binding.editMotiLetter.error = "Please Enter Job Description"
             binding.editMotiLetter.requestFocus()
             return
         }
 
-//        if (!::selectedStates.isInitialized || !::selectedCity.isInitialized) {
-//            Toast.makeText(this, "please select State & City", Toast.LENGTH_SHORT).show()
-//            return
-//        }
-
-        if (selectedStates == "00"){
+        if (selectedStates == "00") {
             selectedStates = "N/A"
         }
-        if (selectedCity == "Select City"){
+        if (selectedCity == "Select City") {
             selectedCity = "N/A"
         }
 
-
         postJob()
     }
+
 
     private fun postJob(){
         val paramsMap: MutableMap<String, Any> = HashMap()

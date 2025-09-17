@@ -26,7 +26,7 @@ class PaymentHistoryAdapter(
         val tvAmount: TextView = itemView.findViewById(R.id.tvAmount)
         val tvDays: TextView = itemView.findViewById(R.id.tvDays)
         val tvLast4: TextView = itemView.findViewById(R.id.tvLast4)
-//        val tvTimeDate: TextView = itemView.findViewById(R.id.timetxt) // NEW
+        val tvTimeDate: TextView = itemView.findViewById(R.id.timetxt) // NEW
         val getRefundBtn: TextView = itemView.findViewById(R.id.getRefund)
         val requestedBtn: TextView = itemView.findViewById(R.id.requested)
         val refundedBtn: TextView = itemView.findViewById(R.id.refunded)
@@ -101,11 +101,11 @@ class PaymentHistoryAdapter(
 //        }
 
 
-
+//
 //        payment.timeDate?.let { rawDate ->
 //            try {
 //                // Backend ka format (MM/dd/yyyy HH:mm:ss)
-////                val inputFormat = SimpleDateFormat("MM/dd/yyyy HH:mm:ss", Locale.getDefault())
+//                val inputFormat = SimpleDateFormat("MM/dd/yyyy HH:mm:ss", Locale.getDefault())
 ////                inputFormat.timeZone = TimeZone.getTimeZone("UTC")
 //
 //                val date = inputFormat.parse(rawDate)
@@ -121,6 +121,53 @@ class PaymentHistoryAdapter(
 //        } ?: run {
 //            holder.tvTimeDate.text = "N/A"
 //        }
+
+
+
+
+//        payment.timeDate?.let { rawDate ->
+//            try {
+//                // Server format: MM/dd/yyyy HH:mm:ss
+//                val inputFormat = SimpleDateFormat("MM/dd/yyyy HH:mm:ss", Locale.getDefault())
+//                // ⚠️ Don't set inputFormat.timeZone (server ka already local hai)
+//
+//                val date = inputFormat.parse(rawDate)
+//
+//                // Output format: 12hr, no seconds → "02 Sep 2025, 01:05 PM"
+//                val outputFormat = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())
+//                outputFormat.timeZone = TimeZone.getDefault()
+//
+//                holder.tvTimeDate.text = outputFormat.format(date ?: return@let)
+//            } catch (e: Exception) {
+//                holder.tvTimeDate.text = rawDate // fallback if parsing fails
+//            }
+//        } ?: run {
+//            holder.tvTimeDate.text = "N/A"
+//        }
+
+
+
+
+        payment.timeDate?.let { rawDate ->
+            try {
+                // Server format: ISO 8601 UTC
+                val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.getDefault())
+//                inputFormat.timeZone = TimeZone.getTimeZone("UTC") // parse as UTC
+
+                val date = inputFormat.parse(rawDate)
+
+                // Desired output: local time, 12hr format, no seconds
+                val outputFormat = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())
+                outputFormat.timeZone = TimeZone.getDefault() // convert to device timezone
+
+                holder.tvTimeDate.text = outputFormat.format(date ?: return@let)
+            } catch (e: Exception) {
+                holder.tvTimeDate.text = rawDate // fallback if parsing fails
+            }
+        } ?: run {
+            holder.tvTimeDate.text = "N/A"
+        }
+
 
 
         holder.getRefundBtn.setOnClickListener {

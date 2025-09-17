@@ -14,6 +14,25 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+
+    <TextView
+        android:id="@+id/jobLimitWarning"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/jobpost_bg"
+        android:gravity="center"
+        android:padding="9dp"
+        android:visibility="gone"
+        android:text="Only 3 jobs can be posted per hour.Please try again later"
+        android:textColor="@color/white"
+        android:textSize="14sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbar" />
+
     <androidx.core.widget.NestedScrollView
         android:id="@+id/nestedScrollView2"
         android:layout_width="match_parent"
@@ -21,7 +40,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/toolbar">
+        app:layout_constraintTop_toBottomOf="@+id/jobLimitWarning">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -965,7 +984,6 @@
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
 
-
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/bottomBtnLay"
                     android:layout_width="match_parent"
@@ -984,16 +1002,16 @@
                         android:layout_width="0dp"
                         android:layout_height="@dimen/_35sdp"
                         android:layout_marginStart="@dimen/_10sdp"
-                        android:layout_marginEnd="@dimen/_10sdp"
                         android:layout_marginTop="@dimen/_10sdp"
+                        android:layout_marginEnd="@dimen/_10sdp"
                         android:background="@drawable/boost_btn"
                         android:fontFamily="@font/roboto_medium"
                         android:gravity="center"
                         android:text="Hire Quickly with Job Boost"
                         android:textColor="@color/black"
-                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"/>
+                        app:layout_constraintTop_toTopOf="parent" />
 
                     <!-- 🔵 Left Button -->
                     <TextView
@@ -1008,9 +1026,9 @@
                         android:gravity="center"
                         android:text="@string/preview"
                         android:textColor="@color/blue_btn"
-                        app:layout_constraintTop_toBottomOf="@id/hireUrgrntlyButton"
+                        app:layout_constraintEnd_toStartOf="@id/btnRight"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintEnd_toStartOf="@id/btnRight"/>
+                        app:layout_constraintTop_toBottomOf="@id/hireUrgrntlyButton" />
 
                     <!-- 🔵 Right Button -->
                     <TextView
@@ -1024,9 +1042,9 @@
                         android:fontFamily="@font/roboto_medium"
                         android:gravity="center"
                         android:text="@string/postJob"
-                        app:layout_constraintTop_toBottomOf="@id/hireUrgrntlyButton"
+                        app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toEndOf="@id/btnLeft"
-                        app:layout_constraintEnd_toEndOf="parent"/>
+                        app:layout_constraintTop_toBottomOf="@id/hireUrgrntlyButton" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 

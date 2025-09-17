@@ -129,13 +129,13 @@
             android:layout_marginTop="4dp"
             android:orientation="horizontal">
 
-            <!-- Boost and Badge Days
+            <!-- Boost and Badge Days -->
             <TextView
                 android:id="@+id/timetxt"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="12 Sep 2025, 03:20 PM"
-                android:textColor="#666" /> -->
+                android:textColor="#666" />
         </LinearLayout>
 
 
