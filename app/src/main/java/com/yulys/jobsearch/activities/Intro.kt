@@ -3,6 +3,7 @@ package com.yulys.jobsearch.activities
 import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import androidx.activity.enableEdgeToEdge
 import com.yulys.jobsearch.adapters.MyPagerAdapter
 import com.yulys.jobsearch.databinding.ActivityIntroBinding
 import com.yulys.jobsearch.fragments.IntroFragment
@@ -13,6 +14,7 @@ class Intro : AppCompatActivity() {
     private lateinit var binding: ActivityIntroBinding
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         binding = ActivityIntroBinding.inflate(layoutInflater)
         setContentView(binding.root)
 

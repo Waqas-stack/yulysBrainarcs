@@ -43,6 +43,7 @@ data class JobData (
     @SerializedName("job_status") var job_status: Boolean? = false,
     @SerializedName("job_type") var job_type: String? = null,
     @SerializedName("spam_status") var spamstatus: String? = null,
+    @SerializedName("spam_reason") var spamreason: String? = null,
     @SerializedName("user_defaulter") var userDefaulter: Boolean? = false,
     @SerializedName("badge_status") var badgeStatus: Boolean? = false,
     @SerializedName("close_confirmation") var closeConfirmation: Boolean? = false,

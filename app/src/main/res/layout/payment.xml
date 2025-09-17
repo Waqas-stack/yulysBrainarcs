@@ -14,6 +14,7 @@
         android:padding="16dp">
 
         <!-- Job Title -->
+
         <TextView
             android:id="@+id/tvJobTitle"
             android:layout_width="wrap_content"
@@ -122,6 +123,20 @@
                 android:textStyle="bold"/>
         </LinearLayout>
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <!-- Boost and Badge Days -->
+            <TextView
+                android:id="@+id/timetxt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="12 Sep 2025, 03:20 PM"
+                android:textColor="#666" />
+        </LinearLayout>
 
 
     </LinearLayout>

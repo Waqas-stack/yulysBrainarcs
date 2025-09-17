@@ -16,4 +16,5 @@ data class PaymentHistory(
     @SerializedName("refund_status") var refundStatus: String? = null,
     @SerializedName("refund_description") var refundDes: String? = null,
     @SerializedName("response_description") var responseDes: String? = null,
+    @SerializedName("created_at") var timeDate: String? = null,
 ) : Parcelable

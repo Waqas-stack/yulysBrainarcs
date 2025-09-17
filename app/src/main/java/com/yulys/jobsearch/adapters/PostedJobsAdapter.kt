@@ -2,12 +2,15 @@ package com.yulys.jobsearch.adapters
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.yulys.jobsearch.R
@@ -214,6 +217,8 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
             holder.matchingBtn.visibility = View.VISIBLE
             holder.expiredJob.visibility = View.GONE
         }
+
+
         else if(model.job_type=="boost"){
             holder.editIcon.visibility = View.VISIBLE
             holder.boostJobBtn.visibility = View.GONE
@@ -260,19 +265,79 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
             holder.matchingBtn.visibility = View.VISIBLE
         }
 
-        if (model.spamstatus != null) {   // check value aa rahi hai ya nahi
-            if (model.spamstatus == "unchecked" || model.spamstatus == "spam") {
-                holder.editIcon.visibility = View.VISIBLE
-                holder.boostJobBtn.visibility = View.GONE
-                holder.closeJob.visibility = View.GONE
-                holder.pauseJob.visibility = View.GONE
-                holder.resumeJob.visibility = View.GONE
-                holder.urgentHiringJob.visibility = View.GONE
-                holder.expiredJob.visibility = View.GONE
-                holder.matchingBtn.visibility = View.GONE
-                holder.deleteIcon.visibility = View.GONE
-            }
+        holder.reviewtext.visibility = View.GONE
+
+
+
+
+        if (model.spamstatus == "unchecked" || model.spamstatus == "spam" || model.spamstatus == "too_many" ) {
+            // Show review text and edit icon
+            holder.editIcon.visibility = View.VISIBLE
+            holder.reviewtext.visibility = View.VISIBLE
+
+            // Hide unnecessary buttons
+            holder.boostJobBtn.visibility = View.GONE
+            holder.closeJob.visibility = View.GONE
+            holder.pauseJob.visibility = View.GONE
+            holder.resumeJob.visibility = View.GONE
+            holder.urgentHiringJob.visibility = View.GONE
+            holder.expiredJob.visibility = View.GONE
+            holder.matchingBtn.visibility = View.GONE
+            holder.deleteIcon.visibility = View.GONE
+            holder.scheduleJobBtn.visibility = View.GONE
+
+            // Set review text
+            val reviewText = model.spamreason.takeIf { !it.isNullOrEmpty() } ?: "Reason not available"
+//            holder.reviewtext.text = "Your job is currently under review due to\n$locationText"
+            holder.reviewtext.visibility = View.VISIBLE
+
+            holder.reviewtext.text = "$reviewText"
+
+
+            // Adjust employmentRecycler top margin to 42dp
+//            val params = holder.employmentRecycler.layoutParams as ConstraintLayout.LayoutParams
+//            val scale = holder.itemView.context.resources.displayMetrics.density
+//            params.topMargin = (42 * scale + 0.5f).toInt()
+//            holder.employmentRecycler.layoutParams = params
+        } else {
+            // If not spam/unchecked, hide review text and reset margin
+            holder.reviewtext.visibility = View.GONE
+            holder.reviewtext.text=""
+//            val params = holder.employmentRecycler.layoutParams as ConstraintLayout.LayoutParams
+//            params.topMargin = 0
+//            holder.employmentRecycler.layoutParams = params
         }
+
+
+//        if (model.spamstatus == "unchecked" || model.spamstatus == "spam") {
+//            holder.editIcon.visibility = View.VISIBLE
+////                holder.city.text = "${(model.state_name?: "")}, ${(model.country_name?: "")}"
+////                holder.expiredJob.visibility = View.VISIBLE
+//
+////                holder.salary.visibility = android.view.View.INVISIBLE
+//            holder.boostJobBtn.visibility = View.GONE
+//            holder.closeJob.visibility = View.GONE
+//            holder.pauseJob.visibility = View.GONE
+//            holder.resumeJob.visibility = View.GONE
+//            holder.urgentHiringJob.visibility = View.GONE
+//            holder.expiredJob.visibility = View.GONE
+//            holder.matchingBtn.visibility = View.GONE
+//            holder.deleteIcon.visibility = View.GONE
+//            holder.reviewtext.visibility = View.VISIBLE
+////            holder.salary.visibility = View.GONE
+////                val locationText = "${model.spamreason ?: ""}"
+//            val locationText = model.spamreason.takeIf { !it.isNullOrEmpty() } ?: "Reason not available"
+////            holder.reviewtext.text = "Job is under review due to\n$locationText"
+//            holder.reviewtext.text = "Your job is currently under review due to\n$locationText"
+////                val locationText = model.spamreason ?: ""
+////                holder.salary.text = "Job is under review due to\n$locationText"
+////            holder.reviewtext.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+////            holder.reviewtext.setTextColor(ContextCompat.getColor(holder.reviewtext.context, R.color.green_application_rejected))
+//        }
+
+//        if (model.spamstatus != null) {   // check value aa rahi hai ya nahi
+//
+//        }
 
 //        else if(model.spamstatus=="unchecked" && model.spamstatus=="spam"){
 //            holder.editIcon.visibility = View.GONE
@@ -334,6 +399,7 @@ class PostedJobsAdapter : RecyclerView.Adapter<PostedJobsAdapter.PostedJobViewHo
         val deleteIcon: ImageView = itemView.rightIcon
         val city: TextView = itemView.city
         val salary: TextView = itemView.salary
+        val reviewtext: TextView = itemView.reviewtext
         val applicants: TextView = itemView.applicants
         val applicantCount: TextView = itemView.applicantCount
         val employmentRecycler = itemView.employmentTypeRecycler
