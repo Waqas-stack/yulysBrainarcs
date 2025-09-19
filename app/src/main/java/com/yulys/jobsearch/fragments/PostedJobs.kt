@@ -725,6 +725,64 @@ class PostedJobs : Fragment(), OnClickListener {
     }
 
 
+//    private fun showBoostDialog(jobData: JobData) {
+//        val dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_boost_job, null)
+//        val cardSpinner = dialogView.findViewById<Spinner>(R.id.select_card_spinner)
+//        val dateRangeEditText = dialogView.findViewById<EditText>(R.id.boost_date_range)
+//
+//        // set Card select
+//        val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, cardList)
+//        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+//        cardSpinner.adapter = adapter
+//
+//        // set calender
+//        val calendar = Calendar.getInstance()
+//        calendar.time = Date()
+//        val constraintsBuilder = CalendarConstraints.Builder()
+//            .setStart(calendar.timeInMillis) // Disallow past dates
+//            .setValidator(DateValidatorPointForward.now()) // Allow only future dates
+//
+//        // Date Range Picker
+//        val dateRangePicker = MaterialDatePicker.Builder.dateRangePicker()
+//            .setTitleText("Start date - End date")
+//            .setCalendarConstraints(constraintsBuilder.build())
+//            .build()
+//
+//        dateRangeEditText.setOnClickListener {
+//            dateRangePicker.show(parentFragmentManager, "date_range_picker")
+//        }
+//
+//        dateRangePicker.addOnPositiveButtonClickListener { selection ->
+//            val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+//            val startDate = formatter.format(Date(selection.first))
+//            val endDate = formatter.format(Date(selection.second))
+//            dateRangeEditText.setText("$startDate to $endDate")
+//        }
+//
+//        // Show modal
+//        AlertDialog.Builder(requireContext())
+////            .setTitle("Boost Job: ${jobData.jobTitletrun}")
+//            .setTitle("Boost Job")
+//            .setView(dialogView)
+//            .setPositiveButton("Boost Job") { _, _ ->
+//                val selectedCard = cardSpinner.selectedItem.toString()
+//                val dateRange = dateRangeEditText.text.toString()
+//                if (selectedCard != "Select Card") {
+////                    && dateRange.isNotBlank()
+//                    val cardId = cardIdMap[selectedCard]?: 0
+//                    val jobId = jobData.id?: 0
+//                    showLoader(true)
+//                    boostModel.boostJob(token, dateRange, cardId, jobId )
+//                } else {
+//                    Toast.makeText(requireContext(), "Please select Card", Toast.LENGTH_SHORT).show()
+//                }
+//            }
+//            .setNegativeButton("Cancel", null)
+//            .show()
+//    }
+
+
+
     private fun showBoostDialog(jobData: JobData) {
         val dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_boost_job, null)
         val cardSpinner = dialogView.findViewById<Spinner>(R.id.select_card_spinner)
@@ -735,23 +793,33 @@ class PostedJobs : Fragment(), OnClickListener {
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         cardSpinner.adapter = adapter
 
-        // set calender
+        // set calendar constraints
         val calendar = Calendar.getInstance()
         calendar.time = Date()
         val constraintsBuilder = CalendarConstraints.Builder()
             .setStart(calendar.timeInMillis) // Disallow past dates
             .setValidator(DateValidatorPointForward.now()) // Allow only future dates
 
-        // Date Range Picker
+        // build date picker once
         val dateRangePicker = MaterialDatePicker.Builder.dateRangePicker()
             .setTitleText("Start date - End date")
             .setCalendarConstraints(constraintsBuilder.build())
             .build()
 
+        // safe listener for date picker
         dateRangeEditText.setOnClickListener {
-            dateRangePicker.show(parentFragmentManager, "date_range_picker")
+            try {
+                if (isAdded && !parentFragmentManager.isStateSaved) {
+                    if (parentFragmentManager.findFragmentByTag("date_range_picker") == null) {
+                        dateRangePicker.show(parentFragmentManager, "date_range_picker")
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("BoostDialog", "Failed to show date picker: ${e.message}", e)
+            }
         }
 
+        // positive button selection
         dateRangePicker.addOnPositiveButtonClickListener { selection ->
             val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.US)
             val startDate = formatter.format(Date(selection.first))
@@ -759,20 +827,18 @@ class PostedJobs : Fragment(), OnClickListener {
             dateRangeEditText.setText("$startDate to $endDate")
         }
 
-        // Show modal
+        // Show Boost Job dialog
         AlertDialog.Builder(requireContext())
-//            .setTitle("Boost Job: ${jobData.jobTitletrun}")
             .setTitle("Boost Job")
             .setView(dialogView)
             .setPositiveButton("Boost Job") { _, _ ->
                 val selectedCard = cardSpinner.selectedItem.toString()
                 val dateRange = dateRangeEditText.text.toString()
                 if (selectedCard != "Select Card") {
-//                    && dateRange.isNotBlank()
-                    val cardId = cardIdMap[selectedCard]?: 0
-                    val jobId = jobData.id?: 0
+                    val cardId = cardIdMap[selectedCard] ?: 0
+                    val jobId = jobData.id ?: 0
                     showLoader(true)
-                    boostModel.boostJob(token, dateRange, cardId, jobId )
+                    boostModel.boostJob(token, dateRange, cardId, jobId)
                 } else {
                     Toast.makeText(requireContext(), "Please select Card", Toast.LENGTH_SHORT).show()
                 }
@@ -780,6 +846,13 @@ class PostedJobs : Fragment(), OnClickListener {
             .setNegativeButton("Cancel", null)
             .show()
     }
+
+
+
+
+
+
+
 
     private fun showLoader(show: Boolean) {
         val tag = "LoadingDialog"
