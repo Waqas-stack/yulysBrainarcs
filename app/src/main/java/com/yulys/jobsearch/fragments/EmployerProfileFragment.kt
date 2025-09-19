@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
+import android.provider.MediaStore
 import android.text.method.HideReturnsTransformationMethod
 import android.text.method.PasswordTransformationMethod
 import android.util.Log
@@ -105,14 +106,14 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
             }
         }
 
-    private val requestStoragePermissionLauncherForImage =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
-            if (isGranted) {
-                selectImage()
-            } else {
-                Toast.makeText(requireContext(), "Permission denied", Toast.LENGTH_SHORT).show()
-            }
-        }
+//    private val requestStoragePermissionLauncherForImage =
+//        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
+//            if (isGranted) {
+//                selectImage()
+//            } else {
+//                Toast.makeText(requireContext(), "Permission denied", Toast.LENGTH_SHORT).show()
+//            }
+//        }
 
     private val imageLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
@@ -209,6 +210,52 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
         binding.showconfirmPasswordBtn.setOnClickListener(this)
     }
 
+
+
+
+    // ✅ NEW: Unified function for image options
+    private fun showImageOptions(includeViewOption: Boolean = true) {
+        val options = if (includeViewOption) {
+            Constants.imageSelectOptionsList
+        } else {
+            Constants.imageSelectOptionsList.take(2) // Camera + Gallery only
+        }
+
+        MyAlertDialogs.showOptionsPickerDialog(requireContext(), options, object : StatusListener {
+            override fun onStatus(status: Pair<String, String>) {
+                when (status.first) {
+                    Constants.imageSelectOptionsList[0] -> { // Camera
+                        if (Utils.checkCameraPermissions(requireContext())) {
+                            openCamera()
+                        } else {
+                            requestCameraPermission()
+                        }
+                    }
+                    Constants.imageSelectOptionsList[1] -> { // Gallery → ✅ now using Photo Picker
+                        selectImage()
+                    }
+                    Constants.imageSelectOptionsList[2] -> { // View Image
+                        if (includeViewOption) {
+                            val intent = Intent(requireContext(), FullSizeImage::class.java)
+                            val img = sessionManager.getValue(SessionManager.imageKey)
+                            if (img.isNotEmpty()) {
+                                intent.putExtra("imageUri", Uri.parse(img))
+                            } else {
+                                intent.putExtra(
+                                    "imageUri",
+                                    Uri.parse("android.resource://${requireContext().packageName}/${R.drawable.profile}")
+                                )
+                            }
+                            startActivity(intent)
+                        }
+                    }
+                }
+            }
+        })
+    }
+
+
+
     private fun editProfile(){
         if (binding.editEmail.text.isEmpty()){
             binding.editEmail.error = "Please enter email"
@@ -276,11 +323,26 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
         val lastName: RequestBody = binding.editLastName.text.trim().toString().toRequestBody("text/plain".toMediaTypeOrNull())
         val cPass: RequestBody = binding.editCurrentPassword.text.toString().toRequestBody("text/plain".toMediaTypeOrNull())
 
+//        var imagePart: MultipartBody.Part? = null
+//        if (myImagePath != "") {
+//            val imageRequestBody = File(myImagePath).asRequestBody("image/*".toMediaTypeOrNull())
+//            imagePart = MultipartBody.Part.createFormData("user[file]", File(myImagePath).name, imageRequestBody)
+//        }
+
+
         var imagePart: MultipartBody.Part? = null
-        if (myImagePath != "") {
-            val imageRequestBody = File(myImagePath).asRequestBody("image/*".toMediaTypeOrNull())
-            imagePart = MultipartBody.Part.createFormData("user[file]", File(myImagePath).name, imageRequestBody)
+        if (!myImagePath.isNullOrEmpty()) {
+            val file = File(myImagePath)
+            if (file.exists() && file.length() > 0) {  // ✅ ensure file is valid
+                val imageRequestBody = file.asRequestBody("image/*".toMediaTypeOrNull())
+                imagePart = MultipartBody.Part.createFormData("user[file]", file.name, imageRequestBody)
+            } else {
+                Log.e("EditProfile", "Invalid image file: $myImagePath")
+            }
         }
+
+
+
         EditProfileClass(sessionManager.getValue(SessionManager.tokenKey),
             sessionManager.getIntValue(SessionManager.userIdKey).toString(),
             email = email, current_password = cPass, password = nPass,
@@ -361,34 +423,59 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
         userViewModel.loading.removeObservers(viewLifecycleOwner)
     }
 
+//    private fun selectImage() {
+//        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+//        intent.type = "image/*"
+//        imageLauncher.launch(intent)
+//    }
+
+
+
     private fun selectImage() {
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
-        intent.type = "image/*"
+        val intent = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            // ✅ Android 13+ → Use modern Photo Picker
+            Intent(MediaStore.ACTION_PICK_IMAGES)
+        } else {
+            // ✅ Fallback for older Android → still uses ACTION_PICK
+            Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+        }
         imageLauncher.launch(intent)
     }
 
-    private fun openCamera(){
+
+
+//    private fun openCamera(){
+//        val imageFile = Utils.createTempImageFile(requireContext())
+//        cameraImageUri = FileProvider.getUriForFile(requireContext(),  "${BuildConfig.APPLICATION_ID}.provider", imageFile)
+//        takePictureLauncher.launch(cameraImageUri)
+//    }
+
+    private fun openCamera() {
         val imageFile = Utils.createTempImageFile(requireContext())
-        cameraImageUri = FileProvider.getUriForFile(requireContext(),  "${BuildConfig.APPLICATION_ID}.provider", imageFile)
+        cameraImageUri = FileProvider.getUriForFile(
+            requireContext(),
+            "${BuildConfig.APPLICATION_ID}.provider",
+            imageFile
+        )
         takePictureLauncher.launch(cameraImageUri)
     }
 
-    private fun requestStoragePermission() {
-        if (Utils.shouldShowRequestPermissionRational(requireActivity())) {
-            MyAlertDialogs.showDialog(requireContext(),
-                "Permission Needed",
-                "Storage Permission is needed to get pdf document from your phone",
-                "ok", "", object : AlertDialogListener {
-                    override fun onNegativeClick() {}
-                    override fun onPositiveClick() {
-                        requestStoragePermissionLauncherForImage.launch(Utils.storagePermissions()[0])
-                    }
-                })
-
-        } else {
-            requestStoragePermissionLauncherForImage.launch(Utils.storagePermissions()[0])
-        }
-    }
+//    private fun requestStoragePermission() {
+//        if (Utils.shouldShowRequestPermissionRational(requireActivity())) {
+//            MyAlertDialogs.showDialog(requireContext(),
+//                "Permission Needed",
+//                "Storage Permission is needed to get pdf document from your phone",
+//                "ok", "", object : AlertDialogListener {
+//                    override fun onNegativeClick() {}
+//                    override fun onPositiveClick() {
+//                        requestStoragePermissionLauncherForImage.launch(Utils.storagePermissions()[0])
+//                    }
+//                })
+//
+//        } else {
+//            requestStoragePermissionLauncherForImage.launch(Utils.storagePermissions()[0])
+//        }
+//    }
 
     private fun requestCameraPermission() {
         if (Utils.shouldShowRequestPermissionRationalForCamera(requireActivity())) {
@@ -427,64 +514,71 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
                         }
                     })
             }
-            R.id.userImg -> {
-                MyAlertDialogs.showOptionsPickerDialog(requireContext(),
-                    Constants.imageSelectOptionsList, object : StatusListener {
-                        override fun onStatus(status: Pair<String, String>) {
-                            when(status.first){
-                                Constants.imageSelectOptionsList[0] -> { // Camera
-                                    if (Utils.checkCameraPermissions(requireContext())) {
-                                        openCamera()
-                                    }else {
-                                        requestCameraPermission()
-                                    }
-                                }
-                                Constants.imageSelectOptionsList[1] -> { // gallery
-                                    if (Utils.checkStoragePermissions(requireContext())) {
-                                        selectImage()
-                                    }else {
-                                        requestStoragePermission()
-                                    }
-                                }
-                                Constants.imageSelectOptionsList[2] -> { // view Image
-                                    val intent = Intent(requireContext(), FullSizeImage::class.java)
-                                    if (sessionManager.getValue(SessionManager.imageKey) != "") {
-                                        sessionManager.getValue(SessionManager.imageKey).let {
-                                            intent.putExtra("imageUri",
-                                                Uri.parse(it))
-                                        }
-                                    }else{
-                                        intent.putExtra("imageUri", Uri.parse("android.resource://${requireContext().packageName}/${R.drawable.profile}"))
-                                    }
-                                    startActivity(intent)
-                                }
-                            }
-                        }
-                    })
-            }
-            R.id.cameraIconContainer -> {
-                MyAlertDialogs.showOptionsPickerDialog(requireContext(),
-                    Constants.imageSelectOptionsList, object : StatusListener {
-                        override fun onStatus(status: Pair<String, String>) {
-                            when(status.first){
-                                Constants.imageSelectOptionsList[0] -> { // Camera
-                                    if (Utils.checkCameraPermissions(requireContext())) {
-                                        openCamera()
-                                    }else {
-                                        requestCameraPermission()
-                                    }
-                                }
-                                Constants.imageSelectOptionsList[1] -> { // gallery
-                                    if (Utils.checkStoragePermissions(requireContext())) {
-                                        selectImage()
-                                    }else {
-                                        requestStoragePermission()
-                                    }
-                                }
-                            }
-                        }
-                    })
-            }
+
+
+            R.id.userImg -> showImageOptions(true)        // Camera + Gallery + View
+            R.id.cameraIconContainer -> showImageOptions(false)
+
+//            R.id.userImg -> {
+//                MyAlertDialogs.showOptionsPickerDialog(requireContext(),
+//                    Constants.imageSelectOptionsList, object : StatusListener {
+//                        override fun onStatus(status: Pair<String, String>) {
+//                            when(status.first){
+//                                Constants.imageSelectOptionsList[0] -> { // Camera
+//                                    if (Utils.checkCameraPermissions(requireContext())) {
+//                                        openCamera()
+//                                    }else {
+//                                        requestCameraPermission()
+//                                    }
+//                                }
+//                                Constants.imageSelectOptionsList[1] -> { // gallery
+//                                    if (Utils.checkStoragePermissions(requireContext())) {
+//                                        selectImage()
+//                                    }else {
+//                                        requestStoragePermission()
+//                                    }
+//                                }
+//                                Constants.imageSelectOptionsList[2] -> { // view Image
+//                                    val intent = Intent(requireContext(), FullSizeImage::class.java)
+//                                    if (sessionManager.getValue(SessionManager.imageKey) != "") {
+//                                        sessionManager.getValue(SessionManager.imageKey).let {
+//                                            intent.putExtra("imageUri",
+//                                                Uri.parse(it))
+//                                        }
+//                                    }else{
+//                                        intent.putExtra("imageUri", Uri.parse("android.resource://${requireContext().packageName}/${R.drawable.profile}"))
+//                                    }
+//                                    startActivity(intent)
+//                                }
+//                            }
+//                        }
+//                    })
+//            }
+//            R.id.cameraIconContainer -> {
+//                MyAlertDialogs.showOptionsPickerDialog(requireContext(),
+//                    Constants.imageSelectOptionsList, object : StatusListener {
+//                        override fun onStatus(status: Pair<String, String>) {
+//                            when(status.first){
+//                                Constants.imageSelectOptionsList[0] -> { // Camera
+//                                    if (Utils.checkCameraPermissions(requireContext())) {
+//                                        openCamera()
+//                                    }else {
+//                                        requestCameraPermission()
+//                                    }
+//                                }
+//                                Constants.imageSelectOptionsList[1] -> { // gallery
+//                                    if (Utils.checkStoragePermissions(requireContext())) {
+//                                        selectImage()
+//                                    }else {
+//                                        requestStoragePermission()
+//                                    }
+//                                }
+//                            }
+//                        }
+//                    })
+//            }
+
+
             R.id.showPasswordBtn -> {
                 val cursorPosition = binding.editCurrentPassword.selectionStart
                 if (binding.editCurrentPassword.transformationMethod == PasswordTransformationMethod.getInstance()) {
@@ -526,5 +620,8 @@ class EmployerProfileFragment : Fragment(), OnClickListener {
             }
         }
     }
+
+
+
 
 }
