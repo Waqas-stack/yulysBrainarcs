@@ -18,7 +18,6 @@ android {
 //        minSdk 24
         targetSdk 35
 //        versionCode 59
-
 //        versionName "1.0.54"
         versionCode 72
         versionName "1.0.67"
